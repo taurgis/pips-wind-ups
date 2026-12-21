@@ -1,0 +1,60 @@
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  base: './',
+  build: {
+    target: ['es2021', 'safari15'],
+    sourcemap: true,
+    chunkSizeWarningLimit: 1000,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'three', test: (id) => /node_modules[\\/]three[\\/]/.test(id) }],
+        },
+      },
+    },
+  },
+  plugins: [
+    VitePWA({
+      // 'prompt': a new version waits; src/platform/pwa.js decides when to apply it,
+      // so a child is never reloaded in the middle of a level.
+      registerType: 'prompt',
+      // Without this the virtual register module makes `vite dev` answer HTTP 500.
+      devOptions: { enabled: true },
+      includeManifestIcons: false,
+      manifest: {
+        // Resolved against the origin, which Pip's Pocket Forts shares: keep the folder in it.
+        id: '/pips-wind-ups/',
+        name: "Pip's Wind-Ups",
+        short_name: 'Wind-Ups',
+        lang: 'en',
+        dir: 'ltr',
+        description: 'A 3D toy puzzle for children. No ads, no tracking, plays offline.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#f6e2bd',
+        theme_color: '#f6e2bd',
+        prefer_related_applications: false,
+        categories: ['games', 'education', 'kids'],
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2,txt}'],
+        // Install icons are only fetched at install time.
+        globIgnores: ['**/node_modules/**/*', '**/icons/**'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        cleanupOutdatedCaches: true,
+        // No skipWaiting or clientsClaim: the update is applied on purpose.
+      },
+    }),
+  ],
+});

@@ -1,0 +1,203 @@
+/**
+ * @file Shared types and conventions (docs/architecture.md section 2).
+ * Only packages A0, then B4, then D2 change this file.
+ *
+ * The types are JSDoc only. Use them in a comment:
+ * `@param {import("./contracts.js").Level} level`
+ */
+
+/* ---------------------------------------------------------------- level data */
+
+/** @typedef {'R'|'L'|'D'|'U'} Dir */
+/** @typedef {[number, number]} Cell  column, row from the top left */
+
+/** Level data. `at` is the rear cell; `pair` is the index of the friend; `sleep` 1 = sleeper, 2 = deep sleeper.
+ *  `color` is an index into the toy palette; without it a toy has the colour of its kind. */
+/** @typedef {{ kind: string, at: Cell, dir: Dir, color?: number, sleep?: 1|2, pair?: number }} ToyDef */
+/** @typedef {{ id: number, room: 1|2|3|4|5, cols: number, rows: number, toys: ToyDef[],
+ *              plates?: { at: Cell, dir: Dir }[], teach?: string, hand?: number[] }} Level */
+// kind: 'train' covers two cells; every other kind covers one.
+// teach: message key of Pip's line at the start, one of TEACH_KEYS.
+// hand: toys the hand points at, in order.
+
+/** Every `teach` key. `ui/play/messages.js` holds a text for each. */
+export const TEACH_KEYS = Object.freeze([
+  'play.teach.tap', // level 1: tap a toy with a chevron
+  'play.teach.bump', // level 2: a blocked toy bumps
+  'play.teach.look', // level 3: look for the first one
+  'play.teach.wake', // level 4: drive past the sleeper
+  'play.teach.doze', // level 5: a sleeper can doze off again
+  'play.teach.two', // level 6: two sleepers
+  'play.teach.careful', // levels 7, 8, 10: the order matters
+  'play.teach.chain', // level 9: one tap, three toys
+]);
+
+/* ---------------------------------------------------------------- the rules */
+
+/** Position: two bitmasks, bit i = toy i. */
+/** @typedef {{ gone: number, stirred: number }} Position */
+
+/** What one tap did. */
+/** @typedef {{ type: 'ignored' }                                       // already in the chest
+ *   | { type: 'asleep', toy: number, tiles: Cell[] }                    // tiles to light up
+ *   | { type: 'blocked', toy: number, by: number, path: Cell[] }        // path: free cells before the bump
+ *   | { type: 'drive', steps: Step[], before: Position, after: Position,
+ *       solved: boolean, stuck: boolean }} Outcome */
+
+/** @typedef {{ kind: 'drive', drivers: Driver[] }                      // two drivers for friends
+ *   | { kind: 'doze', toy: number, by: number, path: Cell[] }} Step */
+
+/** `path` runs from the first cell after the toy to the edge. `wakes[].at` is the index in `path`
+ *  where it happens; -1 = while still parked. `effect` 'cap' = a deep sleeper lost its first cap. */
+/** @typedef {{ toy: number, path: { cell: Cell, dir: Dir }[], exit: Dir,
+ *              wakes: { toy: number, at: number, effect: 'awake'|'cap' }[] }} Driver */
+
+/** @typedef {{
+ *   level: Level, position: Position,
+ *   tap(i: number): Outcome,
+ *   undo(): Position | null,
+ *   restart(): void,
+ *   canGo(): number[],
+ *   hint(): number | null,
+ *   readonly stuck: boolean, readonly solved: boolean, readonly taps: number
+ * }} Session */
+
+/* ---------------------------------------------------------------- the picture */
+
+/**
+ * World units, shared by rooms, toys, Pip and the board: one tile is 1 x 1.
+ * Cell [c, r] has its centre at x = c - (cols - 1) / 2, z = r - (rows - 1) / 2.
+ * y = 0 is the surface of the mat. Dir 'R' is +x, 'D' is +z (towards the camera).
+ * The chest and Pip stand below the mat, on the +z side.
+ */
+
+/** @typedef {'high'|'balanced'|'saver'} QualityPreset */
+
+/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. */
+/** @typedef {{
+ *   canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
+ *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   resize(): void, setQuality(preset: QualityPreset): void,
+ *   setBackground(color: number): void, render(): void, dispose(): void
+ * }} Engine */
+
+/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units. */
+/** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset): any }} Room */
+
+/** Space in CSS pixels that the buttons take, which the camera keeps free. */
+/** @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
+
+/** A point in viewport CSS pixels (like `event.clientX` / `clientY`). */
+/** @typedef {{ x: number, y: number }} Point */
+
+/** Moments the board reports while it plays, so that sound stays in step with the picture. */
+/** @typedef {'wind'|'drive'|'bump'|'wake'|'cap'|'doze'|'chest'} Cue */
+
+/**
+ * Made by `render/scene/BoardScene.js`: `createBoard(engine)`.
+ * `play` resolves when the board is still again. `onCue('chest', { step })` counts 0, 1, 2... within one tap.
+ * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
+ * `pick` returns the toy under a viewport point, or -1.
+ * `portrait` returns a picture of a toy for the solved card, or null.
+ */
+/** @typedef {{
+ *   load(level: Level, position: Position, room: Room): void,
+ *   play(outcome: Outcome, onCue?: (cue: Cue, detail?: { step?: number, toy?: number }) => void): Promise<void>,
+ *   show(position: Position, canGo: number[]): void,
+ *   pick(x: number, y: number): number,
+ *   screenOf(what: number | 'pip' | 'chest'): Point,
+ *   setCalm(calm: boolean): void,
+ *   setQuality(preset: QualityPreset): void,
+ *   setInsets(insets: Insets): void,
+ *   portrait(kind: string, color?: number): HTMLElement | null,
+ *   update(dt: number): void,
+ *   dispose(): void
+ * }} Board */
+
+/** Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i) })`. */
+/** @typedef {{ setEnabled(enabled: boolean): void, dispose(): void }} TapInput */
+
+/**
+ * The toy shelf, drawn in one canvas. Made by `render/shelf/ShelfView.js`:
+ * `createShelfView(canvas)`. `ui/home` gets it through a callback, because `ui/` may not import `render/`.
+ */
+/** @typedef {{ level: number, kind: string, color: number, unlocked: boolean }} ShelfEntry */
+/** @typedef {{
+ *   show(entries: ShelfEntry[]): void, pick(x: number, y: number): number, dance(index: number): void,
+ *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void
+ * }} ShelfView */
+
+/* ---------------------------------------------------------------- the screens */
+
+/** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'} PipMood */
+
+/**
+ * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
+ * The play screen decides when Pip helps: it asks `getHint` for a toy and `locate` for its place.
+ */
+/** @typedef {{
+ *   onUndo(): void, onRestart(): void, onNext(): void, onAgain(): void, onHome(): void,
+ *   onReadAloud(text: string): void,
+ *   canReadAloud(): boolean,
+ *   getHint(): number | null,
+ *   locate(toy: number): Point
+ * }} PlayCallbacks */
+
+/** @typedef {{
+ *   start(level: Level): void,
+ *   sync(state: { inChest: number, total: number, canUndo: boolean, stuck: boolean }): void,
+ *   tapped(toy: number, type: Outcome['type']): void,
+ *   pipSays(key: string, mood?: PipMood): void,
+ *   pipAt(point: Point): void,
+ *   hand(point: Point | null): void,
+ *   solved(result: { toy: { kind: string, color: number }, picture: HTMLElement | null,
+ *                    isNew: boolean, last: boolean, rest: boolean }): void,
+ *   update(dt: number): void,
+ *   close(): void
+ * }} PlayUi */
+
+/**
+ * Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'rooms'|'shelf')`.
+ */
+/** @typedef {{
+ *   getState(): { solved: number[], muted: boolean, updateReady: boolean,
+ *                 levels: { id: number, room: number }[], shelf: ShelfEntry[] },
+ *   onPlay(levelId: number): void,
+ *   onSettings(): void,
+ *   onSound(muted: boolean): void,
+ *   onUpdate(): void,
+ *   createShelfView(canvas: HTMLCanvasElement): ShelfView
+ * }} HomeCallbacks */
+
+/**
+ * Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups')`.
+ * `onChange` takes the save fields to replace, and applies and stores them at once.
+ */
+/** @typedef {{
+ *   getSave(): Object,
+ *   onChange(patch: Object): void,
+ *   onReset(): void,
+ *   onExport(): string,
+ *   onImport(text: string): boolean,
+ *   crashAvailable(): boolean,
+ *   onClose(): void
+ * }} SettingsCallbacks */
+
+/** @typedef {{ open(name: string): void, close(): void }} Screen */
+
+/* ---------------------------------------------------------------- sound */
+
+/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'stuck'|'undo'|'solved'|'button'} SoundName */
+
+/** Made by `audio/index.js`: `createAudio()`. `scene` is 'menu' or a room number. */
+/** @typedef {{
+ *   unlock(): void, setMuted(muted: boolean): void,
+ *   setVolumes(volumes: { master: number, music: number, sfx: number }): void,
+ *   scene(name: 'menu'|1|2|3|4|5): void,
+ *   sfx(name: SoundName, detail?: { step?: number }): void,
+ *   pipSay(text: string, mood?: PipMood): void,
+ *   suspend(): void, resume(): void
+ * }} Audio */
+
+/** Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled })`. */
+/** @typedef {{ canSpeak(): boolean, speak(text: string): void, stop(): void }} Reader */

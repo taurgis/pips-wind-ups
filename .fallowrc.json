@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  // Starting points besides index.html -> src/main.js.
+  "entry": [
+    "public/unsupported.js",
+    "vite.config.js",
+    "tests/**/*.{js,mjs}",
+    "tools/**/*.{js,mjs}",
+    "src/contracts.js"
+  ],
+  "ignorePatterns": ["docs/**"],
+  "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],
+  // @sentry/browser is loaded by the crash reports of package A3.
+  "ignoreDependencies": ["@sentry/browser"],
+  "rules": {
+    "circular-dependencies": "error",
+    "unresolved-imports": "error",
+    "unused-files": "warn",
+    "unused-exports": "warn",
+    "unused-class-members": "warn",
+    "unlisted-dependencies": "warn",
+    "unlisted-binaries": "off",
+    "duplicate-exports": "warn"
+  }
+}

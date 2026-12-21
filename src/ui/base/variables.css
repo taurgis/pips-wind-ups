@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light;
+
+  --ink: #1c2b4a;
+  --ink-soft: #5a6b8c;
+  --paper: #fffbf1;
+  --room: #f6e2bd;
+  --sun: #ffc53d;
+  --sky: #3a86ff;
+  --mint: #8fd0c2;
+  --coral: #ff6f61;
+
+  --space-1: 6px;
+  --space-2: 10px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --radius: 18px;
+  --edge: 3px solid var(--ink);
+
+  /* Buttons a child uses are 64 px; nothing is smaller than 44 px. */
+  --button: 64px;
+  --button-small: 44px;
+
+  /* Room the play screen's buttons take; the camera keeps it free. */
+  --hud-top: 76px;
+  --hud-bottom: 96px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* System fonts only: nothing is downloaded. */
+  --font: ui-rounded, -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", Roboto, sans-serif;
+  --line: 1.25;
+}
+
+:root:lang(ar) { --font: "Geeza Pro", "SF Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; --line: 1.4; }
+:root:lang(hi) { --font: "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Devanagari", "Nirmala UI", sans-serif; --line: 1.4; }
+:root:lang(zh-Hans) { --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+:root:lang(ja) { --font: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif; }
+:root:lang(ko) { --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; }

@@ -1,0 +1,44 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--room); }
+body {
+  font-family: var(--font);
+  line-height: var(--line);
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui-root { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+#ui-root > * { pointer-events: auto; }
+[hidden] { display: none !important; }
+
+.card {
+  background: var(--paper);
+  border: var(--edge);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+/* Messages that stop the game: start-up error, lost graphics. */
+.notice {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+  background: var(--room);
+  pointer-events: auto;
+}
+
+/* Calm motion: nothing hops or sways. */
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }

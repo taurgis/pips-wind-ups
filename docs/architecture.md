@@ -21,7 +21,7 @@ flowchart LR
 
 ## 2. Contracts
 
-Package A0 writes these as JSDoc types in `src/contracts.js`. Changing one is its own small commit by the owner of the file, pushed before any code depends on it. The message names every package it affects.
+`src/contracts.js` holds these as JSDoc types, with the exact shapes of every interface below, the world units of the 3D scene and the `teach` keys. Changing one is its own small commit by the owner of the file, pushed before any code depends on it. The message names every package it affects.
 
 ```js
 /** @typedef {'R'|'L'|'D'|'U'} Dir */
@@ -57,16 +57,18 @@ Package A0 writes these as JSDoc types in `src/contracts.js`. Changing one is it
 | --- | --- |
 | `core/session.js` | `createSession(level)` → `{ level, position, tap(i): Outcome, undo(): Position\|null, restart(), canGo(): number[], hint(): number\|null, stuck, solved, taps }` |
 | `core/solver.js` | `createSolver(compiled)` → `{ isSolvable(position), analyse(), hint(position) }` |
-| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy): {x, y}, setCalm(bool), setQuality(preset), update(dt), dispose() }` |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(), dispose() }` |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), update(dt), dispose() }`. `show` cancels a running `play` |
+| `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), pick(x, y): number, dance(index), setCalm(bool), update(dt), resize(), dispose() }` |
 | `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
-| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onReadAloud })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), pipSays(key, mood), hand(point\|null), solved({ toy, isNew, last, rest }) }` |
+| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onReadAloud, canReadAloud, getHint, locate })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
 | `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }` |
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
 | `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)` |
 | `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
 
-`stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.
+`play()` reports cues (`wind`, `drive`, `bump`, `wake`, `cap`, `doze`, `chest` with `step`) as they happen, and `app/` turns them into sounds. `stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.
 
 Sound names for `sfx`: `wind`, `drive`, `chest` (with `step` for the rising tune), `bump`, `wake`, `cap`, `doze`, `stuck`, `undo`, `solved`, `button`.
 
@@ -76,27 +78,27 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 
 | Path | Contents | Owner |
 | --- | --- | --- |
-| `index.html`, `package.json`, `vite.config.js`, `.github/`, `tools/lint-rules/`, `tools/compat-lint.mjs` | Shell and tooling | A0 |
+| `index.html`, `package.json`, `vite.config.js`, `.github/`, `.githooks/`, lint configs, `public/`, `src/polyfills.js`, `tools/lint-rules/`, `tools/compat-lint.mjs`, `tools/check-licenses.mjs`, `tools/license/`, `tests/tooling/`, `tests/helpers/` | Shell and tooling | A0 |
 | `src/contracts.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
 | `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus | A0 |
 | `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
 | `src/core/`, `tools/levels.mjs` | Rules, solver, session, level checker and finder | A1 |
-| `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js` | Renderer, materials, quality, models | A2 |
+| `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
 | `src/platform/` | Save, offline, play limits, crash reports, device class | A3 |
-| `src/audio/` | Music, effects, Pip's voice, read-aloud | A4 |
+| `src/audio/`, `tools/sounds.html` | Music, effects, Pip's voice, read-aloud | A4 |
 | `src/render/scene/`, `src/input/` | Board, animation of outcomes, camera, tapping | B1 |
 | `src/ui/play/` | HUD, bubble, hand, solved card | B2 |
 | `src/levels/index.js`, `room-1.js`, `room-2.js` levels 9-10 | Levels 1-10 | B3 |
-| `src/ui/home/` | Start, rooms, shelf | C1 |
+| `src/ui/home/`, `src/render/shelf/` | Start, rooms, shelf | C1 |
 | `src/ui/settings/` | Settings, language picker, grown-ups corner | C2 |
-| `src/render/rooms/` (other rooms), `src/render/toys/` (new shapes), `src/render/scene/extras/` | Four rooms, plates, ribbons | C3 |
+| `src/render/rooms/` (other rooms and `index.js`), `src/render/toys/` (new shapes), `src/render/scene/extras/` | Four rooms, plates, ribbons | C3 |
 | `src/levels/room-2.js` to `room-5.js` | Levels 11-40 | C4 |
 | `docs/progress/XX.md` | Report of package XX | Package XX |
 | `messages.js` in every `src/ui/*` folder | Texts. The feature's owner writes nl and en | D1 adds the other 14 |
 
 Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
 
-**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
+**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
 
 **Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…} }` and registers it under its own name. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts.
 

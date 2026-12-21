@@ -1,0 +1,18 @@
+.home {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--room);
+  text-align: center;
+}
+.home h1 { font-size: 40px; font-weight: 900; }
+.home .btn--primary { min-width: 220px; min-height: 88px; font-size: 32px; }
+.home-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }

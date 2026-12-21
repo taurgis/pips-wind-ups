@@ -117,7 +117,7 @@ Packages in the same wave can share one branch because they own different files 
 An adult plays it on a real phone or tablet and then lets a child play, following `docs/playtest.md`. The outcome decides whether C3 and C4 start as written, or the sleepers change first.
 
 ### C1 Start, rooms and shelf
-**Read.** `design.md` section 6. **Build.** `ui/home/` with the three screens. The shelf uses the toy models from A2 in one shared drawing, not forty. **Done when.** A child who cannot read can get from start to the next level with one tap. The back button of the device works. Forty toys on the shelf stay inside the Balanced budget.
+**Read.** `design.md` section 6. **Build.** `ui/home/` with the three screens. The shelf uses the toy models from A2 in one shared drawing, not forty; `render/shelf/` draws it, because `ui/` may not import `render/`. **Done when.** A child who cannot read can get from start to the next level with one tap. The back button of the device works. Forty toys on the shelf stay inside the Balanced budget.
 
 ### C2 Settings, language picker and grown-ups corner
 **Read.** `design.md` section 6. **From Pocket Forts:** `src/ui/language-picker.js`, and the findings in `docs/research/settings-ux.md` and `parental-controls.md`. **Build.** `ui/settings/`. The crash-report switch is off and says in plain words what is sent. Settings that change a rule or send data sit behind the sum in words. **Done when.** Every setting works at once and survives a reload. A test proves the crash switch cannot be reached without the sum. Everything fits at 375x667 with one scroll area at most.

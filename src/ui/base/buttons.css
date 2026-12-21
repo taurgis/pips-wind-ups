@@ -1,0 +1,26 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--button);
+  min-height: var(--button);
+  padding: var(--space-1) var(--space-3);
+  border: var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn--primary { background: var(--sun); font-size: 24px; }
+.btn--small { min-width: var(--button-small); min-height: var(--button-small); padding: var(--space-1); }
+.btn.is-glowing { background: var(--sun); animation: btn-glow 0.7s ease-in-out infinite alternate; }
+.btn:focus-visible, .focus-ring:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
+@keyframes btn-glow { to { transform: scale(1.06); } }
