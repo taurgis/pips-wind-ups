@@ -34,7 +34,7 @@ Packages in the same wave can share one branch because they own different files 
 
 **Text to start a package with:**
 
-> Build package **XX** of Pip's Wind-Ups in the repository `taurgis/pips-wind-ups`. Read `CLAUDE.md` first, then package XX in `docs/plan.md` and the sections it names. Work only in the files that package owns. Do not open a pull request: push to the branch `develop` with the steps in `CLAUDE.md`. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
+> Build package **XX** of Pip's Wind-Ups in the repository `taurgis/pips-wind-ups`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md` and the sections it names. Work only in the files that package owns. Do not open a pull request: push to the branch `develop` with the steps in `CLAUDE.md`. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
 ## 2. Packages
 
