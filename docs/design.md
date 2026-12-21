@@ -1,0 +1,143 @@
+# Game design
+
+Players are about 7. They play on a phone or tablet, often without reading much. A level takes one to three minutes.
+
+## 1. Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Type of game | Clear the jam: tap pieces so they leave, in the right order |
+| Theme and look | Wind-up toys, in 3D, in the soft-toy style of Pip's Pocket Forts |
+| First version | 40 levels in 5 rooms of 8. The first 10 are built first and tested with a child |
+| Dead end | Pip says so at once and offers a step back |
+| Reward | A toy shelf that fills up. No stars, no score |
+| Crash reports | Off by default. An adult can turn them on |
+| Languages | All 16 of Pip's Pocket Forts: nl, fr, de, en, es, pt, it, pl, tr, id, ru, ar, hi, zh-Hans, ja, ko |
+| Money and data | No ads, tracking, accounts or purchases |
+
+Not in the first version: a daily level, stickers or medals, a level editor, a score, multiplayer, app stores.
+
+## 2. The idea in one picture
+
+The mat lies in a room, seen from above at an angle. Pip the fox sits with his own wind-up key next to an open toy chest below the mat. Every toy has a face at the front and a key at the back, so its direction shows from its shape. A toy that can leave has a yellow chevron in front of it.
+
+## 3. Rules
+
+These are exact. `docs/reference/rules.mjs` implements them and `docs/reference/reference-levels.json` holds expected answers.
+
+**Mat.** A grid of at most 5 columns by 7 rows. Cells are `[column, row]`, counted from the top left, starting at 0.
+
+**Toys.** A robot or mouse covers one cell. A train covers two. A toy faces one of four directions: `R`, `L`, `D` or `U`. At most 16 toys in a level.
+
+**Road.** The cells in front of a toy, straight on until the edge of the mat, plus any turn made by a plate (below).
+
+**Tap.**
+1. A toy with a clear road drives off and goes into the chest.
+2. A toy with something on its road drives up to it, bumps, and rolls back. Nothing changes. It is not a mistake and is not counted.
+3. A sleeper cannot be tapped awake. It wobbles, and the tiles next to it light up to show where a toy must pass.
+
+**Waking.** When a toy drives off, every sleeper that shares an edge with a cell the toy started on or drove over wakes up. Diagonal does not count.
+
+**After waking.** A woken sleeper whose road is clear drives off as well, and can wake others. When nothing more can drive, every woken toy that is still on the mat falls asleep again. So waking a sleeper too early can waste the only toy that could have woken it. That is the puzzle.
+
+The order in which woken toys leave never changes the result (checked on 54,949 random taps), so the game may play them one by one in any order that looks good.
+
+**Three later ideas,** one per room:
+
+| Idea | What the child sees | Exact rule |
+| --- | --- | --- |
+| Turning plate | A dinner plate with a big arrow | A toy that drives onto it leaves in the direction of the arrow. A toy never starts on one, never meets one head-on and never crosses the same cell twice; the level checker refuses such levels |
+| Friends | Two toys joined by a ribbon | Tapping either one sends both. Both roads must be clear, otherwise neither goes. They are always awake. Their roads never touch each other |
+| Deep sleeper | A sleeper with two nightcaps | The first toy that passes knocks off one cap, and that stays off. The second wakes it like a normal sleeper. Two toys in one chain count as two |
+
+**Solved** when every toy is in the chest. **Dead end** when no order of taps can still solve the level; the solver knows this exactly.
+
+**Undo** goes back one tap, without limit. After a dead end it goes back to the last position that can still be solved, however many taps ago that was.
+
+### Why these rules
+- If clearing toys only frees space, order never matters and random tapping always wins. The wake-and-doze rule fixes that: the first example level is won by random tapping exactly 50% of the time, and 100% without sleepers.
+- An earlier plan had fixed blocks in room 3. They are dropped. A toy facing a fixed block can never leave, so a solvable level can never have a block on any road, and the block would be decoration.
+
+## 4. Rooms and levels
+
+Each room introduces one idea. The first level of a room cannot go wrong, and shows only the new idea.
+
+| Levels | Room | New | Mat | Toys | Random tapping wins |
+| --- | --- | --- | --- | --- | --- |
+| 1-3 | Playroom | Tap, bump, chevron | 4x4 to 4x5 | 4-8 | 100% |
+| 4-6 | Playroom | A sleeper, then one that dozes off again | 4x5 to 4x6 | 6-8 | 100% |
+| 7-8 | Playroom | The first dead end | 4x6 | 8-9 | 50-80% |
+| 9-16 | Bathroom | Chains: sleepers wake sleepers | 4x6 to 5x7 | 9-12 | 100%, then 55-75% |
+| 17-24 | Kitchen | Turning plates | 5x7 | 10-13 | 100%, then 50-70% |
+| 25-32 | Garden | Friends on a ribbon | 5x7 | 10-13 | 100%, then 50-70% |
+| 33-40 | Attic | Deep sleepers, mixed with everything | 5x7 | 11-14 | 100%, then 35-60% |
+
+"Random tapping wins" is the exact chance that someone who taps any toy with a chevron clears the level without a step back. It is a stand-in for difficulty, not a measurement of children. Within a room it goes down and up like a sawtooth, and the last level of each room is a treat with a long chain. The ranges are reachable: a 25-second random search found between about 1,100 (garden) and 14,800 (bathroom) layouts inside each room's range.
+
+Drafts for levels 1 to 10 are in `reference-levels.json`. What each one teaches:
+
+| Level | The child learns |
+| --- | --- |
+| 1 | Tap a toy with a chevron. Three of the four can go |
+| 2 | A blocked toy bumps. A train is longer |
+| 3 | Only two can go, so look for the first one |
+| 4 | Drive past the sleeper and it comes along. Two of the three first taps do it |
+| 5 | A sleeper can doze off again, and another toy can still wake it |
+| 6 | Two sleepers |
+| 7 | Driving the train first wastes the wake-up. Pip offers a step back |
+| 8 | A dead end that hides one tap later |
+| 9 | One tap, three toys: the first chain |
+| 10 | A chain and a dead end together |
+
+## 5. Pip
+
+Pip guides and cheers. He is not a playing piece and never blames the child.
+
+- **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all.
+- **Says.** At most six words per line in Dutch and English, with a read-aloud button. Lines appear in a bubble beside Pip and never cover the mat.
+- **Dead end.** Right after the move ends: "Oops, that one stays asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
+- **Helps.** After two dead ends in one level, or 25 seconds without a tap, the hand points at a tap that keeps the level solvable. It waits longer each time it is ignored.
+- **Cheers.** He jumps when the chest is full, and his ears follow a chain.
+
+## 6. Screens
+
+| Screen | Contents |
+| --- | --- |
+| Start | Pip, the name, one large Play button that continues at the next level, and small buttons for rooms, shelf, sound and settings |
+| Rooms | Five rooms with eight levels each. Finished levels can always be replayed. The next level opens when the one before it is solved |
+| Game | Top: level number and how many toys are in the chest. Bottom: Step back and Start over. Nothing else |
+| Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again |
+| Shelf | Five boards of eight toys. Tapping a toy winds it up and it does a little dance. Empty places show a soft outline, without counting what is missing |
+| Settings | Language, sound, calm motion, read-aloud, left-handed buttons |
+| Grown-ups | Behind a sum written in words: play-time limit, break reminder, crash reports, picture quality, backup, reset, licences |
+
+A play-time limit never stops a level. It shows "Pip is tired" once the level ends.
+
+## 7. Look and sound
+
+- Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds.
+- The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
+- Sleeping shows in closed eyes, a nightcap, a cushion and "zzz". Deep sleepers have two caps.
+- A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation and the next move starts as soon as this one ends.
+- Each toy in a chain plays the next note of a rising tune.
+- Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered.
+- Calm motion, from the system setting or the game's own switch, removes hops, confetti and swaying. A drive stays, because it shows what happened.
+
+## 8. The child test
+
+The largest risk is that a child does not understand sleepers. Test after level 10 is playable and before levels 11 to 40 are made.
+
+**How.** One child of about 7, ten minutes, on a real phone or tablet. The adult says nothing about the rules. An adult sits behind the child and only writes down what happens. No photos, recording or names.
+
+**What we look for**
+
+| Question | Good sign |
+| --- | --- |
+| Does the child see which toys can go? | Taps chevrons by level 2 |
+| Does the child understand sleepers? | By level 6, drives past one on purpose, or says so in their own words |
+| Is a dead end clear? | Uses Step back at level 7 or 8 without asking |
+| Is it fun? | Wants to go on, or laughs at a chain |
+
+One child is a hint and not proof. Two or three are better.
+
+**If sleepers are not understood,** try these in order, and test again after each: light up the sleepers a toy will pass while the finger is down; put a ringing bell on toys that pass a sleeper; add a level where the only possible tap is the waking one. Changing the rule itself comes last, because it removes the puzzle.

@@ -1,0 +1,130 @@
+# Architecture
+
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-wind-ups/`.
+
+## 1. How the parts fit
+
+```mermaid
+flowchart LR
+  Levels["levels/ (data)"] --> Session
+  Rules["core/rules + solver"] --> Session["core/session"]
+  Tap["input/"] --> Main["main.js"]
+  Main --> Session
+  Session -- Outcome --> Main
+  Main --> Board["render/scene (plays the Outcome)"]
+  Main --> Play["ui/play (HUD, Pip's lines, solved)"]
+  Main --> Audio["audio/"]
+  Main --> Store["platform/store"]
+```
+
+`core/` decides what happens and returns it as data, an *Outcome*. Everything else shows it. The picture never decides a rule, and the rules never wait for an animation.
+
+## 2. Contracts
+
+Package A0 writes these as JSDoc types in `src/contracts.js`. Changing one needs its own small pull request that names every package it affects.
+
+```js
+/** @typedef {'R'|'L'|'D'|'U'} Dir */
+/** @typedef {[number, number]} Cell  column, row from the top left */
+
+/** Level data. `at` is the rear cell; `pair` is the index of the friend; `sleep` 1 = sleeper, 2 = deep sleeper. */
+/** @typedef {{ kind: string, at: Cell, dir: Dir, color?: number, sleep?: 1|2, pair?: number }} ToyDef */
+/** @typedef {{ id: number, room: 1|2|3|4|5, cols: number, rows: number, toys: ToyDef[],
+ *              plates?: { at: Cell, dir: Dir }[], teach?: string, hand?: number[] }} Level */
+// kind: 'train' covers two cells; every other kind covers one.
+// teach: message key of Pip's line at the start. hand: toys the hand points at, in order.
+
+/** Position: two bitmasks, bit i = toy i. */
+/** @typedef {{ gone: number, stirred: number }} Position */
+
+/** What one tap did. */
+/** @typedef {{ type: 'ignored' }                                       // already in the chest
+ *   | { type: 'asleep', toy: number, tiles: Cell[] }                    // tiles to light up
+ *   | { type: 'blocked', toy: number, by: number, path: Cell[] }        // path: free cells before the bump
+ *   | { type: 'drive', steps: Step[], before: Position, after: Position,
+ *       solved: boolean, stuck: boolean }} Outcome */
+
+/** @typedef {{ kind: 'drive', drivers: Driver[] }                      // two drivers for friends
+ *   | { kind: 'doze', toy: number, by: number, path: Cell[] }} Step */
+
+/** `path` runs from the first cell after the toy to the edge. `wakes[].at` is the index in `path`
+ *  where it happens; -1 = while still parked. `effect` 'cap' = a deep sleeper lost its first cap. */
+/** @typedef {{ toy: number, path: { cell: Cell, dir: Dir }[], exit: Dir,
+ *              wakes: { toy: number, at: number, effect: 'awake'|'cap' }[] }} Driver */
+```
+
+| Module | Interface |
+| --- | --- |
+| `core/session.js` | `createSession(level)` → `{ level, position, tap(i): Outcome, undo(): Position\|null, restart(), canGo(): number[], hint(): number\|null, stuck, solved, taps }` |
+| `core/solver.js` | `createSolver(compiled)` → `{ isSolvable(position), analyse(), hint(position) }` |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy): {x, y}, setCalm(bool), setQuality(preset), update(dt), dispose() }` |
+| `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
+| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onReadAloud })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), pipSays(key, mood), hand(point\|null), solved({ toy, isNew, last, rest }) }` |
+| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }` |
+| `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
+| `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
+| `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)` |
+| `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
+
+`stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.
+
+Sound names for `sfx`: `wind`, `drive`, `chest` (with `step` for the rising tune), `bump`, `wake`, `cap`, `doze`, `stuck`, `undo`, `solved`, `button`.
+
+## 3. Folders and owners
+
+A package edits only its own rows. A0 creates every module in the table as a small working stub with the interface above, so later packages fill in files and rarely add wiring.
+
+| Path | Contents | Owner |
+| --- | --- | --- |
+| `index.html`, `package.json`, `vite.config.js`, `.github/`, `tools/lint-rules/`, `tools/compat-lint.mjs` | Shell and tooling | A0 |
+| `src/contracts.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
+| `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus | A0 |
+| `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
+| `src/core/`, `tools/levels.mjs` | Rules, solver, session, level checker and finder | A1 |
+| `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js` | Renderer, materials, quality, models | A2 |
+| `src/platform/` | Save, offline, play limits, crash reports, device class | A3 |
+| `src/audio/` | Music, effects, Pip's voice, read-aloud | A4 |
+| `src/render/scene/`, `src/input/` | Board, animation of outcomes, camera, tapping | B1 |
+| `src/ui/play/` | HUD, bubble, hand, solved card | B2 |
+| `src/levels/index.js`, `room-1.js`, `room-2.js` levels 9-10 | Levels 1-10 | B3 |
+| `src/ui/home/` | Start, rooms, shelf | C1 |
+| `src/ui/settings/` | Settings, language picker, grown-ups corner | C2 |
+| `src/render/rooms/` (other rooms), `src/render/toys/` (new shapes), `src/render/scene/extras/` | Four rooms, plates, ribbons | C3 |
+| `src/levels/room-2.js` to `room-5.js` | Levels 11-40 | C4 |
+| `messages.js` in every `src/ui/*` folder | Texts. The feature's owner writes nl and en | D1 adds the other 14 |
+
+Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
+
+**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
+
+**Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…} }` and registers it under its own name. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts.
+
+## 4. Budgets
+
+The floor is Safari/iOS 15 on an iPad Air 2.
+
+| Quality | Draw calls | Triangles per frame | Triangles per toy | Pixel ratio | Shadows, ink lines |
+| --- | --- | --- | --- | --- | --- |
+| High | 80 | 200,000 | 3,000 | up to 2 | both |
+| Balanced | 60 | 100,000 | 1,500 | up to 1.5, at most 1.2 million pixels | shadows |
+| Battery saver | 40 | 40,000 | 700 | up to 1, at most 0.8 million pixels | neither |
+
+These counts include the shadow and ink passes, for the fullest level. They are workload limits; frame rate on a real device is still unmeasured.
+
+The example level is far over budget: 242 draw calls and 243,000 triangles with 13 toys. Two causes: each toy is 9 to 16 separate meshes, and models are always at the highest detail. Use one merged body per kind, drawn as instances, with keys, eyes, caps, cushions and chevrons as shared instanced parts. A per-vertex tint mask keeps wheels and faces their own colour while the body takes the toy's colour.
+
+Stop drawing when the page is hidden or a dialog covers the board.
+
+**Touch.** On a 375x667 screen a 5x7 mat must have tiles at least 60 px wide and 50 px high; on 320x568, 50 by 42. The example reached 56 by 47 because its buttons and speech bubble took too much height, so Pip's bubble sits beside him and the bottom bar is one row. A tap picks the toy under the finger; if there is none, the nearest toy within 0.6 of a tile. It never jumps to another toy because that one can go. Buttons are at least 64 px, and nothing is smaller than 44 px.
+
+**Size.** First download at most 1.5 MB compressed, crash-report code excluded.
+
+## 5. Traps already found
+
+- **Shared origin.** Both games run on `taurgis.github.io`. They share `localStorage`, so the key here is `pip-wind-ups.v1`, with `pip-wind-ups.v1.backup`.
+- **Manifest id.** A relative `id` is resolved against the origin, not the folder. Pocket Forts uses `./`, which by that rule means the bare origin. Use `id: '/pips-wind-ups/'` here, or a browser may take both games for the same app.
+- **Updates.** A new version is applied only while the app is hidden and no level is open, or when someone taps Update on the start screen.
+- **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. The home-screen app has its own counter. Keep the backup function, and mention installing in the grown-ups corner.
+- **Speech on iOS.** Speech must start inside the tap itself. Some devices have no voice for a language; then the button is hidden.
+- **Model faces.** `tube()` in Pocket Forts' `animal-geo.js` was built inside out, which makes tails look like ink blots. The fix is [pull request 92](https://github.com/taurgis/pips-pocket-forts/pull/92) there; take that version.
+- **CI.** Runs on Node 22. Time limits in tests run only on a local machine, because shared runners are several times slower and vary a lot.

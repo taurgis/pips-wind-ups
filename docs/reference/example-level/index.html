@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pip's Wind-Ups</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5/index.css">
+<style>
+  :root { color-scheme: light; --ink: #1c2b4a; --paper: #fffbf1; --sun: #ffc53d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #f6e2bd; }
+  body { font-family: 'Manrope Variable', system-ui, sans-serif; color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #app { position: relative; width: 100%; max-width: 620px; height: 100%; margin: 0 auto; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  .pill, button { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+  #top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; align-items: stretch; pointer-events: none; }
+  #top > * { pointer-events: auto; }
+  .title { flex: 1; min-width: 0; padding: 6px 10px; }
+  .title small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #5a6b8c; }
+  h1, .big { font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; font-weight: 800; }
+  h1 { font-size: clamp(16px, 4.6vw, 20px); line-height: 1.1; white-space: nowrap; }
+  .counter { display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 24px; }
+  button { font: 800 18px 'Manrope Variable', system-ui, sans-serif; color: var(--ink); min-height: 56px; cursor: pointer; touch-action: manipulation; }
+  button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  button:disabled { opacity: .45; }
+  button:focus-visible { outline: 4px solid #3a86ff; outline-offset: 2px; }
+  #mute { width: 56px; font-size: 22px; flex: none; }
+  #bottom { position: absolute; left: 10px; right: 10px; bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #bubble { grid-column: 1 / -1; padding: 10px 14px; min-height: 54px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 18px; line-height: 1.25; }
+  .nudge { background: var(--sun); animation: nudge .7s ease-in-out infinite alternate; }
+  @keyframes nudge { to { transform: scale(1.05); } }
+  #hand { position: absolute; width: 56px; height: 56px; margin: -6px 0 0 -18px; font-size: 46px; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(28,43,74,.35)); animation: poke .8s ease-in-out infinite alternate; }
+  @keyframes poke { to { transform: translate(5px, 9px) scale(.92); } }
+  #win { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(300px, 84%); padding: 18px; text-align: center; }
+  #win .big { font-size: 34px; margin-bottom: 4px; }
+  #win p { font-weight: 700; margin-bottom: 14px; }
+  #again { width: 100%; background: var(--sun); min-height: 72px; font-size: 22px; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: #f6e2bd; text-align: center; padding: 24px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .nudge, #hand { animation: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main id="app">
+  <canvas id="scene" role="img" aria-label="Speelmat met opwindspeelgoed"></canvas>
+  <div id="top">
+    <div class="pill title"><small>Level 1</small><h1>Pip's Wind-Ups</h1></div>
+    <div class="pill counter big" aria-label="In de speelgoedkist"><span aria-hidden="true">🧸</span><span id="count">0/13</span></div>
+    <button id="mute" type="button" aria-label="Geluid uit">🔊</button>
+  </div>
+  <div id="hand" aria-hidden="true" hidden>👆</div>
+  <div id="bottom">
+    <div class="pill" id="bubble" aria-live="polite"><span id="line">Tik op een speeltje met een pijl.</span></div>
+    <button id="undo" type="button" disabled>↩︎ Stap terug</button>
+    <button id="restart" type="button" disabled>⟳ Opnieuw</button>
+  </div>
+  <div id="win" class="pill" hidden>
+    <div class="big">Hoera!</div>
+    <p>Alle speeltjes zitten in de kist.</p>
+    <button id="again" type="button">Nog eens spelen</button>
+  </div>
+  <div id="loading">Pip windt het speelgoed op…</div>
+</main>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

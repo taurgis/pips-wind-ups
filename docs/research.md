@@ -1,0 +1,49 @@
+# Research and measurements
+
+Read on 2026-12-21. "Measured" means run here; everything else has a source.
+
+## Similar games
+
+- [Parking Jam 3D](https://apps.apple.com/gb/app/id1498229533?l=en-gb) and [Unpuzzle](https://apps.apple.com/us/app/id1596319487) use the same tap-to-leave idea. Both are rated 13+, show ads and list data used for tracking. Reviews complain about constant ads, long stretches without challenge, near-identical levels, cars that stop halfway, small targets on phones and a missing undo. Our answers: no ads, a checked difficulty per level, no duplicate layouts, large tiles and unlimited undo.
+- [Windup Wizards](https://pandaqi.itch.io/windup-wizards) is a puzzle game with wind-up figures and another mechanic: you steer a gust of wind past keys. Its maker reports that players quit when rules were not explained clearly, while a player asked for smaller, wordless steps. We introduce one idea at a time and point with a hand.
+- A quick search found no game with our combination of clearing a mat and waking sleepers. That is not a trademark check.
+
+## Children of about 7
+
+- In [a study with the Tower of London puzzle](https://pmc.ncbi.nlm.nih.gov/articles/PMC3842368), most six-year-olds solved three-move problems that needed one step of looking ahead. So early dead ends lie one step away, and later ones at most a few. The study does not cover seven-year-olds.
+- [Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/) recommends touch targets of 2 cm for young children and says tapping works well at this age, while precise dragging does not. Five columns on a phone cannot reach 2 cm. That is why a wrong tap is harmless or can be undone, and why early mats have four columns.
+
+## Technology
+
+- [WebKit](https://webkit.org/?p=10218) removes a site's stored data after seven days of Safari use without a visit. A home-screen app has its own counter.
+- [The manifest id](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/id) is resolved against the origin of the start address, which matters because two games share one origin.
+- Versions in Pocket Forts, which build together: three 0.187.0, vite 8.4.4, vite-plugin-pwa 2.0.0, oxlint 1.98.0, fallow 3.59.0. Three 0.188.0 exists; stay on 0.187 because the toon light changes Three's own shader code.
+
+## Measured
+
+**Rules** (`node docs/reference/check.mjs`, plus a random search):
+
+| Check | Result |
+| --- | --- |
+| Example level, random tapping | 50.0% exactly, compared with 100% without sleepers |
+| Reference rules against the example's own code | 2,340 taps compared, no differences |
+| Does the order in which woken toys leave matter? | 54,949 random taps, never |
+| Time to solve a level of up to 14 toys | 0.01-0.06 ms on average, 82 ms at worst, on a server. Not measured on a phone |
+| Layouts found in 25 seconds inside the room's range | Bathroom 14,772, kitchen 2,707, garden 1,097, attic 7,341 |
+
+**The example level in a browser** (Chromium, 13 toys, highest detail):
+
+| Screen | Tile width x height | Draw calls | Triangles |
+| --- | --- | --- | --- |
+| 320x568 | 42 x 35 px | 242 | 243,000 |
+| 375x667 | 56 x 47 px | 242 | 243,000 |
+| 390x750 | 67 x 56 px | 236 | 239,000 |
+| 768x1024 | 100 x 84 px | 238 | 241,000 |
+| 1024x768 | 69 x 58 px | 242 | 243,000 |
+
+## Not proven yet
+
+- That a child understands the sleepers. No child has played it.
+- That "random tapping wins" matches what children find hard.
+- Frame rate, battery use and touch on a real phone or an iPad Air 2.
+- That the tile sizes in the budget fit with the final buttons. They were calculated, not built.
