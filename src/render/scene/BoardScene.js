@@ -22,6 +22,9 @@ import { neighbour, pickToy } from './picking.js';
 import { takePortrait } from './portrait.js';
 import { createTimeline } from './timeline.js';
 
+/** How long a mood lasts that the play screen asks for; 0 = until the next one. */
+const MOODS = { point: 2.5, tired: 0 };
+
 const samePosition = (a, b) => Boolean(a && b) && a.gone === b.gone && a.stirred === b.stirred;
 
 /**
@@ -225,6 +228,10 @@ export function createBoard(engine) {
       refit();
     },
     portrait: (kind, color) => takePortrait(engine, kind, color),
+    /** The hint and the tired card; the board sees the other moods for itself. */
+    pipMood(mood) {
+      if (mood in MOODS) pip.strike(mood, MOODS[mood]);
+    },
     /**
      * Keyboard: move the marker one toy that `way` ([x, z]), or hide it (null).
      * The first press only shows it.

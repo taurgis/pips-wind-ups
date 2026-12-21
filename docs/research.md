@@ -41,6 +41,18 @@ Read on 2026-12-21. "Measured" means run here; everything else has a source.
 | 768x1024 | 100 x 84 px | 238 | 241,000 |
 | 1024x768 | 69 x 58 px | 242 | 243,000 |
 
+**The first version** (production build, headless Chromium with a software renderer, 1024x768, the frame at the start of each level, shadow and ink passes included):
+
+| Quality | Most draw calls (budget) | Most triangles (budget) |
+| --- | --- | --- |
+| High | 28 (80) | 65,370, level 10 (200,000) |
+| Balanced | 27 (60) | 43,326, level 10 (100,000) |
+| Battery saver | 13 (40) | 8,752, level 10 (40,000) |
+
+Level 10 is the fullest (9 toys). `tests/render/toys/budget.test.js` covers 16 toys. Frame rate was not measured.
+
+Smallest tile of a full 5x7 mat on a phone on its side (667x375): 44 x 36 px; before the buttons moved to the sides it was 26 x 22 px.
+
 ## Not proven yet
 
 - That a child understands the sleepers. No child has played it.

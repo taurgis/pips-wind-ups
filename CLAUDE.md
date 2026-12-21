@@ -42,6 +42,7 @@ Each package has its own report file, so nobody edits the same one. Write it in 
 
 ## Before you call a package done
 - `npm run verify` is green. Never skip, weaken or delete a test to get there.
+- If you changed a screen, the board or `app/`, `npm run e2e` is green too. It runs on GitHub and holds back the deploy.
 - Work through your package's "Done when" list and say in your report how you checked each line.
 - For anything visible, take screenshots at 375x667 and 1024x768. Show them in your conversation, not in the repository.
 - State what you did not check. A phone-sized browser is not a phone, and draw calls are not frames per second.

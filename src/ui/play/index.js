@@ -61,6 +61,7 @@ export function createPlayUi(root, callbacks) {
   const coach = createCoach({ getHint: () => callbacks.getHint() });
   let view = null;
   let pip = null;
+  let moving = false;
 
   /** Pip's chirps. Optional until app/ passes `onPipSay` on to the sound. */
   const pipVoice = (text, mood) => callbacks.onPipSay?.(text, mood);
@@ -68,7 +69,10 @@ export function createPlayUi(root, callbacks) {
   function placeBubble() {
     const { bubble, bar } = view;
     if (bubble.hidden) return;
-    const side = pip && bubbleSide(pip, view.node.clientWidth);
+    const sideButtons = bar.offsetHeight > bar.offsetWidth;
+    const leftHanded = document.documentElement.classList.contains('left-handed');
+    // With the buttons at the right, Pip's left is free and the chest is on his right.
+    const side = pip && bubbleSide(pip, view.node.clientWidth, sideButtons && !leftHanded ? 'left' : null);
     bubble.classList.toggle('is-beside', Boolean(side));
     if (!side) {
       bubble.removeAttribute('style');
@@ -77,7 +81,9 @@ export function createPlayUi(root, callbacks) {
     bubble.style.left = side.left === null ? 'auto' : `${side.left}px`;
     bubble.style.right = side.right === null ? 'auto' : `${side.right}px`;
     bubble.style.maxWidth = `${side.maxWidth}px`;
-    bubble.style.top = `${bubbleTop(pip, bubble.offsetHeight, bar.getBoundingClientRect().top)}px`;
+    // Buttons at the sides (a phone on its side) leave the whole height free.
+    const floor = bar.offsetHeight > bar.offsetWidth ? view.node.clientHeight : bar.getBoundingClientRect().top;
+    bubble.style.top = `${bubbleTop(pip, bubble.offsetHeight, floor)}px`;
   }
 
   /** Put the hand's fingertip on a point; from above when it points at a button. */
@@ -91,7 +97,8 @@ export function createPlayUi(root, callbacks) {
 
   /** Every frame, because a toy moves on the screen when the phone turns. */
   function followTarget() {
-    const target = coach.target;
+    // The hand stays away while toys move, so the child can watch them.
+    const target = moving ? null : coach.target;
     if (!target) {
       view.hand.hidden = true;
     } else if (target.undo) {
@@ -127,6 +134,7 @@ export function createPlayUi(root, callbacks) {
   return {
     start(level) {
       view?.node.remove();
+      moving = false;
       view = buildView(level, callbacks);
       root.append(view.node);
       coach.start(level);
@@ -157,6 +165,10 @@ export function createPlayUi(root, callbacks) {
     },
     hand(point) {
       if (view) placeHand(point);
+    },
+    busy(next) {
+      moving = next;
+      if (view) followTarget();
     },
     solved(result) {
       if (!view) return;

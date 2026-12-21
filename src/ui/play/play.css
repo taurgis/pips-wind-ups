@@ -130,3 +130,23 @@
   .play-picture .play-icon { width: 52px; height: 52px; }
   .play-card { gap: var(--space-1); padding: var(--space-2); }
 }
+
+/* A phone on its side: the buttons go to the sides, so the mat gets the whole height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-top {
+    right: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .play-bottom {
+    left: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .play-bottom .btn { flex: none; width: 100%; max-width: none; }
+  .left-handed .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
+  .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
+}

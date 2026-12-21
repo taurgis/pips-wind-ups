@@ -1,0 +1,126 @@
+/**
+ * @file The screens around a level: start, settings and the cards over them.
+ */
+
+import { grantExtraTime, limitReached } from '../platform/play-limits.js';
+import { crashReportsAvailable } from '../platform/crash-reports.js';
+import { exportSave, importSave, resetProgress, saveStore } from '../platform/store.js';
+import { createShelfView } from '../render/shelf/ShelfView.js';
+import { createHome } from '../ui/home/index.js';
+import { createPrompts } from '../ui/prompts/index.js';
+import { createSettings } from '../ui/settings/index.js';
+import { shelfEntries } from './shelf.js';
+
+/**
+ * @param {Object} deps
+ * @param {HTMLElement} deps.root
+ * @param {{ push(kind: string, onBack: () => void): () => void }} deps.back
+ * @param {import('../contracts.js').Reader} deps.reader
+ * @param {import('../contracts.js').Level[]} deps.levels
+ * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
+ * @param {{ cover(name: string, covered: boolean): void }} deps.loop
+ * @param {(levelId: number) => void} deps.onPlay
+ * @param {() => boolean} deps.playing a level is on the screen
+ * @param {() => void} deps.onUpdate
+ * @param {() => void} deps.onSettingsClosed
+ */
+export function createMenus({ root, back, reader, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed }) {
+  let updateReady = false;
+  let crashed = false;
+  let leaveSettings = () => {};
+
+  const prompts = createPrompts(root, {
+    onLayer: back.push,
+    onReadAloud: (text) => reader.speak(text),
+    canReadAloud: () => reader.canSpeak(),
+  });
+
+  const answerSound = (muted) => state().change({ muted, soundChosen: true });
+
+  function askAboutCrash() {
+    const { crashReports, crashPromptDismissed } = state().save;
+    // Never over an open level: the question waits for the start screen.
+    if (!crashed || playing() || crashReports || crashPromptDismissed) return;
+    crashed = false;
+    prompts.crash({
+      onYes: () => state().change({ crashReports: true }),
+      onNo: () => state().change({ crashPromptDismissed: true }),
+    });
+  }
+
+  const home = createHome(root, {
+    getState: () => {
+      const { solved, muted } = state().save;
+      return {
+        solved,
+        muted,
+        updateReady,
+        levels: levels.map(({ id, room }) => ({ id, room })),
+        shelf: shelfEntries(levels, solved),
+      };
+    },
+    onPlay(levelId) {
+      // Playing without answering is a no: the question comes once.
+      if (!state().save.soundChosen) answerSound(true);
+      if (limitReached(state().save)) {
+        prompts.tired();
+        return;
+      }
+      home.close();
+      onPlay(levelId);
+    },
+    onSettings() {
+      loop.cover('settings', true);
+      leaveSettings = back.push('settings', () => settings.close());
+      settings.open('settings');
+    },
+    onSound: answerSound,
+    onUpdate,
+    onLayer: back.push,
+    createShelfView,
+  });
+
+  const settings = createSettings(root, {
+    getSave: () => state().save,
+    onChange: (patch) => state().change(patch),
+    onReset: () => state().replace(resetProgress(state().save)),
+    onExport: exportSave,
+    onImport(text) {
+      const imported = importSave(text);
+      if (!imported) return false;
+      state().replace(imported);
+      return true;
+    },
+    onExtraTime() {
+      grantExtraTime(state().save);
+      saveStore(state().save);
+    },
+    onLayer: back.push,
+    crashAvailable: crashReportsAvailable,
+    onClose() {
+      leaveSettings();
+      loop.cover('settings', false);
+      onSettingsClosed();
+    },
+  });
+
+  return {
+    showHome() {
+      home.open('start');
+      if (!state().save.soundChosen) prompts.sound(answerSound);
+      askAboutCrash();
+    },
+    /** A choice was applied, maybe the one the sound card asks about. */
+    applied(save) {
+      if (save.soundChosen) prompts.closeSound();
+    },
+    crashed() {
+      crashed = true;
+      askAboutCrash();
+    },
+    updateReady() {
+      updateReady = true;
+      if (!playing()) home.open('start');
+    },
+  };
+}

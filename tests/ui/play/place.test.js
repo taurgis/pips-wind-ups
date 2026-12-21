@@ -19,3 +19,9 @@ test('the bubble stays above the buttons', () => {
   assert.equal(bubbleTop({ y: 580 }, 60, 590), 522);
   assert.equal(bubbleTop({ y: 10 }, 60, 590), 8);
 });
+
+test('a preferred left side is taken when it has room, and only then', () => {
+  assert.notEqual(bubbleSide({ x: 270 }, 667, 'left').right, null);
+  assert.equal(bubbleSide({ x: 270 }, 667).right, null);
+  assert.equal(bubbleSide({ x: 100 }, 667, 'left').right, null);
+});

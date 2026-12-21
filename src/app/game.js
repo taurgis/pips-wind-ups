@@ -13,6 +13,9 @@ import { shelfToy } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
+/** Moods of Pip that the board cannot see for itself. */
+const BOARD_MOODS = ['point', 'tired'];
+
 /**
  * @param {Object} deps
  * @param {HTMLElement} deps.root
@@ -22,9 +25,10 @@ const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
  * @param {import('../contracts.js').Level[]} deps.levels
  * @param {(room: number) => import('../contracts.js').Room} deps.roomFor
  * @param {(levelId: number) => boolean} deps.onSolved stores it; true when it is new
+ * @param {() => boolean} deps.restNow asked after a solved level: is it time to rest?
  * @param {() => void} deps.onHome
  */
-export function createGame({ root, board, audio, reader, levels, roomFor, onSolved, onHome }) {
+export function createGame({ root, board, audio, reader, levels, roomFor, onSolved, restNow, onHome }) {
   let level = null;
   let session = null;
   let busy = false;
@@ -38,20 +42,26 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     onRestart: restart,
     onNext: () => start(following().id),
     onAgain: () => start(level.id),
-    onHome: () => {
-      close();
-      onHome();
-    },
+    onHome: () => onHome(),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     getHint: () => session.hint(),
     locate: (toy) => board.screenOf(toy),
+    onPipSay(text, mood) {
+      audio.pipSay(text, mood);
+      if (BOARD_MOODS.includes(mood)) board.pipMood(mood);
+    },
   });
+
+  function setBusy(next) {
+    busy = next;
+    ui.busy(next);
+  }
 
   /** Forget the animation that is running and the tap that waits for it. */
   function cancel() {
     run += 1;
-    busy = false;
+    setBusy(false);
     queued = null;
     reader.stop();
   }
@@ -81,8 +91,9 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
   function finish() {
     const toy = shelfToy(level.id);
     const isNew = onSolved(level.id);
+    const rest = restNow();
     audio.sfx('solved');
-    ui.solved({ toy, picture: board.portrait(toy.kind, toy.color), isNew, last: !following(), rest: false });
+    ui.solved({ toy, picture: board.portrait(toy.kind, toy.color), isNew, last: !following(), rest });
   }
 
   async function tap(i) {
@@ -95,10 +106,10 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     ui.tapped(i, outcome.type);
     if (outcome.type === 'ignored') return;
     const mine = run;
-    busy = true;
+    setBusy(true);
     await board.play(outcome, (cue, detail) => audio.sfx(cue, detail));
     if (mine !== run) return;
-    busy = false;
+    setBusy(false);
     if (outcome.type === 'drive') {
       refresh();
       if (outcome.stuck) audio.sfx('stuck');
@@ -124,16 +135,20 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     refresh();
   }
 
-  function close() {
-    cancel();
-    ui.close();
-  }
-
   return {
     start,
     tap,
-    close,
+    close() {
+      cancel();
+      session = null;
+      level = null;
+      ui.close();
+    },
     update: (dt) => ui.update(dt),
+    /** A level is open and not yet solved: this is the time that counts as play. */
+    get running() { return Boolean(session) && !session.solved; },
+    /** The board is still moving. */
+    get busy() { return busy; },
     /** After a resize or a rotation. */
     relayout() {
       if (!level) return;

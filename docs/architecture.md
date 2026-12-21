@@ -58,11 +58,11 @@ flowchart LR
 | `core/session.js` | `createSession(level)` → `{ level, position, tap(i): Outcome, undo(): Position\|null, restart(), canGo(): number[], hint(): number\|null, stuck, solved, taps }` |
 | `core/solver.js` | `createSolver(compiled)` → `{ isSolvable(position), analyse(), hint(position) }` |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(), dispose() }` |
-| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), update(dt), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), pipMood(mood), update(dt), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
 | `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), pick(x, y): number, dance(index), setCalm(bool), update(dt), resize(), dispose() }` |
 | `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
-| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onReadAloud, canReadAloud, getHint, locate })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
-| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }` |
+| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onReadAloud, canReadAloud, getHint, locate, onPipSay })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), busy(bool), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
+| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, and settings gets `onExtraTime()` |
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
 | `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)` |
@@ -80,7 +80,9 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | --- | --- | --- |
 | `index.html`, `package.json`, `vite.config.js`, `.github/`, `.githooks/`, lint configs, `public/`, `src/polyfills.js`, `tools/lint-rules/`, `tools/compat-lint.mjs`, `tools/check-licenses.mjs`, `tools/license/`, `tests/tooling/`, `tests/helpers/` | Shell and tooling | A0 |
 | `src/contracts.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
-| `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus | A0 |
+| `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus, the sum for grown-ups (`gate.js`) | A0 |
+| `src/ui/prompts/` | The sound question, "Pip is tired" and the crash-report question over the start screen | B4, then D2 |
+| `tests/e2e/`, `docs/playtest.md` | The browser test (`npm run e2e`) and the child test sheet | B4, then D2 |
 | `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
 | `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
 | `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
@@ -117,6 +119,8 @@ These counts include the shadow and ink passes, for the fullest level. They are 
 The example level is far over budget: 242 draw calls and 243,000 triangles with 13 toys. Two causes: each toy is 9 to 16 separate meshes, and models are always at the highest detail. Use one merged body per kind, drawn as instances, with keys, eyes, caps, cushions and chevrons as shared instanced parts. A per-vertex tint mask keeps wheels and faces their own colour while the body takes the toy's colour.
 
 Stop drawing when the page is hidden or a dialog covers the board.
+
+**A phone on its side** (landscape, at most 500 px high) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`.
 
 **Touch.** On a 375x667 screen a 5x7 mat must have tiles at least 60 px wide and 50 px high; on 320x568, 50 by 42. The example reached 56 by 47 because its buttons and speech bubble took too much height, so Pip's bubble sits beside him and the bottom bar is one row. A tap picks the toy under the finger; if there is none, the nearest toy within 0.6 of a tile. It never jumps to another toy because that one can go. Buttons are at least 64 px, and nothing is smaller than 44 px.
 

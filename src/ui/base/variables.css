@@ -24,6 +24,7 @@
   /* Room the play screen's buttons take; the camera keeps it free. */
   --hud-top: 76px;
   --hud-bottom: 96px;
+  --hud-side: 0px;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -40,3 +41,8 @@
 :root:lang(zh-Hans) { --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
 :root:lang(ja) { --font: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif; }
 :root:lang(ko) { --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; }
+
+/* A phone on its side: the buttons stand at the sides (ui/play/play.css). */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --hud-top: 26px; --hud-bottom: 4px; --hud-side: 124px; }
+}

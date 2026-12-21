@@ -15,11 +15,12 @@ const WIDEST = 300;
  *
  * @param {{ x: number }} pip
  * @param {number} width of the screen
+ * @param {'left'|null} [prefer] take this side when it has enough room
  * @returns {{ left: number|null, right: number|null, maxWidth: number } | null}
  *   null when Pip leaves no room: the bubble then sits in the middle, above the buttons
  */
-export function bubbleSide(pip, width) {
-  const toRight = pip.x < width / 2;
+export function bubbleSide(pip, width, prefer = null) {
+  const toRight = prefer === 'left' && pip.x - PIP_HALF - EDGE >= NARROWEST ? false : pip.x < width / 2;
   const room = (toRight ? width - pip.x : pip.x) - PIP_HALF - EDGE;
   if (room < NARROWEST) return null;
   const near = (toRight ? pip.x : width - pip.x) + PIP_HALF;

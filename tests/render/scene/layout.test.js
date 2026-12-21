@@ -151,3 +151,16 @@ test('the board itself stays within 8 draw calls and 4,000 triangles', async () 
   assert.ok(calls <= 8, `${calls} draw calls`);
   assert.ok(triangles <= 4000, `${triangles} triangles`);
 });
+
+/** The play screen's buttons stand at the sides there (ui/base/variables.css). */
+// The top keeps room for the heads of the far row, which stand above the mat.
+const SIDEWAYS = { top: 26, right: 124, bottom: 4, left: 124 };
+
+test('a phone on its side: the fullest mat stays large, with the far toys\' heads on screen', (t) => {
+  const { engine, board } = makeBoard(FULL, undefined, fakeEngine(667, 375));
+  board.setInsets(SIDEWAYS);
+  const size = smallestTile(engine, FULL);
+  t.diagnostic(`${size.width.toFixed(1)} x ${size.height.toFixed(1)}`);
+  assert.ok(size.width >= 36 && size.height >= 30, `${size.width} x ${size.height}`);
+  assert.ok(toPixel(engine, 0, 1.1, -3)[1] >= 0, 'heads in the far row');
+});

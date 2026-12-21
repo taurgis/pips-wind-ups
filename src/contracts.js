@@ -110,6 +110,7 @@ export const TEACH_KEYS = Object.freeze([
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
  *   portrait(kind: string, color?: number): HTMLElement | null,
+ *   pipMood(mood: PipMood): void,
  *   update(dt: number): void,
  *   dispose(): void
  * }} Board */
@@ -140,7 +141,8 @@ export const TEACH_KEYS = Object.freeze([
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
  *   getHint(): number | null,
- *   locate(toy: number): Point
+ *   locate(toy: number): Point,
+ *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
 
 /** @typedef {{
@@ -150,6 +152,7 @@ export const TEACH_KEYS = Object.freeze([
  *   pipSays(key: string, mood?: PipMood): void,
  *   pipAt(point: Point): void,
  *   hand(point: Point | null): void,
+ *   busy(playing: boolean): void,
  *   solved(result: { toy: { kind: string, color: number }, picture: HTMLElement | null,
  *                    isNew: boolean, last: boolean, rest: boolean }): void,
  *   update(dt: number): void,
@@ -158,6 +161,8 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'rooms'|'shelf')`.
+ * `onLayer` puts a screen on the device's back button: `onBack` runs when it is
+ * pressed, and the returned function takes the screen off when the game closes it.
  */
 /** @typedef {{
  *   getState(): { solved: number[], muted: boolean, updateReady: boolean,
@@ -166,12 +171,15 @@ export const TEACH_KEYS = Object.freeze([
  *   onSettings(): void,
  *   onSound(muted: boolean): void,
  *   onUpdate(): void,
+ *   onLayer(kind: string, onBack: () => void): () => void,
  *   createShelfView(canvas: HTMLCanvasElement): ShelfView
  * }} HomeCallbacks */
 
 /**
  * Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups')`.
  * `onChange` takes the save fields to replace, and applies and stores them at once.
+ * `onExtraTime` adds play time for today, for behind the sum when the limit is reached.
+ * The dialog itself is already on the back button; `onLayer` is for screens inside it.
  */
 /** @typedef {{
  *   getSave(): Object,
@@ -180,6 +188,8 @@ export const TEACH_KEYS = Object.freeze([
  *   onExport(): string,
  *   onImport(text: string): boolean,
  *   crashAvailable(): boolean,
+ *   onExtraTime(): void,
+ *   onLayer(kind: string, onBack: () => void): () => void,
  *   onClose(): void
  * }} SettingsCallbacks */
 

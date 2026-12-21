@@ -1,0 +1,63 @@
+# Een kind laten spelen · Watching a child play
+
+## Nederlands
+
+Eén kind van ongeveer 7, tien minuten, op een echte telefoon of tablet. We testen het spel, niet het kind.
+
+**Vooraf**
+- Een ouder zegt ja, en het kind ook. Zegt het kind "ik stop", dan stop je.
+- Speel het eerst zelf even: werkt aanraken, hoor je geluid, loopt het vlot?
+- Open <https://taurgis.github.io/pips-wind-ups/>. Voor een schone start: een privévenster.
+- Geen foto's, opnames of namen. Noteer alleen een code (K1) en de leeftijd.
+
+**Zeg alleen dit, en zwijg dan:** "Dit is een spel met opwindspeelgoed. Speel maar zoals je wilt. Ik help niet, want ik wil zien wat makkelijk is en wat lastig voor het spel. Je kunt niets kapotmaken."
+
+**Tijdens het spelen** zit je schuin achter het kind en raak je het scherm niet aan. Vraagt het wat het moet doen: "Wat denk je?" Na 15 tellen stilte mag je één keer vragen: "Wat zou Pip willen?" Schrijf het op als je dat deed.
+
+**Na afloop, letterlijk opschrijven:** "Waar gaat het spel over?" · "Wat was het leukst, wat het stomst?" · "Hoe maak je een slaper wakker?"
+
+## English
+
+One child of about 7, ten minutes, on a real phone or tablet. We test the game, not the child.
+
+**Before**
+- A parent says yes, and so does the child. When the child says stop, stop.
+- Play it yourself first: does touch work, is there sound, does it run smoothly?
+- Open <https://taurgis.github.io/pips-wind-ups/>. For a fresh start use a private window.
+- No photos, recordings or names. Note only a code (K1) and the age.
+
+**Say only this, then be quiet:** "This is a game with wind-up toys. Play however you like. I will not help, because I want to see what is easy and what is tricky for the game. You cannot break anything."
+
+**While they play** sit a little behind the child and keep your hands off the screen. If they ask what to do: "What do you think?" After 15 seconds of silence you may ask once: "What would Pip like?" Note that you did.
+
+**Afterwards, in the child's words:** "What is the game about?" · "What was the most fun, and the most annoying?" · "How do you wake a sleeper?"
+
+## Waar je op let · What to look for
+
+| Vraag · Question | Goed teken · Good sign | Gezien · Seen |
+| --- | --- | --- |
+| Ziet het kind wat kan rijden? · Does the child see what can go? | Tikt op pijlen vanaf level 2 · Taps arrows by level 2 | |
+| Snapt het de slapers? · Do sleepers make sense? | Rijdt er expres langs, of zegt het zelf, vóór level 7 · Drives past one on purpose, or says so, by level 6 | |
+| Is vastzitten duidelijk? · Is a dead end clear? | Gebruikt Stapje terug bij level 7 of 8 zonder te vragen · Uses Step back at level 7 or 8 unasked | |
+| Is het leuk? · Is it fun? | Wil verder, of lacht om een kettingreactie · Wants to go on, or laughs at a chain | |
+| Geluid · Sound | Hoorbaar en niet irritant · Audible and not annoying | |
+| Vingers · Fingers | Raakt wat het wil raken · Hits what they aim for | |
+
+## Notitieblad · Sheet (één per kind · one per child)
+
+```text
+Code: ____   Leeftijd/Age: ____   Datum/Date: ______   Toestel/Device: ______________
+Geluid/Sound: aan/on · uit/off          Gespeeld tot level / Reached level: ____
+Stil > 15 s (waar/where): _______________________________________________
+Mistikken/Mis-taps: _____________________________________________________
+Verkeerd begrepen/Misunderstood: ________________________________________
+Gefrustreerd (waarna/after what): _______________________________________
+Plezier/Delight: ________________________________________________________
+"Waar gaat het over?": __________________________________________________
+"Slaper wakker maken?": _________________________________________________
+Top 3 om te verbeteren/to fix: 1. ________  2. ________  3. ________
+```
+
+Eén kind is een aanwijzing, geen bewijs; twee of drie is beter. · One child is a hint, not proof; two or three are better.
+
+**Als slapers niet begrepen worden · If sleepers are not understood**, zie/see [design.md, section 8](design.md).

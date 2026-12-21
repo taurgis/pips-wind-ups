@@ -1,0 +1,71 @@
+/** What the browser tests share: the built game on a local server, and ways to play it. */
+import assert from 'node:assert/strict';
+import { preview } from 'vite';
+
+/** Set PIP_SHOTS to a folder to get a picture of every step. */
+const SHOTS = process.env.PIP_SHOTS;
+
+export async function serve() {
+  const server = await preview({ preview: { port: 4174, strictPort: false } });
+  return { url: server.resolvedUrls.local[0], close: () => server.close() };
+}
+
+/** A fresh device: its own storage, a touch screen, and a record of anything that went wrong. */
+export async function openDevice(browser, url, viewport) {
+  const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL' });
+  await context.addInitScript(() => {
+    window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
+  });
+  const page = await context.newPage();
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) {
+      problems.push(`request to another host: ${request.url()}`);
+    }
+  });
+  await page.goto(url);
+  await page.waitForFunction(() => window.__pip);
+  return { context, page, problems };
+}
+
+export async function shot(page, name) {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+}
+
+const settled = (page) => page.waitForFunction(() => !window.__pip.busy(), null, { timeout: 30_000 });
+
+/** Tap a toy where the board draws it. Fails when a button or a line lies over it. */
+export async function tapToy(page, session, toy) {
+  const point = await page.evaluate((i) => {
+    const { x, y } = window.__pip.screenOf(i);
+    return { x, y, under: document.elementFromPoint(x, y)?.id ?? '' };
+  }, toy);
+  assert.equal(point.under, 'scene', `level ${session.level.id}: toy ${toy} is covered or off the screen`);
+  await page.touchscreen.tap(point.x, point.y);
+  const outcome = session.tap(toy);
+  await settled(page);
+  const inChest = session.position.gone.toString(2).replaceAll('0', '').length;
+  await page.waitForFunction(
+    (text) => document.querySelector('.play-count')?.textContent === text,
+    `${inChest}/${session.level.toys.length}`,
+    { timeout: 10_000 },
+  );
+  return outcome;
+}
+
+/** Play the open level to its card: the hand's toys first, then what keeps it solvable. */
+export async function solve(page, session) {
+  const hand = [...(session.level.hand ?? [])];
+  while (!session.solved) {
+    const toy = hand.length ? hand.shift() : session.hint();
+    assert.notEqual(toy, null, `level ${session.level.id}: no hint`);
+    await tapToy(page, session, toy);
+  }
+  await page.waitForSelector('.play-card');
+}
+
+export const levelTitle = (page) => page.textContent('.play-top h1');
