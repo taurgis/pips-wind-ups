@@ -1,0 +1,98 @@
+/**
+ * @file The toys on the mat: how each one stands in a given position, and the
+ * small movements it makes while nothing happens.
+ */
+
+import { createToyBatch } from '../toys/ToyBatch.js';
+import { TURN } from '../toys/palette.js';
+import { homeOf } from './grid.js';
+
+/** How large a toy is once it lies in the chest. */
+export const BOXED = 0.42;
+
+/** Where toy `i` lies in the chest: two loose rows, so the heap grows as the child plays. */
+export function heapSpot(mouth, i, long = false) {
+  const column = i % 8;
+  const row = Math.floor(i / 8);
+  const tumble = (((i * 7) % 9) - 4) * 0.22;
+  const across = (column - 3.5) * 0.19;
+  return {
+    // A train lies along the chest, or it would stick out over the edge.
+    x: mouth.x + (long ? Math.max(-0.4, Math.min(0.4, across)) : across),
+    y: mouth.y - 0.2 + (column % 2) * 0.06 + row * 0.08,
+    z: mouth.z + (row ? -0.2 : 0.1) + (column % 3) * 0.04,
+    turn: long ? (i % 2 ? 1 : -1) * Math.PI / 2 + tumble * 0.2 : tumble,
+  };
+}
+
+/** Nightcaps a sleeper still wears in a position. */
+export const capsOf = (def, stirred) => Math.max(0, (def.sleep ?? 0) - (stirred ? 1 : 0));
+
+/** @param {import('../../contracts.js').QualityPreset} preset */
+export function createCast(preset) {
+  const batch = createToyBatch({ preset });
+  let level = null;
+  let mouth = null;
+  let gone = 0;
+  /** Toys an animation is moving: they make no movements of their own. */
+  const acting = new Set();
+  /** Toys on their way to the chest: they cannot be tapped any more. */
+  const leaving = new Set();
+  let free = new Set();
+  let time = 0;
+
+  /** Put toy `i` where `position` says it is, at rest. */
+  function rest(i, position) {
+    const toy = batch.toys[i];
+    const def = level.toys[i];
+    const home = homeOf(level, i);
+    const boxed = Boolean((position.gone >> i) & 1);
+    const sleeper = Boolean(def.sleep) && !boxed;
+    Object.assign(toy, {
+      x: home.x, y: 0, z: home.z, turn: TURN[def.dir], roll: 0, squash: 0, scale: 1, visible: true,
+      eyesOpen: !sleeper, zzz: sleeper,
+      caps: boxed ? 0 : capsOf(def, (position.stirred >> i) & 1), loose: 0,
+      cushion: sleeper ? { x: home.x, z: home.z, turn: TURN[def.dir] } : null,
+      ...(boxed ? { ...heapSpot(mouth, i, def.kind === 'train'), scale: BOXED } : {}),
+    });
+  }
+
+  return {
+    root: batch.root,
+    get toys() { return batch.toys; },
+    acting,
+    leaving,
+    /** @param {{ x: number, y: number, z: number }} chest where toys drop in */
+    load(next, chest) {
+      level = next;
+      mouth = chest;
+      batch.setToys(level.toys);
+    },
+    /** Snap every toy to `position`. @param {number[]} canGo the toys that can drive */
+    show(position, canGo) {
+      acting.clear();
+      leaving.clear();
+      free = new Set(canGo);
+      gone = position.gone;
+      batch.toys.forEach((_, i) => rest(i, position));
+    },
+    /** Indices of the toys that stand on the mat and can be tapped. */
+    standing: () => batch.toys.map((_, i) => i).filter((i) => !((gone >> i) & 1) && !leaving.has(i)),
+    /**
+     * Sleepers breathe, the keys of free toys turn.
+     * @param {number} dt @param {boolean} calm
+     */
+    update(dt, calm) {
+      time += dt;
+      batch.toys.forEach((toy, i) => {
+        if (acting.has(i) || (gone >> i) & 1) return;
+        toy.squash = toy.zzz && !calm ? Math.sin(time * 2 + i) * 0.03 : 0;
+        if (!calm && free.has(i)) toy.keyTurn += dt * 2.2;
+      });
+      // Without a time the letters z stand still.
+      batch.update(calm ? 0 : time);
+    },
+    setPreset: (next) => batch.setPreset(next),
+    dispose: () => batch.dispose(),
+  };
+}
