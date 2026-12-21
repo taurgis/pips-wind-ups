@@ -9,7 +9,7 @@ Taken from its code, documents and 230 commits, read on 2026-12-21.
 | Four files grew to 995-2,542 lines (`BoardScene.js`, `ui.js`, `main.js`, `styles.css`). They were also the most edited: `main.js` in 46 commits, `styles.css` in 36. Ten merges had conflicts, most often in `main.js` | One owner per file, stubs first, CSS per feature, a limit of 400 lines |
 | The lowest supported browser moved from iOS 16.4 to 15 late, which needed polyfills, a lower build target and new checks | iOS 15 from the first commit, checked automatically |
 | Documents fell behind: they still said 120 levels and iOS 16.4 when the game had 200 levels and iOS 15 | Few documents. The change that makes one wrong also corrects it |
-| 143 MB of evidence and screenshots in the repository | Screenshots go in the pull request |
+| 143 MB of evidence and screenshots in the repository | Screenshots stay out of the repository |
 | Checks passed on a computer and failed in CI: a newer Node version, and time limits on slow shared machines | Node 22 in both places, time limits only locally |
 | Languages went from 4 to 16 late. Loading each separately showed raw text keys when one string was missing | All 16 planned from the start, bundled together, added once the texts are final |
 | The computer-spoken recordings had an unclear licence and were removed | Speech from the device, sounds made by code |

@@ -1,6 +1,6 @@
 # Implementation plan
 
-Fifteen packages. Each is one thread, one branch and one pull request, and can be built from this repository alone.
+Fifteen packages. Each is one thread and can be built from this repository alone. There are no pull requests: every thread pushes to `develop`, as described in `CLAUDE.md`.
 
 ## 1. Order
 
@@ -20,19 +20,21 @@ flowchart LR
 | Wave | Packages that can run at the same time | Starts when |
 | --- | --- | --- |
 | 1 | A0 | Now |
-| 2 | A1, A2, A3, A4, B2 | A0 is merged |
-| 3 | B1, B3 | A1 is merged; B1 also needs A2 |
-| 4 | B4 | A1-A4 and B1-B3 are merged |
-| 5 | C1, C2, and the child test | B4 is merged |
-| 6 | C3, C4 | The child test is done and any change to the sleepers is decided |
-| 7 | D1 | C1 and C2 are merged |
-| 8 | D2 | Everything is merged |
+| 2 | A1, A2, A3, A4, B2 | A0 is done |
+| 3 | B1, B3 | A1 is done; B1 also needs A2 |
+| 4 | B4 | A1-A4 and B1-B3 are done |
+| 5 | C1, C2, and the child test | B4 is done |
+| 6 | C3, C4 | The child test is over and any change to the sleepers is decided |
+| 7 | D1 | C1 and C2 are done |
+| 8 | D2 | Every other package is done |
 
-Packages in the same wave own different files, so they cannot conflict (see `architecture.md` section 3). C1 and C2 do not wait for the child test, because nothing in them depends on the rules.
+"Done" means that `docs/progress/XX.md` on `develop` says `Status: done` and the checks on `develop` are green.
+
+Packages in the same wave can share one branch because they own different files (see `architecture.md` section 3). A push can still be refused because someone else was first; then rebase, verify and push again. Only one package at a time may touch the shared files `src/main.js`, `src/app/`, `src/contracts.js`, `index.html` and `package.json`: A0, then B4, then D2. Requests for those files go in the reports, and B4 and D2 read all of them first. C1 and C2 do not wait for the child test, because nothing in them depends on the rules.
 
 **Text to start a package with:**
 
-> Build package **XX** of Pip's Wind-Ups in the repository `taurgis/pips-wind-ups`. Read `CLAUDE.md` first, then package XX in `docs/plan.md` and the sections it names. Work only in the files that package owns. Open one pull request and go through its "Done when" list there.
+> Build package **XX** of Pip's Wind-Ups in the repository `taurgis/pips-wind-ups`. Read `CLAUDE.md` first, then package XX in `docs/plan.md` and the sections it names. Work only in the files that package owns. Do not open a pull request: push to the branch `develop` with the steps in `CLAUDE.md`. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
 ## 2. Packages
 
@@ -41,7 +43,7 @@ Packages in the same wave own different files, so they cannot conflict (see `arc
 **Read.** `architecture.md`, all. **From Pocket Forts:** `vite.config.js`, `.oxlintrc.json`, `.fallowrc.json`, `.githooks/`, `.github/workflows/deploy.yml`, `tools/lint-rules/`, `tools/compat-lint.mjs`, `tools/check-licenses.mjs`, `public/unsupported.js`, `src/polyfills.js`, `src/ui/i18n.js`, `src/ui/locale-list.js`, `src/ui/focus-manager.js`, `src/ui/features/dialog-shell.js`, `src/ui/number-words.js`, `src/ui/parental-gate.js`, `LICENSE`.
 **Build.**
 1. Vite project with scripts `dev`, `build`, `preview`, `lint`, `test`, `lint:compat`, `lint:licenses`, `levels` and `verify` (all of them). Pin the versions Pocket Forts uses. Node 22.
-2. Workflows: checks on every pull request, and deploy to Pages on `main`.
+2. One workflow on every push to `develop`: run the checks, and deploy to Pages only if they pass. Every push gets its own check result; a newer push may cancel only an older deploy. Until the owner has turned Pages on, a skipped or failed deploy must not make the checks red.
 3. `src/contracts.js` with the types from section 2, and a stub for every module in the table that meets its interface.
 4. `src/main.js` (under 200 lines) and `src/app/`: start, game and solved screens, frame loop, pausing when hidden, start-up error message, recovery after a lost WebGL context. A stub level with two toys drawn as boxes can be played through the stubs.
 5. `src/ui/base/`: colour and spacing variables, safe areas, buttons, dialog, focus ring, calm-motion class. System fonts per script as in Pocket Forts' `docs/research/languages.md` section 5.
@@ -104,11 +106,11 @@ Packages in the same wave own different files, so they cannot conflict (see `arc
 **Goal.** The ten levels the child test depends on.
 **Read.** `design.md` section 4, all of it. **Start from** the drafts in `reference-levels.json`.
 **Build.** Level data with `teach` and `hand` where something is new. Improve the drafts by hand or with `find`: a pleasant spread over the mat, the intended first tap near the middle, and mixed directions. What each level teaches may not change.
-**Done when.** `npm run levels check` passes. A test for each level proves its lesson, for example that level 5 has a tap after which a sleeper dozes off and the level can still be solved. The pull request shows each level as text and the reason for its layout.
+**Done when.** `npm run levels check` passes. A test for each level proves its lesson, for example that level 5 has a tap after which a sleeper dozes off and the level can still be solved. The report shows each level as text and the reason for its layout.
 
 ### B4 First playable version
 **Goal.** Levels 1 to 10 from start to finish, online, on a real device.
-**Build.** Replace the last stubs in `main.js` and `app/`. Save progress. Offer sound once. Fix what does not fit between packages, with the owner's rules in mind. Add a browser test with Playwright that solves all ten levels by tapping, takes the dead end in level 7, steps back, reloads and continues. Add `docs/playtest.md`: one page for an adult, from `design.md` section 8, in Dutch and English, based on Pocket Forts' `docs/playtest/protocol.md`.
+**Build.** Replace the last stubs in `main.js` and `app/`. Save progress. Offer sound once. Read all reports in `docs/progress/` and handle the requests in them. Fix what does not fit between packages, with the owner's rules in mind. Add a browser test with Playwright that solves all ten levels by tapping, takes the dead end in level 7, steps back, reloads and continues. Add `docs/playtest.md`: one page for an adult, from `design.md` section 8, in Dutch and English, based on Pocket Forts' `docs/playtest/protocol.md`.
 **Done when.** The browser test passes in portrait and landscape. The page is live on GitHub Pages and works in flight mode after one visit. Draw calls and triangles are measured for the fullest level and written in `docs/research.md`.
 
 ### Child test (people, not a thread)
@@ -124,21 +126,22 @@ An adult plays it on a real phone or tablet and then lets a child play, followin
 **Read.** `design.md` sections 3, 4 and 7. **Build.** Bathroom, kitchen, garden and attic, one new toy shape for each, and the final plate, ribbon and second nightcap. **Done when.** Every room stays in budget with 16 toys. Screenshots of all rooms at both sizes. In greyscale, the plate's arrow and both caps can still be read.
 
 ### C4 Levels 11 to 40
-**Read.** `design.md` section 4, and the notes of the child test. **Build.** Thirty levels with `find`, chosen and adjusted by hand. **Done when.** `npm run levels check` passes with every level in its range. No two levels are the same after mirroring or turning. The first level of each room cannot go wrong. The pull request holds a table with chance, fewest taps and longest chain per level.
+**Read.** `design.md` section 4, and the notes of the child test. **Build.** Thirty levels with `find`, chosen and adjusted by hand. **Done when.** `npm run levels check` passes with every level in its range. No two levels are the same after mirroring or turning. The first level of each room cannot go wrong. The report holds a table with chance, fewest taps and longest chain per level.
 
 ### D1 Sixteen languages
-**Read.** Pocket Forts' `docs/research/languages.md` sections 5 to 7. **Build.** Add the other 14 languages to every `messages.js`. Translate from the situation, not word for word, with a short word list for toy, sleeper, chest and Pip. French and German keep a child's tone. **Done when.** A test finds no missing or extra key and no missing plural form. Screenshots of play, solved and settings in German, Arabic, Hindi and Japanese at 375x667 show no cut-off text. The pull request says which languages no native speaker has read.
+**Read.** Pocket Forts' `docs/research/languages.md` sections 5 to 7. **Build.** Add the other 14 languages to every `messages.js`. Translate from the situation, not word for word, with a short word list for toy, sleeper, chest and Pip. French and German keep a child's tone. **Done when.** A test finds no missing or extra key and no missing plural form. Screenshots of play, solved and settings in German, Arabic, Hindi and Japanese at 375x667 show no cut-off text. The report says which languages no native speaker has read.
 
 ### D2 Release check
-**Build.** Check the whole game: all 40 levels in a browser, offline, keyboard only, calm motion, 16 languages, colour-blind view, save and restore. Remove leftover stubs. Complete the licence notices and the README with screenshots. **Done when.** The report lists what was checked, on what, and what is still unproven.
+**Build.** Read all reports in `docs/progress/` and handle what is still open. Check the whole game: all 40 levels in a browser, offline, keyboard only, calm motion, 16 languages, colour-blind view, save and restore. Remove leftover stubs. Complete the licence notices and the README with screenshots. **Done when.** The report lists what was checked, on what, and what is still unproven. `main` has not been touched.
 
 ## 3. What only the owner can do
 
 | When | What |
 | --- | --- |
-| Before B4 | Turn on GitHub Pages: Settings, Pages, Source: GitHub Actions |
+| Before B4 | Turn on GitHub Pages: Settings, Pages, Source: GitHub Actions. Then Settings, Environments, `github-pages`: allow the branch `develop`, because GitHub normally allows only the default branch |
 | Wave 5 | Play levels 1 to 10 on a real phone or tablet, then the child test |
 | Before D2 | For crash reports: a Sentry project and its DSN as repository variable `VITE_SENTRY_DSN`. Without it the switch stays hidden and the game works normally |
+| After D2 | Decide when `main` takes over the finished game from `develop` |
 
 ## 4. If something slips
 

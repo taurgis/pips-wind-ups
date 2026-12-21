@@ -1,6 +1,6 @@
 # Architecture
 
-A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-wind-ups/`.
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-wind-ups/`, built from the `develop` branch.
 
 ## 1. How the parts fit
 
@@ -21,7 +21,7 @@ flowchart LR
 
 ## 2. Contracts
 
-Package A0 writes these as JSDoc types in `src/contracts.js`. Changing one needs its own small pull request that names every package it affects.
+Package A0 writes these as JSDoc types in `src/contracts.js`. Changing one is its own small commit by the owner of the file, pushed before any code depends on it. The message names every package it affects.
 
 ```js
 /** @typedef {'R'|'L'|'D'|'U'} Dir */
@@ -91,6 +91,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `src/ui/settings/` | Settings, language picker, grown-ups corner | C2 |
 | `src/render/rooms/` (other rooms), `src/render/toys/` (new shapes), `src/render/scene/extras/` | Four rooms, plates, ribbons | C3 |
 | `src/levels/room-2.js` to `room-5.js` | Levels 11-40 | C4 |
+| `docs/progress/XX.md` | Report of package XX | Package XX |
 | `messages.js` in every `src/ui/*` folder | Texts. The feature's owner writes nl and en | D1 adds the other 14 |
 
 Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
