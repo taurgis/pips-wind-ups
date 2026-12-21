@@ -62,6 +62,9 @@ export function createPlayUi(root, callbacks) {
   let view = null;
   let pip = null;
 
+  /** Pip's chirps. Optional until app/ passes `onPipSay` on to the sound. */
+  const pipVoice = (text, mood) => callbacks.onPipSay?.(text, mood);
+
   function placeBubble() {
     const { bubble, bar } = view;
     if (bubble.hidden) return;
@@ -103,7 +106,10 @@ export function createPlayUi(root, callbacks) {
   function render() {
     const line = coach.line;
     const text = line ? t(line.key) : '';
-    if (view.line.textContent !== text) view.line.textContent = text;
+    if (view.line.textContent !== text) {
+      view.line.textContent = text;
+      if (text) pipVoice(text, line.mood);
+    }
     view.bubble.hidden = !text;
     view.speaker.style.display = callbacks.canReadAloud() ? '' : 'none';
     view.undo.classList.toggle('is-glowing', coach.stuck);
@@ -162,6 +168,7 @@ export function createPlayUi(root, callbacks) {
       view.bar.hidden = true;
       view.node.append(node);
       primary.focus();
+      pipVoice(t(result.rest ? 'play.tired' : 'play.hooray'), result.rest ? 'tired' : 'cheer');
     },
     update(dt) {
       if (!view) return;
