@@ -32,9 +32,13 @@ export function createChevrons(capacity = 16) {
   const geometry = mergeGeometries([rim, fill], false);
   rim.dispose();
   fill.dispose();
-  const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, toneMapped: false });
+  // Drawn over the toys: at the far edge a toy would otherwise hide its own chevron.
+  const material = new MeshBasicMaterial({
+    vertexColors: true, side: DoubleSide, toneMapped: false, depthTest: false, depthWrite: false,
+  });
   const mesh = new InstancedMesh(geometry, material, capacity);
   mesh.name = 'chevrons';
+  mesh.renderOrder = 2;
   mesh.frustumCulled = false;
   mesh.count = 0;
   mesh.visible = false;
