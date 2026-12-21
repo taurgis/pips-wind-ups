@@ -1,67 +1,190 @@
 /**
- * @file STUB for package A3. The only file that touches browser storage.
- * A3 adds the checksum, the backup copy and repair field by field.
- * Pip's Pocket Forts lives on the same origin: never call `localStorage.clear()`.
+ * @file The save, kept in the browser under one key with a backup copy.
+ * The only file that touches browser storage.
+ * Pip's Pocket Forts lives on the same origin: only the two keys below are ever
+ * read or written, and storage is never cleared.
+ *
+ * A field that is not listed in `sanitize()` is not stored.
  */
 
+import { LOCALE_IDS } from '../i18n/index.js';
+import { BREAK_CHOICES, LIMIT_CHOICES } from './play-limits.js';
+
 const KEY = 'pip-wind-ups.v1';
+const BACKUP_KEY = 'pip-wind-ups.v1.backup';
+const VERSION = 1;
+/** Far above the 40 planned levels, so a newer save is not cut short. */
+const HIGHEST_LEVEL = 999;
+const QUALITIES = ['auto', 'high', 'balanced', 'saver'];
+const VOLUMES = { master: 1, music: 0.6, sfx: 0.8 };
 
-const defaults = () => ({
-  solved: [],
-  muted: true,
-  soundChosen: false,
-  volumes: { master: 1, music: 0.6, sfx: 0.8 },
-  locale: 'en',
-  localeChosen: false,
-  quality: 'auto',
-  calm: false,
-  readAloud: true,
-  leftHanded: false,
-  parental: {},
-  playToday: {},
-  crashReports: false,
-  crashPromptDismissed: false,
-});
+/**
+ * @typedef {Object} Save
+ * @property {number[]} solved solved level numbers; the next level and the shelf follow from it
+ * @property {boolean} muted sound starts off, so that nothing plays unasked
+ * @property {boolean} soundChosen someone switched the sound on or off themselves
+ * @property {{ master: number, music: number, sfx: number }} volumes each from 0 to 1
+ * @property {string} locale only used when `localeChosen`
+ * @property {boolean} localeChosen someone picked a language
+ * @property {'auto'|'high'|'balanced'|'saver'} quality graphics
+ * @property {boolean} calm less motion
+ * @property {boolean} readAloud show the read-aloud buttons
+ * @property {boolean} leftHanded buttons on the other side
+ * @property {{ limitMin: number, breakEvery: number }} parental daily limit and break reminder, 0 = off
+ * @property {{ day: string, seconds: number, bonus: number, levels: number, sinceBreak: number }} playToday today's counters
+ * @property {boolean} crashReports an adult switched crash reports on
+ * @property {boolean} crashPromptDismissed an adult said no to the invitation
+ */
 
+/** A save that could not be written, so that export still holds this visit's progress. */
+let unwritten = null;
+
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : 0);
+
+function volumes(input) {
+  const raw = isObject(input) ? input : {};
+  const out = {};
+  for (const [name, fallback] of Object.entries(VOLUMES)) {
+    out[name] = Number.isFinite(raw[name]) ? Math.max(0, Math.min(1, raw[name])) : fallback;
+  }
+  return out;
+}
+
+function parental(input) {
+  const raw = isObject(input) ? input : {};
+  return {
+    limitMin: LIMIT_CHOICES.includes(raw.limitMin) ? raw.limitMin : 0,
+    breakEvery: BREAK_CHOICES.includes(raw.breakEvery) ? raw.breakEvery : 0,
+  };
+}
+
+function playToday(input) {
+  const raw = isObject(input) ? input : {};
+  return {
+    day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '',
+    seconds: count(raw.seconds, 86400),
+    bonus: count(raw.bonus, 1440),
+    levels: count(raw.levels, 9999),
+    sinceBreak: count(raw.sinceBreak, 9999),
+  };
+}
+
+/** Any value in, a complete and safe save out. A bad field falls back on its own. */
+function sanitize(input) {
+  const raw = isObject(input) ? input : {};
+  const levels = Array.isArray(raw.solved) ? raw.solved : [];
+  const chosen = raw.localeChosen === true && LOCALE_IDS.includes(raw.locale);
+  return {
+    solved: [...new Set(levels.filter((id) => Number.isInteger(id) && id >= 1 && id <= HIGHEST_LEVEL))]
+      .sort((a, b) => a - b),
+    muted: raw.soundChosen === true ? raw.muted === true : true,
+    soundChosen: raw.soundChosen === true,
+    volumes: volumes(raw.volumes),
+    locale: chosen ? raw.locale : 'en',
+    localeChosen: chosen,
+    quality: QUALITIES.includes(raw.quality) ? raw.quality : 'auto',
+    calm: raw.calm === true,
+    readAloud: raw.readAloud !== false,
+    leftHanded: raw.leftHanded === true,
+    parental: parental(raw.parental),
+    playToday: playToday(raw.playToday),
+    crashReports: raw.crashReports === true,
+    crashPromptDismissed: raw.crashPromptDismissed === true,
+  };
+}
+
+/** FNV-1a. It notices a half-written or damaged save; it is not for security. */
+function checksum(text) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function envelope(save) {
+  const data = sanitize(save);
+  return JSON.stringify({ version: VERSION, checksum: checksum(JSON.stringify(data)), data });
+}
+
+/** @returns {Save|null} null when the text cannot be trusted. */
 function parse(text) {
+  if (typeof text !== 'string' || text === '') return null;
   try {
-    const data = JSON.parse(text);
-    if (!data || typeof data !== 'object' || !Array.isArray(data.solved)) return null;
-    return { ...defaults(), ...data };
+    const parsed = JSON.parse(text);
+    if (!isObject(parsed)) return null;
+    if ('checksum' in parsed) {
+      if (parsed.version !== VERSION || !isObject(parsed.data)) return null;
+      return parsed.checksum === checksum(JSON.stringify(parsed.data)) ? sanitize(parsed.data) : null;
+    }
+    // The first test build stored the save without an envelope.
+    return Array.isArray(parsed.solved) ? sanitize(parsed) : null;
   } catch {
     return null;
   }
 }
 
-export function loadStore() {
+function read(key) {
   try {
-    return parse(window.localStorage.getItem(KEY)) ?? defaults();
+    return window.localStorage.getItem(key);
   } catch {
-    return defaults();
+    return null;
   }
 }
 
+/** The save, else the backup, else a fresh one. Never throws and never writes. */
+export function loadStore() {
+  return parse(read(KEY)) ?? parse(read(BACKUP_KEY)) ?? sanitize({});
+}
+
+/**
+ * The previous save becomes the backup, but only when it is sound, so a damaged
+ * save never replaces a good backup.
+ *
+ * @returns {boolean} false when the browser would not store it
+ */
 export function saveStore(save) {
+  const text = envelope(save);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(save));
+    const previous = window.localStorage.getItem(KEY);
+    if (parse(previous)) {
+      try {
+        window.localStorage.setItem(BACKUP_KEY, previous);
+      } catch {
+        // No room for the backup: the save itself matters more.
+      }
+    }
+    window.localStorage.setItem(KEY, text);
+    unwritten = null;
     return true;
   } catch {
+    unwritten = save;
     return false;
   }
 }
 
-export function exportSave() {
-  return JSON.stringify(loadStore());
+/** Text that an adult can keep, and give to `importSave()` later. */
+export function exportSave(save = unwritten ?? loadStore()) {
+  return envelope(save);
 }
 
-/** @returns {object|null} the imported save, or null when the text is not one. */
+/**
+ * Crash reports need a yes on this device, so an import never switches them on.
+ *
+ * @returns {Save|null} the imported save, or null when the text is not one
+ */
 export function importSave(text) {
-  const save = parse(text);
-  if (save) saveStore(save);
+  const imported = parse(text);
+  if (!imported) return null;
+  const save = { ...imported, crashReports: imported.crashReports && loadStore().crashReports };
+  saveStore(save);
   return save;
 }
 
-/** Progress is gone; the grown-up's choices stay. */
+/** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
   const next = { ...save, solved: [] };
   saveStore(next);

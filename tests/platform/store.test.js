@@ -1,0 +1,226 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { exportSave, importSave, loadStore, resetProgress, saveStore } from '../../src/platform/store.js';
+
+const KEY = 'pip-wind-ups.v1';
+const BACKUP = 'pip-wind-ups.v1.backup';
+const FORTS = {
+  'pip-pocket-forts.v2': '{"version":2,"checksum":"x","data":{"beaten":[1,2]}}',
+  'pip-pocket-forts.v2.backup': '{"beaten":[1]}',
+  'towertactics.v1': '{"beaten":[3]}',
+};
+
+/** An in-memory localStorage that records which keys are touched. */
+function installStorage(entries = {}) {
+  const map = new Map(Object.entries(entries));
+  const storage = {
+    map,
+    touched: new Set(),
+    failWrites: false,
+    blocked: false,
+    getItem(key) {
+      if (storage.blocked) throw new Error('SecurityError');
+      storage.touched.add(key);
+      return map.has(key) ? map.get(key) : null;
+    },
+    setItem(key, value) {
+      if (storage.blocked || storage.failWrites) throw new Error('QuotaExceededError');
+      storage.touched.add(key);
+      map.set(key, String(value));
+    },
+    removeItem() {
+      throw new Error('the store never removes a key');
+    },
+    clear() {
+      throw new Error('the store never clears storage');
+    },
+  };
+  globalThis.window = { localStorage: storage };
+  return storage;
+}
+
+const withSolved = (solved) => ({ ...loadStore(), solved });
+
+test('a missing save gives the defaults and writes nothing', () => {
+  const storage = installStorage();
+  assert.deepEqual(loadStore(), {
+    solved: [],
+    muted: true,
+    soundChosen: false,
+    volumes: { master: 1, music: 0.6, sfx: 0.8 },
+    locale: 'en',
+    localeChosen: false,
+    quality: 'auto',
+    calm: false,
+    readAloud: true,
+    leftHanded: false,
+    parental: { limitMin: 0, breakEvery: 0 },
+    playToday: { day: '', seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 },
+    crashReports: false,
+    crashPromptDismissed: false,
+  });
+  assert.equal(storage.map.size, 0);
+});
+
+test('every field survives saving and loading', () => {
+  installStorage();
+  const save = {
+    solved: [1, 2, 5],
+    muted: false,
+    soundChosen: true,
+    volumes: { master: 0.5, music: 0, sfx: 1 },
+    locale: 'ar',
+    localeChosen: true,
+    quality: 'saver',
+    calm: true,
+    readAloud: false,
+    leftHanded: true,
+    parental: { limitMin: 30, breakEvery: 5 },
+    playToday: { day: '2026-12-21', seconds: 90, bonus: 15, levels: 4, sinceBreak: 2 },
+    crashReports: true,
+    crashPromptDismissed: true,
+  };
+  assert.equal(saveStore(save), true);
+  assert.deepEqual(loadStore(), save);
+});
+
+test('a half-written save loads the backup, and saving again keeps that backup', () => {
+  const storage = installStorage();
+  saveStore(withSolved([1]));
+  saveStore(withSolved([1, 2]));
+  const backup = storage.map.get(BACKUP);
+  storage.map.set(KEY, storage.map.get(KEY).slice(0, 40));
+
+  assert.deepEqual(loadStore().solved, [1]);
+  assert.equal(storage.map.get(BACKUP), backup, 'loading writes nothing');
+  saveStore(withSolved([1, 3]));
+  assert.equal(storage.map.get(BACKUP), backup, 'the damaged save did not replace the backup');
+  assert.deepEqual(loadStore().solved, [1, 3]);
+});
+
+test('a changed or foreign envelope is not trusted', () => {
+  const storage = installStorage();
+  saveStore(withSolved([1]));
+  const envelope = JSON.parse(storage.map.get(KEY));
+  for (const damaged of [
+    { ...envelope, data: { ...envelope.data, solved: [1, 2, 3] } },
+    { ...envelope, version: 2 },
+    { ...envelope, data: null },
+  ]) {
+    storage.map.set(KEY, JSON.stringify(damaged));
+    assert.deepEqual(loadStore().solved, []);
+  }
+});
+
+test('a missing save with a backup loads the backup', () => {
+  const storage = installStorage();
+  saveStore(withSolved([4]));
+  saveStore(withSolved([4, 5]));
+  storage.map.delete(KEY);
+  assert.deepEqual(loadStore().solved, [4]);
+});
+
+test('junk in both places gives the defaults and never throws', () => {
+  for (const junk of ['}{', 'null', '42', '"text"', '[1,2]', '{}', '']) {
+    installStorage({ [KEY]: junk, [BACKUP]: junk });
+    assert.deepEqual(loadStore().solved, [], junk);
+  }
+});
+
+test('a bad field falls back on its own and the progress stays', () => {
+  installStorage({
+    [KEY]: JSON.stringify({
+      solved: [3, 1, 1, 2.5, -1, 0, '4', null, 1000],
+      muted: false,
+      volumes: { master: 9, music: -1, sfx: 'loud' },
+      locale: 'xx',
+      localeChosen: true,
+      quality: 'ultra',
+      calm: 'yes',
+      parental: { limitMin: 7, breakEvery: 3 },
+      playToday: { day: 'today', seconds: -5, bonus: 1e9, levels: 2.7 },
+      crashReports: 'true',
+    }),
+  });
+  const save = loadStore();
+  assert.deepEqual(save.solved, [1, 3]);
+  assert.equal(save.muted, true, 'sound only plays when someone switched it on');
+  assert.deepEqual(save.volumes, { master: 1, music: 0, sfx: 0.8 });
+  assert.equal(save.localeChosen, false);
+  assert.equal(save.quality, 'auto');
+  assert.equal(save.calm, false);
+  assert.deepEqual(save.parental, { limitMin: 0, breakEvery: 3 });
+  assert.deepEqual(save.playToday, { day: '', seconds: 0, bonus: 1440, levels: 2, sinceBreak: 0 });
+  assert.equal(save.crashReports, false);
+});
+
+test('a browser that blocks storage still plays, and export holds this visit', () => {
+  const storage = installStorage();
+  storage.blocked = true;
+  assert.deepEqual(loadStore().solved, []);
+  assert.equal(saveStore(withSolved([1, 2])), false);
+  const text = exportSave();
+  installStorage();
+  assert.deepEqual(importSave(text).solved, [1, 2]);
+});
+
+test('a full storage keeps the previous save', () => {
+  const storage = installStorage();
+  saveStore(withSolved([1]));
+  storage.failWrites = true;
+  assert.equal(saveStore(withSolved([1, 2])), false);
+  assert.deepEqual(loadStore().solved, [1]);
+  storage.failWrites = false;
+  saveStore(withSolved([1]));
+});
+
+test('export and import make a round trip, and other text changes nothing', () => {
+  installStorage();
+  saveStore(withSolved([1, 2]));
+  const text = exportSave();
+  const storage = installStorage();
+  for (const wrong of ['', 'not json', '{"solved":', '{"beaten":[1]}', FORTS['pip-pocket-forts.v2']]) {
+    assert.equal(importSave(wrong), null, wrong);
+  }
+  assert.equal(storage.map.size, 0);
+  assert.deepEqual(importSave(`  ${text}\n`).solved, [1, 2]);
+  assert.deepEqual(loadStore().solved, [1, 2]);
+});
+
+test('an import never switches crash reports on', () => {
+  installStorage();
+  const yes = exportSave({ ...loadStore(), crashReports: true });
+  installStorage();
+  assert.equal(importSave(yes).crashReports, false);
+  assert.equal(loadStore().crashReports, false);
+  saveStore({ ...loadStore(), crashReports: true });
+  assert.equal(importSave(yes).crashReports, true, 'a yes on this device stays');
+});
+
+test('reset takes the progress and leaves the choices and the play time', () => {
+  installStorage();
+  const save = {
+    ...loadStore(),
+    solved: [1, 2],
+    leftHanded: true,
+    parental: { limitMin: 15, breakEvery: 0 },
+    playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
+  };
+  const next = resetProgress(save);
+  assert.deepEqual(next.solved, []);
+  assert.deepEqual(loadStore(), next);
+  assert.equal(loadStore().playToday.seconds, 600);
+});
+
+test('a save of Pip’s Pocket Forts is never read, changed or removed', () => {
+  const storage = installStorage(FORTS);
+  loadStore();
+  saveStore(withSolved([1]));
+  saveStore(withSolved([1, 2]));
+  importSave(exportSave());
+  resetProgress(loadStore());
+  storage.map.set(KEY, 'damaged');
+  loadStore();
+  assert.deepEqual([...storage.touched].sort(), [KEY, BACKUP]);
+  for (const [key, value] of Object.entries(FORTS)) assert.equal(storage.map.get(key), value, key);
+});
