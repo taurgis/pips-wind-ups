@@ -1,26 +1,55 @@
 /**
- * @file STUB for package B2: buttons, Pip's line, the hand and the solved card.
- * B2 moves the logic of when Pip helps into `coach.js`.
+ * @file The play screen: level and chest count at the top, Step back and Start
+ * over at the bottom, Pip's bubble, the hand and the card after a level.
+ * `coach.js` decides what Pip says and where the hand points.
  */
 
 import './play.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
+import { createCard } from './card.js';
+import { createCoach } from './coach.js';
+import { icon } from './icons.js';
 import messages from './messages.js';
+import { bubbleSide, bubbleTop } from './place.js';
 
 registerMessages('play', messages);
 
-const HAND = 'M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V13m0-4a1.5 1.5 0 0 1 3 0v5c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-2.5-4a1.5 1.5 0 0 1 2.5-1.5L8 14';
-
-function handIcon() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('class', 'play-hand');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', HAND);
-  svg.append(path);
-  return svg;
+function buildView(level, callbacks) {
+  const count = el('span', { dir: 'ltr' });
+  const counter = el('output', { class: 'card play-label play-count' }, [icon('chest'), count]);
+  const undo = el('button', { class: 'btn', onClick: callbacks.onUndo }, [
+    icon('undo'), el('span', { text: t('play.undo') }),
+  ]);
+  const restart = el('button', { class: 'btn', onClick: callbacks.onRestart }, [
+    icon('restart'), el('span', { text: t('play.restart') }),
+  ]);
+  const line = el('span', { 'aria-live': 'polite' });
+  const speaker = icon('speaker');
+  // The whole bubble reads aloud: a large target that takes no extra room.
+  const bubble = el('button', {
+    class: 'card play-bubble', title: t('play.readAloud'),
+    // Speech on iOS must start inside the tap itself.
+    onClick: () => {
+      if (callbacks.canReadAloud()) callbacks.onReadAloud(line.textContent);
+    },
+  }, [speaker, line]);
+  bubble.hidden = true;
+  const hand = el('div', { class: 'play-hand', 'aria-hidden': 'true' }, []);
+  hand.append(icon('hand'));
+  hand.hidden = true;
+  const bar = el('div', { class: 'play-bottom' }, [undo, restart]);
+  const node = el('div', { class: 'play' }, [
+    el('div', { class: 'play-top' }, [
+      el('button', { class: 'btn btn--small', 'aria-label': t('play.home'), onClick: callbacks.onHome }, [icon('home')]),
+      el('h1', { class: 'card play-label', text: t('play.level', { n: level.id }) }),
+      counter,
+    ]),
+    bubble,
+    bar,
+    hand,
+  ]);
+  return { node, counter, count, undo, bar, bubble, line, speaker, hand, card: null };
 }
 
 /**
@@ -29,91 +58,120 @@ function handIcon() {
  * @returns {import('../../contracts.js').PlayUi}
  */
 export function createPlayUi(root, callbacks) {
-  let level = null;
+  const coach = createCoach({ getHint: () => callbacks.getHint() });
   let view = null;
-  let hands = [];
+  let pip = null;
 
-  const button = (key, onClick, extra = '') => el('button', { class: `btn ${extra}`, text: t(key), onClick });
-
-  function build() {
-    const title = el('h1', { class: 'card play-title', text: t('play.level', { n: level.id }) });
-    const count = el('output', { class: 'card play-title' });
-    const undo = button('play.undo', callbacks.onUndo);
-    const line = el('p', { 'aria-live': 'polite' });
-    const read = el('button', {
-      class: 'btn btn--small', text: '♪', 'aria-label': t('play.readAloud'),
-      onClick: () => callbacks.onReadAloud(line.textContent),
-    });
-    read.hidden = !callbacks.canReadAloud();
-    const bubble = el('div', { class: 'card play-bubble' }, [line, read]);
-    bubble.hidden = true;
-    const hand = handIcon();
-    hand.style.display = 'none';
-    const node = el('div', { class: 'play' }, [
-      el('div', { class: 'play-top' }, [
-        el('button', { class: 'btn btn--small', text: '⌂', 'aria-label': t('play.home'), onClick: callbacks.onHome }),
-        title,
-        count,
-      ]),
-      bubble,
-      el('div', { class: 'play-bottom' }, [undo, button('play.restart', callbacks.onRestart)]),
-      hand,
-    ]);
-    root.append(node);
-    view = { node, count, undo, line, bubble, hand, card: null };
+  function placeBubble() {
+    const { bubble, bar } = view;
+    if (bubble.hidden) return;
+    const side = pip && bubbleSide(pip, view.node.clientWidth);
+    bubble.classList.toggle('is-beside', Boolean(side));
+    if (!side) {
+      bubble.removeAttribute('style');
+      return;
+    }
+    bubble.style.left = side.left === null ? 'auto' : `${side.left}px`;
+    bubble.style.right = side.right === null ? 'auto' : `${side.right}px`;
+    bubble.style.maxWidth = `${side.maxWidth}px`;
+    bubble.style.top = `${bubbleTop(pip, bubble.offsetHeight, bar.getBoundingClientRect().top)}px`;
   }
 
-  const ui = {
-    start(next) {
-      ui.close();
-      level = next;
-      hands = [...(level.hand ?? [])];
-      build();
-      if (level.teach) ui.pipSays(level.teach);
-      if (hands.length) ui.hand(callbacks.locate(hands[0]));
+  /** Put the hand's fingertip on a point; from above when it points at a button. */
+  function placeHand(point, fromAbove = false) {
+    view.hand.hidden = !point;
+    if (!point) return;
+    view.hand.classList.toggle('play-hand--above', fromAbove);
+    view.hand.style.left = `${point.x}px`;
+    view.hand.style.top = `${point.y}px`;
+  }
+
+  /** Every frame, because a toy moves on the screen when the phone turns. */
+  function followTarget() {
+    const target = coach.target;
+    if (!target) {
+      view.hand.hidden = true;
+    } else if (target.undo) {
+      const box = view.undo.getBoundingClientRect();
+      // From above and at the top edge, so the button's drawing stays visible.
+      placeHand({ x: box.left + box.width / 2, y: box.top + 6 }, true);
+    } else {
+      placeHand(callbacks.locate(target.toy));
+    }
+  }
+
+  function render() {
+    const line = coach.line;
+    const text = line ? t(line.key) : '';
+    if (view.line.textContent !== text) view.line.textContent = text;
+    view.bubble.hidden = !text;
+    view.speaker.style.display = callbacks.canReadAloud() ? '' : 'none';
+    view.undo.classList.toggle('is-glowing', coach.stuck);
+    placeBubble();
+    followTarget();
+  }
+
+  function removeCard() {
+    if (!view.card) return;
+    view.card.remove();
+    view.card = null;
+    view.bar.hidden = false;
+  }
+
+  return {
+    start(level) {
+      view?.node.remove();
+      view = buildView(level, callbacks);
+      root.append(view.node);
+      coach.start(level);
+      render();
     },
     sync({ inChest, total, canUndo, stuck }) {
+      if (!view) return;
+      removeCard();
       view.count.textContent = `${inChest}/${total}`;
-      view.count.setAttribute('aria-label', t('play.inChest', { count: inChest, total }));
+      view.counter.setAttribute('aria-label', t('play.inChest', { count: inChest, total }));
       view.undo.disabled = !canUndo;
-      view.undo.classList.toggle('is-glowing', stuck);
-      view.card?.remove();
-      view.card = null;
-      if (stuck) ui.pipSays('play.stuck', 'oops');
+      coach.sync({ inChest, stuck });
+      render();
     },
     tapped(toy, type) {
-      if (type !== 'drive' || toy !== hands[0]) return;
-      hands.shift();
-      ui.hand(hands.length ? callbacks.locate(hands[0]) : null);
-    },
-    pipSays(key) {
-      view.line.textContent = t(key);
-      view.bubble.hidden = false;
-    },
-    pipAt() {},
-    hand(point) {
       if (!view) return;
-      view.hand.style.display = point ? '' : 'none';
-      if (!point) return;
-      view.hand.style.left = `${point.x}px`;
-      view.hand.style.top = `${point.y}px`;
+      coach.tapped(toy, type);
+      render();
     },
-    solved({ last, rest }) {
-      view.bubble.hidden = true;
-      ui.hand(null);
-      const children = [el('h2', { text: t('play.hooray') })];
-      if (rest) children.push(el('p', { text: t('play.tired') }));
-      else if (!last) children.push(button('play.next', callbacks.onNext, 'btn--primary'));
-      children.push(button('play.again', callbacks.onAgain));
-      view.card = el('div', { class: 'card play-solved', role: 'dialog' }, children);
-      view.node.append(view.card);
-      view.card.querySelector('button').focus();
+    pipSays(key, mood) {
+      if (!view) return;
+      coach.say(key, mood);
+      render();
     },
-    update() {},
+    pipAt(point) {
+      pip = point;
+      if (view) placeBubble();
+    },
+    hand(point) {
+      if (view) placeHand(point);
+    },
+    solved(result) {
+      if (!view) return;
+      removeCard();
+      coach.solved();
+      render();
+      const { node, primary } = createCard(result, callbacks);
+      view.card = node;
+      view.bar.hidden = true;
+      view.node.append(node);
+      primary.focus();
+    },
+    update(dt) {
+      if (!view) return;
+      if (coach.update(dt)) render();
+      else if (coach.target) followTarget();
+    },
     close() {
       view?.node.remove();
       view = null;
+      coach.stop();
     },
   };
-  return ui;
 }

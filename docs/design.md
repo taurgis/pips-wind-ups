@@ -97,7 +97,7 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 
 - **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all.
 - **Says.** At most six words per line in Dutch and English, with a read-aloud button. Lines appear in a bubble beside Pip and never cover the mat.
-- **Dead end.** Right after the move ends: "Oops, that one stays asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
+- **Dead end.** Right after the move ends: "Oops, still asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
 - **Helps.** After two dead ends in one level, or 25 seconds without a tap, the hand points at a tap that keeps the level solvable. It waits longer each time it is ignored.
 - **Cheers.** He jumps when the chest is full, and his ears follow a chain.
 

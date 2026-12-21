@@ -1,5 +1,17 @@
 .play { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none !important; }
 .play button, .play .card { pointer-events: auto; }
+.play-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[dir="rtl"] .play-icon--undo, :root[dir="rtl"] .play-icon--next { transform: scaleX(-1); }
+
 .play-top {
   position: absolute;
   top: max(var(--space-2), var(--safe-top));
@@ -10,7 +22,10 @@
   justify-content: space-between;
   gap: var(--space-2);
 }
-.play-title { padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; }
+.play-top .btn { flex: none; }
+.play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; text-align: center; word-break: break-word; }
+.play-count { flex: none; display: flex; align-items: center; gap: var(--space-1); }
+
 .play-bottom {
   position: absolute;
   left: max(var(--space-2), var(--safe-left));
@@ -20,7 +35,11 @@
   justify-content: center;
   gap: var(--space-3);
 }
-.play-bottom .btn { flex: 1; max-width: 220px; }
+/* The drawing above the word: a child finds the button by its drawing. */
+.play-bottom .btn { flex: 1 1 0; flex-direction: column; gap: 2px; min-width: 0; max-width: 240px; padding: var(--space-1); }
+.play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; }
+.left-handed .play-bottom { flex-direction: row-reverse; }
+
 .play-bubble {
   position: absolute;
   left: 50%;
@@ -28,37 +47,86 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-1);
   width: max-content;
   max-width: calc(100% - 24px);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  min-height: var(--button-small);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
   font-weight: 700;
+  line-height: var(--line);
   text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
 }
+/* Beside Pip: left or right, top and width come from place.js. */
+.play-bubble.is-beside { bottom: auto; transform: none; }
+.play-bubble:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
+.play-bubble span { min-width: 0; word-break: break-word; }
+.play-bubble .play-icon { width: 22px; height: 22px; }
+
 .play-hand {
   position: fixed;
-  width: 44px;
-  height: 44px;
-  margin: 0 0 0 -16px;
+  z-index: 2;
+  width: 48px;
+  height: 60px;
+  /* The fingertip (11, 2 of 32 by 40, drawn 1.5 times) lands on the point. */
+  margin: -3px 0 0 -16px;
+  pointer-events: none;
+  -webkit-transform-origin: 16px 3px;
+  transform-origin: 16px 3px;
+}
+.play-hand--above { transform: rotate(180deg); }
+.play-hand .play-icon {
+  display: block;
+  width: 48px;
+  height: 60px;
   fill: var(--paper);
   stroke: var(--ink);
-  stroke-width: 1.5;
-  pointer-events: none;
+  stroke-width: 2;
   animation: play-poke 0.8s ease-in-out infinite alternate;
 }
 @keyframes play-poke { to { transform: translate(5px, 9px) scale(0.92); } }
-.play-solved {
+
+.play-card {
   position: absolute;
-  top: 40%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   width: 84%;
   max-width: 320px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-3);
   text-align: center;
+  font-weight: 700;
+  font-size: 18px;
 }
-.play-solved .btn--primary { width: 100%; }
+.play-card > * { flex: none; max-width: 100%; }
+.play-card h2 { font-size: 30px; word-break: break-word; }
+.play-card .btn--primary { width: 100%; }
+.play-picture { display: flex; align-items: center; justify-content: center; height: 96px; }
+.play-picture > * { max-width: 100%; max-height: 96px; }
+.play-picture .play-icon { width: 80px; height: 80px; stroke-width: 1.8; }
+.play-tired { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.play-tired p { min-width: 0; word-break: break-word; }
+
+@media (max-width: 359px) {
+  .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
+}
+
+/* A phone on its side has little height. */
+@media (max-height: 460px) {
+  .play-card h2 { font-size: 26px; }
+  .play-picture { height: 56px; }
+  .play-picture > * { max-height: 56px; }
+  .play-picture .play-icon { width: 52px; height: 52px; }
+  .play-card { gap: var(--space-1); padding: var(--space-2); }
+}
