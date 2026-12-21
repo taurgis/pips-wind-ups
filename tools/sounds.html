@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sounds of Pip's Wind-Ups</title>
+  <style>
+    body { margin: 0; padding: 16px; max-width: 640px; font: 16px/1.4 system-ui, sans-serif; background: #f6e2bd; color: #173f45; }
+    h2 { margin: 20px 0 8px; font-size: 18px; }
+    button, input[type="text"] { min-height: 48px; margin: 0 6px 6px 0; padding: 0 16px; font: inherit; border: 2px solid #173f45; border-radius: 12px; background: #fffaf0; color: inherit; }
+    button[aria-pressed="true"] { background: #173f45; color: #fffaf0; }
+    input[type="text"] { width: min(100%, 22em); box-sizing: border-box; }
+    label { display: block; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Sounds of Pip's Wind-Ups</h1>
+  <p>For adults, during development only (<code>npm run dev</code>, then open <code>tools/sounds.html</code>). Everything is made by code; there are no recordings.</p>
+
+  <h2>Music</h2>
+  <div id="themes"></div>
+
+  <h2>Effects</h2>
+  <div id="effects"></div>
+
+  <h2>Volume</h2>
+  <label>Everything <input type="range" id="master" min="0" max="1" step="0.1" value="1"></label>
+  <label>Music <input type="range" id="music" min="0" max="1" step="0.1" value="0.6"></label>
+  <label>Effects <input type="range" id="sfx" min="0" max="1" step="0.1" value="0.8"></label>
+
+  <h2>Pip and read-aloud</h2>
+  <input type="text" id="line" value="Kijk goed wie eerst gaat.">
+  <div id="pip"></div>
+  <label>Language of the device voice <select id="locale"></select></label>
+
+  <script type="module">
+    import { createAudio } from '../src/audio/index.js';
+    import { createReader } from '../src/audio/read-aloud.js';
+    import { SOUND_NAMES } from '../src/audio/effects.js';
+    import { LOCALE_IDS } from '../src/i18n/index.js';
+
+    const byId = (id) => document.getElementById(id);
+    const audio = createAudio();
+    const reader = createReader({ getLocale: () => byId('locale').value, isEnabled: () => true });
+    let muted = true;
+    audio.setMuted(true);
+
+    function button(parent, text, onClick) {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.textContent = text;
+      node.addEventListener('click', () => {
+        audio.unlock();
+        onClick(node);
+      });
+      byId(parent).append(node);
+      return node;
+    }
+
+    function sound(on) {
+      muted = !on;
+      audio.setMuted(muted);
+    }
+
+    const themes = [['off', null], ['start', 'menu'], ['playroom', 1], ['bathroom', 2], ['kitchen', 3], ['garden', 4], ['attic', 5]];
+    const themeButtons = themes.map(([label, scene]) => button('themes', label, (node) => {
+      for (const other of themeButtons) other.setAttribute('aria-pressed', String(other === node));
+      if (scene !== null) audio.scene(scene);
+      audio.setVolumes({ music: scene === null ? 0 : Number(byId('music').value) });
+      sound(true);
+    }));
+
+    /** Sound on for an effect, without starting music that nobody asked for. */
+    function effectsOnly() {
+      if (muted) {
+        audio.setVolumes({ music: 0 });
+        sound(true);
+      }
+    }
+
+    for (const name of SOUND_NAMES) {
+      button('effects', name, () => {
+        effectsOnly();
+        audio.sfx(name);
+      });
+    }
+    button('effects', 'chain of 8 into the chest', () => {
+      effectsOnly();
+      for (let step = 0; step < 8; step++) setTimeout(() => audio.sfx('chest', { step }), step * 220);
+    });
+
+    for (const id of ['master', 'music', 'sfx']) {
+      byId(id).addEventListener('input', (event) => audio.setVolumes({ [id]: Number(event.target.value) }));
+    }
+
+    for (const mood of ['talk', 'cheer', 'point', 'oops', 'tired']) {
+      button('pip', `Pip: ${mood}`, () => {
+        effectsOnly();
+        audio.pipSay(byId('line').value, mood);
+      });
+    }
+    button('pip', 'read aloud', () => reader.speak(byId('line').value));
+
+    for (const id of LOCALE_IDS) byId('locale').append(new Option(id, id, id === 'nl', id === 'nl'));
+  </script>
+</body>
+</html>
