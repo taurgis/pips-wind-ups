@@ -1,66 +1,55 @@
 /**
- * @file STUB for package A1: tap, undo and restart on top of the stub rules.
+ * @file One level being played: tap, undo and restart.
  */
 
-import { compile, road } from './rules.js';
+import { canDrive, compile, play } from './rules.js';
 import { createSolver } from './solver.js';
 
 /**
+ * `taps` counts the moves that led to this position. A bump or a tap on a sleeper
+ * changes nothing, so it is not counted and there is nothing to undo.
  * @param {import('../contracts.js').Level} level
  * @returns {import('../contracts.js').Session}
  */
 export function createSession(level) {
   const compiled = compile(level);
+  if (compiled.problems.length) throw new Error(`Level ${level.id}: ${compiled.problems.join(', ')}`);
   const solver = createSolver(compiled);
-  let position = { gone: 0, stirred: 0 };
+  const startPosition = () => ({ gone: 0, stirred: 0 });
+  let position = startPosition();
   let history = [];
-  let taps = 0;
-
-  const isGone = (i) => Boolean((position.gone >> i) & 1);
-  const stuck = () => !solver.isSolvable(position);
-
-  function tap(i) {
-    const toy = level.toys[i];
-    if (!toy || isGone(i)) return { type: 'ignored' };
-    taps += 1;
-    if (toy.sleep) return { type: 'asleep', toy: i, tiles: [] };
-    const { by, path } = road(compiled, position.gone, i);
-    if (by >= 0) return { type: 'blocked', toy: i, by, path };
-    const before = position;
-    position = { gone: position.gone | (1 << i), stirred: position.stirred };
-    history.push(before);
-    const driver = {
-      toy: i, exit: toy.dir, wakes: [],
-      path: path.map((cell) => ({ cell, dir: toy.dir })),
-    };
-    return {
-      type: 'drive', before, after: position,
-      steps: [{ kind: 'drive', drivers: [driver] }],
-      solved: position.gone === compiled.all,
-      stuck: stuck(),
-    };
-  }
 
   return {
     level,
     get position() { return position; },
-    get taps() { return taps; },
+    get taps() { return history.length; },
     get solved() { return position.gone === compiled.all; },
-    get stuck() { return stuck(); },
-    tap,
+    get stuck() { return !solver.isSolvable(position); },
+
+    tap(i) {
+      const outcome = play(compiled, position, i);
+      if (outcome.type !== 'drive') return outcome;
+      history.push(position);
+      position = outcome.after;
+      outcome.stuck = !solver.isSolvable(position);
+      return outcome;
+    },
+
+    /** One tap back. From a dead end: back to the last position that can still be solved. */
     undo() {
-      const previous = history.pop();
-      if (!previous) return null;
-      position = previous;
+      if (!history.length) return null;
+      do position = history.pop();
+      while (history.length && !solver.isSolvable(position));
       return position;
     },
+
     restart() {
-      position = { gone: 0, stirred: 0 };
+      position = startPosition();
       history = [];
-      taps = 0;
     },
-    canGo: () => level.toys.map((_, i) => i)
-      .filter((i) => !isGone(i) && !level.toys[i].sleep && road(compiled, position.gone, i).by < 0),
+
+    /** The toys that drive when tapped: the ones that carry a chevron. */
+    canGo: () => level.toys.map((_, i) => i).filter((i) => canDrive(compiled, position.gone, i)),
     hint: () => solver.hint(position),
   };
 }

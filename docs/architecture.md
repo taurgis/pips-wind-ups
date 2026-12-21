@@ -82,7 +82,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `src/contracts.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
 | `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus | A0 |
 | `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
-| `src/core/`, `tools/levels.mjs` | Rules, solver, session, level checker and finder | A1 |
+| `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
 | `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
 | `src/platform/` | Save, offline, play limits, crash reports, device class | A3 |
 | `src/audio/`, `tools/sounds.html` | Music, effects, Pip's voice, read-aloud | A4 |

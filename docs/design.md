@@ -72,6 +72,8 @@ Each room introduces one idea. The first level of a room cannot go wrong, and sh
 | 25-32 | Garden | Friends on a ribbon | 5x7 | 10-13 | 100%, then 50-70% |
 | 33-40 | Attic | Deep sleepers, mixed with everything | 5x7 | 11-14 | 100%, then 35-60% |
 
+The first level of rooms 2 to 5 may be smaller than the table says (from 8 toys on a mat of at least 4x6), and the last level of those rooms may be easier. `npm run levels check` uses these limits.
+
 "Random tapping wins" is the exact chance that someone who taps any toy with a chevron clears the level without a step back. It is a stand-in for difficulty, not a measurement of children. Within a room it goes down and up like a sawtooth, and the last level of each room is a treat with a long chain. The ranges are reachable: a 25-second random search found between about 1,100 (garden) and 14,800 (bathroom) layouts inside each room's range.
 
 Drafts for levels 1 to 10 are in `reference-levels.json`. What each one teaches:
