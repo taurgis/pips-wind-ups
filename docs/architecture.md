@@ -109,7 +109,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | Quality | Draw calls | Triangles per frame | Triangles per toy | Pixel ratio | Shadows, ink lines |
 | --- | --- | --- | --- | --- | --- |
 | High | 80 | 200,000 | 3,000 | up to 2 | both |
-| Balanced | 60 | 100,000 | 1,500 | up to 1.5, at most 1.2 million pixels | shadows |
+| Balanced | 60 | 100,000 | 1,500 | up to 1.5, at most 1.2 million pixels | shadows; ink on toys and Pip only |
 | Battery saver | 40 | 40,000 | 700 | up to 1, at most 0.8 million pixels | neither |
 
 These counts include the shadow and ink passes, for the fullest level. They are workload limits; frame rate on a real device is still unmeasured.

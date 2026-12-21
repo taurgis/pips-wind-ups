@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f2d9a9; font: 14px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; }
+  body.grey canvas { filter: grayscale(1); }
+  nav { position: fixed; top: 6px; left: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 4px 8px; border: 2px solid #173f45; border-radius: 8px; background: #fffbf1; color: inherit; text-decoration: none; }
+  body.bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="?view=toys">Toys</a>
+  <a href="?view=toys&grey">Toys, grey</a>
+  <a href="?view=room">Room</a>
+  <a href="?view=pip">Pip</a>
+  <a href="?view=room&q=high">High</a>
+  <a href="?view=room&q=saver">Saver</a>
+</nav>
+<canvas id="scene"></canvas>
+<script type="module">
+// Run with `npm run dev` and open /pips-wind-ups/tools/gallery.html.
+// ?view=toys|room|pip  &q=high|balanced|saver  &grey  &bare (no links)  &still  &t=seconds
+import { Vector3 } from 'three';
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createPip } from '../src/render/pip/Pip.js';
+import { POSES } from '../src/render/pip/poses.js';
+import playroom from '../src/render/rooms/playroom.js';
+import { TURN } from '../src/render/toys/palette.js';
+import { createToyBatch } from '../src/render/toys/ToyBatch.js';
+
+const query = new URLSearchParams(location.search);
+const view = query.get('view') ?? 'toys';
+const quality = query.get('q') ?? 'high';
+document.body.classList.toggle('grey', query.has('grey'));
+document.body.classList.toggle('bare', query.has('bare'));
+
+const engine = createEngine(document.getElementById('scene'), { quality });
+engine.setBackground(playroom.background);
+const ELEVATION = (55 * Math.PI) / 180;
+const updates = [];
+
+/** Look down at `target` so that one world unit there is `pixels` wide. */
+function look(target, pixels) {
+  const distance = engine.height / 2 / (pixels * Math.tan((engine.camera.fov * Math.PI) / 360));
+  engine.camera.position.set(target.x, target.y + Math.sin(ELEVATION) * distance, target.z + Math.cos(ELEVATION) * distance);
+  engine.camera.lookAt(target);
+  engine.camera.updateMatrixWorld();
+}
+
+function addPip(x, y, z, turn, pose) {
+  const pip = createPip({ preset: engine.preset });
+  pip.group.position.set(x, y, z);
+  pip.group.rotation.y = turn;
+  pip.setPose(pose);
+  engine.scene.add(pip.group);
+  updates.push((dt) => pip.update(dt));
+}
+
+function addBatch(defs, place) {
+  const batch = createToyBatch({ preset: engine.preset, capacity: defs.length });
+  const toys = batch.setToys(defs);
+  toys.forEach((toy, i) => place(toy, i));
+  engine.scene.add(batch.root);
+  updates.push((dt, time) => {
+    for (const toy of toys) if (!toy.zzz) toy.keyTurn += dt * 2;
+    batch.update(time);
+  });
+}
+
+/** One row per kind and state, one column per direction, at 60 px per tile. */
+function toys() {
+  const kinds = ['robot', 'mouse', 'train'];
+  const states = [undefined, 1, 2];
+  const defs = kinds.flatMap((kind) => states.flatMap((sleep) => Object.keys(TURN).map((dir) => ({ kind, sleep, dir }))));
+  const mat = playroom.build(10, 17, engine.preset);
+  engine.scene.add(mat);
+  addBatch(defs, (toy, i) => {
+    const column = i % 4;
+    const row = Math.floor(i / 4);
+    // The rows of the train are further apart: it is two tiles long.
+    const z = row < 6 ? row * 1.45 : 8.7 + (row - 6) * 2.15;
+    toy.x = -3.3 + column * 2.2;
+    toy.z = -7 + z;
+    toy.turn = TURN[defs[i].dir];
+    if (defs[i].sleep) toy.cushion = { x: toy.x, z: toy.z, turn: toy.turn };
+  });
+  look(new Vector3(0, 0, -0.1), 60);
+}
+
+/** A full mat: 16 toys, the chest and Pip. */
+function room() {
+  const [cols, rows] = [5, 7];
+  const at = (c, r) => [c - (cols - 1) / 2, r - (rows - 1) / 2];
+  const layout = [
+    ['train', 3, 0, 'R'], ['robot', 0, 0, 'D', 0, 2], ['mouse', 1, 0, 'L', 1], ['mouse', 0, 1, 'U'],
+    ['train', 1, 2, 'L', 0, 5], ['robot', 2, 2, 'D', 1, 1], ['mouse', 4, 1, 'D'], ['robot', 3, 2, 'R', 0, 2],
+    ['mouse', 0, 3, 'R', 1, 4], ['robot', 2, 3, 'L', 0, 3], ['train', 4, 3, 'D', 0, 4], ['mouse', 1, 4, 'D'],
+    ['robot', 0, 5, 'R', 0, 1], ['mouse', 2, 5, 'R', 2], ['robot', 3, 6, 'U'], ['train', 0, 6, 'R'],
+  ];
+  const defs = layout.map(([kind, , , , sleep, color]) => ({ kind, sleep: sleep || undefined, color }));
+  engine.scene.add(playroom.build(cols, rows, engine.preset));
+  addBatch(defs, (toy, i) => {
+    const [kind, c, r, dir] = layout[i];
+    const [x, z] = at(c, r);
+    const half = kind === 'train' ? 0.5 : 0;
+    const step = { R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1] }[dir];
+    toy.x = x + step[0] * half;
+    toy.z = z + step[1] * half;
+    toy.turn = TURN[dir];
+    if (defs[i].sleep) toy.cushion = { x: toy.x, z: toy.z, turn: toy.turn };
+  });
+  const { pip, bounds } = playroom.anchors(cols, rows);
+  addPip(pip.x, pip.y, pip.z, pip.turn, query.get('pose') ?? 'idle');
+  const tall = (bounds.maxZ - bounds.minZ) * Math.sin(ELEVATION) + bounds.maxY;
+  const pixels = Math.min(engine.width / (bounds.maxX - bounds.minX), engine.height / tall);
+  look(new Vector3(0, 0, (bounds.minZ + bounds.maxZ) / 2), pixels);
+}
+
+function pip() {
+  engine.scene.add(playroom.build(8, 5, engine.preset));
+  const names = Object.keys(POSES);
+  const narrow = engine.width < 700;
+  names.forEach((name, i) => {
+    const x = narrow ? ((i % 2) - 0.5) * 2.2 : (i - 2) * 2.2;
+    addPip(x, 0, narrow ? (Math.floor(i / 2) - 1) * 2.4 : 0, 0.35, name);
+  });
+  look(new Vector3(0, 0.8, 0), Math.min(150, engine.width / (narrow ? 4.6 : 11.4)));
+}
+
+({ toys, room, pip })[view]();
+
+let last = performance.now();
+let time = Number(query.get('t') ?? 0.3);
+for (const update of updates) update(time, time);
+function frame(now) {
+  const dt = query.has('still') ? 0 : Math.min(0.05, (now - last) / 1000);
+  last = now;
+  time += dt;
+  for (const update of updates) update(dt, time);
+  engine.render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.gallery = { engine };
+</script>
+</body>
+</html>

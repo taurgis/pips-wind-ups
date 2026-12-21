@@ -1,0 +1,107 @@
+/**
+ * @file The soft-toy look, taken from Pip's Pocket Forts (MIT, same author):
+ * toon light in three steps and a thin teal ink line drawn as an inverted hull.
+ *
+ * Every material is shared by the whole game. Disposing one only frees its
+ * program; Three.js builds it again when it is next drawn.
+ */
+
+import { BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial } from 'three';
+
+const INK_LINE = '#2e5a5f';
+
+const toonGlsl = /* glsl */`
+#undef RE_Direct
+#undef RE_IndirectDiffuse
+#undef RE_IndirectSpecular
+
+float toonRamp( const in float x ) {
+	float a = smoothstep( 0.11, 0.21, x );
+	float b = smoothstep( 0.53, 0.63, x );
+	return 0.52 * a + 0.48 * b;
+}
+
+void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+	float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
+	reflectedLight.directDiffuse += toonRamp( dotNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
+}
+
+void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+	float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) );
+	reflectedLight.indirectDiffuse += ( material.diffuseContribution * 0.35 + vec3( 0.10, 0.14, 0.2 ) ) * rim * 0.45;
+}
+
+void RE_IndirectSpecular_Toon( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {}
+
+#define RE_Direct RE_Direct_Toon
+#define RE_IndirectDiffuse RE_IndirectDiffuse_Toon
+#define RE_IndirectSpecular RE_IndirectSpecular_Toon
+`;
+
+let installed = false;
+
+/** Swaps the light model of every MeshStandardMaterial. Call before the first draw. */
+export function installToonShading() {
+  if (installed) return;
+  const chunk = ShaderChunk.lights_physical_pars_fragment;
+  if (typeof chunk !== 'string' || !chunk.includes('#define RE_IndirectSpecular')) {
+    console.warn('Toon shading skipped: the Three.js light chunk has changed');
+    return;
+  }
+  ShaderChunk.lights_physical_pars_fragment = chunk + toonGlsl;
+  installed = true;
+}
+
+const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+
+/** Vertex colours only: the room, Pip and every part that keeps its own colour. */
+export const plainMaterial = soft();
+
+/**
+ * Vertex colours times a colour per instance, as far as the `tint` of a vertex
+ * says: 1 takes the toy's colour, 0 keeps its own, in between is a lighter shade.
+ * Needs the attributes `tint` and (per instance) `instanceTint`.
+ */
+export const tintedMaterial = soft();
+tintedMaterial.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float tint;\nattribute vec3 instanceTint;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\n\tvColor.rgb *= mix( vec3( 1.0 ), instanceTint, tint );');
+};
+tintedMaterial.customProgramCacheKey = () => 'wind-up-tint';
+
+/** Back faces pushed out along the normal. Works on plain, instanced and skinned meshes. */
+function inkMaterial(thickness) {
+  return new ShaderMaterial({
+    uniforms: { uThickness: { value: thickness }, uInk: { value: new Color(INK_LINE) } },
+    vertexShader: /* glsl */`
+      #include <common>
+      #include <skinning_pars_vertex>
+      uniform float uThickness;
+      void main() {
+        #include <beginnormal_vertex>
+        #include <skinbase_vertex>
+        #include <skinnormal_vertex>
+        #include <begin_vertex>
+        transformed += normalize( normal ) * uThickness;
+        #include <skinning_vertex>
+        #include <project_vertex>
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform vec3 uInk;
+      void main() {
+        gl_FragColor = vec4( uInk, 1.0 );
+        #include <colorspace_fragment>
+      }
+    `,
+    side: BackSide,
+    toneMapped: false,
+  });
+}
+
+/** Around toys and Pip. The engine hides it on Battery saver. */
+export const actorInk = inkMaterial(0.022);
+/** Around the room. The engine hides it below High. */
+export const sceneInk = inkMaterial(0.022);
