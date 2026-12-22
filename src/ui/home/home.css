@@ -246,7 +246,8 @@
 /* An upright phone has room to spare under the levels: larger tiles and a larger name. */
 @media (orientation: portrait) and (max-width: 699px) {
   .home--rooms h2 { font-size: 32px; }
-  .home--rooms .home-nav--paged h2 { font-size: 24px; }
+  /* Small enough that the longest name breaks between words only. */
+  .home--rooms .home-nav--paged h2 { font-size: clamp(19px, 5.4vw, 24px); }
   .home-level { min-height: 96px; font-size: 34px; }
   .home-level .home-icon { width: 24px; height: 24px; }
   .home-level.is-open { font-size: 24px; }
