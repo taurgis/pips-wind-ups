@@ -201,3 +201,92 @@ In the same moment, small surprises in the empty room: three things per room tha
 - That a child finds out by itself that holding a finger shows the road.
 - That a wish is seen as fun and not as a task. Add to the child test: does the child tap the wish, and what does it say when the keys are gone?
 - That children want to make mats. Makers say so; we found no study with this age and this kind of game.
+
+## 11. Rewards: only for a real achievement
+
+Added on 2026-12-22, after the owner's rule: do not overdo rewards; as in Pocket Forts, only for something a child really achieved, not for every level. **The new form below is a proposal. It waits for the owner's choice, and nothing is built.** Until then the shelf of today (a toy for each solved level) is what the game does, and F3 and F5 above still speak of a hat for each wish and a board of eight.
+
+### Kort in het Nederlands
+
+1. Een beloning die je vooraf belooft, maakt iets wat kinderen al leuk vinden minder leuk. Een onverwachte beloning doet dat niet.
+2. Geen enkele studie vergelijkt "bij elk level iets" met "af en toe iets" voor kinderen van 7. Dat blijft een gevolgtrekking.
+3. Voorstel: een gewoon level eindigt met een volle kist en een juichende Pip. Speelgoed komt er alleen als een hele kamer is opgeruimd, en de eerste keer dat een kind iets slims doet of na vastlopen toch doorzet.
+4. Dat zijn ongeveer 33 beloningen over 200 levels, in plaats van 200.
+
+### Measured with children
+
+| Finding | Source, age | What it means here (inferred) |
+| --- | --- | --- |
+| Children who already liked drawing drew half as much afterwards when a reward had been **promised** (8.6% of the time, against 16.7% without a reward). An **unexpected** reward did no harm (18.1%) | [Lepper, Greene and Nisbett, 1973](https://scispace.com/pdf/undermining-children-s-intrinsic-interest-with-extrinsic-3qn44yqiou.pdf), 51 children, 3-5 | Do not announce what can be earned |
+| The same with connect-the-dots drawings. An unexpected reward helped children who had little interest at first | [Eisenstein, 1985](https://link.springer.com/article/10.1007/BF03394906), 94 children, preschool, abstract only | Same direction |
+| Points for **strategy and effort** kept children playing longer than points for **each level won** (median 118 against 89 seconds). The effect was small (r = .07) | [O'Rourke and others, 2014](https://grail.cs.washington.edu/wp-content/uploads/2015/08/orourke2014bpa.pdf), 15,000 players on a primary-school site | Reward how it was done, not that it was done |
+| The same points given at **random** did nothing. It worked because they rewarded the behaviour | [O'Rourke and others, 2016](https://unpaywall.org/10.1145%2F2876034.2876040), 25,000 children, abstract only | The reward must say what the child did |
+| Extra coins **off the path** made players finish fewer levels (median 20 down to 17, and 7 down to 4). On the path they did no harm | [Andersen and others, 2011](https://grail.cs.washington.edu/projects/game-abtesting/fdg2011/fdg2011.pdf), about 27,000 players, ages unknown | A wish stays an extra on the same mat and pays nothing each time |
+| Praise for **how** a child worked gave more persistence after a setback than praise for the child | [Kamins and Dweck, 1999](https://people.uncw.edu/hungerforda/Infancy/PDF/Person%20versus%20process%20praise%20and%20criticism.pdf), two studies of 64 and 67 children, about 5 | "Well thought out", never "you are clever" |
+| Even a little praise for the child ("you are so smart") lowered persistence | ["Good job, you're so smart", 2010](https://pubmed.ncbi.nlm.nih.gov/20570281/), 135 children, kindergarten, abstract only | Same |
+| Against that: how **often** children were praised did not make them crave praise | [Brummelman and others, 2026](https://pure.uva.nl/ws/files/313150223/Praise_addiction_in_children.pdf), 221 children, 7-13 | A short cheer after each level is fine |
+| A reward **close to the activity** (a book for reading), or none, kept children reading more than tokens | [Marinak, 2004](https://drum.lib.umd.edu/items/73a62f89-4b5e-4aa2-b1cc-791638bee992/full), 75 children, about 8 | A toy from the room, not points or stars |
+| A reward that came later lost its effect. Younger pupils liked a trophy as much as money | [Experiments in schools, 2012](https://www.edweek.org/leadership/study-finds-timing-of-student-rewards-key-to-effectiveness/2012/08), news report | Show it right after the level |
+
+A meta-analysis points the same way: expected rewards for doing, finishing or doing well lower the wish to go on without them (Deci and others, 1999, in Pocket Forts' `docs/research/fun.md`). **Not found:** a study that compares a toy after every level with a toy now and then, at this age.
+
+### How Pocket Forts and other games do it
+
+- **Pocket Forts:** finishing an island earns no sticker. There are 28 stickers for clever moments, each celebrated the first time only and counted silently after that. Medals are one optional challenge per level, never expire and never show "x of 180". Children of an older version got no stickers after the fact. See `tactical-stickers.md`, `medals.md` and `mastery-goals.md` there.
+- **[Captain Toad](https://www.mariowiki.com/Captain_Toad:_Treasure_Tracker):** an ordinary stage ends with one star. Three gems and a bonus goal are extra, and the bonus goal shows only after the first clear.
+- **[Lightbot](https://apps.apple.com/us/app/lightbot-programming-puzzles/id657638474):** 50 levels and 20 challenge stars. **[Thinkrolls Space](https://apps.apple.com/us/app/thinkrolls-space/id1458751834):** 218 levels, 24 characters that open up along the way.
+- **[Toca Boca](https://www.killscreen.com/secret-smart-kids-entertainment-give-them-toy-not-game/):** no points at all. What the toy does is the reward.
+- The pages we read about Mekorama, Windosill and A Good Snowman name no reward per level. That is not proof that there is none.
+
+### Which moments are an achievement here (measured here)
+
+`node docs/reference/kids-fun/feats.mjs` plays levels 1 to 200 with three players: one who guesses, one who looks a tap ahead but slips one time in four, and one who never slips. A moment that all three meet on the same level is not an achievement, it is a present for reaching that level.
+
+| Moment | First time, by player (guesses / slips / looks ahead) | Counts? |
+| --- | --- | --- |
+| Got stuck, stepped back, and solved it | level 7 / 14 / 26 | **Yes**: going on after a setback |
+| A two-dot mat without a dead end | level 8 / 7 / 7; in 84 / 128 / 141 levels | **Yes**: the first time a child looks ahead |
+| A three-dot mat without a dead end | level 14; in about 13 levels | **Yes** |
+| A mat with a music box where nobody is sent back to sleep | level 92 / 90 / 90; in 14 / 27 / 34 levels | **Yes** |
+| First wish granted, first parade granted (F3) | from the first level with a wish | **Yes**: a guess grants few of them |
+| Five or seven toys off in one tap | level 15 and level 32, all three | No: the parade itself is the reward |
+| Two arrow plates in one drive, a frog that is woken | level 20 and level 44, all three | No |
+| A deep sleeper woken in one tap, a clock whose toys all leave | level 36 and about level 57, all three | No |
+
+### The proposal
+
+- **An ordinary level** ends with the full chest, a cheer from Pip and *Next*. No toy, no "new on your shelf". The large confetti is kept for the two moments below.
+- **A tidied room:** when all 8 levels of a set are solved, that room's own toy comes to the shelf. 25 over 200 levels.
+- **A clever moment, the first time only:** the six above, one for the jack-in-the-box once its levels exist, and one for the first own mat (F6). About 8. The card says what the child did, and the toy keeps a small picture of it.
+- **Together about 33 over 200 levels, one in six.** In the 40 levels of today: 5 rooms and 3 moments. At most one after a level; when two fall together, the room goes first and the moment waits for its next chance.
+- **A surprise.** The shelf has no empty places, no counter and no list of what can still be earned. Here we go further than Pocket Forts, which shows grey stickers with a recipe: a toy that is promised is the kind of reward that did harm in the studies.
+- **Nothing is taken away.** Toys earned before the change stay, together on their own page of the shelf. That page exists only for children who have them. Rooms that were already finished give their toy at once.
+
+| Other form | For | Against |
+| --- | --- | --- |
+| Only tidied rooms, 25 | Simplest, nothing new in the save | Everyone gets the same; how a child thought counts for nothing |
+| Only clever moments, about 8, closest to Pocket Forts | Purest | Long stretches without any; a child who guesses sees little |
+
+### What it changes in the other proposals, once chosen
+
+- **F3:** no hat for each wish. That would be a reward for up to 160 levels again. The wish stays, Pip cheers, and only the first wish and the first parade put a toy on the shelf.
+- **F5:** the calm end after a room shows that room's toy, not a board of eight.
+- **L6:** the shelf needs no pages. **DS4:** a toy appears on the card only for an achievement. **L2, L7:** nothing changes; the wishes and dots they make are used as planned.
+
+### Rejected, and why
+
+| Idea | Why not |
+| --- | --- |
+| A toy for every level, as now | The owner's rule; after 200 levels no toy means anything |
+| Stars or points per level | Rates the child, and invites playing again for the number |
+| A toy every N levels, or at random | Has nothing to do with what the child did; random points did nothing in O'Rourke 2016 |
+| Showing the toys still to earn, "3 of 8", "almost there" | Pressure, and a promised reward |
+| A toy for speed or for few taps | Punishes trying |
+| Rewarding long chains | All three players get them on the same level |
+| Taking the old toys away, or turning them into something else | A child sees that as a loss |
+
+### Not proven
+
+- That fewer toys feel better to a child of 7. Ask it in the child test: "What did you like best?" and "What is on your shelf, and why?"
+- That a child understands the small pictures under the toys.
+- That a surprise keeps its charm over 200 levels. The draft levels 41 to 200 will still change, so run `feats.mjs` again on the real ones.

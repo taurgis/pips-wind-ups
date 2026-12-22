@@ -2,6 +2,8 @@
 
 Written on 2026-12-22. **The owner chose all six proposals of [research/kids-fun.md](research/kids-fun.md) on 2026-12-22**, making your own mat last, after level 80. Why each one: section 6 there. The details below are ours and can still change.
 
+**On hold since 2026-12-22: F3, F4, F5, F5b, and DS4 and L6 next to them.** The owner wants rewards only for real achievements. The new form is worked out in section 11 of that report and waits for their choice; these packages are corrected after it.
+
 Each package is one thread. Work as described in `CLAUDE.md`: push to `develop`, no pull request, report in `docs/progress/<package>.md`. Every package corrects the documents its change makes untrue, in the same push, and writes its texts in all 16 languages. Names like DS4 and SET-P3 are the fix packages in `docs/audit/`, names like L2 are in [level-plan.md](level-plan.md), V-A to V-C in [research/visual-upgrade.md](research/visual-upgrade.md).
 
 ## 1. Rules for all of them
