@@ -1,6 +1,7 @@
 /**
  * @file The play screen: level and chest count at the top, Step back and Start
- * over at the bottom, Pip's bubble, the hand and the card after a level.
+ * over at the bottom, Pip's bubble, the hand and the card after a level. Pip
+ * himself is a button: a child who taps him is helped one step further.
  * `coach.js` decides what Pip says and where the hand points. After a tidied
  * room the card stands at an edge, and the evening falls behind it.
  */
@@ -17,7 +18,7 @@ import { bubbleSide, bubbleTop } from './place.js';
 
 registerMessages('play', messages);
 
-function buildView(level, callbacks, mood) {
+function buildView(level, callbacks, mood, onPip) {
   const count = el('span', { dir: 'ltr' });
   const counter = el('output', { class: 'card play-label play-count' }, [icon('chest', 'play'), count]);
   const undo = el('button', { class: 'btn', 'data-key': 'undo', onClick: callbacks.onUndo }, [
@@ -40,6 +41,9 @@ function buildView(level, callbacks, mood) {
     },
   }, [speaker, speakerOff, line]);
   bubble.hidden = true;
+  // Nothing to see: it lies over the Pip that the board draws.
+  const pipButton = el('button', { class: 'play-pip', 'data-key': 'pip', 'aria-label': t('play.readAloud'), onClick: onPip });
+  pipButton.hidden = true;
   const hand = el('div', { class: 'play-hand', 'aria-hidden': 'true' }, []);
   hand.append(icon('hand', 'play'));
   hand.hidden = true;
@@ -56,11 +60,12 @@ function buildView(level, callbacks, mood) {
       el('h1', { class: 'card play-label', text: t('play.level', { n: level.id }) }),
       counter,
     ]),
+    pipButton,
     bubble,
     bar,
     hand,
   ]);
-  return { node, counter, count, undo, bar, bubble, line, speaker, speakerOff, hand, card: null, dusk };
+  return { node, counter, count, undo, bar, bubble, line, speaker, speakerOff, hand, pipButton, card: null, dusk };
 }
 
 /**
@@ -69,7 +74,10 @@ function buildView(level, callbacks, mood) {
  * @returns {import('../../contracts.js').PlayUi}
  */
 export function createPlayUi(root, callbacks) {
-  const coach = createCoach({ getHint: () => callbacks.getHint() });
+  const coach = createCoach({
+    getHint: () => callbacks.getHint(),
+    getHelp: () => callbacks.getHelp?.() ?? null,
+  });
   let view = null;
   let pip = null;
   let moving = false;
@@ -80,11 +88,13 @@ export function createPlayUi(root, callbacks) {
   function placeBubble() {
     const { bubble, bar } = view;
     if (bubble.hidden) return;
+    const { clientWidth, clientHeight } = view.node;
     const sideButtons = bar.offsetHeight > bar.offsetWidth;
     const leftHanded = callbacks.leftHanded();
-    // With the buttons at the right, Pip's left is free and the chest is on his right.
-    const tablet = view.node.clientWidth >= 700 && view.node.clientHeight >= 700;
-    const side = pip && bubbleSide(pip, view.node.clientWidth, sideButtons && !leftHanded ? 'left' : null, tablet ? 66 : undefined);
+    // On a wide screen nothing is at Pip's left, and the chest is on his right.
+    const preferLeft = clientWidth > clientHeight && !(sideButtons && leftHanded);
+    const tablet = clientWidth >= 700 && clientHeight >= 700;
+    const side = pip && bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 66 : undefined);
     bubble.classList.toggle('is-beside', Boolean(side));
     if (!side) {
       bubble.removeAttribute('style');
@@ -94,8 +104,10 @@ export function createPlayUi(root, callbacks) {
     bubble.style.right = side.right === null ? 'auto' : `${side.right}px`;
     bubble.style.maxWidth = `${side.maxWidth}px`;
     // Buttons at the sides (a phone on its side) leave the whole height free.
-    const floor = bar.offsetHeight > bar.offsetWidth ? view.node.clientHeight : bar.getBoundingClientRect().top;
-    bubble.style.top = `${bubbleTop(pip, bubble.offsetHeight, floor)}px`;
+    const floor = sideButtons ? clientHeight : bar.getBoundingClientRect().top;
+    // Upright, the bubble rests on the buttons, below the chest.
+    const upright = clientHeight > clientWidth;
+    bubble.style.top = `${bubbleTop(upright ? { y: floor } : pip, bubble.offsetHeight, floor)}px`;
   }
 
   /** Put the hand's fingertip on a point; from above when it points at a button. */
@@ -122,6 +134,28 @@ export function createPlayUi(root, callbacks) {
     }
   }
 
+  /** Pip is where the board draws him, and so is the button on him. */
+  function placePip() {
+    view.pipButton.hidden = !pip || Boolean(view.card);
+    if (!pip) return;
+    view.pipButton.style.left = `${pip.x}px`;
+    view.pipButton.style.top = `${pip.y}px`;
+  }
+
+  /** A tap on Pip: he perks up, and says the next thing or the same once more. */
+  function askPip() {
+    if (!view || view.card) return;
+    // First, so that a line with a pose of its own has the last word.
+    callbacks.onPip?.();
+    const before = view.line.textContent;
+    coach.askPip();
+    render();
+    if (view.line.textContent !== before) return;
+    // A new line chirps by itself; this is for the same one, or for none.
+    if (before) pipVoice(before, coach.line?.mood);
+    else pipVoice(t('play.hooray'), 'cheer');
+  }
+
   function render() {
     const line = coach.line;
     const text = line ? t(line.key) : '';
@@ -135,6 +169,7 @@ export function createPlayUi(root, callbacks) {
     // Sound off: the speaker stays, struck through, to say why nothing is read.
     view.speakerOff.style.display = !readable && callbacks.readingSilenced?.() ? '' : 'none';
     view.undo.classList.toggle('is-glowing', coach.stuck);
+    callbacks.onLight?.(coach.light);
     placeBubble();
     followTarget();
   }
@@ -153,16 +188,21 @@ export function createPlayUi(root, callbacks) {
     view.card.remove();
     view.card = null;
     view.bar.hidden = false;
+    placePip();
   }
 
   return {
-    start(level) {
+    start(level, resumed) {
       view?.node.remove();
       moving = false;
-      view = buildView(level, callbacks, () => coach.line?.mood);
+      view = buildView(level, callbacks, () => coach.line?.mood, askPip);
       root.append(view.node);
-      coach.start(level);
+      coach.start(level, resumed);
+      placePip();
       render();
+    },
+    looking(on) {
+      if (view) coach.looking(on);
     },
     sync({ inChest, total, canUndo, stuck }) {
       if (!view) return;
@@ -190,6 +230,7 @@ export function createPlayUi(root, callbacks) {
     pipAt(point) {
       pip = point;
       if (!view) return;
+      placePip();
       placeBubble();
       placeCard();
     },
@@ -213,6 +254,7 @@ export function createPlayUi(root, callbacks) {
       });
       view.card = node;
       view.bar.hidden = true;
+      placePip();
       view.node.append(node);
       placeCard();
       primary.focus();

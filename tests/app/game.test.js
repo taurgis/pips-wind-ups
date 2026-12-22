@@ -95,7 +95,7 @@ for (const [name, between] of [['Home', []], ['another level and Home', [2]]]) {
     assert.deepEqual(seen.shown.at(-1), position);
     assert.equal(seen.synced.at(-1).inChest, 1);
     assert.equal(seen.synced.at(-1).canUndo, true);
-    assert.equal(seen.started.at(-1).teach, undefined, 'Pip does not introduce the level again');
+    assert.equal(seen.resumed.at(-1), true, 'Pip does not introduce the level again');
   });
 }
 

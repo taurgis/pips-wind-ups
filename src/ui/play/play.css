@@ -44,6 +44,20 @@
 .play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; }
 .left-handed .play-bottom { flex-direction: row-reverse; }
 
+/* Pip himself: a see-through button over the toy the board draws. */
+.play-pip {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 .play-bubble {
   position: absolute;
   left: 50%;
@@ -277,6 +291,7 @@
 /* A tablet has room for larger words and buttons. */
 @media (min-width: 700px) and (min-height: 700px) {
   .play-label { font-size: 28px; }
+  .play-pip { width: 104px; height: 104px; margin: -52px 0 0 -52px; }
   .play-top .play-icon { width: 34px; height: 34px; }
   .play-top [data-key="home"] { min-width: var(--button); min-height: var(--button); }
   .play-bottom .btn { max-width: 300px; font-size: 24px; }

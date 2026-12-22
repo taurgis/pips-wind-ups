@@ -279,3 +279,37 @@ testInTurn('a finger looks before it taps: sliding away takes the tap back, a sm
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+testInTurn('a tap on Pip helps a step at a time, and his button and bubble stay clear', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, { width: 1024, height: 768 });
+  // Level 15 has no lesson, and something stands in its sleeper's way.
+  await withSave(page, { solved: ids(LEVELS.slice(0, 14)), soundChosen: true, muted: true });
+  await pressPlay(page);
+  await openLevel(page, 15);
+  const line = () => page.textContent('.play-bubble');
+  for (const [step, text] of [[1, 'Wie kan hem wekken?'], [2, 'Wie staat er in de weg?']]) {
+    await page.click('.play [data-key="pip"]');
+    assert.equal(await line(), text);
+    await shot(page, `pip-step-${step}`);
+  }
+  // Too soon for the hand.
+  await page.click('.play [data-key="pip"]');
+  assert.equal(await line(), 'Wie staat er in de weg?');
+  assert.equal(await page.isVisible('.play-hand'), false);
+  const [bubble, chestAt] = await Promise.all([
+    page.locator('.play-bubble').boundingBox(),
+    page.evaluate(() => window.__pip.screenOf('chest')),
+  ]);
+  assert.ok(bubble.x + bubble.width < chestAt.x - 60, 'the bubble leaves the chest free');
+  await page.waitForTimeout(10_500);
+  await page.click('.play [data-key="pip"]');
+  assert.equal(await line(), 'Probeer deze eens.');
+  await page.waitForSelector('.play-hand', { state: 'visible' });
+  await shot(page, 'pip-step-3');
+  // The button is over Pip only: a toy of the lowest row still takes its tap.
+  const session = createSession(LEVELS[14]);
+  await tapToy(page, session, session.hint());
+  assert.equal(await page.isVisible('.play-bubble'), false, 'a toy that drives off starts again');
+  assert.deepEqual(problems, []);
+  await context.close();
+});

@@ -27,8 +27,8 @@ import { createRoadLights } from './road-lights.js';
 import { createRoomKeeper, discard } from './scenery.js';
 import { createTimeline } from './timeline.js';
 
-/** How long a mood lasts that the play screen asks for; 0 = until the next one. */
-const MOODS = { point: 2.5, tired: 0 };
+/** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
+const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', 1.2] };
 /** How many seconds every frame is drawn after the picture changed. */
 const SETTLE = 1;
 /** How long Pip waves a tidied room goodnight. */
@@ -314,10 +314,10 @@ export function createBoard(engine) {
       if (!level) return;
       lights.light(cellsOf(level.toys[i]).map((cell) => spotOf(level, cell)), 1.4 * place);
     },
-    /** The hint and the tired card; the board sees the other moods for itself. */
+    /** The hint, a tap on Pip and the tired card; the board sees the other moods for itself. */
     pipMood(mood) {
       if (!(mood in MOODS)) return;
-      pip.strike(mood, MOODS[mood]);
+      pip.strike(...MOODS[mood]);
       stir();
     },
     /**

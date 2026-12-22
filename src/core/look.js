@@ -12,7 +12,7 @@ import { wakesAll } from './toys.js';
 /** @typedef {import('../contracts.js').Look} Look */
 
 /** The road of toy `toy` when the toys in `gone` have left the mat. */
-function lookRoad(compiled, gone, beat, toy, sleeper = false) {
+export function lookRoad(compiled, gone, beat, toy, sleeper = false) {
   const found = road(compiled, gone, toy, beat);
   const taken = found.by >= 0 || found.jack !== undefined;
   return {

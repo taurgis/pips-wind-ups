@@ -43,8 +43,9 @@ export function setUp({
 } = {}) {
   const browser = installBrowser();
   const seen = {
-    plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
-    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null, details: [],
+    plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], resumed: [], solved: [],
+    moments: [], details: [],
+    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null,
   };
   let callbacks = null;
   const sound = (name, detail) => {
@@ -90,7 +91,10 @@ export function setUp({
     createUi(_root, given) {
       callbacks = given;
       return {
-        start: (level) => seen.started.push(level),
+        start: (level, resumed) => {
+          seen.started.push(level);
+          seen.resumed.push(Boolean(resumed));
+        },
         sync: (state) => seen.synced.push(state),
         tapped: (toy) => seen.tapped.push(toy),
         busy: (next) => { seen.busy = next; },

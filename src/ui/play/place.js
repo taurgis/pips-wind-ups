@@ -3,7 +3,7 @@
  */
 
 /** From Pip's centre to the bubble: about half of Pip on screen. */
-const PIP_HALF = 34;
+const PIP_HALF = 38;
 const EDGE = 8;
 /** Above Pip's centre, little enough to stay below the mat. */
 const ABOVE = 22;

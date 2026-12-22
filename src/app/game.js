@@ -3,7 +3,8 @@
  * picture), the play buttons and the sound.
  *
  * While a finger rests on a toy, or the keyboard's marker stands on one, the
- * board shows what a tap would do. Not while it plays.
+ * board shows what a tap would do, and otherwise what Pip asks about. Not while
+ * it plays (`mat-lights.js`).
  *
  * While the board plays, up to three next taps wait their turn. Undo, Start over
  * and Home act at once: the board snaps to the new position, and the old
@@ -29,6 +30,7 @@ import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { dusk } from './evening.js';
 import { bedCues, cuesFor } from './cues.js';
+import { createMatLights } from './mat-lights.js';
 import { prizeOf } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
@@ -97,8 +99,6 @@ export function createGame({
   let busy = false;
   /** Toys tapped while the board plays, the first one next. */
   let waiting = [];
-  /** The toy under a finger, or -1. */
-  let looking = -1;
   let recorded = false;
   let run = 0;
   /** The level that Next opens from the card. */
@@ -111,6 +111,7 @@ export function createGame({
   const following = () => levels[levels.indexOf(level) + 1] ?? null;
 
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
+  const lights = createMatLights({ board, guard, still: () => (session && !busy && !session.solved ? session : null) });
 
   const ui = createUi(root, {
     onUndo: undo,
@@ -130,6 +131,12 @@ export function createGame({
       if (toy !== null) visit.feats.pointed();
       return toy;
     },
+    getHelp: () => session.help(),
+    onLight: lights.ask,
+    onPip() {
+      lights.unmark();
+      board.pipMood('cheer');
+    },
     locate: (toy) => board.screenOf(toy),
     onPipSay(text, mood) {
       guard(() => audio.pipSay(text, mood));
@@ -142,16 +149,10 @@ export function createGame({
     ui.busy(next);
   }
 
-  /** Show what the finger or the marker is on, or nothing. */
-  function showLook() {
-    const marked = board.marked ?? -1;
-    const toy = marked >= 0 ? marked : looking;
-    guard(() => board.look(toy >= 0 && session && !busy && !session.solved ? session.look(toy) : null));
-  }
-
   function look(toy) {
-    looking = toy;
-    showLook();
+    // Not inside the call: a play screen without `looking` must still light the road.
+    const finger = lights.look(toy);
+    ui.looking?.(finger);
   }
 
   /** Forget the animation that is running, the taps that wait for it and the fingers that are down. */
@@ -160,9 +161,9 @@ export function createGame({
     night = false;
     setBusy(false);
     waiting = [];
-    looking = -1;
     releaseFingers();
-    guard(() => board.look(null));
+    ui.looking?.(false);
+    lights.clear();
     reader.stop();
   }
 
@@ -174,7 +175,7 @@ export function createGame({
       canUndo: session.taps > 0 || before !== null,
       stuck: session.stuck,
     });
-    showLook();
+    lights.show();
   }
 
   /**
@@ -209,7 +210,7 @@ export function createGame({
     board.load(level, session.position, roomFor(level.room));
     guard(() => audio.scene(level.room));
     // In the middle of a level Pip does not introduce it again.
-    ui.start(session.taps ? { ...level, teach: undefined } : level);
+    ui.start(level, session.taps > 0);
     ui.pipAt(board.screenOf('pip'));
     catchUp();
     refresh();
@@ -312,7 +313,7 @@ export function createGame({
     setBusy(false);
     // The session has the tap already: after a failed animation, refresh() snaps the toys right.
     if (failed || outcome.type === 'drive') refresh();
-    else showLook();
+    else lights.show();
     if (outcome.type === 'drive') {
       if (outcome.stuck) sfx('stuck');
       if (outcome.solved) finish();

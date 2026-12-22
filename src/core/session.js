@@ -1,7 +1,8 @@
 /**
- * @file One level being played: look, tap, undo and restart.
+ * @file One level being played: look, help, tap, undo and restart.
  */
 
+import { help } from './help.js';
 import { look } from './look.js';
 import { canDrive, compile, play, START } from './rules.js';
 import { createSolver } from './solver.js';
@@ -56,5 +57,7 @@ export function createSession(level) {
     canGo: () => level.toys.map((_, i) => i)
       .filter((i) => canDrive(compiled, position.gone, i, position.lulled, position.beat)),
     hint: () => solver.hint(position),
+    /** What Pip can ask about before he points at anything. */
+    help: () => help(compiled, position, solver),
   };
 }

@@ -1,21 +1,35 @@
 /**
- * @file When Pip helps (docs/design.md section 5): which line he says and where
- * the hand points. No DOM, so the tests run it as it is.
+ * @file When Pip helps (docs/design.md section 5): which line he says, where the
+ * hand points and what his question lights on the mat. No DOM, so the tests run
+ * it as it is.
+ *
+ * He helps in three steps. First he asks who can wake a sleeper and lights it,
+ * then who is in the way and lights its road, and only then points at a toy. The
+ * next step comes with a tap on Pip, after quiet seconds or after another dead
+ * end. A toy that drives off and leaves the mat solvable starts again at the first.
  */
 
-/** Seconds without a tap before Pip helps. Each ignored hand adds this much again. */
+/** Seconds without a sign of life before the next step. Each ignored hand adds this much again. */
 export const QUIET = 25;
 /** Seconds a helping hand stays before it counts as ignored. */
 export const SHOWN = 8;
 /** Seconds a passing line stays. */
 export const PASSING = 5;
+/** Seconds without a tap on a toy before a tap on Pip may bring the hand. */
+export const UNTAPPED = 10;
+/** Seconds the hand of a new idea waits, so that the child tries first. */
+export const TRY_FIRST = 8;
+/** The first level where it waits: levels 1 to 40 keep their opening. */
+export const TRY_FIRST_FROM = 41;
 /** Dead ends in one level before the first help. */
 const DEAD_ENDS = 2;
+/** The question of step 1 and of step 2. */
+const QUESTIONS = ['play.askWake', 'play.askWay'];
 
 /**
- * @param {{ getHint(): number | null }} options
+ * @param {{ getHint(): number | null, getHelp?(): import('../../contracts.js').Help | null }} options
  */
-export function createCoach({ getHint }) {
+export function createCoach({ getHint, getHelp = () => null }) {
   /** Levels whose lesson the child has followed: no hand on a replay. */
   const learned = new Set();
   let level = null;
@@ -26,9 +40,17 @@ export function createCoach({ getHint }) {
   let passing = null; // { key, mood, left }
   let after = null; // { key, mood }: said when nothing else has to be
   let help = null; // { toy | null for Step back, time, afterDeadEnd }
+  let asked = null; // the look that goes with a question
+  let step = 0; // the last step taken in this position: 0 none, 3 the hand
   let hands = [];
   let followed = 0;
   let quiet = 0;
+  let untapped = 0;
+  let resting = false; // a finger rests on a toy: the child is thinking
+  let driving = false; // a toy is on its way, so what was asked is out of date
+  let recalled = false; // the lesson's line has been asked for again
+  let shy = 0; // seconds the lesson's hand still waits
+  let unsaid = false; // the lesson's line waits for a first tap or for the hand
   let ignored = 0;
   let deadEnds = 0;
   let helpAt = DEAD_ENDS;
@@ -36,6 +58,13 @@ export function createCoach({ getHint }) {
   const say = (key, mood = 'talk', left = PASSING) => {
     passing = { key, mood, left };
   };
+
+  /** Back to the start of the three steps. */
+  function forget() {
+    step = 0;
+    asked = null;
+    recalled = false;
+  }
 
   function endHelp(followedIt) {
     if (followedIt) {
@@ -50,22 +79,38 @@ export function createCoach({ getHint }) {
     if (passing?.key === 'play.try') passing = null;
   }
 
-  /** Point at a tap that keeps the level solvable, or at Step back when there is none. */
-  function offerHelp(afterDeadEnd) {
+  /** What comes after the last step: a question with its look, or 3, the hand. */
+  function upcoming() {
+    const facts = step < 2 ? getHelp() : null;
+    if (!facts) return { to: 3 };
+    if (step === 0) return { to: 1, view: facts.wake };
+    return facts.by >= 0 || facts.jack !== undefined ? { to: 2, view: facts.way } : { to: 3 };
+  }
+
+  function ask({ to, view }) {
+    step = to;
+    asked = view;
+    passing = null;
     quiet = 0;
-    if (stuck) {
-      help = { toy: null, time: 0, afterDeadEnd: false };
-      return;
-    }
-    if (hands.length) return; // the lesson's hand is already there
+  }
+
+  /** Step 3: the hand on a toy that keeps the level solvable. */
+  function point(afterDeadEnd) {
+    quiet = 0;
     const toy = getHint();
     if (toy === null || toy === undefined) return;
+    step = 3;
+    asked = null;
     help = { toy, time: 0, afterDeadEnd };
     say('play.try', 'point', SHOWN);
   }
 
   function leftDeadEnd() {
-    if (deadEnds >= helpAt) offerHelp(true);
+    // The first dead end brings nothing, unless Pip had asked something already.
+    if (hands.length || (!step && deadEnds < DEAD_ENDS)) return;
+    const next = upcoming();
+    if (next.to < 3) ask(next);
+    else if (deadEnds >= helpAt) point(true);
   }
 
   return {
@@ -76,23 +121,30 @@ export function createCoach({ getHint }) {
       if (!level || done) return null;
       if (stuck) return { key: 'play.stuck', mood: 'oops' };
       if (passing) return { key: passing.key, mood: passing.mood };
-      return teach ? { key: teach, mood: 'talk' } : null;
+      if (asked && !driving) return { key: QUESTIONS[step - 1], mood: 'talk' };
+      return teach && !unsaid ? { key: teach, mood: 'talk' } : null;
     },
 
     /** @returns {{ toy: number } | { undo: true } | null} what the hand points at */
     get target() {
       if (!level || done) return null;
       if (help) return help.toy === null ? { undo: true } : { toy: help.toy };
-      if (stuck || !hands.length) return null;
+      if (stuck || !hands.length || shy > 0) return null;
       return { toy: hands[0] };
+    },
+
+    /** @returns {import('../../contracts.js').Look | null} what the question lights */
+    get light() {
+      return !level || done || stuck || driving ? null : asked;
     },
 
     /**
      * A level opens. The same level again before it was solved means Start over,
      * which keeps the count of dead ends.
      * @param {import('../../contracts.js').Level} next
+     * @param {boolean} [resumed] it goes on where it was, so Pip does not introduce it again
      */
-    start(next) {
+    start(next, resumed = false) {
       const again = level?.id === next.id && !done;
       const fromDeadEnd = again && stuck;
       if (!again) {
@@ -101,24 +153,35 @@ export function createCoach({ getHint }) {
         helpAt = DEAD_ENDS;
         ignored = 0;
       }
+      // Start over out of a dead end goes on to the next step, about the fresh mat.
+      if (!fromDeadEnd) forget();
+      else asked = null;
       level = next;
       done = false;
       stuck = false;
       inChest = 0;
       quiet = 0;
+      untapped = 0;
+      resting = false;
+      driving = false;
       help = null;
       passing = null;
       followed = 0;
       hands = learned.has(level.id) ? [] : [...(level.hand ?? [])];
-      teach = level.teach ?? null;
+      teach = resumed ? null : level.teach ?? null;
+      const tryFirst = level.id >= TRY_FIRST_FROM && Boolean(teach) && hands.length > 0;
+      shy = tryFirst ? TRY_FIRST : 0;
+      unsaid = tryFirst;
       if (fromDeadEnd) leftDeadEnd();
     },
 
     /** @param {{ inChest: number, stuck: boolean }} state */
     sync(state) {
       if (!level) return;
+      driving = false;
       // Step back in the middle of a lesson: its next toy may not fit any more.
       if (state.inChest < inChest && followed > 0) hands = [];
+      const moved = state.inChest !== inChest;
       inChest = state.inChest;
       if (state.stuck && !stuck) {
         stuck = true;
@@ -131,6 +194,8 @@ export function createCoach({ getHint }) {
         help = null;
         quiet = 0;
         leftDeadEnd();
+      } else if (!state.stuck && moved) {
+        forget();
       }
     },
 
@@ -138,7 +203,10 @@ export function createCoach({ getHint }) {
     tapped(toy, type) {
       if (!level || done) return;
       quiet = 0;
+      untapped = 0;
       if (type === 'ignored') return;
+      const first = unsaid;
+      unsaid = false;
       const friend = level.toys[toy]?.pair;
       const meant = (other) => other === toy || other === friend;
       if (help) endHelp(help.toy !== null && meant(help.toy));
@@ -148,12 +216,49 @@ export function createCoach({ getHint }) {
         if (!hands.length) learned.add(level.id);
       }
       if (type === 'drive') {
-        // The line did its work, and the bubble must not cover the chest.
-        teach = null;
+        driving = true;
+        // The line did its work, and the bubble must not cover the chest. A line
+        // that only now appears stays for one more drive.
+        if (!first) teach = null;
         passing = null;
       } else if (type === 'asleep' && !stuck) {
         say('play.sleeper');
       }
+    },
+
+    /** A tap on Pip: the lesson once more, or the next step. */
+    askPip() {
+      if (!level || done || driving) return;
+      quiet = 0;
+      unsaid = false;
+      // At a dead end he says "Step back?" again.
+      if (stuck) return;
+      if (help) {
+        help.time = 0;
+        say('play.try', 'point', SHOWN);
+        return;
+      }
+      passing = null;
+      // The lesson's hand is there already.
+      if (hands.length) {
+        teach = level.teach ?? teach;
+        return;
+      }
+      if (level.teach && !recalled && !step) {
+        teach = level.teach;
+        recalled = true;
+        return;
+      }
+      const next = upcoming();
+      if (next.to < 3) ask(next);
+      // No hand right after a tap, or he would solve the level tap by tap.
+      else if (deadEnds > 0 || untapped >= UNTAPPED) point(false);
+    },
+
+    /** A finger lands on a toy (`on`), or leaves it: looking is a sign of life. */
+    looking(on) {
+      resting = on;
+      quiet = 0;
     },
 
     /** A line from outside the coach. */
@@ -180,6 +285,14 @@ export function createCoach({ getHint }) {
     update(dt) {
       if (!level || done) return false;
       let changed = false;
+      untapped += dt;
+      if (shy > 0) {
+        shy -= dt;
+        if (shy <= 0) {
+          unsaid = false;
+          changed = true;
+        }
+      }
       if (passing) {
         passing.left -= dt;
         if (passing.left <= 0) {
@@ -201,9 +314,17 @@ export function createCoach({ getHint }) {
         }
         return changed;
       }
+      if (resting) return changed;
       quiet += dt;
       if (quiet < QUIET * (1 + Math.min(ignored, 3))) return changed;
-      offerHelp(false);
+      quiet = 0;
+      if (stuck) {
+        help = { toy: null, time: 0, afterDeadEnd: false };
+      } else if (!hands.length) {
+        const next = upcoming();
+        if (next.to < 3) ask(next);
+        else point(false);
+      }
       return true;
     },
 
