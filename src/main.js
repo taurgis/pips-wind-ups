@@ -20,7 +20,7 @@ import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
 import { createPlayTime } from './app/play-time.js';
-import { applyPreferences } from './app/preferences.js';
+import { applyPreferences, applyToBoard } from './app/preferences.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
@@ -35,24 +35,33 @@ function boot() {
   let leaveLevel = () => {};
   let state = null;
 
-  const engine = createEngine(canvas, {});
-  const board = createBoard(engine);
+  // The 3D side waits until the start screen is on the screen: the warm-up makes
+  // it then, or the tap on Play if that comes first.
+  let engine = null;
+  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createTapInput> } | null} */
+  let stage = null;
   const audio = createAudio();
   const reader = createReader({ getLocale, isEnabled: () => state.save.readAloud });
-  const parts = { audio, board };
+  const parts = { audio, board: null };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
-  const warmUp = createWarmUp(() => prepareNext(board, LEVELS, state.save.solved, roomFor));
+  const warmUp = createWarmUp(function* steps() {
+    yield () => orExplain(openEngine);
+    if (!engine) return;
+    yield () => orExplain(openStage);
+    if (stage) yield* prepareNext(stage.board, LEVELS, state.save.solved, roomFor);
+  });
 
   const loop = createLoop({
-    motion: () => board,
+    motion: () => stage?.board ?? {},
     board(dt, lively) {
-      board.update(dt);
+      if (!stage) return;
+      stage.board.update(dt);
       engine.render(lively);
     },
     always(dt) {
-      game.update(dt);
-      if (playing && game.running) playTime.add(dt);
+      stage?.game.update(dt);
+      if (playing && stage.game.running) playTime.add(dt);
     },
     onHidden: () => audio.suspend(),
     onVisible: () => audio.resume(),
@@ -64,36 +73,60 @@ function boot() {
     playing: () => playing,
     onPlay(levelId) {
       warmUp.stop();
+      const ready = orExplain(openStage);
+      if (!ready) return;
       playing = true;
       loop.cover('home', false);
-      input.setEnabled(true);
+      ready.input.setEnabled(true);
       leaveLevel = back.push('level', () => leaveGame());
-      game.start(levelId);
+      ready.game.start(levelId);
     },
     onUpdate: () => pwa?.applyUpdate(),
     onSettingsClosed: () => showHome(),
     sfx: (name) => audio.sfx(name),
   });
 
-  const game = createGame({
-    root, board, audio, reader, levels: LEVELS, roomFor,
-    onSolved(levelId) {
-      if (state.save.solved.includes(levelId)) return false;
-      state.change({ solved: [...state.save.solved, levelId] });
-      return true;
-    },
-    restNow: () => playTime.levelDone(),
-    leftHanded: () => state.save.leftHanded,
-    onHome: leaveGame,
-    onShelf: () => leaveGame('shelf'),
-  });
+  const openEngine = () => (engine ??= createEngine(canvas, {}));
 
-  const input = createTapInput(canvas, board, { onTap: game.tap });
+  /** The board, and what cannot be without it. */
+  function openStage() {
+    if (stage) return stage;
+    const board = createBoard(openEngine());
+    const game = createGame({
+      root, board, audio, reader, levels: LEVELS, roomFor,
+      onSolved(levelId) {
+        if (state.save.solved.includes(levelId)) return false;
+        state.change({ solved: [...state.save.solved, levelId] });
+        return true;
+      },
+      restNow: () => playTime.levelDone(),
+      leftHanded: () => state.save.leftHanded,
+      onHome: leaveGame,
+      onShelf: () => leaveGame('shelf'),
+    });
+    const input = createTapInput(canvas, board, { onTap: game.tap });
+    // A level on the screen switches it on.
+    input.setEnabled(false);
+    applyToBoard(state.save, board);
+    parts.board = board;
+    stage = { board, game, input };
+    return stage;
+  }
+
+  /** A browser that cannot draw after all says so, as at a start that fails. */
+  function orExplain(open) {
+    try {
+      return open();
+    } catch (error) {
+      showStartupError(error);
+      return null;
+    }
+  }
 
   /** @param {'start'|'shelf'} [name] */
   function showHome(name) {
     playing = false;
-    input.setEnabled(false);
+    stage?.input.setEnabled(false);
     loop.cover('home', true);
     audio.scene('menu');
     menus.showHome(name);
@@ -103,7 +136,7 @@ function boot() {
   function leaveGame(to) {
     leaveLevel();
     playTime.store();
-    game.close();
+    stage.game.close();
     showHome(to);
   }
 
@@ -113,12 +146,12 @@ function boot() {
     // Three.js uploads models and materials again by itself.
     onRestored: () => {
       loop.cover('lost', false);
-      board.stir();
+      stage?.board.stir();
     },
   });
   window.addEventListener('resize', () => {
-    engine.resize();
-    game.relayout();
+    engine?.resize();
+    stage?.game.relayout();
   });
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
@@ -130,11 +163,11 @@ function boot() {
   document.getElementById('loading')?.classList.add('is-hidden');
   warmUp.start();
   attachTestHook({
-    screenOf: board.screenOf,
-    busy: () => game.busy,
-    drawn: () => ({ ...engine.renderer.info.render, quality: engine.preset }),
-    marked: () => board.marked,
-    setQuality: board.setQuality,
+    screenOf: (what) => stage.board.screenOf(what),
+    busy: () => Boolean(stage?.game.busy),
+    drawn: () => ({ ...openEngine().renderer.info.render, quality: openEngine().preset }),
+    marked: () => stage?.board.marked ?? -1,
+    setQuality: (preset) => openStage().board.setQuality(preset),
   });
 
   // A reload would lose the level, or what a grown-up is typing in a dialog.
