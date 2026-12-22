@@ -2,6 +2,8 @@
 
 Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: chosen, not built. The game still plays the music it had.**
 
+**Do not start MU-1 yet:** how the instruments themselves can sound better is being researched, and may change the packages below.
+
 The owner made eight tracks with Google Flow Music, from prompts written for our rooms. The question was how to use them without making the download large. **Chosen on 2026-12-22: new themes for the music engine we have, with the tune, chords, key and tempo of a track. No recording goes into either game.**
 
 Nobody but the owner has listened. Everything below is measured, or marked as inferred. "Forts:" marks a file in the Pocket Forts repository.
