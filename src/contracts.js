@@ -152,6 +152,9 @@ export const TEACH_KEYS = Object.freeze([
  * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
  * `look` draws what a finger sees until it is called again; null takes it away, as do `load`,
  * `play` and `show`.
+ * `arrive` pops the toys of the level that has just loaded onto the mat, within 0.45 s; in a new
+ * room Pip jumps once. It resolves when they stand, at once with calm motion, and also when a
+ * `play`, `show` or `load` cuts it short: the toys then stand at once.
  * `prepare` does ahead what `load` and the first pictures of a level need, while something
  * else covers the board: run its steps one at a time, waiting for what a step returns.
  * `card` is the toy of the card after that level. A `load` may come between any two steps.
@@ -174,6 +177,7 @@ export const TEACH_KEYS = Object.freeze([
  *   party(): void,
  *   goodNight(toy: { kind: string, color: number }, onCue?: (cue: Cue) => void): Promise<void>,
  *   nod(i: number, place?: number): void,
+ *   arrive(newRoom?: boolean): Promise<void>,
  *   look(view: Look | null): void,
  *   prepare(level: Level, position: Position, canGo: number[], room: Room,
  *           card: { kind: string, color?: number }): Iterable<() => unknown>,
@@ -264,6 +268,7 @@ export const TEACH_KEYS = Object.freeze([
  *   evening(point: Point): void,            // dusk, with a warm light around `point`
  *   hand(point: Point | null): void,
  *   busy(playing: boolean): void,
+ *   hold(held: boolean): void,              // the toys are still arriving: no hand and no line yet
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest,
  *                    earned: Earned|null, prize: Prize|null }): void,
  *   update(dt: number): void,
