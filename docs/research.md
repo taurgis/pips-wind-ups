@@ -4,6 +4,8 @@ Read on 2026-12-21. "Measured" means run here; everything else has a source.
 
 More on how other games keep hundreds of levels varied, and what that means for ours: [research/level-variety.md](research/level-variety.md) (2026-12-22).
 
+What helps a child of 7 to think and enjoy it, how much thinking our levels ask, and six proposals: [research/kids-fun.md](research/kids-fun.md) (2026-12-22, not chosen yet).
+
 ## Similar games
 
 - [Parking Jam 3D](https://apps.apple.com/gb/app/id1498229533?l=en-gb) and [Unpuzzle](https://apps.apple.com/us/app/id1596319487) use the same tap-to-leave idea. Both are rated 13+, show ads and list data used for tracking. Reviews complain about constant ads, long stretches without challenge, near-identical levels, cars that stop halfway, small targets on phones and a missing undo. Our answers: no ads, a checked difficulty per level, no duplicate layouts, large tiles and unlimited undo.

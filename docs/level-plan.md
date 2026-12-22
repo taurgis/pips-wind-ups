@@ -2,6 +2,8 @@
 
 Written on 2026-12-22. Why it looks like this, and the exact rules of the new toys: [research/level-variety.md](research/level-variety.md). **The owner chose the four new ideas on 2026-12-22.** The other choices below are proposals that can still change.
 
+**Before L2 starts:** [research/kids-fun.md](research/kids-fun.md) proposes to add "how many taps ahead" to the ranges, because one rule of thumb solves nearly all drafts. The owner has not chosen yet. L1 is not affected.
+
 Each package in section 6 is one thread. Work as described in `CLAUDE.md`: push to `develop`, no pull request, report in `docs/progress/<package>.md`. Every package also corrects the documents its change makes untrue, in the same push.
 
 ## 1. What the child gets
