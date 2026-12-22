@@ -43,7 +43,7 @@ A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 
 
 **Forts** worked this out in `Forts:docs/research/result-screen.md`: show the earned object, reveal it in steps of a few tenths of a second, keep the button working from the first frame. Its card pops in, its stars land one by one.
 
-**Since 2026-12-22** the plank of eight and the hop into it are off: a toy comes only for a real achievement (DS4 below). The other points stand.
+**Fixed** in `0bea37d` (DS4): the card pops in, *Next* works from the first frame, it sits low and leaves Pip in view, and calm motion shows it at once. A toy that was earned hops in with the `wind` sound, and after a tidied room *Next* shows the next room's icon. The plank of eight and the hop into it are off: a toy comes only for a real achievement (DS4 below). The text of this finding is the state at 82073a9.
 
 **Fix,** all without text:
 - The card pops in (about 0.26 s, the Forts curve). The button works at once.
@@ -148,6 +148,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 10. The shelf does not show what is new
 
+**Fixed** in `0bea37d` (DS4): the toy that was earned last winds up and dances when the shelf opens, with its sound; calm motion leaves it still. The outlines named below are gone since the new shelf. The text below is the state at 82073a9.
+
 **Ran.** The shelf opens as a still picture. The toy just won looks like the other ones. **Good already:** tapping a toy winds it up, the outlines make a child curious, the room colours return.
 
 **Fix.** When the shelf opens, the most recent toy winds up and dances by itself, with its sound. `stage.dance(index)` exists. In calm motion, show it without movement as now.
@@ -188,7 +190,7 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 The two games already look related: cream paper, thick dark outline, hard shadow below, rounded corners, line icons with round ends. They differ in details that look accidental.
 
-**Since DS1** (`f27a056`) Wind-Ups has the ink, the heading font, the spring on a press, the focus ring and the arrow at the end of Next. Still open from this table: the card that opens (DS4), one line weight for icons, and Pip as a button (DS5). The column "Wind-Ups now" is the state at 82073a9.
+**Since DS1** (`f27a056`) Wind-Ups has the ink, the heading font, the spring on a press, the focus ring and the arrow at the end of Next. The card that opens followed in `0bea37d` (DS4). Still open from this table: one line weight for icons, and Pip as a button (DS5). The column "Wind-Ups now" is the state at 82073a9.
 
 | Pattern | Forts | Wind-Ups now | Advice |
 | --- | --- | --- | --- |
