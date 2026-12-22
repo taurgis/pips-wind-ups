@@ -251,3 +251,31 @@ testInTurn('quick taps all count, and neither Start over nor Home loses the leve
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+testInTurn('a finger looks before it taps: sliding away takes the tap back, a small slip does not', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
+  await withSave(page, { solved: [], soundChosen: true, muted: true });
+  await pressPlay(page);
+  await page.waitForSelector('.play-top h1');
+  const [toy] = createSession(LEVELS[0]).canGo();
+  const { x, y } = await page.evaluate((i) => window.__pip.screenOf(i), toy);
+  // Playwright can tap, but not hold: the finger comes from the browser itself.
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+
+  await touch('touchStart', { x, y });
+  await page.waitForTimeout(600);
+  await shot(page, 'finger-down');
+  assert.equal(await page.textContent('.play-count'), '0/4', 'nothing drives while the finger rests');
+  await touch('touchMove', { x: 8, y: 300 });
+  await touch('touchEnd');
+  await page.waitForTimeout(600);
+  assert.equal(await page.textContent('.play-count'), '0/4', 'the finger slid away');
+
+  await touch('touchStart', { x, y });
+  await touch('touchMove', { x: x + 20, y });
+  await touch('touchEnd');
+  await page.waitForFunction(() => document.querySelector('.play-count')?.textContent === '1/4', null, { timeout: 30_000 });
+  assert.deepEqual(problems, []);
+  await context.close();
+});

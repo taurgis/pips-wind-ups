@@ -133,6 +133,8 @@ Texts are counted per key; each key means 16 languages. F1 to F6 are also the na
 
 **Effort** M. Changes DS5 before it is built. **Texts** 2. **Risk** medium: a toy now leaves when the finger *lands* (`TapInput.js`), and would leave when it *lifts*, about a tenth of a second later. The lit road must answer at once, and quick taps (DS2) must still work.
 
+*Since 2026-12-22 the look is built ([../progress/F2a.md](../progress/F2a.md)): a toy leaves when the finger lifts. The help in steps is not.*
+
 ### F3. A wish from Pip
 **Why.** A reason to replay that asks for another way of thinking: backwards from a goal, as in Rush Hour. Nothing new to learn.
 **The child sees and does.** After a level is solved, the small Again button shows a wish: a toy with a party hat, and three keys. Each drive uses up one key. Home in time: the toy keeps its hat on the shelf. Not in time: "Keys are gone. Step back?" and the key comes back, without limit. Emptying the mat still counts as solved. The second kind of wish is a parade: "five in one go".

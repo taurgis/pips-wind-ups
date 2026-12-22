@@ -1,7 +1,8 @@
 /**
- * @file One level being played: tap, undo and restart.
+ * @file One level being played: look, tap, undo and restart.
  */
 
+import { look } from './look.js';
 import { canDrive, compile, play, START } from './rules.js';
 import { createSolver } from './solver.js';
 
@@ -34,6 +35,9 @@ export function createSession(level) {
       outcome.stuck = !solver.isSolvable(position);
       return outcome;
     },
+
+    /** What a finger on toy `i` shows. It changes nothing. */
+    look: (i) => look(compiled, position, i),
 
     /** One tap back. From a dead end: back to the last position that can still be solved. */
     undo() {

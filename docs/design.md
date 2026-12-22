@@ -10,7 +10,7 @@ Players are about 7. They play on a phone or tablet, often without reading much.
 | Theme and look | Wind-up toys, in 3D, in the soft-toy style of Pip's Pocket Forts |
 | First version | 40 levels in 5 rooms of 8. The first 10 are built first and tested with a child |
 | After that (chosen 2026-12-22) | About 200 levels, with four new ideas: jumping frog, alarm clock, music box and jack-in-the-box, plus mats with a shape. Not built yet: [level-plan.md](level-plan.md), why: [research/level-variety.md](research/level-variety.md) |
-| More to think about and to choose (chosen 2026-12-22) | Levels that need two taps ahead, a road that lights up under the finger, help in steps, an optional wish on a solved mat, two mats to choose from, a calm end after each room, and later making your own mat. Not built yet: [fun-plan.md](fun-plan.md), why: [research/kids-fun.md](research/kids-fun.md) |
+| More to think about and to choose (chosen 2026-12-22) | Levels that need two taps ahead, a road that lights up under the finger, help in steps, an optional wish on a solved mat, two mats to choose from, a calm end after each room, and later making your own mat. Built: the road under the finger ([progress/F2a.md](progress/F2a.md)). The rest is not: [fun-plan.md](fun-plan.md), why: [research/kids-fun.md](research/kids-fun.md) |
 | Dead end | Pip says so at once and offers a step back |
 | Reward | A toy shelf. A toy only for a real achievement, a tidied room or the first time of a clever moment, about one in six levels (since 2026-12-22, DS4 in [fun-plan.md](fun-plan.md)). No stars, no score. Why: [research/kids-fun.md](research/kids-fun.md), section 11 |
 | Crash reports | Off by default. An adult can turn them on |
@@ -37,6 +37,18 @@ These are exact. `docs/reference/rules.mjs` implements them and `docs/reference/
 1. A toy with a clear road drives off and goes into the chest.
 2. A toy with something on its road drives up to it, bumps, and rolls back. Nothing changes. It is not a mistake and is not counted.
 3. A sleeper cannot be tapped awake. It wobbles, and the tiles next to it light up to show where a toy must pass.
+
+**Looking first.** A finger that rests on a toy shows what a tap would do, and lifting it there is the tap. Sliding away takes it back (more than 24 px and off the toy). The keyboard's marker shows the same. It shows facts and never says right or wrong:
+
+| Sign | Means |
+| --- | --- |
+| Yellow tiles | Where this toy drives. A friend's road shows too |
+| Purple square frame around a sleeper | This drive wakes it. Only the corners: it loses one of its two caps |
+| Purple dots from that sleeper, with an arrow at the end | Its own road, and it can leave |
+| Coral bar, and a ring around a toy or a box | The road stops here, and that is what is in the way |
+| Yellow tiles around a sleeper under the finger | Where a toy has to pass to wake it |
+
+It stops at the first drive: what a woken toy wakes in turn is not shown. With a box of the jack-in-the-box up, the bar and ring stand at the box; an alarm clock frames every sleeper without their roads; a frog shows the tiles it lands on; a music box lays a lilac cushion under each toy it would put to sleep.
 
 **Waking.** When a toy drives off, every sleeper that shares an edge with a cell the toy started on or drove over wakes up. Diagonal does not count.
 
@@ -159,4 +171,4 @@ The largest risk is that a child does not understand sleepers. Test after level 
 
 One child is a hint and not proof. Two or three are better.
 
-**If sleepers are not understood,** try these in order, and test again after each: light up the sleepers a toy will pass while the finger is down; put a ringing bell on toys that pass a sleeper; add a level where the only possible tap is the waking one. Changing the rule itself comes last, because it removes the puzzle.
+**If sleepers are not understood,** try these in order, and test again after each (the first is built since 2026-12-22, see "Looking first" in section 3): light up the sleepers a toy will pass while the finger is down; put a ringing bell on toys that pass a sleeper; add a level where the only possible tap is the waking one. Changing the rule itself comes last, because it removes the puzzle.

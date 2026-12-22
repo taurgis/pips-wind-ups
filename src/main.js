@@ -110,8 +110,9 @@ function boot() {
       leftHanded: () => state.save.leftHanded,
       onHome: leaveGame,
       onShelf: () => leaveGame('shelf'),
+      releaseFingers: () => input.release(),
     });
-    const input = createTapInput(canvas, board, { onTap: game.tap });
+    const input = createTapInput(canvas, board, { onTap: game.tap, onLook: game.look });
     // A level on the screen switches it on.
     input.setEnabled(false);
     applyToBoard(state.save, board);

@@ -1,36 +1,85 @@
 /**
  * @file Tapping a toy, with a finger or a mouse, and with the keyboard: the arrow
  * keys move a marker from toy to toy, Enter or space taps the marked one.
+ *
+ * A finger looks before it taps (docs/fun-plan.md, F2a): it lands on a toy and
+ * the toy is looked at, lifting there taps it, and sliding away takes it back.
+ * Every finger counts by itself, so a resting palm blocks nothing.
  */
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-/** A second touch on the same toy this soon is the same tap, from a jumpy finger. */
+/** A second tap on the same toy this soon is the same tap, from a jumpy finger. */
 const BOUNCE_MS = 250;
+/** A finger that stays this close to where it landed, in CSS pixels, still means its toy. */
+const DRIFT_PX = 24;
 /** Keys inside these belong to them. */
 const OWN_KEYS = 'input, select, textarea, [role="dialog"], [role="tablist"]';
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').Board & { mark?(way: number[]|null): number, marked?: number }} board
- * @param {{ onTap(i: number): void }} handlers
+ * @param {{ onTap(i: number): void, onLook?(i: number): void }} handlers
  * @returns {import('../contracts.js').TapInput}
  */
-export function createTapInput(canvas, board, { onTap }) {
+export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
   const view = canvas.ownerDocument?.defaultView;
   let enabled = true;
   let last = { toy: -1, time: -Infinity };
+  /** The fingers that landed on a toy, the newest last: `{ toy, x, y, on }`. `on`: lifting here taps. */
+  const fingers = new Map();
 
-  // On the way down: the toy answers the moment the finger lands.
-  const point = (event) => {
+  /** The newest finger that still means its toy says what is looked at. */
+  const tell = () => onLook([...fingers.values()].reverse().find((finger) => finger.on)?.toy ?? -1);
+
+  const holds = (finger, event) => Math.hypot(event.clientX - finger.x, event.clientY - finger.y) <= DRIFT_PX
+    || board.pick(event.clientX, event.clientY) === finger.toy;
+
+  const down = (event) => {
     // At once, so that the answer to a finger is never held back by the resting rate.
     board.stir?.();
     if (!enabled || event.button > 0) return;
     board.mark?.(null);
     const toy = board.pick(event.clientX, event.clientY);
-    if (toy < 0 || (toy === last.toy && event.timeStamp - last.time < BOUNCE_MS)) return;
-    last = { toy, time: event.timeStamp };
-    onTap(toy);
+    fingers.delete(event.pointerId);
+    if (toy >= 0) {
+      fingers.set(event.pointerId, { toy, x: event.clientX, y: event.clientY, on: true });
+      // So that a mouse that leaves the picture still says where it lifts.
+      try {
+        canvas.setPointerCapture?.(event.pointerId);
+      } catch {
+        // The pointer is gone already: its lift or its cancel is on the way.
+      }
+    }
+    tell();
   };
+
+  const move = (event) => {
+    const finger = fingers.get(event.pointerId);
+    if (!finger) return;
+    const on = holds(finger, event);
+    if (on === finger.on) return;
+    finger.on = on;
+    tell();
+  };
+
+  const up = (event) => {
+    const finger = fingers.get(event.pointerId);
+    if (!finger) return;
+    const taps = holds(finger, event);
+    fingers.delete(event.pointerId);
+    tell();
+    if (!taps || (finger.toy === last.toy && event.timeStamp - last.time < BOUNCE_MS)) return;
+    last = { toy: finger.toy, time: event.timeStamp };
+    onTap(finger.toy);
+  };
+
+  /** The device took the finger over: no tap. */
+  const cancel = (event) => {
+    if (fingers.delete(event.pointerId)) tell();
+  };
+
+  // A long look must not open the device's menu.
+  const menu = (event) => event.preventDefault();
 
   const key = (event) => {
     if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -40,6 +89,7 @@ export function createTapInput(canvas, board, { onTap }) {
       // So that Enter goes to the marked toy and not to a button tapped before.
       canvas.ownerDocument?.activeElement?.blur?.();
       board.mark?.(WAYS[event.key]);
+      onLook(board.marked ?? -1);
       return;
     }
     if ((event.key !== 'Enter' && event.key !== ' ') || event.repeat) return;
@@ -50,15 +100,26 @@ export function createTapInput(canvas, board, { onTap }) {
     onTap(toy);
   };
 
-  canvas.addEventListener('pointerdown', point);
+  const listeners = {
+    pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, lostpointercapture: cancel,
+    contextmenu: menu,
+  };
+  for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener);
   view?.addEventListener('keydown', key);
+
   return {
     setEnabled(next) {
       enabled = next;
-      if (!enabled) board.mark?.(null);
+      if (enabled) return;
+      fingers.clear();
+      board.mark?.(null);
+      onLook(-1);
+    },
+    release() {
+      fingers.clear();
     },
     dispose() {
-      canvas.removeEventListener('pointerdown', point);
+      for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);
       view?.removeEventListener('keydown', key);
     },
   };

@@ -9,6 +9,7 @@ function setup() {
   let blurred = 0;
   canvas.ownerDocument = { defaultView: view, activeElement: { blur: () => { blurred += 1; } } };
   const taps = [];
+  const looks = [];
   const ways = [];
   const board = {
     marked: -1,
@@ -19,17 +20,31 @@ function setup() {
       return this.marked;
     },
   };
-  const input = createTapInput(canvas, board, { onTap: (i) => taps.push(i) });
+  const input = createTapInput(canvas, board, {
+    onTap: (i) => taps.push(i),
+    onLook: (i) => looks.push(i),
+  });
   const send = (target, type, props) => {
     const event = new Event(type, { cancelable: true });
     for (const [key, value] of Object.entries(props)) Object.defineProperty(event, key, { value, configurable: true });
     target.dispatchEvent(event);
     return event;
   };
+  const pointer = (type, x, { id = 1, time = 0, button = 0, y = 0 } = {}) => send(canvas, type, {
+    pointerId: id, clientX: x, clientY: y, button, timeStamp: time,
+  });
   return {
-    input, board, taps, ways,
+    input, board, taps, looks, ways, canvas, send,
     get blurred() { return blurred; },
-    finger: (x, time = 0, button = 0) => send(canvas, 'pointerdown', { clientX: x, clientY: 0, button, timeStamp: time }),
+    down: (x, props) => pointer('pointerdown', x, props),
+    move: (x, props) => pointer('pointermove', x, props),
+    up: (x, props) => pointer('pointerup', x, props),
+    cancel: (x, props) => pointer('pointercancel', x, props),
+    /** A quick tap: down and up again in one place. */
+    finger(x, time = 0, button = 0) {
+      pointer('pointerdown', x, { time, button });
+      pointer('pointerup', x, { time, button });
+    },
     key: (key, props = {}) => send(view, 'keydown', { key, ...props }),
   };
 }
@@ -94,4 +109,96 @@ test('a finger anywhere on the board asks for a picture at once, also beside the
   s.finger(150, 1000);
   s.finger(-1, 2000);
   assert.equal(stirred, 2);
+});
+
+test('a finger that lands looks, and taps only when it lifts', () => {
+  const s = setup();
+  s.down(150, { time: 1000 });
+  assert.deepEqual(s.looks, [1]);
+  assert.deepEqual(s.taps, []);
+  s.up(150, { time: 1900 });
+  assert.deepEqual(s.looks, [1, -1]);
+  assert.deepEqual(s.taps, [1]);
+});
+
+test('a slide of 20 px still taps, also just over the edge of the toy', () => {
+  const s = setup();
+  s.down(190);
+  s.move(210);
+  s.up(210);
+  assert.deepEqual(s.taps, [1]);
+});
+
+test('a finger that stays on its toy taps, however far it moved', () => {
+  const s = setup();
+  s.down(110);
+  s.move(180);
+  s.up(180);
+  assert.deepEqual(s.taps, [1]);
+});
+
+test('sliding away takes the look and the tap back, and coming back brings them', () => {
+  const s = setup();
+  s.down(150);
+  s.move(260);
+  s.move(270);
+  assert.deepEqual(s.looks, [1, -1], 'told once');
+  s.up(260);
+  assert.deepEqual(s.taps, []);
+
+  s.down(150, { time: 500 });
+  s.move(260);
+  s.move(160);
+  assert.equal(s.looks.at(-1), 1);
+  s.up(160, { time: 900 });
+  assert.deepEqual(s.taps, [1]);
+});
+
+test('a finger that the device takes over taps nothing', () => {
+  const s = setup();
+  s.down(150);
+  s.cancel(150);
+  s.up(150);
+  assert.deepEqual(s.taps, []);
+  assert.equal(s.looks.at(-1), -1);
+});
+
+test('every finger counts by itself: a resting palm blocks nothing', () => {
+  const s = setup();
+  s.down(150, { id: 7 });
+  s.down(350, { id: 8 });
+  assert.equal(s.looks.at(-1), 3, 'the newest finger says what is looked at');
+  s.up(350, { id: 8 });
+  assert.deepEqual(s.taps, [3]);
+  assert.equal(s.looks.at(-1), 1, 'and then the one that rests again');
+});
+
+test('three fingers that tap one after the other all count', () => {
+  const s = setup();
+  for (const [n, x] of [150, 250, 350].entries()) s.finger(x, 1000 + n * 120);
+  assert.deepEqual(s.taps, [1, 2, 3]);
+});
+
+test('a released or switched-off finger lifts into nothing', () => {
+  const s = setup();
+  s.down(150);
+  s.input.release();
+  s.up(150);
+  s.down(150, { time: 900 });
+  s.input.setEnabled(false);
+  s.up(150, { time: 950 });
+  assert.deepEqual(s.taps, []);
+});
+
+test('the marker of the keyboard is looked at, until a finger takes over', () => {
+  const s = setup();
+  s.key('ArrowUp');
+  assert.deepEqual(s.looks, [3]);
+  s.down(-1);
+  assert.deepEqual(s.looks, [3, -1]);
+});
+
+test('a long look opens no menu', () => {
+  const s = setup();
+  assert.equal(s.send(s.canvas, 'contextmenu', {}).defaultPrevented, true);
 });

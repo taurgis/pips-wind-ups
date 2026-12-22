@@ -112,6 +112,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Watch out** The game now answers when the finger lifts, not when it lands. That is about a tenth of a second later on a quick tap. The lit road must fill that gap. Keep the 250 ms rule for a jumpy finger.
 
+- **Built** on 2026-12-22 ([progress/F2a.md](progress/F2a.md)). The signs are in `render/scene/road-lights.js`, not in `highlights.js`; the look also has `marks` (who is woken, loses a cap or is put to sleep). F2b draws its steps with the same `board.look`.
+
 **Done when** the rules' answer for a look equals the first drive of `tap(i)`, for every toy in every position reached by a solution of levels 1 to 40 and the drafts; three toys tapped 120 ms apart still all drive; a tap that slides 20 px counts, one that slides to another tile does not; a look adds at most two draw calls and none when no finger is down; screenshots of levels 7, 17, 25 and 33 with a finger down, also in greyscale; the full browser test is green.
 
 ### F2b Pip helps in steps (with DS5)

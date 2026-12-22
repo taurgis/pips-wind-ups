@@ -22,6 +22,7 @@ import { createHighlights, ON_CUSHION } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
 import { firstPicture } from './prepare.js';
+import { createRoadLights } from './road-lights.js';
 import { createRoomKeeper, discard } from './scenery.js';
 import { createTimeline } from './timeline.js';
 
@@ -43,10 +44,11 @@ export function createBoard(engine) {
   root.userData.toys = () => cast.toys; // for tests and the console
   const chevrons = createChevrons();
   const lights = createHighlights();
+  const roads = createRoadLights();
   const effects = createEffects();
   const timeline = createTimeline();
   const pip = createCompanion(root, engine.preset);
-  root.add(cast.root, chevrons.mesh, lights.root, effects.root);
+  root.add(cast.root, chevrons.mesh, lights.root, roads.root, effects.root);
   engine.scene.add(root);
   const rooms = createRoomKeeper(root);
   const portraits = createPortraits(engine);
@@ -101,6 +103,18 @@ export function createBoard(engine) {
     });
   }
 
+  /** See `Board` in contracts.js. */
+  function look(view) {
+    const cushioned = ([c, r]) => cast.toys.some((toy) => {
+      if (!toy.cushion) return false;
+      const spot = spotOf(level, [c, r]);
+      // Under a train the cushion is two tiles long.
+      return Math.abs(toy.cushion.x - spot.x) < 0.75 && Math.abs(toy.cushion.z - spot.z) < 0.75;
+    });
+    roads.show(level, view, cushioned);
+    stir();
+  }
+
   /** Call off whatever is moving; the promise of `play` resolves. */
   function halt() {
     token += 1;
@@ -123,6 +137,7 @@ export function createBoard(engine) {
     stir();
     const interrupted = playing;
     halt();
+    roads.show(level, null);
     if (interrupted) effects.clear();
     // Lights belong to the position that was reached: Step back takes them away.
     if (interrupted || !samePosition(position, expected)) lights.clear();
@@ -145,6 +160,7 @@ export function createBoard(engine) {
   async function play(outcome, onCue) {
     if (!level || outcome.type === 'ignored') return;
     halt();
+    roads.show(level, null);
     const mine = token;
     playing = true;
     const acts = createActs({
@@ -194,6 +210,7 @@ export function createBoard(engine) {
     halt();
     effects.clear();
     lights.clear();
+    roads.show(null, null);
     clearScenery();
     level = next;
     marked = -1;
@@ -276,6 +293,7 @@ export function createBoard(engine) {
       if (level) effects.confetti(level.cols, level.rows);
     },
     /** A tap that waits its turn: the toy's tiles light up, longer further down the line. */
+    look,
     nod(i, place = 1) {
       if (!level) return;
       lights.light(cellsOf(level.toys[i]).map((cell) => spotOf(level, cell)), 1.4 * place);
@@ -325,6 +343,7 @@ export function createBoard(engine) {
       cast.dispose();
       chevrons.dispose();
       lights.dispose();
+      roads.dispose();
       effects.dispose();
       pip.dispose();
       engine.scene.remove(root);

@@ -44,7 +44,7 @@ export function setUp({
   const browser = installBrowser();
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
-    busy: false, parties: 0, after: [], moreTime: [],
+    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0,
   };
   let callbacks = null;
   const sound = (name) => {
@@ -61,6 +61,7 @@ export function setUp({
       screenOf: () => ({ x: 0, y: 0 }),
       portrait,
       nod: (toy, place) => seen.nods.push([toy, place]),
+      look: (view) => seen.looks.push(view),
       show: (position) => seen.shown.push({ ...position }),
       play(outcome, onCue) {
         return new Promise((resolve, reject) => seen.plays.push({ outcome, onCue, resolve, reject }));
@@ -79,6 +80,7 @@ export function setUp({
     onMoreTime: (granted) => seen.moreTime.push(granted),
     onHome() {},
     onShelf() {},
+    releaseFingers: () => { seen.releases += 1; },
     createUi(_root, given) {
       callbacks = given;
       return {

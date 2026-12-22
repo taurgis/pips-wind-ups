@@ -319,3 +319,34 @@ test('what follows a level goes to the card, and the card may ask for more time'
   ui().onMoreTime(granted);
   assert.deepEqual(seen.moreTime, [granted]);
 });
+
+test('a finger shows what a tap would do, and nothing while the board plays', async () => {
+  const { game, seen, finish } = setUp();
+  const [first, second] = free(LEVEL);
+  game.look(first);
+  assert.equal(seen.looks.at(-1).roads[0].toy, first);
+  game.look(-1);
+  assert.equal(seen.looks.at(-1), null);
+
+  game.tap(first);
+  game.look(second);
+  assert.equal(seen.looks.at(-1), null, 'the board is playing');
+  await finish();
+  assert.equal(seen.looks.at(-1).roads[0].toy, second, 'the finger that still rests sees it now');
+});
+
+test('Undo, Start over and Home take the look and the fingers that are down', async () => {
+  const { game, seen, ui, finish } = setUp();
+  const [first, second] = free(LEVEL);
+  for (const away of [() => ui().onUndo(), () => ui().onRestart(), () => game.close()]) {
+    game.start(LEVEL.id);
+    game.tap(first);
+    await finish();
+    game.look(second);
+    assert.ok(seen.looks.at(-1));
+    const released = seen.releases;
+    away();
+    assert.equal(seen.looks.at(-1), null);
+    assert.equal(seen.releases, released + 1);
+  }
+});

@@ -18,6 +18,8 @@ Eén kind van ongeveer 7, tien minuten, op een echte telefoon of tablet. We test
 
 **Over de beloningen:** mist het kind speelgoed na een gewoon level? Kijk mee op de plank en vraag: "Waarom staat dat speeltje daar?" En: "Wat betekent dat plaatje eronder?"
 
+**Over kijken met je vinger** (zeg het niet voor): ontdekt het kind zelf dat een vinger die blijft liggen de weg laat zien? Schuift het weleens weg om toch iets anders te doen? Voelt een snelle tik nog vlot, of tikt het harder of vaker omdat er niets lijkt te gebeuren? Vraag na afloop, met de vinger op een speeltje: "Wat zie je nu?"
+
 ## English
 
 One child of about 7, ten minutes, on a real phone or tablet. We test the game, not the child.
@@ -35,6 +37,8 @@ One child of about 7, ten minutes, on a real phone or tablet. We test the game, 
 **Afterwards, in the child's words:** "What is the game about?" · "What was the most fun, and the most annoying?" · "How do you wake a sleeper?"
 
 **About the rewards:** does the child miss a toy after an ordinary level? Look at the shelf together and ask: "Why is that toy there?" And: "What does the little picture under it mean?"
+
+**About looking with a finger** (do not show it): does the child find out alone that a resting finger shows the road? Does it ever slide away to do something else instead? Does a quick tap still feel quick, or does it tap harder or again because nothing seems to happen? Afterwards, with a finger on a toy, ask: "What do you see now?"
 
 ## Waar je op let · What to look for
 

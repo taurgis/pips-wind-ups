@@ -2,6 +2,9 @@
  * @file The game screen: it connects the session (what happens), the board (the
  * picture), the play buttons and the sound.
  *
+ * While a finger rests on a toy, or the keyboard's marker stands on one, the
+ * board shows what a tap would do. Not while it plays.
+ *
  * While the board plays, up to three next taps wait their turn. Undo, Start over
  * and Home act at once: the board snaps to the new position, and the old
  * animation and the waiting taps are forgotten.
@@ -55,7 +58,7 @@ function guard(action) {
 /**
  * @param {Object} deps
  * @param {HTMLElement} deps.root
- * @param {import('../contracts.js').Board} deps.board
+ * @param {import('../contracts.js').Board & { readonly marked?: number }} deps.board
  * @param {import('../contracts.js').Audio} deps.audio
  * @param {import('../contracts.js').Reader} deps.reader
  * @param {import('../contracts.js').Level[]} deps.levels
@@ -67,11 +70,12 @@ function guard(action) {
  * @param {() => boolean} deps.leftHanded the buttons stand at the other side
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
+ * @param {() => void} [deps.releaseFingers] the fingers that are down no longer count
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  */
 export function createGame({
   root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onHome, onShelf,
-  createUi = createPlayUi,
+  releaseFingers = () => {}, createUi = createPlayUi,
 }) {
   let level = null;
   let session = null;
@@ -84,6 +88,8 @@ export function createGame({
   let busy = false;
   /** Toys tapped while the board plays, the first one next. */
   let waiting = [];
+  /** The toy under a finger, or -1. */
+  let looking = -1;
   let recorded = false;
   let run = 0;
 
@@ -123,11 +129,26 @@ export function createGame({
     ui.busy(next);
   }
 
-  /** Forget the animation that is running and the taps that wait for it. */
+  /** Show what the finger or the marker is on, or nothing. */
+  function showLook() {
+    const marked = board.marked ?? -1;
+    const toy = marked >= 0 ? marked : looking;
+    guard(() => board.look(toy >= 0 && session && !busy && !session.solved ? session.look(toy) : null));
+  }
+
+  function look(toy) {
+    looking = toy;
+    showLook();
+  }
+
+  /** Forget the animation that is running, the taps that wait for it and the fingers that are down. */
   function cancel() {
     run += 1;
     setBusy(false);
     waiting = [];
+    looking = -1;
+    releaseFingers();
+    guard(() => board.look(null));
     reader.stop();
   }
 
@@ -139,6 +160,7 @@ export function createGame({
       canUndo: session.taps > 0 || before !== null,
       stuck: session.stuck,
     });
+    showLook();
   }
 
   /**
@@ -247,6 +269,7 @@ export function createGame({
     setBusy(false);
     // The session has the tap already: after a failed animation, refresh() snaps the toys right.
     if (failed || outcome.type === 'drive') refresh();
+    else showLook();
     if (outcome.type === 'drive') {
       if (outcome.stuck) sfx('stuck');
       if (outcome.solved) finish();
@@ -302,6 +325,7 @@ export function createGame({
     timeUp() {
       if (session && !session.solved) ui.pipSaysAfter('play.lastOne', 'tired');
     },
+    look,
     close() {
       cancel();
       // Left while the last toy was still on its way: the level is solved all the same.
