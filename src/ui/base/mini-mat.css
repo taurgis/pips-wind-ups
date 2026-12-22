@@ -1,0 +1,11 @@
+/* A mat in small (mini-mat.js). Whoever shows it sets the height on .mini-mat. */
+.mini-mat { display: flex; flex: none; align-items: stretch; justify-content: center; gap: 4px; height: 44px; max-width: 100%; }
+.mini-mat-picture { height: 100%; width: auto; min-width: 0; overflow: visible; }
+.mini-mat-tile { fill: #d5ece4; stroke: var(--ink-soft); stroke-width: 0.5; }
+.mini-mat-toy { fill: var(--ink); }
+/* Round as well as purple: a sleeper reads without colour. */
+.mini-mat-sleeper { fill: #7449cf; }
+/* Dots from the bottom up, always as high as three, so that one, two and three compare. */
+.mini-mat-dots { height: 100%; max-height: 32px; width: 9px; flex: none; align-self: center; }
+.mini-mat-dots circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.mini-mat-dots circle.is-filled { fill: var(--ink); }

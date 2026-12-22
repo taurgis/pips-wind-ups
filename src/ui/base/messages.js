@@ -1,5 +1,6 @@
 export default {
   nl: {
+    dots: { 1: 'Rustig', 2: 'Denken', 3: 'Pittig' }, mat: 'Level {n}, {dots}',
     close: 'Sluiten',
     grownups: 'Ouderhoek',
     reload: 'Opnieuw laden',
@@ -21,6 +22,7 @@ export default {
     },
   },
   en: {
+    dots: { 1: 'Easy', 2: 'Thinking', 3: 'Tricky' }, mat: 'Level {n}, {dots}',
     close: 'Close',
     grownups: 'Grown-ups corner',
     reload: 'Reload',
@@ -42,6 +44,7 @@ export default {
     },
   },
   de: {
+    dots: { 1: 'Leicht', 2: 'Nachdenken', 3: 'Knifflig' }, mat: 'Level {n}, {dots}',
     close: 'Schließen',
     grownups: 'Elternbereich',
     reload: 'Neu laden',
@@ -63,6 +66,7 @@ export default {
     },
   },
   fr: {
+    dots: { 1: 'Facile', 2: 'Réfléchir', 3: 'Corsé' }, mat: 'Niveau {n}, {dots}',
     close: 'Fermer',
     grownups: 'Coin des grands',
     reload: 'Recharger',
@@ -84,6 +88,7 @@ export default {
     },
   },
   es: {
+    dots: { 1: 'Fácil', 2: 'Pensar', 3: 'Difícil' }, mat: 'Nivel {n}, {dots}',
     close: 'Cerrar',
     grownups: 'Rincón de adultos',
     reload: 'Volver a cargar',
@@ -105,6 +110,7 @@ export default {
     },
   },
   pt: {
+    dots: { 1: 'Fácil', 2: 'Pensar', 3: 'Difícil' }, mat: 'Fase {n}, {dots}',
     close: 'Fechar',
     grownups: 'Cantinho dos adultos',
     reload: 'Recarregar',
@@ -130,6 +136,7 @@ export default {
     },
   },
   it: {
+    dots: { 1: 'Facile', 2: 'Pensare', 3: 'Tosto' }, mat: 'Livello {n}, {dots}',
     close: 'Chiudi',
     grownups: 'Angolo dei grandi',
     reload: 'Ricarica',
@@ -151,6 +158,7 @@ export default {
     },
   },
   pl: {
+    dots: { 1: 'Łatwe', 2: 'Pomyśl', 3: 'Trudne' }, mat: 'Poziom {n}, {dots}',
     close: 'Zamknij',
     grownups: 'Kącik dorosłych',
     reload: 'Wczytaj ponownie',
@@ -180,6 +188,7 @@ export default {
     },
   },
   tr: {
+    dots: { 1: 'Kolay', 2: 'Düşün', 3: 'Zor' }, mat: 'Bölüm {n}, {dots}',
     close: 'Kapat',
     grownups: 'Büyükler köşesi',
     reload: 'Yeniden yükle',
@@ -201,6 +210,7 @@ export default {
     },
   },
   id: {
+    dots: { 1: 'Mudah', 2: 'Pikirkan', 3: 'Sulit' }, mat: 'Level {n}, {dots}',
     close: 'Tutup',
     grownups: 'Pojok Orang Tua',
     reload: 'Muat ulang',
@@ -222,6 +232,7 @@ export default {
     },
   },
   ru: {
+    dots: { 1: 'Легко', 2: 'Подумай', 3: 'Трудно' }, mat: 'Уровень {n}, {dots}',
     close: 'Закрыть',
     grownups: 'Уголок для взрослых',
     reload: 'Перезагрузить',
@@ -251,6 +262,7 @@ export default {
     },
   },
   ar: {
+    dots: { 1: 'سهل', 2: 'فكّر', 3: 'صعب' }, mat: 'المستوى {n}، {dots}',
     close: 'إغلاق',
     grownups: 'ركن الكبار',
     reload: 'إعادة التحميل',
@@ -283,6 +295,7 @@ export default {
     },
   },
   hi: {
+    dots: { 1: 'आसान', 2: 'सोचो', 3: 'मुश्किल' }, mat: 'लेवल {n}, {dots}',
     close: 'बंद करें',
     grownups: 'बड़ों का कोना',
     reload: 'दोबारा लोड करें',
@@ -304,6 +317,7 @@ export default {
     },
   },
   'zh-Hans': {
+    dots: { 1: '简单', 2: '动动脑', 3: '有难度' }, mat: '第{n}关，{dots}',
     close: '关闭',
     grownups: '大人专区',
     reload: '重新加载',
@@ -325,6 +339,7 @@ export default {
     },
   },
   ja: {
+    dots: { 1: 'かんたん', 2: 'かんがえる', 3: 'むずかしい' }, mat: 'レベル{n}、{dots}',
     close: 'とじる',
     grownups: 'おとなのコーナー',
     reload: '再読み込み',
@@ -346,6 +361,7 @@ export default {
     },
   },
   ko: {
+    dots: { 1: '쉬움', 2: '생각하기', 3: '어려움' }, mat: '{n}단계, {dots}',
     close: '닫기',
     grownups: '어른 코너',
     reload: '다시 불러오기',

@@ -9,6 +9,9 @@ import { installBrowser, settle } from './fake-browser.js';
 
 export const LEVEL = LEVELS[0];
 
+/** Every level number from 1 to `last`. */
+export const upTo = (last) => Array.from({ length: last }, (_, i) => i + 1);
+
 /** Taps that solve the level from its start, read from the rules. */
 export function solution(level) {
   const session = createSession(level);
@@ -36,7 +39,8 @@ export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
  * The game on a board whose animations end when the test says so.
  * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any,
  *           rest?: 'limit'|'break'|null }} [options]
- *   `broken`: every sound throws; `solved` stands in for `app/state.js`; `rest` is what follows a level
+ *   `broken`: every sound throws; `solved` stands in for `app/state.js` (and may give its own list of
+ *   solved levels); `rest` is what follows a level
  */
 export function setUp({
   broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }), rest = null,
@@ -85,7 +89,8 @@ export function setUp({
     onSolved(levelId, moments) {
       seen.solved.push(levelId);
       seen.moments.push(moments);
-      return solved(levelId, moments);
+      // As a child who plays in order: every level up to this one, unless `solved` says otherwise.
+      return { solved: upTo(levelId), ...solved(levelId, moments) };
     },
     restNow: () => rest,
     onMoreTime: (granted) => seen.moreTime.push(granted),

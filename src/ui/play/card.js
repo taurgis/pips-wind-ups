@@ -27,20 +27,21 @@ export function createCard(result, callbacks, onMoreTime = () => {}) {
 
   /** What stands below the achievement, and changes when a grown-up adds time. */
   function lower(rest, added) {
-    const { primary, again } = createActions({ ...result, rest }, callbacks);
+    const { primary, below } = createActions({ ...result, rest }, callbacks);
     const nodes = [];
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
     else if (result.last) nodes.push(el('p', { class: 'play-note', text: t('play.allDone') }));
     nodes.push(primary);
-    if (again) nodes.push(again);
+    if (below) nodes.push(below);
     if (rest === 'limit') nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
     return { nodes, primary };
   }
 
   let below = lower(result.rest, false);
   const head = [el('h2', { text: title }), ...(won ? [won.node] : [])];
-  const node = el('div', { class: `card play-card${won ? ' play-card--won' : ''}`, role: 'dialog', 'aria-label': title }, [
+  const look = `${won ? ' play-card--won' : ''}${result.choice && !result.last ? ' play-card--mats' : ''}`;
+  const node = el('div', { class: `card play-card${look}`, role: 'dialog', 'aria-label': title }, [
     ...head, ...below.nodes,
   ]);
 

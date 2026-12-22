@@ -104,7 +104,8 @@ function boot() {
     const board = createBoard(openEngine());
     const game = createGame({
       root, board, audio, reader, levels: LEVELS, roomFor,
-      onSolved: (levelId, moments) => state.solved(levelId, moments),
+      // With every solved level: the card says which mats are open now.
+      onSolved: (levelId, moments) => ({ ...state.solved(levelId, moments), solved: state.save.solved }),
       restNow: () => playTime.levelDone(),
       onMoreTime: menus.moreTime,
       leftHanded: () => state.save.leftHanded,

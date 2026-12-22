@@ -138,6 +138,12 @@
 /* The drawing of Next comes after its word, on either side: an arrow, or the room that comes. */
 .play-card [data-key="next"] .play-icon { order: 1; }
 .play-card .play-again { min-height: 56px; }
+/* Two mats to choose from: the other one beside Again, both the same size. */
+.play-others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-self: stretch; }
+.play-card .play-others .btn { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: var(--space-1); }
+.play-others .play-icon { width: 40px; height: 40px; }
+.play-others .mini-mat { height: 40px; }
+.play-card .btn--primary .mini-mat { height: 48px; }
 
 /* Only an achievement has a toy. */
 .play-earned { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
@@ -236,6 +242,9 @@
   .play-toy { height: 72px; }
   .play-toy > * { max-height: 72px; }
   .play-toy .play-icon { width: 60px; height: 60px; }
+  .play-others .mini-mat { height: 36px; }
+  .play-card .btn--primary .mini-mat { height: 40px; }
+  .play-others .play-icon { width: 36px; height: 36px; }
 }
 @media (max-height: 460px) {
   .play-card h2 { font-size: 26px; }
@@ -253,6 +262,9 @@
     column-gap: var(--space-3);
     max-width: 480px;
   }
+  /* Two mats need the width: the toy's side gives it. */
+  .play-card.play-card--won.play-card--mats { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); width: 92%; max-width: 540px; }
+  .play-card--won > .play-others { justify-self: stretch; }
   .play-card--won > * { grid-column: 2; }
   .play-card--won > .play-earned { grid-column: 1; grid-row: 1 / span 4; }
 }
@@ -304,6 +316,9 @@
   .play-card .play-more { font-size: 20px; }
   .play-end .play-line { font-size: 30px; }
   .play-card .play-choices .btn { min-height: 92px; }
+  .play-card .play-others .mini-mat { height: 64px; }
+  .play-card .btn--primary .mini-mat { height: 64px; }
+  .play-others .play-icon { width: 56px; height: 56px; }
   .play-toy { height: 150px; }
   /* portrait.js sets 96 px on the picture itself. */
   .play-toy canvas { width: 150px !important; height: 150px !important; max-height: 150px; }

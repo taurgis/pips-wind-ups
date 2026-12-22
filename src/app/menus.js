@@ -119,7 +119,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
         soundChosen,
         updateReady,
         evening: isEvening(),
-        levels: levels.map(({ id, room }) => ({ id, room })),
+        levels,
         get shelf() { return shelf(); },
       };
     },

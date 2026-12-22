@@ -112,6 +112,9 @@
 .home-level.is-done { background: var(--mint); }
 .home-level.is-open { background: var(--sun); animation: home-glow 0.9s ease-in-out infinite alternate; }
 .home-level .home-icon { width: 20px; height: 20px; stroke-width: 3; }
+/* An open level: its number above its mat. */
+.home-level.is-open { gap: 2px; font-size: 20px; line-height: 1.1; }
+.home-level .mini-mat { height: 44px; }
 @keyframes home-glow { to { transform: scale(1.06); } }
 
 /* The evening after a tidied room: dusk, and a moon behind Pip. */
@@ -168,6 +171,7 @@
   .home-tabs .btn { min-height: 56px; }
   .home-levels { max-width: 560px; gap: var(--space-2); padding: var(--space-2); }
   .home-level { flex-direction: row; gap: var(--space-1); min-height: 64px; }
+  .home-level.is-open { gap: var(--space-2); }
 }
 
 /* An upright phone has room to spare under the levels: larger tiles and a larger name. */
@@ -175,6 +179,8 @@
   .home--rooms h2 { font-size: 32px; }
   .home-level { min-height: 96px; font-size: 34px; }
   .home-level .home-icon { width: 24px; height: 24px; }
+  .home-level.is-open { font-size: 24px; }
+  .home-level .mini-mat { height: 56px; }
 }
 
 /* A tablet has room for larger pictures and buttons. */
@@ -198,6 +204,8 @@
   .home-levels { max-width: 640px; gap: var(--space-4) var(--space-3); padding: var(--space-4); }
   .home-level { min-height: 120px; font-size: 40px; }
   .home-level .home-icon { width: 28px; height: 28px; }
+  .home-level.is-open { font-size: 30px; }
+  .home-level .mini-mat { height: 68px; }
 }
 @media (orientation: landscape) and (min-width: 700px) and (min-height: 700px) {
   .home--start > .home-stage { max-height: none; }

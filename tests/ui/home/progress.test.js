@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import messages from '../../../src/ui/home/messages.js';
-import { beforeSets, nextLevel, setOfLevel, setSlots } from '../../../src/ui/home/progress.js';
+import { beforeSets, chooseMats, nextLevel, openLevels, setOfLevel, setSlots } from '../../../src/ui/home/progress.js';
 
 const levels = (count) => Array.from({ length: count }, (_, i) => ({ id: i + 1, room: Math.floor(i / 8) + 1 }));
 const states = (slots) => slots.flat().map((slot) => slot.state);
@@ -47,4 +47,60 @@ test('the toys from before stand in forty places, in the set of their level', ()
 test('both languages have the same keys, with a name for every room', () => {
   assert.deepEqual(Object.keys(messages.en), Object.keys(messages.nl));
   for (const text of Object.values(messages)) assert.deepEqual(Object.keys(text.room), ['1', '2', '3', '4', '5']);
+});
+
+const upTo = (last) => Array.from({ length: last }, (_, i) => i + 1);
+
+test('saves with 0, 12, 40 and 12 plus 14 solved give the right Next and other mat', () => {
+  assert.deepEqual(chooseMats(levels(40), []), { next: 1, other: null });
+  assert.deepEqual(chooseMats(levels(40), upTo(12)), { next: 13, other: 14 });
+  assert.deepEqual(chooseMats(levels(40), upTo(40)), { next: null, other: null });
+  assert.deepEqual(chooseMats(levels(40), [...upTo(12), 14]), { next: 15, other: 13 });
+});
+
+test('a mat that was passed over does not come back by itself, until it is the only one left ahead', () => {
+  assert.deepEqual(chooseMats(levels(40), [...upTo(12), 14, 15, 16]), { next: 17, other: 13 });
+  assert.deepEqual(chooseMats(levels(40), upTo(40).filter((id) => id !== 13)), { next: 13, other: null });
+  // The mat beyond the highest solved one is not open (a copied save can hold this): Play goes back.
+  assert.deepEqual(chooseMats(levels(40), [...upTo(5), 8]), { next: 6, other: 7 });
+});
+
+test('the first level of a set cannot be passed over', () => {
+  assert.deepEqual(openLevels(levels(40), upTo(8)), [9]);
+  assert.deepEqual(openLevels(levels(40), upTo(9)), [10, 11]);
+  // The last of a set can: the first of the next one is open beside it.
+  assert.deepEqual(openLevels(levels(40), upTo(7)), [8, 9]);
+  // But with a set's first level unsolved, nothing after it is open.
+  assert.deepEqual(openLevels(levels(40), upTo(7).concat(10, 11)), [8, 9]);
+  assert.deepEqual(openLevels(levels(40), upTo(8).concat(17)), [9]);
+});
+
+test('with any level unsolved at least one is open, and never more than two', () => {
+  let random = 7;
+  const next = () => (random = (random * 48271) % 2147483647);
+  for (let round = 0; round < 2000; round += 1) {
+    const solved = upTo(40).filter(() => next() % 3 > 0);
+    const open = openLevels(levels(40), solved);
+    assert.ok(open.length <= 2);
+    assert.equal(open.length > 0, solved.length < 40, `solved ${solved}`);
+    const { next: mat, other } = chooseMats(levels(40), solved);
+    assert.deepEqual([mat, other].filter(Boolean).sort((a, b) => a - b), open);
+    assert.equal(nextLevel(levels(40), solved), mat ?? 1);
+  }
+});
+
+test('the whole game can be played without ever solving level 13', () => {
+  const solved = [];
+  for (;;) {
+    const { next, other } = chooseMats(levels(40), solved);
+    const mat = [next, other].find((id) => id !== null && id !== 13);
+    if (mat === undefined) break;
+    solved.push(mat);
+  }
+  assert.deepEqual([...solved].sort((a, b) => a - b), upTo(40).filter((id) => id !== 13));
+});
+
+test('the rooms show both open mats', () => {
+  const rooms = setSlots(levels(40), [...upTo(12), 14]);
+  assert.deepEqual(rooms.flat().filter((slot) => slot.state === 'open').map((slot) => slot.id), [13, 15]);
 });

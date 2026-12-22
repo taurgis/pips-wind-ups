@@ -7,30 +7,67 @@ import { LEVELS_PER_SET, SETS_PER_PAGE, SET_COUNT, levelAt, setOf } from '../../
 
 /** @typedef {{ id: number, state: 'done'|'open'|'locked' }} Slot */
 
-/** The first level that is not solved, or the first of all when every one is. */
-export function nextLevel(levels, solved) {
-  return (levels.find((level) => !solved.includes(level.id)) ?? levels[0]).id;
+/**
+ * The unsolved mats that can be played (docs/fun-plan.md, F4). A level is open
+ * when at most one level before it is unsolved, and the first level of its set
+ * is solved, or it is that first level: the first of a set cannot be passed over.
+ * So there are never more than two, and with any level unsolved at least one.
+ *
+ * @param {{ id: number }[]} levels in playing order
+ * @param {number[]} solved
+ * @returns {number[]} in playing order
+ */
+export function openLevels(levels, solved) {
+  const done = new Set(solved);
+  return levels.filter((level) => !done.has(level.id)).slice(0, 2).map((level) => level.id).filter((id) => {
+    const first = levelAt(setOf(id), 0);
+    return id === first || done.has(first);
+  });
 }
+
+/**
+ * The two mats to choose from. `next` is what Play and the large button open:
+ * the first unsolved level after the highest solved one if that is open, else
+ * the first unsolved level, so a mat that was passed over does not come back by
+ * itself. `other` is the second open mat. Both are null when there is none.
+ *
+ * @param {{ id: number }[]} levels in playing order
+ * @param {number[]} solved
+ * @returns {{ next: number|null, other: number|null }}
+ */
+export function chooseMats(levels, solved) {
+  const done = new Set(solved);
+  const open = openLevels(levels, solved);
+  let highest = -1;
+  levels.forEach((level, i) => {
+    if (done.has(level.id)) highest = i;
+  });
+  const beyond = levels[highest + 1]?.id;
+  const next = open.includes(beyond) ? beyond : open[0] ?? null;
+  return { next, other: open.find((id) => id !== next) ?? null };
+}
+
+/** What Play opens: the next mat, or the first level of all when every one is solved. */
+export const nextLevel = (levels, solved) => chooseMats(levels, solved).next ?? levels[0].id;
 
 /** @param {number} id @returns {number} the set of a level, kept within the game */
 export const setOfLevel = (id) => Math.min(SET_COUNT, Math.max(1, setOf(id)));
 
 /**
- * The levels of each set. A solved level can always be played again; the
- * next one opens when the one before it is solved. A level that does not exist
- * yet stays locked.
+ * The levels of each set. A solved level can always be played again; which of
+ * the others is open says `openLevels`. A level that does not exist yet stays
+ * locked.
  *
  * @param {{ id: number }[]} levels in playing order
  * @param {number[]} solved
  * @returns {Slot[][]}
  */
 export function setSlots(levels, solved) {
+  const open = openLevels(levels, solved);
   const slot = (id) => {
-    const index = levels.findIndex((level) => level.id === id);
-    if (index < 0) return { id, state: 'locked' };
+    if (!levels.some((level) => level.id === id)) return { id, state: 'locked' };
     if (solved.includes(id)) return { id, state: 'done' };
-    const reached = index === 0 || solved.includes(levels[index - 1].id);
-    return { id, state: reached ? 'open' : 'locked' };
+    return { id, state: open.includes(id) ? 'open' : 'locked' };
   };
   return Array.from({ length: SET_COUNT }, (_, set) =>
     Array.from({ length: LEVELS_PER_SET }, (__, place) => slot(levelAt(set + 1, place))));

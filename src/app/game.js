@@ -20,12 +20,14 @@
  * A tidied room ends calmly (docs/fun-plan.md, F5): no party, but evening, the
  * room's toy going to sleep on the mat, and a card at the edge that the board
  * makes room for. Nothing starts by itself from there.
+ *
+ * After any other level the card leads on, and with two mats open it offers
+ * both (`onward.js`).
  */
 
 import { createVisit } from '../core/feats.js';
 import { createSession } from '../core/session.js';
 import { buzz } from '../platform/buzz.js';
-import { levelAt } from '../shared/campaign.js';
 import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
@@ -34,6 +36,7 @@ import { dusk } from './evening.js';
 import { bedCues, cuesFor } from './cues.js';
 import { guard, report } from './guard.js';
 import { createMatLights } from './mat-lights.js';
+import { onwardFrom } from './onward.js';
 import { prizeOf } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
@@ -59,8 +62,9 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {import('../contracts.js').Reader} deps.reader
  * @param {import('../contracts.js').Level[]} deps.levels
  * @param {(room: number) => import('../contracts.js').Room} deps.roomFor
- * @param {(levelId: number, moments: string[]) => { isNew: boolean, earned: import('../contracts.js').Earned | null }} deps.onSolved
- *   stores it, and the one thing it earned (`app/state.js`)
+ * @param {(levelId: number, moments: string[]) =>
+ *   { isNew: boolean, earned: import('../contracts.js').Earned | null, solved: number[] }} deps.onSolved
+ *   stores it and the one thing it earned, and returns every solved level (`app/state.js`)
  * @param {() => import('../contracts.js').Rest} deps.restNow asked after a solved level: what rest follows?
  * @param {(granted: () => void) => void} deps.onMoreTime the sum for a grown-up; `granted` runs with the time added
  * @param {() => boolean} deps.leftHanded the buttons stand at the other side
@@ -86,14 +90,13 @@ export function createGame({
   let waiting = [];
   let recorded = false;
   let run = 0;
-  /** The level that Next opens from the card. */
+  /** The levels that Next and the other mat open from the card. */
   let onward = null;
+  let aside = null;
   /** The card of a tidied room is up: it is evening. */
   let night = false;
 
   const newVisit = () => ({ level, feats: createVisit(level), result: null });
-
-  const following = () => levels[levels.indexOf(level) + 1] ?? null;
 
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
   const feel = (ms) => {
@@ -105,6 +108,7 @@ export function createGame({
     onUndo: undo,
     onRestart: restart,
     onNext: () => start(onward.id),
+    onOther: () => start(aside.id),
     onAgain: () => start(level.id),
     onHome: () => onHome(),
     onShelf: () => onShelf(),
@@ -196,6 +200,7 @@ export function createGame({
     leaveDeadEnd();
     recorded = false;
     onward = null;
+    aside = null;
     board.setInsets(readInsets());
     board.load(level, session.position, roomFor(level.room));
     guard(() => audio.scene(level.room));
@@ -220,16 +225,12 @@ export function createGame({
   /**
    * The toy of an achievement with its picture, and the large confetti; null for
    * an ordinary level. A tidied room gets neither: its toy goes to sleep on the
-   * mat (`bedtime`), and Next leads to the set after it, if there is one.
+   * mat (`bedtime`), and the card shows the room that Next opens, if any.
    */
   function celebrate(earned) {
-    onward = following();
     if (!earned) return null;
     const toy = prizeOf(earned);
-    if ('set' in earned) {
-      onward = levels.find((candidate) => candidate.id === levelAt(earned.set + 1, 0)) ?? null;
-      return { picture: null, line: toy.line, nextRoom: onward?.room ?? null };
-    }
+    if ('set' in earned) return { picture: null, line: toy.line, nextRoom: onward?.room ?? null };
     let picture = null;
     // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
     guard(() => {
@@ -262,6 +263,8 @@ export function createGame({
     const { isNew, earned } = visit.result;
     const rest = restNow();
     sfx('solved');
+    ({ next: onward, other: aside } = onwardFrom(levels, level, visit.result));
+    const choice = aside && { next: onward, other: aside };
     const prize = celebrate(earned);
     const mine = run;
     // Step back, Start over or Home in the meantime: the card is no longer wanted.
@@ -270,7 +273,7 @@ export function createGame({
     }, ms);
     const calm = isCalm();
     later(calm ? 0 : CHEER_MS, () => {
-      ui.solved({ isNew, earned, prize, last: !following(), rest });
+      ui.solved({ isNew, earned, prize, last: !onward, rest, choice });
       if (earned && 'set' in earned) bedtime(earned);
       else if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind', { kind: prizeOf(earned).kind }));
     });

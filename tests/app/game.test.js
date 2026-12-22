@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { dawn, isEvening } from '../../src/app/evening.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { settle } from './fake-browser.js';
-import { free, LEVEL, setUp, solution, START, wrongTap } from './game-setup.js';
+import { free, LEVEL, setUp, solution, START, wrongTap, upTo } from './game-setup.js';
 
 test('quick taps on three free toys all drive, one after the other', async () => {
   const { game, seen, drain } = setUp();
@@ -286,7 +286,8 @@ test('a tidied room: its toy goes to sleep on the mat, the evening falls and Nex
 });
 
 test('the set that a passed-over level completes leads on to the next set, not to the next number', async () => {
-  const at = setUp({ solved: won({ set: 2 }) });
+  // Levels 1 to 12 and 14 to 16 were solved before: 13 is the last of its set.
+  const at = setUp({ solved: () => ({ isNew: true, earned: { set: 2 }, solved: upTo(16) }) });
   at.game.start(13);
   await solveAll(at, LEVELS[12]);
   at.browser.advance(900);

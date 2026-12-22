@@ -139,3 +139,33 @@ test('after the last level the way goes to the shelf', () => {
   assert.equal(primary.getAttribute('data-key'), 'shelf');
   assert.ok(texts.includes('All the toys are away!'));
 });
+
+const mat = (id, dots) => ({ id, dots, room: 2, cols: 4, rows: 4, toys: [{ kind: 'robot', at: [0, 0], dir: 'R' }] });
+const two = { choice: { next: mat(13, 1), other: mat(14, 3) } };
+
+test('two mats to choose from: Next shows its own, and below it the other one and Again, nothing else', () => {
+  const { browser, node, texts, primary } = card(two);
+  assert.deepEqual(keys(node), ['next', 'other', 'again']);
+  assert.equal(primary.getAttribute('data-key'), 'next');
+  assert.match(drawing(primary), /mini-mat/);
+  assert.equal(primary.getAttribute('aria-label'), 'Next: Level 13, Easy');
+  assert.equal(browser.find('other').getAttribute('aria-label'), 'Level 14, Tricky');
+  assert.ok(texts.includes('Tricky'));
+  assert.equal(browser.byClass('play-others').children.length, 2);
+});
+
+test('without a choice the card is as before', () => {
+  const { node, primary } = card();
+  assert.deepEqual(keys(node), ['next', 'again']);
+  assert.doesNotMatch(drawing(primary), /mini-mat/);
+  assert.equal(primary.getAttribute('aria-label'), null);
+});
+
+test('a used-up day offers no mat; a break leaves both', () => {
+  assert.deepEqual(keys(card({ ...two, rest: 'limit' }).node), ['home', 'more-time']);
+  assert.deepEqual(keys(card({ ...two, rest: 'break' }).node).slice(-3), ['next', 'other', 'again']);
+});
+
+test('the end of a tidied room offers no other mat', () => {
+  assert.deepEqual(keys(card({ ...tidied(), ...two }).node), ['enough', 'next']);
+});
