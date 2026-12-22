@@ -21,6 +21,10 @@
 /** @typedef {{ toy: number, keys: number } | { parade: number }} Wish */
 /** `keys`: how many are left, or null for a parade, which has none. */
 /** @typedef {{ keys: number|null, state: 'open'|'granted'|'missed' }} WishState */
+/** A wish on Again. `count`: its keys, or the toys of a parade; `picture`: the toy with its hat. */
+/** @typedef {{ kind: 'first'|'parade', count: number, picture: HTMLElement | null }} WishOffer */
+/** While it is on. `left`: keys left (null: parade). `fresh`: the last drive missed it. */
+/** @typedef {WishOffer & { left: number|null, state: WishState['state'], fresh: boolean }} WishView */
 /** `room` is the scenery; which set of eight plays in which room is in shared/campaign.js.
  *  `dots`: how far a child has to look ahead. 1: the level cannot go wrong; 2: looking one tap
  *  ahead always wins; 3: that is not enough. Every level of the game has it. */
@@ -96,8 +100,9 @@ export const TEACH_KEYS = Object.freeze([
  *  box `jack`, or nothing. `wake` lights the sleeper and where a toy has to pass, `way` its road. */
 /** @typedef {{ sleeper: number, by: number, jack?: number, wake: Look, way: Look }} Help */
 
+/** `trail`: the positions from the start to now, one per tap that made something leave. */
 /** @typedef {{
- *   level: Level, position: Position,
+ *   level: Level, position: Position, readonly trail: Position[],
  *   tap(i: number): Outcome,
  *   look(i: number): Look | null,
  *   undo(): Position | null,
@@ -151,7 +156,8 @@ export const TEACH_KEYS = Object.freeze([
  * A toy on its way to the chest drives on, unless the position puts it back on the mat.
  * `pick` returns the toy under a viewport point, or -1.
  * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
- * colour behind it, paper without one. `party` throws the large confetti, for what a child
+ * colour behind it, paper without one; with `hat` it wears a party hat. `hat(i)` puts one on toy
+ * `i` (-1: none) until `load`; `tossHat(i)` throws it up, or with calm leaves it on. `party` throws the large confetti, for what a child
  * achieved; a solved level by itself gets a small handful.
  * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
  * `look` draws what a finger sees until it is called again; null takes it away, as do `load`,
@@ -177,7 +183,9 @@ export const TEACH_KEYS = Object.freeze([
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
- *   portrait(kind: string, color?: number, background?: string): HTMLElement | null,
+ *   portrait(kind: string, color?: number, background?: string, hat?: boolean): HTMLElement | null,
+ *   hat(i: number): void,
+ *   tossHat(i: number): void,
  *   party(): void,
  *   goodNight(toy: { kind: string, color: number }, onCue?: (cue: Cue) => void): Promise<void>,
  *   nod(i: number, place?: number): void,
@@ -250,6 +258,7 @@ export const TEACH_KEYS = Object.freeze([
  * `onMoreTime` asks a grown-up's sum; `granted` runs only after the right answer, with the time
  * added. `pipSaysAfter` says a line once, after a dead end or a first-time hint has had its turn.
  * `onOther` opens the other mat of the card after a level (`solved` with a `choice`).
+ * `solved` with a `wish` offers it on Again. `wish` shows the one that is on; it follows `sync`.
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onNext(): void, onAgain(): void, onHome(): void,
@@ -286,7 +295,9 @@ export const TEACH_KEYS = Object.freeze([
  *   busy(playing: boolean): void,
  *   hold(held: boolean): void,              // the toys are still arriving: no hand and no line yet
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest,
- *                    earned: Earned|null, prize: Prize|null, choice?: MatChoice|null }): void,
+ *                    earned: Earned|null, prize: Prize|null, choice?: MatChoice|null,
+ *                    wish?: WishOffer|null }): void,
+ *   wish?(view: WishView | null): void,
  *   update(dt: number): void,
  *   close(): void
  * }} PlayUi */
