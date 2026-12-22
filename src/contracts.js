@@ -126,7 +126,9 @@ export const TEACH_KEYS = Object.freeze([
  * `play` resolves when the board is still again. `onCue('chest', { step })` counts 0, 1, 2... within one tap.
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
  * `pick` returns the toy under a viewport point, or -1.
- * `portrait` returns a picture of a toy for the solved card, or null.
+ * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
+ * colour behind it, paper without one. `party` throws the large confetti, for what a child
+ * achieved; a solved level by itself gets a small handful.
  * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
  * `prepare` does ahead what `load` and the first pictures of a level need, while something
  * else covers the board: run its steps one at a time, waiting for what a step returns.
@@ -144,7 +146,8 @@ export const TEACH_KEYS = Object.freeze([
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
- *   portrait(kind: string, color?: number): HTMLElement | null,
+ *   portrait(kind: string, color?: number, background?: string): HTMLElement | null,
+ *   party(): void,
  *   nod(i: number, place?: number): void,
  *   prepare(level: Level, position: Position, canGo: number[], room: Room,
  *           card: { kind: string, color?: number }): Iterable<() => unknown>,
@@ -158,12 +161,24 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ setEnabled(enabled: boolean): void, dispose(): void }} TapInput */
 
 /**
- * The toy shelf, drawn in one canvas. Made by `render/shelf/ShelfView.js`:
+ * The toys of the shelf, and Pip, drawn in one canvas. Made by `render/shelf/ShelfView.js`:
  * `createShelfView(canvas)`. `ui/home` gets it through a callback, because `ui/` may not import `render/`.
+ * The planks are part of the page; the page says where each toy stands. `show` takes a function
+ * that returns those places in CSS pixels of the canvas, and calls it again after every resize.
+ * `dance` winds up the toy with that key; on the start screen Pip jumps.
  */
-/** @typedef {{ level: number, kind: string, color: number, unlocked: boolean }} ShelfEntry */
+/** @typedef {{ x: number, y: number, width: number, height: number }} Box */
+/** A toy that stands in `box`, or Pip. @typedef {{ key: string, box: Box, kind?: string, color?: number, pip?: true }} ShelfSpot */
+/**
+ * One toy of the shelf. `key` is `set:<n>`, a name from core/feats.js or `level:<n>`; `tone` is
+ * the colour behind it, `line` what it was for, in the language on screen.
+ */
+/** @typedef {{ key: string, kind: string, color: number, tone: string, line?: string }} ShelfToy */
+/** The tidied sets, the clever moments, the toys from before, and the key of the one earned last. */
+/** @typedef {{ rooms: ShelfToy[], moments: ShelfToy[], before: (ShelfToy & { level: number })[],
+ *              newest: string | null }} ShelfPage */
 /** @typedef {{
- *   showPip(): void, show(entries: ShelfEntry[]): void, pick(x: number, y: number): number, dance(index: number): void,
+ *   showPip(): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
  *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
  *   readonly lively: boolean
  * }} ShelfView */
@@ -175,6 +190,8 @@ export const TEACH_KEYS = Object.freeze([
 /** What a solved level brought the child, never more than one: a set of eight that is now
  *  tidied, or the first time of a clever moment (a name from core/feats.js). */
 /** @typedef {{ set: number } | { feat: string }} Earned */
+/** The toy an achievement puts on the shelf, as the card shows it. `line` is a message key. */
+/** @typedef {{ picture: HTMLElement | null, line: string, nextRoom: number | null }} Prize */
 
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
@@ -187,7 +204,7 @@ export const TEACH_KEYS = Object.freeze([
  *   canReadAloud(): boolean,
  *   leftHanded(): boolean,
  *   getHint(): number | null,
- *   locate(toy: number): Point,
+ *   locate(what: number | 'pip' | 'chest'): Point,
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
 
@@ -199,8 +216,8 @@ export const TEACH_KEYS = Object.freeze([
  *   pipAt(point: Point): void,
  *   hand(point: Point | null): void,
  *   busy(playing: boolean): void,
- *   solved(result: { toy: { kind: string, color: number }, picture: HTMLElement | null,
- *                    isNew: boolean, last: boolean, rest: boolean, earned: Earned|null }): void,
+ *   solved(result: { isNew: boolean, last: boolean, rest: boolean,
+ *                    earned: Earned|null, prize: Prize|null }): void,
  *   update(dt: number): void,
  *   close(): void
  * }} PlayUi */
@@ -214,13 +231,15 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{
  *   getState(): { solved: number[], muted: boolean, soundChosen: boolean, updateReady: boolean,
- *                 levels: { id: number, room: number }[], shelf: ShelfEntry[] },
+ *                 levels: { id: number, room: number }[], shelf: ShelfPage },
  *   onPlay(levelId: number): void,
  *   onSettings(): void,
  *   onLanguage(): void,
  *   onSound(muted: boolean): void,
  *   onUpdate(): void,
  *   onSfx(name: SoundName): void,
+ *   onReadAloud(text: string): void,
+ *   canReadAloud(): boolean,
  *   onLayer(kind: string, onBack: () => void): () => void,
  *   createShelfView(canvas: HTMLCanvasElement): ShelfView
  * }} HomeCallbacks */
