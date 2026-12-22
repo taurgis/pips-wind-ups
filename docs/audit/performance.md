@@ -112,6 +112,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `src/main.js`, `src/app/preferences.js`, `src/app/warm-up.js`. **Size** M. **Risk** medium, because it changes the order of the wiring. Do it last and drop it if the code gets hard to follow; finding 2 matters more to the child.
 
 ### 6. The browser test holds every deploy for a quarter of an hour
+**Fixed** in `3c8abc4` (P4): four parts side by side, and a run took 5 minutes 24 seconds. Reports and plans start no run. The text below is the state at 82073a9.
 
 **Evidence**
 - In run 50950991530 the browser test took 845 s. Forty levels in one test took 621 s, ten on their side 112 s, five more 84 s, the keyboard test 47 s [M].
