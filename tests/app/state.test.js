@@ -49,3 +49,17 @@ test('quality "auto" is left to the engine and never set twice', () => {
   state.apply();
   assert.deepEqual(seen.quality, ['low', 'auto']);
 });
+
+test('keep holds a change until store, and applies nothing', () => {
+  const { browser, state, seen } = setUp();
+  const writes = browser.storage.writes.length;
+  state.keep({ muted: false });
+  assert.equal(state.save.muted, false);
+  assert.equal(browser.storage.writes.length, writes);
+  assert.equal(seen.applied.length, 0);
+  state.store();
+  assert.ok(browser.storage.writes.length > writes);
+  const stored = browser.storage.writes.length;
+  state.store();
+  assert.equal(browser.storage.writes.length, stored, 'nothing left to write');
+});

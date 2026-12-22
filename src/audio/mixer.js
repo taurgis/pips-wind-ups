@@ -8,12 +8,11 @@ import { createReverb } from './music/reverb.js';
 
 // Levels of the buses at full volume. The player's volumes are fractions 0..1
 // and are squared, so that a step sounds like a similar change. With the default
-// save (master 1, music 0.6, sfx 0.8) the music bed lies well under the effects.
+// volumes (shared/settings.js) the music bed lies well under the effects.
 const MUSIC_BUS_GAIN = 0.45;
 export const SFX_BUS_GAIN = 1.25;
 export const MASTER_GAIN = 0.8;
 export const DUCK_UNDER_SPEECH = 0.15; // -16 dB while a line is read aloud
-export const DEFAULT_VOLUMES = Object.freeze({ master: 1, music: 0.6, sfx: 0.8 });
 
 export function volumeGain(volume) {
   const v = Math.min(1, Math.max(0, Number(volume) || 0));

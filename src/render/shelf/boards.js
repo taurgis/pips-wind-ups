@@ -7,17 +7,18 @@ import {
   Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { LEVELS_PER_SET, ROOM_TONES, roomOfSet } from '../../shared/campaign.js';
 import { DETAIL, paintAll } from '../engine/geo.js';
 import { KINDS } from '../toys/kinds.js';
 
-/** One colour per room, the same as on the rooms screen. */
-const TONES = ['#f9d0bb', '#c3e0fb', '#fbe29c', '#cbe8b6', '#dccff5'];
 const WOOD = '#c28d5d';
 const EDGE = '#9d6c44';
-const PER_BOARD = 8;
 
 const flat = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const ghost = new MeshBasicMaterial({ toneMapped: false });
+
+/** Board `i` holds set `i + 1` and has its room's colour. */
+const toneOf = (i) => ROOM_TONES[roomOfSet(i + 1) - 1];
 
 /** Thickness of a plank for places of this height. */
 export const plankHeight = (cellHeight) => Math.max(5, Math.min(14, cellHeight * 0.11));
@@ -35,7 +36,7 @@ function rect(view, box, colour, z) {
  */
 export function buildBoards(view, { boards, cells }) {
   const plank = plankHeight(cells[0].height);
-  const parts = boards.map((board, i) => rect(view, board, TONES[i], -600));
+  const parts = boards.map((board, i) => rect(view, board, toneOf(i), -600));
   const rows = new Set(cells.map((cell) => cell.y + cell.height));
   for (const bottom of rows) {
     const width = boards[0].width;
@@ -66,7 +67,7 @@ export function buildOutlines(missing, place) {
     mesh.frustumCulled = false;
     indexes.forEach((index, i) => {
       place(mesh, i, kind, index);
-      mesh.setColorAt(i, new Color(TONES[Math.floor(index / PER_BOARD)]).multiplyScalar(0.82));
+      mesh.setColorAt(i, new Color(toneOf(Math.floor(index / LEVELS_PER_SET))).multiplyScalar(0.82));
     });
     group.add(mesh);
   }

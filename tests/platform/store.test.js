@@ -224,3 +224,14 @@ test('a save of Pip’s Pocket Forts is never read, changed or removed', () => {
   assert.deepEqual([...storage.touched].sort(), [KEY, BACKUP]);
   for (const [key, value] of Object.entries(FORTS)) assert.equal(storage.map.get(key), value, key);
 });
+
+test('a save written before the shared facts still loads, with its progress and play time', () => {
+  // Written by the game of 2026-12-22 (commit c0b4dba), checksum and all.
+  const before = '{"version":1,"checksum":"580002d2","data":{"solved":[1,2,3,9],"muted":true,"soundChosen":false,"volumes":{"master":1,"music":0.6,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
+  installStorage({ [KEY]: before });
+  const save = loadStore();
+  assert.deepEqual(save.solved, [1, 2, 3, 9]);
+  assert.deepEqual(save.parental, { limitMin: 30, breakEvery: 5 });
+  assert.deepEqual(save.playToday, { day: '2026-12-21', seconds: 125, bonus: 15, levels: 2, sinceBreak: 2 });
+  assert.equal(exportSave(save), before, 'and is written the same way');
+});

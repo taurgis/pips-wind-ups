@@ -3,9 +3,7 @@
  * levels and the solved level numbers. No DOM.
  */
 
-const ROOM_COUNT = 5;
-const PER_ROOM = 8;
-const PLACES = ROOM_COUNT * PER_ROOM;
+import { LEVELS_PER_SET, SETS_PER_PAGE, SET_COUNT, levelAt, setOf } from '../../shared/campaign.js';
 
 /** @typedef {{ id: number, state: 'done'|'open'|'locked' }} Slot */
 
@@ -14,11 +12,11 @@ export function nextLevel(levels, solved) {
   return (levels.find((level) => !solved.includes(level.id)) ?? levels[0]).id;
 }
 
-/** @param {number} id @returns {number} 1 to 5 */
-export const roomOfLevel = (id) => Math.min(ROOM_COUNT, Math.max(1, Math.ceil(id / PER_ROOM)));
+/** @param {number} id @returns {number} the set of a level, kept within the game */
+export const setOfLevel = (id) => Math.min(SET_COUNT, Math.max(1, setOf(id)));
 
 /**
- * Five rooms of eight levels. A solved level can always be played again; the
+ * The levels of each set. A solved level can always be played again; the
  * next one opens when the one before it is solved. A level that does not exist
  * yet stays locked.
  *
@@ -26,7 +24,7 @@ export const roomOfLevel = (id) => Math.min(ROOM_COUNT, Math.max(1, Math.ceil(id
  * @param {number[]} solved
  * @returns {Slot[][]}
  */
-export function roomSlots(levels, solved) {
+export function setSlots(levels, solved) {
   const slot = (id) => {
     const index = levels.findIndex((level) => level.id === id);
     if (index < 0) return { id, state: 'locked' };
@@ -34,17 +32,17 @@ export function roomSlots(levels, solved) {
     const reached = index === 0 || solved.includes(levels[index - 1].id);
     return { id, state: reached ? 'open' : 'locked' };
   };
-  return Array.from({ length: ROOM_COUNT }, (_, room) =>
-    Array.from({ length: PER_ROOM }, (__, n) => slot(room * PER_ROOM + n + 1)));
+  return Array.from({ length: SET_COUNT }, (_, set) =>
+    Array.from({ length: LEVELS_PER_SET }, (__, place) => slot(levelAt(set + 1, place))));
 }
 
 /**
- * The forty places of the shelf, also for levels that do not exist yet.
+ * The places of one page of the shelf, also for levels that do not exist yet.
  *
  * @param {import('../../contracts.js').ShelfEntry[]} shelf
  * @returns {import('../../contracts.js').ShelfEntry[]}
  */
 export function shelfPlaces(shelf) {
-  return Array.from({ length: PLACES }, (_, i) => shelf.find((entry) => entry.level === i + 1)
+  return Array.from({ length: SETS_PER_PAGE * LEVELS_PER_SET }, (_, i) => shelf.find((entry) => entry.level === i + 1)
     ?? { level: i + 1, kind: 'robot', color: 0, unlocked: false });
 }

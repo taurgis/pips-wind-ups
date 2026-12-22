@@ -6,16 +6,17 @@ import { join, posix } from 'node:path';
 import { filesIn, root } from '../helpers/files.mjs';
 
 /** What each part of src/ may import, besides itself. main.js and app/ may import everything. */
-const SHARED = ['core/', 'levels/', 'i18n/', 'contracts.js'];
+const SHARED = ['core/', 'levels/', 'i18n/', 'shared/', 'contracts.js'];
 const RULES = {
   core: [],
   levels: [],
   i18n: [],
+  shared: [],
   render: SHARED,
   audio: SHARED,
   platform: SHARED,
   input: [...SHARED, 'render/scene/'],
-  ui: ['ui/base/', 'i18n/', 'contracts.js'],
+  ui: ['ui/base/', 'i18n/', 'shared/', 'contracts.js'],
 };
 const PACKAGES = { render: ['three'], platform: ['@sentry/', 'virtual:pwa-register'], app: ['three'] };
 
@@ -53,10 +54,12 @@ test('the check itself notices a breach', () => {
   assert.deepEqual(breaches('src/core/rules.js', ['three', '../i18n/index.js', './solver.js']), ['three', '../i18n/index.js']);
   assert.deepEqual(breaches('src/ui/play/index.js', ['../home/index.js', '../base/dom.js']), ['../home/index.js']);
   assert.deepEqual(breaches('src/render/scene/BoardScene.js', ['../../audio/index.js', '../toys/a.js', 'three']), ['../../audio/index.js']);
+  assert.deepEqual(breaches('src/shared/campaign.js', ['../i18n/index.js', './settings.js']), ['../i18n/index.js']);
+  assert.deepEqual(breaches('src/ui/home/progress.js', ['../../shared/campaign.js']), []);
 });
 
-test('core/ and levels/ use no DOM and no Math.random()', () => {
-  const wrong = [...filesIn('src/core', ['.js']), ...filesIn('src/levels', ['.js'])]
+test('core/, levels/ and shared/ use no DOM and no Math.random()', () => {
+  const wrong = ['src/core', 'src/levels', 'src/shared'].flatMap((folder) => filesIn(folder, ['.js']))
     .filter((file) => /\b(document|window|navigator|localStorage)\s*[.[]|Math\.random/.test(source(file)));
   assert.deepEqual(wrong, []);
 });
@@ -65,6 +68,11 @@ test('only the store touches browser storage, and nobody clears it', () => {
   const files = filesIn('src', ['.js']);
   assert.deepEqual(files.filter((file) => /localStorage/.test(source(file))), ['src/platform/store.js']);
   assert.deepEqual(files.filter((file) => /localStorage\??\.clear\s*\(/.test(source(file))), []);
+});
+
+test('only app/state.js stores the save', () => {
+  const users = filesIn('src', ['.js']).filter((file) => /\bsaveStore\b/.test(source(file)));
+  assert.deepEqual(users.sort(), ['src/app/state.js', 'src/platform/store.js']);
 });
 
 /** The features of ui/, each with what its class names start with. */

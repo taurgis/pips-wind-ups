@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFrameWatch, firstQuality, lower, pixelRatioFor, QUALITY } from '../../../src/render/engine/quality.js';
+import { QUALITY_PRESETS } from '../../../src/shared/settings.js';
 
 const IPAD_AIR_2 = {
   userAgent: 'Mozilla/5.0 (iPad; CPU OS 15_8 like Mac OS X) AppleWebKit/605.1.15 Version/15.6 Mobile/15E148 Safari/604.1',
@@ -44,4 +45,8 @@ test('slow frames step down once per two bad windows, pauses do not count', () =
   assert.equal(run(20, 7), 1);
   assert.equal(lower('high'), 'balanced');
   assert.equal(lower('saver'), 'saver');
+});
+
+test('every quality the settings name is a picture the engine knows', () => {
+  assert.deepEqual(Object.keys(QUALITY).sort(), [...QUALITY_PRESETS].sort());
 });

@@ -4,6 +4,8 @@
  * No DOM and no Three.js, so tests can call it.
  */
 
+import { QUALITY_PRESETS } from '../../shared/settings.js';
+
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 
 /**
@@ -18,10 +20,8 @@ export const QUALITY = Object.freeze({
   saver: Object.freeze({ pixelRatio: 1, maxPixels: 800_000, shadows: false, shadowMapSize: 512, actorInk: false, sceneInk: false }),
 });
 
-const ORDER = ['saver', 'balanced', 'high'];
-
 /** One step lower, or the same when there is none. @param {QualityPreset} preset */
-export const lower = (preset) => ORDER[Math.max(0, ORDER.indexOf(preset) - 1)];
+export const lower = (preset) => QUALITY_PRESETS[Math.max(0, QUALITY_PRESETS.indexOf(preset) - 1)];
 
 /** iOS or iPadOS major version, 0 otherwise. iPadOS 13+ calls itself a Mac. */
 function iosMajor({ userAgent = '', platform = '', maxTouchPoints = 0 }) {

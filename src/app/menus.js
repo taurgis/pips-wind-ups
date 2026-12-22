@@ -2,10 +2,11 @@
  * @file The screens around a level: start, settings and the cards over them.
  */
 
-import { grantExtraTime, limitReached } from '../platform/play-limits.js';
+import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
-import { exportSave, importSave, resetProgress, saveStore } from '../platform/store.js';
+import { exportSave, importSave, resetProgress } from '../platform/store.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
+import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
@@ -102,8 +103,8 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
       return true;
     },
     onExtraTime() {
-      grantExtraTime(state().save);
-      saveStore(state().save);
+      state().keep({ playToday: grantExtraTime(state().save) });
+      state().store();
     },
     onLayer: back.push,
     crashAvailable: crashReportsAvailable,

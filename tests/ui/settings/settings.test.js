@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOCALE_IDS } from '../../../src/i18n/locale-list.js';
-import { localDay } from '../../../src/platform/play-limits.js';
+import { localDay } from '../../../src/shared/play-time.js';
 import { freshSave, setUp } from './harness.js';
 
 test('the four switches change the save at once and show it in a word', () => {

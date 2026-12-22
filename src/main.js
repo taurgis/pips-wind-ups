@@ -39,7 +39,7 @@ function boot() {
   const reader = createReader({ getLocale, isEnabled: () => state.save.readAloud });
   const parts = { audio, board };
   const back = createBackNavigation();
-  const playTime = createPlayTime(() => state.save);
+  const playTime = createPlayTime(() => state);
 
   const loop = createLoop({
     board(dt) {
@@ -114,7 +114,7 @@ function boot() {
   });
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
-  onSystemCalm(() => applyPreferences(state.save, parts));
+  onSystemCalm(() => applyPreferences(state.save, state.save, parts));
 
   state.apply();
   showHome();

@@ -4,7 +4,8 @@
  */
 import { DIRS, MAX_COLS, MAX_ROWS, compile, road } from '../../src/core/rules.js';
 import { createSolver } from '../../src/core/solver.js';
-import { LEVELS_PER_ROOM, checkLevel, rangeFor, roomOf, shapeOf } from './quality.mjs';
+import { LEVELS_PER_SET, SET_ROOMS, levelAt, placeInSet, roomOf, setOf } from '../../src/shared/campaign.js';
+import { checkLevel, rangeFor, shapeOf } from './quality.mjs';
 
 /** A small seeded generator (mulberry32). */
 export function randomFrom(seed) {
@@ -20,19 +21,19 @@ export function randomFrom(seed) {
 
 /** How many of each thing the level asks for, as [fewest, most]. */
 export function recipeFor(id) {
-  const room = roomOf(id);
-  const first = (id - 1) % LEVELS_PER_ROOM === 0;
+  const set = setOf(id);
+  const first = placeInSet(id) === 0;
   const recipe = { sleepers: [0, 0], deep: [0, 0], plates: [0, 0], pairs: [0, 0], chain: 1 };
-  if (room === 1) return { ...recipe, sleepers: id <= 3 ? [0, 0] : [1, 2] };
-  if (room === 2) return { ...recipe, sleepers: first ? [3, 4] : [2, 4], chain: 3 };
-  if (room === 3) return { ...recipe, plates: [1, 3], sleepers: first ? [0, 0] : [1, 3] };
-  if (room === 4) return { ...recipe, pairs: first ? [1, 2] : [1, 3], sleepers: first ? [0, 0] : [1, 3] };
+  if (set === 1) return { ...recipe, sleepers: id <= 3 ? [0, 0] : [1, 2] };
+  if (set === 2) return { ...recipe, sleepers: first ? [3, 4] : [2, 4], chain: 3 };
+  if (set === 3) return { ...recipe, plates: [1, 3], sleepers: first ? [0, 0] : [1, 3] };
+  if (set === 4) return { ...recipe, pairs: first ? [1, 2] : [1, 3], sleepers: first ? [0, 0] : [1, 3] };
   if (first) return { ...recipe, deep: [1, 1] };
   return { ...recipe, deep: [1, 2], sleepers: [1, 3], plates: [0, 2], pairs: [0, 1] };
 }
 
 /** The level a search for a whole room aims at: the first one that can go wrong. */
-export const levelForRoom = (room) => (room === 1 ? 7 : (room - 1) * LEVELS_PER_ROOM + 2);
+export const levelForRoom = (room) => (room === 1 ? 7 : levelAt(SET_ROOMS.indexOf(room) + 1, 1));
 
 function layout(random, id, recipe, kinds) {
   const range = rangeFor(id);
@@ -140,8 +141,8 @@ export function find({ level: id, count = 20, seed = 1, tries = 500000, kinds, t
   if (!rangeFor(id)) throw new Error(`There is no level ${id}`);
   const recipe = recipeFor(id);
   if (sleepers !== undefined) recipe.sleepers = [sleepers, sleepers];
-  // The last level of rooms 2 to 5 is a treat with a long chain.
-  const treat = roomOf(id) > 1 && id % LEVELS_PER_ROOM === 0;
+  // The last level of sets 2 to 5 is a treat with a long chain.
+  const treat = setOf(id) > 1 && placeInSet(id) === LEVELS_PER_SET - 1;
   const wanted = chain ?? (treat ? 4 : recipe.chain);
   const range = rangeFor(id);
   const random = randomFrom(seed);

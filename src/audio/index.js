@@ -15,7 +15,8 @@ import { createSequencer, advanceSequencer, VoiceBudget, SCHEDULER_INTERVAL_MS, 
 import { hashSeed, mulberry32 } from './music/theory.js';
 import { SOUND_NAMES, effectPlan, playEffect } from './effects.js';
 import { PipVoiceGate, playPipPlan } from './pip-voice.js';
-import { buildGraph, busGains, mergeVolumes, DEFAULT_VOLUMES, DUCK_UNDER_SPEECH } from './mixer.js';
+import { DEFAULT_VOLUMES } from '../shared/settings.js';
+import { buildGraph, busGains, mergeVolumes, DUCK_UNDER_SPEECH } from './mixer.js';
 import { speechBus } from './speech-bus.js';
 
 const SFX_VOICE_CAP = 12;

@@ -5,9 +5,7 @@
 import { DIRS, MAX_COLS, MAX_ROWS, canDrive, cellsOf, compile } from '../../src/core/rules.js';
 import { createSolver } from '../../src/core/solver.js';
 import { TEACH_KEYS } from '../../src/contracts.js';
-
-export const LEVELS_PER_ROOM = 8;
-export const roomOf = (id) => Math.ceil(id / LEVELS_PER_ROOM);
+import { LEVELS_PER_SET, levelAt, placeInSet, roomOf, roomOfSet, setOf } from '../../src/shared/campaign.js';
 
 const span = (min, max = min) => ({ min, max });
 const within = (value, { min, max }) => value >= min - 1e-9 && value <= max + 1e-9;
@@ -20,8 +18,8 @@ const PLAYROOM = [
   { last: 6, cols: span(4), rows: span(5, 6), toys: span(6, 8), win: span(1) },
   { last: 8, cols: span(4), rows: span(6), toys: span(8, 9), win: span(0.5, 0.8) },
 ];
-/** Rooms 2 to 5. `win` is the range after the first level of the room. */
-const ROOMS = {
+/** Sets 2 to 5, by their place in the game. `win` is the range after the first level of the set. */
+const SETS = {
   2: { cols: span(4, MAX_COLS), rows: span(6, MAX_ROWS), toys: span(9, 12), win: span(0.55, 0.75) },
   3: { cols: span(MAX_COLS), rows: span(MAX_ROWS), toys: span(10, 13), win: span(0.5, 0.7) },
   4: { cols: span(MAX_COLS), rows: span(MAX_ROWS), toys: span(10, 13), win: span(0.5, 0.7) },
@@ -34,21 +32,21 @@ const ROOMS = {
  * a treat, so it may be easier than the rest of its room.
  */
 export function rangeFor(id) {
-  const room = roomOf(id);
-  if (room === 1) return PLAYROOM.find((group) => id <= group.last);
-  const range = ROOMS[room];
+  const set = setOf(id);
+  if (set === 1) return PLAYROOM.find((group) => id <= group.last);
+  const range = SETS[set];
   if (!range) return null;
-  const place = (id - 1) % LEVELS_PER_ROOM;
+  const place = placeInSet(id);
   if (place === 0) return { cols: span(4, MAX_COLS), rows: span(6, MAX_ROWS), toys: span(8, range.toys.max), win: span(1) };
-  if (place === LEVELS_PER_ROOM - 1) return { ...range, win: span(range.win.min, 1) };
+  if (place === LEVELS_PER_SET - 1) return { ...range, win: span(range.win.min, 1) };
   return range;
 }
 
-/** The new idea of each room may not show up before it. */
+/** The new idea of a set may not show up before it. */
 const IDEAS = [
-  { room: 3, name: 'a turning plate', in: (level) => Boolean(level.plates?.length) },
-  { room: 4, name: 'friends', in: (level) => level.toys.some((toy) => toy.pair !== undefined) },
-  { room: 5, name: 'a deep sleeper', in: (level) => level.toys.some((toy) => toy.sleep === 2) },
+  { set: 3, name: 'a turning plate', in: (level) => Boolean(level.plates?.length) },
+  { set: 4, name: 'friends', in: (level) => level.toys.some((toy) => toy.pair !== undefined) },
+  { set: 5, name: 'a deep sleeper', in: (level) => level.toys.some((toy) => toy.sleep === 2) },
 ];
 
 /** What a level does badly, apart from its range. `compiled` has no problems. */
@@ -141,7 +139,9 @@ export function checkLevel(level) {
   if (!stats.solvable) problems.push('cannot be solved');
 
   const range = rangeFor(level.id);
-  if (!range || level.room !== roomOf(level.id)) {
+  if (!range) {
+    problems.push(`level ${level.id} is past the last set of the game`);
+  } else if (level.room !== roomOf(level.id)) {
     problems.push(`level ${level.id} belongs in room ${roomOf(level.id)}, not ${level.room}`);
   } else {
     for (const [name, value] of [['cols', level.cols], ['rows', level.rows]]) {
@@ -153,9 +153,10 @@ export function checkLevel(level) {
     }
   }
   for (const idea of IDEAS) {
-    if (level.room < idea.room && idea.in(level)) problems.push(`has ${idea.name}, which room ${idea.room} introduces`);
-    if (level.id === (idea.room - 1) * LEVELS_PER_ROOM + 1 && !idea.in(level)) {
-      problems.push(`is the first level of room ${idea.room} and has no ${idea.name.replace(/^a /, '')}`);
+    const room = roomOfSet(idea.set);
+    if (setOf(level.id) < idea.set && idea.in(level)) problems.push(`has ${idea.name}, which room ${room} introduces`);
+    if (level.id === levelAt(idea.set, 0) && !idea.in(level)) {
+      problems.push(`is the first level of room ${room} and has no ${idea.name.replace(/^a /, '')}`);
     }
   }
   if (level.id <= 3 && level.toys.some((toy) => toy.sleep)) problems.push('has a sleeper before level 4');

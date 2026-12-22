@@ -5,7 +5,8 @@ import { MAX_CHEST_STEP, SOUND_NAMES, effectPlan, keyNote, planLength, playEffec
 import { THEMES } from '../../src/audio/music/themes.js';
 import { SCALES, mulberry32 } from '../../src/audio/music/theory.js';
 import { harmonyTonic } from '../../src/audio/music/composer.js';
-import { SFX_BUS_GAIN, MASTER_GAIN, DEFAULT_VOLUMES, busGains, volumeGain } from '../../src/audio/mixer.js';
+import { SFX_BUS_GAIN, MASTER_GAIN, busGains, volumeGain } from '../../src/audio/mixer.js';
+import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
 import { VoiceBudget } from '../../src/audio/music/sequencer.js';
 import { FakeContext } from './fake-audio.js';
 

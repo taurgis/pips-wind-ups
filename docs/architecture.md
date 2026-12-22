@@ -66,7 +66,16 @@ flowchart LR
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
 | `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)` |
+| `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
+| `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), keep(patch), store(), replace(save) }` |
+| `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SET_ROOMS`, `SET_COUNT`, `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
+| `shared/play-time.js` | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
+| `shared/settings.js` | `QUALITY_PRESETS`, `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
 | `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
+
+**The save has one writer.** Only `app/state.js` calls `saveStore` (a reset and an import are written by `store.js` itself), and a test says so. `change` stores and shows a choice at once; `keep` holds what changes often, such as play time, until `store()`.
+
+**Sets and rooms.** A set is eight level numbers in a row with one shelf board; a room is the scenery. `SET_ROOMS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set.
 
 `play()` reports cues (`wind`, `drive`, `bump`, `wake`, `cap`, `doze`, `chest` with `step`) as they happen, and `app/` turns them into sounds. `stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.
 
@@ -84,6 +93,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `src/ui/prompts/` | The sound question, "Pip is tired" and the crash-report question over the start screen | B4, then D2 |
 | `tests/e2e/`, `docs/playtest.md` | The browser test (`npm run e2e`) and the child test sheet | B4, then D2 |
 | `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
+| `src/shared/`, `tests/shared/` | Facts that more than one part needs: sets and rooms, play limits, setting names and defaults | fix CS4 |
 | `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
 | `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
 | `src/platform/` | Save, offline, play limits, crash reports, device class | A3 |
@@ -100,9 +110,9 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 
 Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
 
-**Rooms.** Every room, the playroom included, is made by `createRoom` in `render/rooms/kit.js` from its mat colours, what lies flat and what stands on the floor. `render/rooms/anchors.js` puts the chest and Pip in the same place in all of them. A new room's picture is a file in `render/rooms/`, a line in `render/rooms/index.js` and its numbers in `tests/render/rooms/geometry.json`; the number of rooms is still written in several other places (finding 7 of `docs/audit/code-structure.md`). The board, the card after a level and the shelf get their lights from `render/engine/lights.js`.
+**Rooms.** Every room, the playroom included, is made by `createRoom` in `render/rooms/kit.js` from its mat colours, what lies flat and what stands on the floor. `render/rooms/anchors.js` puts the chest and Pip in the same place in all of them. A new room's picture is a file in `render/rooms/`, a line in `render/rooms/index.js` and its numbers in `tests/render/rooms/geometry.json`; which sets play in it, and its colour on the screens, are in `shared/campaign.js` (the colour also in `ui/home/home.css`, which a test compares). The board, the card after a level and the shelf get their lights from `render/engine/lights.js`.
 
-**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
+**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `shared/` imports only `shared/`, has no DOM and no `Math.random()`, and every other part but `core/`, `levels/` and `i18n/` may use it. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/`, `ui/base/`, `shared/` and the types in `contracts.js`. Only `main.js` and `app/` import everything.
 
 **Screens** do not read each other's classes, texts or page settings, and a test fails when one does (`tests/tooling/imports.test.js`). `ui/base/` answers what they need to know (`isDialogOpen()`, `isCalm()`, `deviceIsCalm()`), holds every drawing (`icons.js`), and puts a dialog on the back button (`openLayer()` in `layer.js`). The rest they are told by `app/`.
 

@@ -3,40 +3,42 @@
  * and keeps it in the save without writing every frame.
  */
 
-import { addPlayTime, registerLevel, restKind } from '../platform/play-limits.js';
-import { saveStore } from '../platform/store.js';
+import { addPlayTime, finishLevel } from '../platform/play-limits.js';
 
 const STORE_EVERY_S = 10;
 
-/** @param {() => Object} getSave the save as it is now */
-export function createPlayTime(getSave) {
+/** @param {() => ReturnType<typeof import('./state.js').createState>} state */
+export function createPlayTime(state) {
   let unstored = 0;
 
   function store() {
-    if (!unstored) return;
     unstored = 0;
-    saveStore(getSave());
+    state().store();
   }
 
+  // Seconds counted here mean that the state is there.
+  const storeCounted = () => {
+    if (unstored) store();
+  };
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) store();
+    if (document.hidden) storeCounted();
   });
-  window.addEventListener('pagehide', store);
+  window.addEventListener('pagehide', storeCounted);
 
   return {
-    store,
+    store: storeCounted,
     /** @param {number} dt seconds that a level was open */
     add(dt) {
-      addPlayTime(getSave(), dt);
+      state().keep({ playToday: addPlayTime(state().save, dt) });
       unstored += dt;
       if (unstored >= STORE_EVERY_S) store();
     },
     /** Count a solved level. @returns {boolean} whether Pip is tired now */
     levelDone() {
-      registerLevel(getSave());
-      const rest = restKind(getSave()) !== null;
-      saveStore(getSave());
-      return rest;
+      const { playToday, rest } = finishLevel(state().save);
+      state().keep({ playToday });
+      store();
+      return rest !== null;
     },
   };
 }

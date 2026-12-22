@@ -1,10 +1,11 @@
-/** @file The five rooms: a tab per room and its eight levels. */
+/** @file The rooms screen: a tab per set of levels, with the room it is played in. */
 
 import { t } from '../../i18n/index.js';
+import { roomOfSet } from '../../shared/campaign.js';
 import { el } from '../base/dom.js';
 import { bindTablist } from '../base/focus-manager.js';
 import { icon } from '../base/icons.js';
-import { nextLevel, roomOfLevel, roomSlots } from './progress.js';
+import { nextLevel, setOfLevel, setSlots } from './progress.js';
 
 const STATE_KEYS = { done: 'home.levelDone', open: 'home.level', locked: 'home.levelLocked' };
 
@@ -26,24 +27,26 @@ function levelButton({ id, state }, onPlay) {
  */
 export function createRooms({ callbacks, back }) {
   const { levels, solved } = callbacks.getState();
-  const rooms = roomSlots(levels, solved);
-  const current = roomOfLevel(nextLevel(levels, solved));
+  const sets = setSlots(levels, solved);
+  const current = setOfLevel(nextLevel(levels, solved));
 
   const panel = el('div', { class: 'home-levels', role: 'tabpanel' });
   const name = el('h2', {});
-  function show(room) {
+  function show(set) {
+    const room = roomOfSet(set);
     name.textContent = t(`home.room.${room}`);
     panel.className = `home-levels home-room--${room}`;
     panel.setAttribute('aria-label', name.textContent);
-    panel.replaceChildren(...rooms[room - 1].map((slot) => levelButton(slot, callbacks.onPlay)));
+    panel.replaceChildren(...sets[set - 1].map((slot) => levelButton(slot, callbacks.onPlay)));
   }
 
-  const tabs = rooms.map((slots, i) => {
+  const tabs = sets.map((slots, i) => {
+    const room = roomOfSet(i + 1);
     const locked = slots.every((slot) => slot.state === 'locked');
     return el('button', {
-      class: `btn home-tab home-room--${i + 1}${locked ? ' is-locked' : ''}`,
-      'data-key': `room-${i + 1}`, role: 'tab', 'aria-label': t(`home.room.${i + 1}`), 'aria-selected': String(i + 1 === current),
-    }, [icon(`room${i + 1}`, 'home')]);
+      class: `btn home-tab home-room--${room}${locked ? ' is-locked' : ''}`,
+      'data-key': `room-${i + 1}`, role: 'tab', 'aria-label': t(`home.room.${room}`), 'aria-selected': String(i + 1 === current),
+    }, [icon(`room${room}`, 'home')]);
   });
   const list = el('div', { class: 'home-tabs', role: 'tablist', 'aria-label': t('home.rooms') }, tabs);
   show(current);

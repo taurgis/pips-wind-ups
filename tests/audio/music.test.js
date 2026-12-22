@@ -9,7 +9,8 @@ import { SCALES, mulberry32, makeMotif } from '../../src/audio/music/theory.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
 import { generateImpulse } from '../../src/audio/music/reverb.js';
 import { createSequencer, advanceSequencer, stepSecondsFor, VoiceBudget } from '../../src/audio/music/sequencer.js';
-import { buildGraph, busGains, mergeVolumes, DEFAULT_VOLUMES } from '../../src/audio/mixer.js';
+import { buildGraph, busGains, mergeVolumes } from '../../src/audio/mixer.js';
+import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
 import { root } from '../helpers/files.mjs';
 import { FakeContext } from './fake-audio.js';
 

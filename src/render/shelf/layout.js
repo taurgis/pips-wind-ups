@@ -1,11 +1,11 @@
 /**
- * @file Where the forty places of the shelf are, in CSS pixels of the canvas:
- * five boards, one per room, with eight places each. A wide canvas puts a board
+ * @file Where the places of a page of the shelf are, in CSS pixels of the canvas:
+ * a board for each set of levels, with a place for each level. A wide canvas puts a board
  * on one plank, a narrow one on two planks of four. No Three.js.
  */
 
-const BOARDS = 5;
-const PER_BOARD = 8;
+import { LEVELS_PER_SET as PER_BOARD, SETS_PER_PAGE as BOARDS } from '../../shared/campaign.js';
+
 const GAP = 4;
 
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
@@ -25,8 +25,8 @@ function fit(cols, width, height) {
 export function shelfLayout(width, height) {
   // The arrangement with the larger toys wins: a toy is a bit wider than high.
   const size = (grid) => Math.min(grid.cellWidth, grid.cellHeight * 1.25);
-  const wide = fit(8, width, height);
-  const narrow = fit(4, width, height);
+  const wide = fit(PER_BOARD, width, height);
+  const narrow = fit(PER_BOARD / 2, width, height);
   const { cols, planks, cellWidth, cellHeight } = size(narrow) > size(wide) ? narrow : wide;
 
   const boardHeight = cellHeight * planks;

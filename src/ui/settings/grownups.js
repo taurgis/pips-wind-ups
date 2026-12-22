@@ -4,13 +4,12 @@
  */
 
 import { t } from '../../i18n/index.js';
+import { BREAK_CHOICES, EXTRA_MINUTES, LIMIT_CHOICES, limitReached, minutesToday } from '../../shared/play-time.js';
+import { QUALITY_CHOICES } from '../../shared/settings.js';
 import { el } from '../base/dom.js';
-import { BREAKS, LIMITS, MORE_MINUTES, playToday } from './play-today.js';
 import { button, choices, help, section, toggle } from './parts.js';
 
-const QUALITIES = [
-  ['auto', 'qualityAuto'], ['high', 'qualityHigh'], ['balanced', 'qualityBalanced'], ['saver', 'qualitySaver'],
-];
+const QUALITY_TEXTS = { auto: 'qualityAuto', high: 'qualityHigh', balanced: 'qualityBalanced', saver: 'qualitySaver' };
 
 /** Opened from the home screen, where Safari keeps the progress by its own count. */
 const installed = () => Boolean(window.navigator?.standalone
@@ -20,7 +19,8 @@ const numbers = (values) => values.map((value) => ({ value, text: value ? String
 
 function playTime(screen) {
   const save = screen.save();
-  const { minutes, usedUp } = playToday(save);
+  const minutes = minutesToday(save);
+  const usedUp = limitReached(save);
   const setParental = (field) => (value) => screen.change({ parental: { ...screen.save().parental, [field]: value } });
   return [
     section(t('settings.playTime'), [
@@ -28,14 +28,14 @@ function playTime(screen) {
         key: 'limit',
         label: t('settings.playTime'),
         value: save.parental.limitMin,
-        options: numbers(LIMITS),
+        options: numbers(LIMIT_CHOICES),
         onPick: setParental('limitMin'),
       }),
       help(t('settings.playTimeHelp')),
       help(t('settings.played', { count: minutes })),
       ...(usedUp ? [
         help(t('settings.usedUp')),
-        button({ key: 'extra', text: t('settings.extra', { count: MORE_MINUTES }), onClick: screen.extraTime }),
+        button({ key: 'extra', text: t('settings.extra', { count: EXTRA_MINUTES }), onClick: screen.extraTime }),
       ] : []),
     ]),
     section(t('settings.breaks'), [
@@ -43,7 +43,7 @@ function playTime(screen) {
         key: 'break',
         label: t('settings.breaks'),
         value: save.parental.breakEvery,
-        options: numbers(BREAKS),
+        options: numbers(BREAK_CHOICES),
         onPick: setParental('breakEvery'),
       }),
       help(t('settings.breaksHelp')),
@@ -81,7 +81,7 @@ export function grownupsView(screen) {
         key: 'quality',
         label: t('settings.quality'),
         value: screen.save().quality,
-        options: QUALITIES.map(([value, key]) => ({ value, text: t(`settings.${key}`) })),
+        options: QUALITY_CHOICES.map((value) => ({ value, text: t(`settings.${QUALITY_TEXTS[value]}`) })),
         onPick: (quality) => screen.change({ quality }),
         pairs: true,
       }),

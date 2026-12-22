@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createMenus } from '../../src/app/menus.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { createBackNavigation } from '../../src/platform/back-navigation.js';
-import { localDay } from '../../src/platform/play-limits.js';
+import { localDay } from '../../src/shared/play-time.js';
 import { lateHistory } from '../helpers/history.js';
 import { installBrowser } from './fake-browser.js';
 
@@ -14,7 +14,7 @@ function setUp(context, changes = {}) {
   context.mock.method(console, 'warn', () => {});
   context.mock.method(console, 'error', () => {});
   const browser = installBrowser();
-  const seen = { played: [], changes: [], playing: false };
+  const seen = { played: [], changes: [], kept: [], stored: 0, playing: false };
   const history = lateHistory();
   let menus = null;
   const state = {
@@ -27,6 +27,11 @@ function setUp(context, changes = {}) {
       state.save = { ...state.save, ...patch };
       menus.applied(state.save);
     },
+    keep(patch) {
+      seen.kept.push(patch);
+      state.save = { ...state.save, ...patch };
+    },
+    store() { seen.stored = seen.kept.length; },
   };
   menus = createMenus({
     root: browser.document.body,
@@ -103,7 +108,7 @@ test('the sound question keeps its place on every screen until it is answered', 
 
 test('from the tired card to the grown-ups, and back again step by step', async (context) => {
   context.mock.method(Math, 'random', () => 0.9);
-  const { browser, menus, history, answerSum } = setUp(context, usedUp());
+  const { browser, menus, seen, history, answerSum } = setUp(context, usedUp());
   menus.showHome();
   browser.find('play').click();
   assert.equal(history.depth, 1, 'the card');
@@ -115,6 +120,10 @@ test('from the tired card to the grown-ups, and back again step by step', async 
   answerSum();
   await history.settle();
   assert.ok(browser.find('extra'), "the grown-ups' corner");
+  browser.find('extra').click();
+  assert.equal(seen.kept.at(-1).playToday.bonus, 15);
+  assert.equal(seen.stored, 1, 'and it is stored at once');
+  assert.equal(browser.find('extra'), null, 'time again, so no button for more');
   history.back();
   await history.settle();
   assert.equal(browser.find('extra'), null);

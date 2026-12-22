@@ -8,15 +8,14 @@
  */
 
 import { LOCALE_IDS } from '../i18n/index.js';
-import { BREAK_CHOICES, LIMIT_CHOICES } from './play-limits.js';
+import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
+import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
 
 const KEY = 'pip-wind-ups.v1';
 const BACKUP_KEY = 'pip-wind-ups.v1.backup';
 const VERSION = 1;
-/** Far above the 40 planned levels, so a newer save is not cut short. */
+/** Far above the number of levels, so a newer save is not cut short. */
 const HIGHEST_LEVEL = 999;
-const QUALITIES = ['auto', 'high', 'balanced', 'saver'];
-const VOLUMES = { master: 1, music: 0.6, sfx: 0.8 };
 
 /**
  * @typedef {Object} Save
@@ -46,7 +45,7 @@ const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max
 function volumes(input) {
   const raw = isObject(input) ? input : {};
   const out = {};
-  for (const [name, fallback] of Object.entries(VOLUMES)) {
+  for (const [name, fallback] of Object.entries(DEFAULT_VOLUMES)) {
     out[name] = Number.isFinite(raw[name]) ? Math.max(0, Math.min(1, raw[name])) : fallback;
   }
   return out;
@@ -84,7 +83,7 @@ function sanitize(input) {
     volumes: volumes(raw.volumes),
     locale: chosen ? raw.locale : 'en',
     localeChosen: chosen,
-    quality: QUALITIES.includes(raw.quality) ? raw.quality : 'auto',
+    quality: QUALITY_CHOICES.includes(raw.quality) ? raw.quality : 'auto',
     calm: raw.calm === true,
     readAloud: raw.readAloud !== false,
     leftHanded: raw.leftHanded === true,
