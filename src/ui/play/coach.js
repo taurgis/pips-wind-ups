@@ -43,6 +43,8 @@ export function createCoach({ getHint, getHelp = () => null }) {
   let wished = null;
   let done = false;
   let stuck = false;
+  /** Whether a toy on the mat is asleep: what a dead end says hangs on it. */
+  let asleep = true;
   let inChest = 0;
   let teach = null;
   let passing = null; // { key, mood, left }
@@ -138,7 +140,7 @@ export function createCoach({ getHint, getHelp = () => null }) {
     /** @returns {{ key: string, mood: string, vars?: Object } | null} */
     get line() {
       if (!level || done) return null;
-      if (stuck) return { key: 'play.stuck', mood: 'oops' };
+      if (stuck) return { key: asleep ? 'play.stuck' : 'play.stuckRoad', mood: 'oops' };
       if (wished?.fresh) return { key: wished.kind === 'first' ? 'play.wish.gone' : 'play.wish.few', mood: 'oops' };
       if (passing) return { key: passing.key, mood: passing.mood, ...(passing.vars && { vars: passing.vars }) };
       if (asked && !driving) return { key: QUESTIONS[step - 1], mood: 'talk' };
@@ -224,10 +226,11 @@ export function createCoach({ getHint, getHelp = () => null }) {
       if (before?.state === 'open' && next.state === 'granted') say('play.wish.done', 'cheer');
     },
 
-    /** @param {{ inChest: number, stuck: boolean }} state */
+    /** @param {{ inChest: number, stuck: boolean, asleep?: boolean }} state */
     sync(state) {
       if (!level) return;
       driving = false;
+      asleep = state.asleep ?? true;
       // Step back in the middle of a lesson: its next toy may not fit any more.
       if (state.inChest < inChest && followed > 0) hands = [];
       const moved = state.inChest !== inChest;

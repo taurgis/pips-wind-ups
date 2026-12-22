@@ -161,6 +161,12 @@ export function createGame({
     reader.stop();
   }
 
+  /** A toy still on the mat sleeps, so a dead end is about a sleeper and not a shut box. */
+  function sleepsOnMat() {
+    const { gone, lulled = 0 } = session.position;
+    return level.toys.some((toy, i) => (toy.sleep || (lulled >> i) & 1) && !((gone >> i) & 1));
+  }
+
   /** A wish that has come true stays so for this visit, whatever is taken back. */
   function noteWish(wished = wishes.view(session.trail)) {
     if (wished?.state === 'granted') visit.feats.granted(wishes.moment);
@@ -176,6 +182,7 @@ export function createGame({
       total: level.toys.length,
       canUndo: session.taps > 0 || before !== null,
       stuck: session.stuck,
+      asleep: sleepsOnMat(),
     });
     ui.wish?.(wished);
     lights.show();

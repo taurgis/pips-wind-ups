@@ -303,3 +303,14 @@ test('levels 1 to 40 keep their opening', () => {
   const { coach } = open(level({ id: 40, teach: 'play.teach.look', hand: [1] }));
   assert.deepEqual(shows(coach), ['play.teach.look', null, 1]);
 });
+
+test('a dead end with nobody asleep speaks of the road, not of a sleeper', () => {
+  const { coach } = open();
+  coach.tapped(0, 'drive');
+  coach.sync({ inChest: 1, stuck: true, asleep: false });
+  assert.deepEqual(coach.line, { key: 'play.stuckRoad', mood: 'oops' });
+  coach.sync({ inChest: 0, stuck: false, asleep: false });
+  coach.tapped(0, 'drive');
+  coach.sync({ inChest: 1, stuck: true, asleep: true });
+  assert.equal(coach.line.key, 'play.stuck');
+});

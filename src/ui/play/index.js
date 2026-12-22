@@ -273,14 +273,14 @@ export function createPlayUi(root, callbacks) {
     looking(on) {
       if (view) coach.looking(on);
     },
-    sync({ inChest, total, canUndo, stuck }) {
+    sync({ inChest, total, canUndo, stuck, asleep }) {
       if (!view) return;
       removeCard();
       showWish();
       view.count.textContent = `${inChest}/${total}`;
       view.counter.setAttribute('aria-label', t('play.inChest', { count: inChest, total }));
       view.undo.disabled = !canUndo;
-      coach.sync({ inChest, stuck });
+      coach.sync({ inChest, stuck, asleep });
       render();
     },
     tapped(toy, type) {
