@@ -95,7 +95,7 @@ Drafts for levels 1 to 10 are in `reference-levels.json`. What each one teaches:
 
 Pip guides and cheers. He is not a playing piece and never blames the child.
 
-- **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all.
+- **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all; a line names the new thing for those who read or listen.
 - **Says.** At most six words per line in Dutch and English, with a read-aloud button. Lines appear in a bubble beside Pip and never cover the mat.
 - **Dead end.** Right after the move ends: "Oops, still asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
 - **Helps.** After two dead ends in one level, or 25 seconds without a tap, the hand points at a tap that keeps the level solvable. It waits longer each time it is ignored.
@@ -105,15 +105,15 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 
 | Screen | Contents |
 | --- | --- |
-| Start | Pip, the name, one large Play button that continues at the next level, and small buttons for rooms, shelf, sound and settings |
+| Start | Pip, the name, one large Play button that continues at the next level (with every level solved it opens the rooms), and small buttons for rooms, shelf, sound and settings |
 | Rooms | Five rooms with eight levels each. Finished levels can always be replayed. The next level opens when the one before it is solved |
 | Game | Top: level number and how many toys are in the chest. Bottom: Step back and Start over. Nothing else |
-| Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again |
-| Shelf | Five boards of eight toys. Tapping a toy winds it up and it does a little dance. Empty places show a soft outline, without counting what is missing |
+| Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf |
+| Shelf | Five boards of eight toys, one per room; from the bathroom on, five of the eight are the room's own new shape. Tapping a toy winds it up, with its sound, and it does a little dance. Empty places show a soft outline, without counting what is missing |
 | Settings | Language, sound, calm motion, read-aloud, left-handed buttons |
 | Grown-ups | Behind a sum written in words: play-time limit, break reminder, crash reports, picture quality, backup, reset, licences |
 
-A play-time limit never stops a level. It shows "Pip is tired" once the level ends.
+A play-time limit never stops a level. It shows "Pip is tired" once the level ends. The card that keeps Play closed has a small button to the grown-ups corner, behind the sum.
 
 ## 7. Look and sound
 

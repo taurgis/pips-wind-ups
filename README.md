@@ -4,13 +4,17 @@ Can you get all toys back into the crate?
 
 A 3D puzzle game for children of about 7. The play mat is full of wind-up toys. Tap one and it drives off the mat and hops into the toy chest, if its road is clear. A toy that drives past a sleeper wakes it up, so the order matters. No ads, no tracking, no accounts, and it plays offline.
 
-**Status:** the first version is playable: levels 1 to 10 from start to finish, online at <https://taurgis.github.io/pips-wind-ups/> and offline after one visit. It is waiting for its test with a child ([docs/playtest.md](docs/playtest.md)). The start screen, settings, four more rooms and 14 more languages follow in the packages of [docs/plan.md](docs/plan.md).
+| Start | A level | The shelf |
+| --- | --- | --- |
+| ![The start screen with Pip and the Play button](docs/screenshots/start.jpg) | ![A level in the garden, where friends are tied with a ribbon](docs/screenshots/level.jpg) | ![The shelf with all forty toys](docs/screenshots/shelf.jpg) |
+
+**Status:** all 40 levels in five rooms, in 16 languages, online at <https://taurgis.github.io/pips-wind-ups/> and offline after one visit. Still unproven: how it runs on a real iPhone or iPad, how it sounds, what a child makes of it ([docs/playtest.md](docs/playtest.md)) and whether the translations read well. [docs/progress/D2.md](docs/progress/D2.md) lists what was checked.
 
 ```bash
 npm install
 npm run dev      # play while you work
 npm run verify   # all checks and the production build
-npm run e2e      # play levels 1-10 in a browser; once: npx playwright install chromium
+npm run e2e      # play the whole game in a browser; once: npx playwright install chromium
 ```
 
 | Document | What it answers |
