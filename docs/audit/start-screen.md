@@ -146,6 +146,12 @@ Wordmark, loading screen, app icon, error screen. **Done when.** Loading, start 
 | Performance | `index.html`, `main.js`, the second renderer in `ShelfView.js` | If the two renderers become one, do that before S2 |
 | Code structure | `app/menus.js`, `ui/prompts/`, `ui/home/index.js` | S1 makes these smaller. Move files first, then S1 |
 
+Read after the PWA and code structure audits were in:
+
+- **The icon goes to PWA-4** in `pwa.md`, which has a starting drawing for it. S3 then keeps the wordmark, the loading screen and the error screen, and uses the same Pip head. The loading screen and the launch images must match.
+- **Code structure finding 4** replaces the observer around `.prompt-sound` with `home.setQuestion(open)`. S1 removes the card, so that one part can be skipped.
+- **The `data-key` attributes** of the code structure audit come before S1. S1 then no longer needs to keep `home-row` and its second button for the tests.
+
 ## For Pocket Forts (noted, not planned)
 
 - At 320 and 375 px wide the top buttons lie over the name "POCKET FORTS".
