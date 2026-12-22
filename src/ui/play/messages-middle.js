@@ -55,6 +55,7 @@ export default {
     askWake: 'Kto może go obudzić?',
     askWay: 'Kto stoi na drodze?',
     stuck: 'Ojej, dalej śpi. Cofamy ruch?',
+    stuckRoad: 'Ojej, dalej zamknięte. Cofamy ruch?',
     sleeper: 'Przejedź tuż obok.',
     try: 'Spróbuj tej zabawki.',
     teach: {
@@ -69,6 +70,10 @@ export default {
       plate: 'Jedź za strzałką na talerzu.',
       pair: 'Te dwie zawsze jadą razem.',
       deep: 'Dwie czapki? Obudź dwa razy!',
+      frog: 'Żaba przeskakuje nad zabawkami.',
+      clock: 'Dryń! Teraz wszyscy się budzą.',
+      music: 'Ćśś, ta melodia usypia zabawki.',
+      jack: 'Diabełek zmienia się po każdym dotknięciu.',
     },
   },
   tr: {
@@ -126,6 +131,7 @@ export default {
     askWake: 'Onu kim uyandırabilir?',
     askWay: 'Yolda kim duruyor?',
     stuck: 'Hop, hâlâ uyuyor. Geri alalım?',
+    stuckRoad: 'Hop, hâlâ kapalı. Geri alalım?',
     sleeper: 'Hemen yanından geç.',
     try: 'Bunu bir dene.',
     teach: {
@@ -140,6 +146,10 @@ export default {
       plate: 'Tabaktaki oku takip et.',
       pair: 'Bu ikisi hep birlikte gider.',
       deep: 'İki takke mi? İki kez uyandır!',
+      frog: 'Kurbağa oyuncakların üstünden atlar.',
+      clock: 'Zırr! Şimdi herkes uyanıyor.',
+      music: 'Şşş, bu şarkı uyku getirir.',
+      jack: 'Yaylı kutu her dokunuşta değişir.',
     },
   },
   id: {
@@ -197,6 +207,7 @@ export default {
     askWake: 'Siapa bisa membangunkannya?',
     askWay: 'Siapa yang menghalangi?',
     stuck: 'Ups, masih tidur. Mundur selangkah?',
+    stuckRoad: 'Ups, masih tertutup. Mundur selangkah?',
     sleeper: 'Lewat tepat di sebelahnya.',
     try: 'Coba yang ini.',
     teach: {
@@ -211,6 +222,10 @@ export default {
       plate: 'Ikuti panah di piring.',
       pair: 'Dua ini selalu jalan bersama.',
       deep: 'Dua topi? Bangunkan dua kali!',
+      frog: 'Katak melompati mainan lain.',
+      clock: 'Kriing! Sekarang semua bangun.',
+      music: 'Sst, lagu ini bikin ngantuk.',
+      jack: 'Kotak kejutan berubah setiap ketukan.',
     },
   },
   ru: {
@@ -268,6 +283,7 @@ export default {
     askWake: 'Кто её разбудит?',
     askWay: 'Кто стоит на пути?',
     stuck: 'Ой, всё ещё спит. Назад?',
+    stuckRoad: 'Ой, всё ещё закрыто. Назад?',
     sleeper: 'Проезжай совсем рядом.',
     try: 'Попробуй вот эту.',
     teach: {
@@ -282,6 +298,10 @@ export default {
       plate: 'Следуй за стрелкой на тарелке.',
       pair: 'Эти двое всегда ездят вместе.',
       deep: 'Два колпака? Разбуди два раза!',
+      frog: 'Лягушка прыгает через другие игрушки.',
+      clock: 'Дзынь! Теперь все просыпаются.',
+      music: 'Тсс, эта песенка убаюкивает.',
+      jack: 'Чёртик меняется после каждого нажатия.',
     },
   },
   ar: {
@@ -339,6 +359,7 @@ export default {
     askWake: 'من يستطيع إيقاظها؟',
     askWay: 'من يقف في الطريق؟',
     stuck: 'أوه، ما زالت نائمة. نتراجع؟',
+    stuckRoad: 'أوه، ما زال مغلقًا. نتراجع؟',
     sleeper: 'مُرّ بجانبها تمامًا.',
     try: 'جرّب هذه.',
     teach: {
@@ -353,6 +374,10 @@ export default {
       plate: 'اتبع السهم على الطبق.',
       pair: 'هذان يسيران معًا دائمًا.',
       deep: 'قبعتان؟ أيقظها مرتين!',
+      frog: 'الضفدع يقفز فوق الألعاب.',
+      clock: 'ترن! الآن يستيقظ الجميع.',
+      music: 'هس، هذه الأغنية تجلب النعاس.',
+      jack: 'صندوق المفاجآت يتغير بعد كل لمسة.',
     },
   },
 };

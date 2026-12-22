@@ -75,10 +75,9 @@ test('too early, too many, a wrong dot or a wish that cannot be granted is refus
   assert.match(checkLevels([{ ...levelById(1), dots: undefined }]).join(), /level 1: has no dots, the measure says 1/);
 });
 
-test('a line of a new toy passes in a draft, and not yet in the game', () => {
+test('a level may name the line of a new toy, and no line the game lacks', () => {
   const draft = at({ ...levelById(1), teach: 'play.teach.frog' }, 41);
   assert.doesNotMatch(problemsOf(draft), /teach/);
-  assert.match(checkLevels([{ ...levelById(1), teach: 'play.teach.frog' }]).join(), /has no text in the game yet/);
   assert.match(problemsOf({ ...levelById(1), teach: 'play.teach.magic' }), /unknown teach key/);
 });
 

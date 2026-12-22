@@ -55,6 +55,7 @@ export default {
     askWake: 'Wer kann es wecken?',
     askWay: 'Wer steht im Weg?',
     stuck: 'Ups, es schläft noch. Zurück?',
+    stuckRoad: 'Ups, noch immer zu. Zurück?',
     sleeper: 'Fahr direkt daran vorbei.',
     try: 'Probier mal dieses hier.',
     teach: {
@@ -69,6 +70,10 @@ export default {
       plate: 'Folge dem Pfeil auf dem Teller.',
       pair: 'Die zwei fahren immer zusammen.',
       deep: 'Zwei Mützen? Zweimal wecken!',
+      frog: 'Der Frosch springt über anderes Spielzeug.',
+      clock: 'Rrring! Jetzt wachen alle auf.',
+      music: 'Pst, dieses Lied macht müde.',
+      jack: 'Nach jedem Tipp wechselt der Springteufel.',
     },
   },
   fr: {
@@ -126,6 +131,7 @@ export default {
     askWake: 'Qui peut le réveiller ?',
     askWay: 'Qui bloque la route ?',
     stuck: 'Oups, il dort. On recule ?',
+    stuckRoad: 'Oups, toujours fermé. On recule ?',
     sleeper: 'Passe juste à côté.',
     try: 'Essaie celui-ci.',
     teach: {
@@ -140,6 +146,10 @@ export default {
       plate: 'Suis la flèche de l’assiette.',
       pair: 'Ces deux-là roulent toujours ensemble.',
       deep: 'Deux bonnets ? Réveille deux fois !',
+      frog: 'La grenouille saute par-dessus les jouets.',
+      clock: 'Drring ! Tout le monde se réveille.',
+      music: 'Chut, cette chanson endort les jouets.',
+      jack: 'Le diable change après chaque toucher.',
     },
   },
   es: {
@@ -197,6 +207,7 @@ export default {
     askWake: '¿Quién puede despertarlo?',
     askWay: '¿Quién está en medio?',
     stuck: 'Uy, sigue dormido. ¿Volvemos atrás?',
+    stuckRoad: 'Uy, sigue cerrado. ¿Volvemos atrás?',
     sleeper: 'Pasa justo a su lado.',
     try: 'Prueba con este.',
     teach: {
@@ -211,6 +222,10 @@ export default {
       plate: 'Sigue la flecha del plato.',
       pair: 'Estos dos siempre van juntos.',
       deep: '¿Dos gorros? ¡Despiértalo dos veces!',
+      frog: 'La rana salta sobre otros juguetes.',
+      clock: '¡Ring! Ahora todos se despiertan.',
+      music: 'Chis, esta canción da mucho sueño.',
+      jack: 'La caja sorpresa cambia cada toque.',
     },
   },
   pt: {
@@ -268,6 +283,7 @@ export default {
     askWake: 'Quem pode acordá-lo?',
     askWay: 'Quem está no caminho?',
     stuck: 'Ops, ainda dormindo. Voltar um?',
+    stuckRoad: 'Ops, ainda fechado. Voltar um?',
     sleeper: 'Passe bem ao lado dele.',
     try: 'Tente este aqui.',
     teach: {
@@ -282,6 +298,10 @@ export default {
       plate: 'Siga a seta do prato.',
       pair: 'Esses dois sempre vão juntos.',
       deep: 'Duas toucas? Acorde duas vezes!',
+      frog: 'O sapo pula sobre os brinquedos.',
+      clock: 'Trrim! Agora todo mundo acorda.',
+      music: 'Psiu, essa música dá sono.',
+      jack: 'A caixa-surpresa muda a cada toque.',
     },
   },
   it: {
@@ -339,6 +359,7 @@ export default {
     askWake: 'Chi può svegliarlo?',
     askWay: 'Chi blocca la strada?',
     stuck: 'Ops, dorme ancora. Torniamo indietro?',
+    stuckRoad: 'Ops, è ancora chiuso. Torniamo indietro?',
     sleeper: 'Passagli proprio accanto.',
     try: 'Prova con questo.',
     teach: {
@@ -353,6 +374,10 @@ export default {
       plate: 'Segui la freccia sul piatto.',
       pair: 'Questi due vanno sempre insieme.',
       deep: 'Due berretti? Sveglialo due volte!',
+      frog: 'La rana salta sopra i giocattoli.',
+      clock: 'Drin! Ora si svegliano tutti.',
+      music: 'Shh, questa canzone fa venire sonno.',
+      jack: 'La scatola cambia a ogni tocco.',
     },
   },
 };

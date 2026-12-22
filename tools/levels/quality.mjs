@@ -12,7 +12,7 @@ import { SETS_PER_PAGE, levelAt, placeInSet, roomOf, setOf } from '../../src/sha
 import { dotsOf, lookAhead } from './ahead.mjs';
 import { OLD_LEVELS, cardOf, ideasOf, shapeOf, tooAlike } from './card.mjs';
 import { graphOf } from './graph.mjs';
-import { ALL_KINDS, COMING_TEACH_KEYS, IDEAS, MOST_IDEAS, MOST_KINDS, MOST_TOYS, RHYTHMS, bundleOf, lookFor, rangeFor, roleOf } from './ranges.mjs';
+import { ALL_KINDS, IDEAS, MOST_IDEAS, MOST_KINDS, MOST_TOYS, RHYTHMS, bundleOf, lookFor, rangeFor, roleOf } from './ranges.mjs';
 
 const within = (value, { min, max }) => value >= min - 1e-9 && value <= max + 1e-9;
 const percent = (value) => `${Math.round(value * 100)}%`;
@@ -194,7 +194,7 @@ export function checkLevel(level) {
   problems.push(...rangeProblems(level, stats), ...ideaProblems(level));
   if (level.id <= 3 && level.toys.some((toy) => toy.sleep)) problems.push('has a sleeper before level 4');
 
-  if (level.teach !== undefined && ![...TEACH_KEYS, ...COMING_TEACH_KEYS].includes(level.teach)) problems.push(`unknown teach key "${level.teach}"`);
+  if (level.teach !== undefined && !TEACH_KEYS.includes(level.teach)) problems.push(`unknown teach key "${level.teach}"`);
   if (level.hand?.some((i) => !level.toys[i])) problems.push('the hand points at a toy that does not exist');
   problems.push(...qualityProblems(level, compiled));
 
@@ -231,9 +231,6 @@ export function checkLevels(levels, drafts = []) {
   for (const level of levels) {
     if (level.id !== previous + 1) lines.push(`level ${level.id}: comes after level ${previous}; numbers must count up by one`);
     previous = level.id;
-    if (COMING_TEACH_KEYS.includes(level.teach) && !TEACH_KEYS.includes(level.teach)) {
-      lines.push(`level ${level.id}: "${level.teach}" has no text in the game yet`);
-    }
   }
   const sound = [];
   const numbers = new Set();

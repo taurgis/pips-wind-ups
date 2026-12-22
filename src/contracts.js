@@ -51,6 +51,8 @@ export const TEACH_KEYS = Object.freeze([
   'play.teach.plate', // level 17: a plate turns a toy
   'play.teach.pair', // level 25: friends leave together
   'play.teach.deep', // level 33: a deep sleeper needs two visits
+  'play.teach.frog', 'play.teach.clock', // levels 41 and 57: the frog, the alarm clock
+  'play.teach.music', 'play.teach.jack', // levels 89 and 113: the music box, the jack-in-the-box
 ]);
 
 /* ---------------------------------------------------------------- the rules */
@@ -284,7 +286,7 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{
  *   start(level: Level, resumed?: boolean): void,
  *   looking?(on: boolean): void,
- *   sync(state: { inChest: number, total: number, canUndo: boolean, stuck: boolean }): void,
+ *   sync(state: { inChest: number, total: number, canUndo: boolean, stuck: boolean, asleep?: boolean }): void,
  *   tapped(toy: number, type: Outcome['type']): void,
  *   pipSays(key: string, mood?: PipMood): void,
  *   pipSaysAfter(key: string, mood?: PipMood): void,

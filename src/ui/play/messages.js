@@ -62,6 +62,7 @@ export default {
     askWake: 'Wie kan hem wekken?',
     askWay: 'Wie staat er in de weg?',
     stuck: 'Oeps, die blijft slapen. Stapje terug?',
+    stuckRoad: 'Oeps, nog steeds dicht. Stapje terug?',
     sleeper: 'Rijd er vlak langs.',
     try: 'Probeer deze eens.',
     teach: {
@@ -76,6 +77,10 @@ export default {
       plate: 'Volg de pijl op het bord.',
       pair: 'Deze twee rijden altijd samen.',
       deep: 'Twee mutsjes? Twee keer wekken!',
+      frog: 'De kikker springt over speelgoed heen.',
+      clock: 'Rinkel! Nu wordt iedereen wakker.',
+      music: 'Sst, dit liedje maakt slaperig.',
+      jack: 'Het duveltje wisselt na elke tik.',
     },
   },
   en: {
@@ -133,6 +138,7 @@ export default {
     askWake: 'Who can wake him up?',
     askWay: 'Who is in the way?',
     stuck: 'Oops, still asleep. Step back?',
+    stuckRoad: 'Oops, still closed. Step back?',
     sleeper: 'Drive right past it.',
     try: 'Try this one.',
     teach: {
@@ -147,6 +153,10 @@ export default {
       plate: 'Follow the arrow on the plate.',
       pair: 'These two always drive together.',
       deep: 'Two caps? Wake it twice!',
+      frog: 'The frog jumps over other toys.',
+      clock: 'Ring! Now everyone wakes up.',
+      music: 'Shh, this song makes toys sleepy.',
+      jack: 'Jack changes after every tap.',
     },
   },
   ...west,

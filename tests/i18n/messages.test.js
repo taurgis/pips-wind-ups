@@ -77,7 +77,7 @@ test('every translation keeps the placeholders of the English text', async () =>
 
 test('Pip says no more than six words in any language', async () => {
   const play = await load('src/ui/play/messages.js');
-  const keys = [...TEACH_KEYS.map((key) => key.replace(/^play\./, '')), 'stuck', 'sleeper', 'try', 'tired'];
+  const keys = [...TEACH_KEYS.map((key) => key.replace(/^play\./, '')), 'stuck', 'stuckRoad', 'sleeper', 'try', 'tired'];
   for (const locale of LOCALE_IDS) {
     const all = texts(play[locale]);
     for (const key of keys) {
