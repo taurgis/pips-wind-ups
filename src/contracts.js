@@ -226,6 +226,8 @@ export const TEACH_KEYS = Object.freeze([
  * `language` is the picker alone and a choice closes it.
  * `onChange` takes the save fields to replace, and applies and stores them at once.
  * `onExtraTime` adds play time for today, for behind the sum when the limit is reached.
+ * `onImport` says `invalid` for a text that is not a copy and `storage_failed` for a copy
+ * that the browser would not store. `storageWorks` is false when progress is not being kept.
  * The dialog itself is already on the back button; `onLayer` is for screens inside it.
  */
 /** @typedef {{
@@ -233,7 +235,8 @@ export const TEACH_KEYS = Object.freeze([
  *   onChange(patch: Object): void,
  *   onReset(): void,
  *   onExport(): string,
- *   onImport(text: string): boolean,
+ *   onImport(text: string): 'ok'|'invalid'|'storage_failed',
+ *   storageWorks(): boolean,
  *   crashAvailable(): boolean,
  *   onExtraTime(): void,
  *   onLayer(kind: string, onBack: () => void): () => void,
