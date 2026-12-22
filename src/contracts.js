@@ -96,8 +96,10 @@ export const TEACH_KEYS = Object.freeze([
  *   canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void,
- *   setBackground(color: number): void, render(): void, dispose(): void
+ *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void
  * }} Engine */
+// render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
+// quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
 
 /** A room. `build` returns a THREE.Object3D (at most two meshes) in world units. */
 /** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset): any }} Room */
@@ -117,6 +119,9 @@ export const TEACH_KEYS = Object.freeze([
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
  * `pick` returns the toy under a viewport point, or -1.
  * `portrait` returns a picture of a toy for the solved card, or null.
+ * `lively` is true while something moves or has just changed: every frame is drawn then.
+ * Otherwise it is 30 pictures a second, and none when `calm`, so nothing else may move.
+ * `stir` asks for every frame for some seconds (one without an argument).
  */
 /** @typedef {{
  *   load(level: Level, position: Position, room: Room): void,
@@ -130,6 +135,7 @@ export const TEACH_KEYS = Object.freeze([
  *   portrait(kind: string, color?: number): HTMLElement | null,
  *   pipMood(mood: PipMood): void,
  *   update(dt: number): void,
+ *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void,
  *   dispose(): void
  * }} Board */
 
@@ -143,7 +149,8 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ level: number, kind: string, color: number, unlocked: boolean }} ShelfEntry */
 /** @typedef {{
  *   showPip(): void, show(entries: ShelfEntry[]): void, pick(x: number, y: number): number, dance(index: number): void,
- *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void
+ *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
+ *   readonly lively: boolean
  * }} ShelfView */
 
 /* ---------------------------------------------------------------- the screens */
