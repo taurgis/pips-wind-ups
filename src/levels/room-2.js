@@ -22,6 +22,7 @@ export default [
     ],
     teach: 'play.teach.chain',
     hand: [2],
+    dots: 1,
   },
   {
     id: 10,
@@ -40,6 +41,7 @@ export default [
       { kind: 'mouse', at: [2, 5], dir: 'L', color: 0 },
     ],
     teach: 'play.teach.careful',
+    dots: 2,
   },
   {
     id: 11,
@@ -58,6 +60,7 @@ export default [
       { kind: 'duck', at: [0, 0], dir: 'U', color: 2 },
       { kind: 'robot', at: [1, 5], dir: 'U', color: 0, sleep: 1 },
     ],
+    dots: 2,
   },
   {
     id: 12,
@@ -76,6 +79,7 @@ export default [
       { kind: 'duck', at: [2, 3], dir: 'U', color: 1, sleep: 1 },
       { kind: 'duck', at: [3, 4], dir: 'R', color: 2, sleep: 1 },
     ],
+    dots: 2,
   },
   {
     id: 13,
@@ -94,6 +98,7 @@ export default [
       { kind: 'duck', at: [0, 1], dir: 'R', color: 4, sleep: 1 },
       { kind: 'duck', at: [0, 0], dir: 'L', color: 5 },
     ],
+    dots: 2,
   },
   {
     id: 14,
@@ -113,6 +118,7 @@ export default [
       { kind: 'train', at: [4, 3], dir: 'L', color: 2 },
       { kind: 'train', at: [1, 5], dir: 'R', color: 1 },
     ],
+    dots: 3,
   },
   {
     id: 15,
@@ -133,6 +139,7 @@ export default [
       { kind: 'duck', at: [1, 4], dir: 'D', color: 4, sleep: 1 },
       { kind: 'duck', at: [2, 4], dir: 'U', color: 2, sleep: 1 },
     ],
+    dots: 2,
   },
   {
     id: 16,
@@ -153,5 +160,6 @@ export default [
       { kind: 'duck', at: [2, 4], dir: 'R', color: 0, sleep: 1 },
       { kind: 'duck', at: [2, 5], dir: 'L', color: 1, sleep: 1 },
     ],
+    dots: 2,
   },
 ];

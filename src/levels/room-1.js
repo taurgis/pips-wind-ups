@@ -19,6 +19,7 @@ export default [
     ],
     teach: 'play.teach.tap',
     hand: [1],
+    dots: 1,
   },
   {
     id: 2,
@@ -35,6 +36,7 @@ export default [
     ],
     teach: 'play.teach.bump',
     hand: [0, 4],
+    dots: 1,
   },
   {
     id: 3,
@@ -52,6 +54,7 @@ export default [
       { kind: 'robot', at: [2, 2], dir: 'D', color: 0 },
     ],
     teach: 'play.teach.look',
+    dots: 1,
   },
   {
     id: 4,
@@ -68,6 +71,7 @@ export default [
     ],
     teach: 'play.teach.wake',
     hand: [2],
+    dots: 1,
   },
   {
     id: 5,
@@ -85,6 +89,7 @@ export default [
     ],
     teach: 'play.teach.doze',
     hand: [5, 6, 2],
+    dots: 1,
   },
   {
     id: 6,
@@ -102,6 +107,7 @@ export default [
       { kind: 'train', at: [3, 3], dir: 'U', color: 2 },
     ],
     teach: 'play.teach.two',
+    dots: 1,
   },
   {
     id: 7,
@@ -119,6 +125,7 @@ export default [
       { kind: 'mouse', at: [1, 3], dir: 'L', color: 1 },
     ],
     teach: 'play.teach.careful',
+    dots: 2,
   },
   {
     id: 8,
@@ -137,5 +144,6 @@ export default [
       { kind: 'robot', at: [3, 5], dir: 'R', color: 1 },
     ],
     teach: 'play.teach.careful',
+    dots: 2,
   },
 ];

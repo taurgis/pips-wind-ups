@@ -23,6 +23,7 @@ export default [
     ],
     teach: 'play.teach.deep',
     hand: [1, 2],
+    dots: 1,
   },
   {
     id: 34,
@@ -43,6 +44,7 @@ export default [
       { kind: 'horse', at: [2, 3], dir: 'R', color: 4, sleep: 2 },
     ],
     teach: 'play.teach.careful',
+    dots: 2,
   },
   {
     id: 35,
@@ -62,6 +64,7 @@ export default [
       { kind: 'robot', at: [2, 5], dir: 'R', color: 1 },
       { kind: 'mouse', at: [2, 3], dir: 'R', color: 3 },
     ],
+    dots: 2,
   },
   {
     id: 36,
@@ -82,6 +85,7 @@ export default [
       { kind: 'horse', at: [1, 3], dir: 'U', color: 1, sleep: 2 },
       { kind: 'horse', at: [3, 3], dir: 'U', color: 2, sleep: 2 },
     ],
+    dots: 3,
   },
   {
     id: 37,
@@ -103,6 +107,7 @@ export default [
       { kind: 'teapot', at: [4, 0], dir: 'D', color: 1 },
     ],
     plates: [{ at: [2, 5], dir: 'R' }, { at: [2, 1], dir: 'D' }],
+    dots: 2,
   },
   {
     id: 38,
@@ -123,6 +128,7 @@ export default [
       { kind: 'robot', at: [1, 6], dir: 'D', color: 3 },
       { kind: 'horse', at: [0, 5], dir: 'U', color: 0, sleep: 1 },
     ],
+    dots: 2,
   },
   {
     id: 39,
@@ -146,6 +152,7 @@ export default [
       { kind: 'ladybird', at: [0, 4], dir: 'D', color: 4 },
     ],
     plates: [{ at: [3, 2], dir: 'U' }],
+    dots: 2,
   },
   {
     id: 40,
@@ -169,5 +176,6 @@ export default [
       { kind: 'duck', at: [2, 5], dir: 'L', color: 1, sleep: 1 },
     ],
     plates: [{ at: [4, 4], dir: 'D' }, { at: [0, 5], dir: 'U' }],
+    dots: 2,
   },
 ];

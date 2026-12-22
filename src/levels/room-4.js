@@ -23,6 +23,7 @@ export default [
     ],
     teach: 'play.teach.pair',
     hand: [2],
+    dots: 1,
   },
   {
     id: 26,
@@ -42,6 +43,7 @@ export default [
       { kind: 'ladybird', at: [0, 4], dir: 'R', color: 2 },
     ],
     teach: 'play.teach.careful',
+    dots: 3,
   },
   {
     id: 27,
@@ -61,6 +63,7 @@ export default [
       { kind: 'ladybird', at: [3, 5], dir: 'L', color: 5 },
       { kind: 'mouse', at: [1, 0], dir: 'D', color: 1, sleep: 1 },
     ],
+    dots: 2,
   },
   {
     id: 28,
@@ -80,6 +83,7 @@ export default [
       { kind: 'teapot', at: [0, 5], dir: 'D', color: 5 },
       { kind: 'ladybird', at: [1, 0], dir: 'D', color: 0 },
     ],
+    dots: 2,
   },
   {
     id: 29,
@@ -100,6 +104,7 @@ export default [
       { kind: 'ladybird', at: [4, 1], dir: 'D', color: 2 },
       { kind: 'duck', at: [4, 0], dir: 'L', color: 5, sleep: 1 },
     ],
+    dots: 2,
   },
   {
     id: 30,
@@ -120,6 +125,7 @@ export default [
       { kind: 'train', at: [0, 2], dir: 'U', color: 3 },
       { kind: 'train', at: [4, 4], dir: 'D', color: 1 },
     ],
+    dots: 2,
   },
   {
     id: 31,
@@ -141,6 +147,7 @@ export default [
       { kind: 'robot', at: [3, 5], dir: 'L', color: 2, sleep: 1 },
       { kind: 'duck', at: [4, 3], dir: 'L', color: 3 },
     ],
+    dots: 2,
   },
   {
     id: 32,
@@ -162,5 +169,6 @@ export default [
       { kind: 'ladybird', at: [2, 4], dir: 'L', color: 4, sleep: 1 },
       { kind: 'ladybird', at: [2, 3], dir: 'U', color: 2, sleep: 1 },
     ],
+    dots: 1,
   },
 ];

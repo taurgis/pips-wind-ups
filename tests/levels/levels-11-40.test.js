@@ -12,24 +12,26 @@ import { createSolver } from '../../src/core/solver.js';
 import { LEVELS, levelById } from '../../src/levels/index.js';
 
 const statsOf = (level) => createSolver(compile(level)).analyse();
-const room = (number) => LEVELS.filter((level) => level.room === number);
+/** The first page. Later pages come back to these rooms, with tests of their own. */
+const PAGE = LEVELS.slice(0, 40);
+const room = (number) => PAGE.filter((level) => level.room === number);
 const firstOf = (number) => (number - 1) * 8 + 1;
 const driversOf = (outcome) => (outcome.steps ?? []).filter((step) => step.kind === 'drive').flatMap((step) => step.drivers);
 const NEW_SHAPE = { 2: 'duck', 3: 'teapot', 4: 'ladybird', 5: 'horse' };
 
-test('there are five rooms of eight levels', () => {
-  assert.equal(LEVELS.length, 40);
+test('the first page is five rooms of eight levels', () => {
+  assert.equal(PAGE.length, 40);
   for (let number = 1; number <= 5; number++) assert.equal(room(number).length, 8, `room ${number}`);
 });
 
 test('every level of rooms 2 to 5 shows the new shape of its room', () => {
-  for (const level of LEVELS.slice(10)) {
+  for (const level of PAGE.slice(10)) {
     assert.ok(level.toys.some((toy) => toy.kind === NEW_SHAPE[level.room]), `level ${level.id} has no ${NEW_SHAPE[level.room]}`);
   }
 });
 
 test('levels 11 to 40 can all be finished by following the hint', () => {
-  for (const level of LEVELS.slice(10)) {
+  for (const level of PAGE.slice(10)) {
     const session = createSession(level);
     for (let taps = 0; !session.solved; taps++) {
       assert.ok(taps < level.toys.length, `level ${level.id} takes too long`);
@@ -99,7 +101,7 @@ test('level 33: the hand knocks off the first cap, then wakes the deep sleeper',
 });
 
 test('a level that can go wrong has a sleeper that can doze off', () => {
-  for (const level of LEVELS.slice(10).filter((one) => statsOf(one).randomWin < 1)) {
+  for (const level of PAGE.slice(10).filter((one) => statsOf(one).randomWin < 1)) {
     const compiled = compile(level);
     const solver = createSolver(compiled);
     // Walk until the first dead end: it has to be one the child can see happen.
@@ -126,7 +128,7 @@ test('the last level of every room after the first is a treat with a long chain'
   for (let number = 2; number <= 5; number++) {
     assert.ok(statsOf(levelById(number * 8)).longestChain >= 5, `level ${number * 8}`);
   }
-  assert.equal(Math.max(...LEVELS.map((level) => statsOf(level).longestChain)), statsOf(levelById(40)).longestChain);
+  assert.equal(Math.max(...PAGE.map((level) => statsOf(level).longestChain)), statsOf(levelById(40)).longestChain);
 });
 
 test('no two levels after each other ask for the same: mat, toys and sleepers', () => {

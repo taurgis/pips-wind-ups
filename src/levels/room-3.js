@@ -24,6 +24,7 @@ export default [
     plates: [{ at: [0, 5], dir: 'L' }, { at: [2, 0], dir: 'R' }],
     teach: 'play.teach.plate',
     hand: [0],
+    dots: 1,
   },
   {
     id: 18,
@@ -44,6 +45,7 @@ export default [
     ],
     plates: [{ at: [2, 1], dir: 'D' }],
     teach: 'play.teach.careful',
+    dots: 2,
   },
   {
     id: 19,
@@ -64,6 +66,7 @@ export default [
       { kind: 'teapot', at: [1, 2], dir: 'R', color: 2 },
     ],
     plates: [{ at: [3, 1], dir: 'U' }, { at: [4, 6], dir: 'U' }],
+    dots: 2,
   },
   {
     id: 20,
@@ -83,6 +86,7 @@ export default [
       { kind: 'robot', at: [4, 3], dir: 'R', color: 2 },
     ],
     plates: [{ at: [3, 2], dir: 'U' }, { at: [4, 6], dir: 'U' }, { at: [4, 2], dir: 'L' }],
+    dots: 2,
   },
   {
     id: 21,
@@ -104,6 +108,7 @@ export default [
       { kind: 'mouse', at: [3, 5], dir: 'R', color: 2 },
     ],
     plates: [{ at: [2, 3], dir: 'R' }],
+    dots: 2,
   },
   {
     id: 22,
@@ -124,6 +129,7 @@ export default [
       { kind: 'teapot', at: [1, 5], dir: 'R', color: 1 },
     ],
     plates: [{ at: [4, 4], dir: 'L' }, { at: [4, 6], dir: 'U' }],
+    dots: 3,
   },
   {
     id: 23,
@@ -146,6 +152,7 @@ export default [
       { kind: 'robot', at: [3, 3], dir: 'L', color: 0 },
     ],
     plates: [{ at: [0, 3], dir: 'U' }, { at: [4, 5], dir: 'R' }, { at: [1, 5], dir: 'L' }],
+    dots: 2,
   },
   {
     id: 24,
@@ -167,5 +174,6 @@ export default [
       { kind: 'teapot', at: [3, 3], dir: 'D', color: 0, sleep: 1 },
     ],
     plates: [{ at: [0, 0], dir: 'D' }, { at: [4, 3], dir: 'U' }, { at: [4, 2], dir: 'R' }],
+    dots: 2,
   },
 ];

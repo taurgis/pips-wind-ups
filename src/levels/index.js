@@ -1,4 +1,8 @@
-/** Every level in playing order. */
+/**
+ * Every level of the game in playing order. Numbers have no gap, so pages go live
+ * in order: the package that makes a page live imports its five set files here
+ * (`set-06.js` to `set-25.js`) and adds them after room 5.
+ */
 
 import room1 from './room-1.js';
 import room2 from './room-2.js';

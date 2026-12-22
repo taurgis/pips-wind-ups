@@ -111,7 +111,7 @@ From level 41 on, refuse a level when one of these is true:
 2. It shares **all 10** points with any level.
 3. More than **55%** of its tiles hold the same toy direction as in another level, mirrored or turned.
 
-`npm run levels check` should enforce this and name the two levels and the shared points. Levels 1 to 40 are exempt among themselves. Points 1 and 2 come from the trial, where they could always be met. The 55% is a chosen limit: 44% is the most among the present levels, and three pairs of the trial are above it (121-140 at 63%, 4-148 and 135-188 at 56 to 57%), because small mats have few places.
+`npm run levels check` enforces this (since package L2) and names the two levels and the shared points. Levels 1 to 40 are exempt among themselves. Points 1 and 2 come from the trial, where they could always be met. The 55% is a chosen limit: 44% is the most among the present levels, and three pairs of the trial are above it (121-140 at 63%, 4-148 and 135-188 at 56 to 57%), because small mats have few places.
 
 The card cannot see whether a level is fun or beautiful, and it was made by us, not tested on children. It stops the worst repetition. Someone still looks at every level.
 

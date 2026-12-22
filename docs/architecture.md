@@ -70,6 +70,7 @@ flowchart LR
 | `core/session.js` | `createSession(level)` → `{ level, position, tap(i): Outcome, undo(): Position\|null, restart(), canGo(): number[], hint(): number\|null, stuck, solved, taps }` |
 | `core/solver.js` | `createSolver(compiled)` → `{ isSolvable(position), analyse(), hint(position) }` |
 | `core/rules.js` | `compile(level)` (from `core/compile.js`: all that never changes, with `problems`), `play(compiled, position, i)` → Outcome, `move(compiled, position, i)` → the next position or null, `START` |
+| `core/wish.js` | `createWish(compiled, wish)` → `{ judge(trail): { keys, state: 'open'\|'granted'\|'missed' }, canGrant(trail) }`. `trail`: the positions from the start to now, one per tap that made something leave |
 | `core/toys.js` | `lengthOf(kind)`, `jumps(kind)`, `wakesAll(kind)`, `lulls(kind)`: what the rules know about a kind of toy; the board and the level tools ask here too |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(lively), dispose() }` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), pipMood(mood), update(dt), lively, calm, stir(seconds), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
@@ -82,7 +83,7 @@ flowchart LR
 | `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)`, `readStored()` → `{ text, save }`, `watchStore(onWrite)` |
 | `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), keep(patch), store(), replace(save) }` |
-| `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SET_ROOMS`, `SET_COUNT`, `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
+| `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SETS` (room, rhythm and light of all 25 sets), `SET_COUNT` (the sets the screens show), `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
 | `shared/play-time.js` | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
 | `shared/settings.js` | `QUALITY_PRESETS`, `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
 | `shared/pace.js` | `createPace()` → `{ reset(now), frame(now, { lively, calm }) }`: seconds since the last picture, or null when none is due; `createTicker(fps)` → `{ due(now), reset() }`; `REST_FPS` |
@@ -96,7 +97,7 @@ flowchart LR
 
 **Never raise the save's `VERSION` on its own.** Code that is still open in another tab, or cached on a device, reads another version as no save and writes over it. A new format goes under a new key (`pip-wind-ups.v2`), read once from the old one, which stays where it is. A new field needs no new version, but an older version that is still open drops it when it writes.
 
-**Sets and rooms.** A set is eight level numbers in a row with one shelf board; a room is the scenery. `SET_ROOMS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set.
+**Sets and rooms.** A set is eight level numbers in a row with one shelf board; a room is the scenery. `SETS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set. Until the screens have pages (L6), they show the sets of the first page: `SET_COUNT`.
 
 `play()` reports cues (`wind`, `drive`, `bump`, `wake`, `cap`, `doze`, `chest` with `step`) as they happen, and `app/` turns them into sounds. `stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.
 
@@ -128,6 +129,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `src/ui/settings/` | Settings, language picker, grown-ups corner | C2 |
 | `src/render/rooms/` (other rooms and `index.js`), `src/render/toys/` (new shapes), `src/render/scene/extras/` | Four rooms, plates, ribbons | C3 |
 | `src/levels/room-2.js` to `room-5.js` | Levels 11-40 | C4 |
+| `src/levels/set-06.js` to `set-25.js`, `tests/levels/set-NN.test.js` | Levels 41-200, one set of eight per file. The game reads a page once `index.js` imports it | L7a to L7d |
 | `docs/progress/XX.md` | Report of package XX | Package XX |
 | `messages.js` in every `src/ui/*` folder | Texts. The feature's owner writes nl and en | D1 adds the other 14 |
 

@@ -96,7 +96,7 @@ The win chance says how far guessing gets, not how much thinking a level takes. 
 | Stretch, Twist, Peak in sets 6 to 8 | no rule | at least 95% |
 
 - Sets 6 to 8 have one such level each, as a gentle start. After that two per set, never next to each other.
-- In the trial every small and every peak place could be filled. The peaks of sets 6 to 9 and 11 to 14 were rare (1 to 6 finds in 25 seconds), so the finder needs a few minutes there. The trial had every set in rhythm A.
+- In the trial every small and every peak place could be filled. The peaks of sets 6 to 9 and 11 to 14 were rare (1 to 6 finds in 25 seconds). The finder of L2 changes mats step by step for these places and fills each in seconds, in both rhythms.
 - In Stretch and Peak at most about half of the taps come after the last moment that something can go wrong. This is a wish, not a rule for the checker.
 - A draft that does not fit its place under these rules moves to another place or is replaced.
 
@@ -193,6 +193,8 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** levels 1 to 40 give the same win chance, taps and chain as before, and the same outcomes tap by tap; all 160 drafts in `docs/reference/level-variety/drafts.json` give the answers written there; 1,000 random games with the new toys undo to the exact earlier position; a test plays chains in a random order and finds no difference; the most positions the solver visits in any draft is reported.
 
 ### L2 Tools: ranges, level card, finder
+**Done** on 2026-12-22: [progress/L2.md](progress/L2.md), which also says how L7a to L7d use the tools.
+
 **Read** sections 2 and 3, research section 4, sections 4 and 5 of `research/kids-fun.md`, and what `progress/L1.md` says for L2.
 **Owns** `tools/levels.mjs`, `tools/levels/`, new `src/core/wish.js`, `src/contracts.js` for two fields, the `dots` line in `src/levels/room-*.js`, `src/levels/index.js`, empty `src/levels/set-06.js` to `set-25.js`, `tests/tools/`, the set and room of a level in `src/shared/` (made by CS4).
 - A level has a `set` (1 to 25, from its number) and a `room` (1 to 10, the scenery). One table says which set uses which room, rhythm and light. Rooms 1 to 5 keep their files.

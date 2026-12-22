@@ -6,9 +6,10 @@ import { compile } from '../../src/core/rules.js';
 import { checkLevel, checkLevels, qualityProblems, rangeFor, shapeOf } from '../../tools/levels/quality.mjs';
 import { find } from '../../tools/levels/find.mjs';
 import { asData, drawMat, solutionOf } from '../../tools/levels/print.mjs';
+import { dotsOf } from '../../tools/levels/ahead.mjs';
 import { REFERENCE, mat, reference } from '../core/reference.mjs';
 
-const numbered = (level, id) => ({ ...level, id, room: Math.ceil(id / 8) });
+const numbered = (level, id) => ({ ...level, id, room: Math.ceil(id / 8), dots: dotsOf({ ...level, id }) });
 const quality = (level) => qualityProblems(level, compile(level)).join('; ');
 
 test('the drafts for levels 1 to 10 pass as they are', () => {
@@ -24,7 +25,7 @@ test('a level outside its range is refused', () => {
   assert.match(problems, /random tapping wins 50%, expected 100%/);
   assert.match(problems, /sleeper before level 4/);
   assert.match(checkLevel({ ...numbered(reference('draft-1'), 1), room: 2 }).problems.join(), /belongs in room 1/);
-  assert.match(checkLevel(numbered(reference('room-3-example'), 10)).problems.join(), /turning plate, which room 3 introduces/);
+  assert.match(checkLevel(numbered(reference('room-3-example'), 10)).problems.join(), /turning plate, which set 3 introduces/);
 });
 
 test('the quality rules name what is wrong', () => {
@@ -68,7 +69,10 @@ test('the same seed finds the same layouts, and they pass the check', () => {
     assert.equal(results.length, 2, `level ${level}`);
     assert.deepEqual(find({ level, count: 2, seed: 5 }), results);
     assert.notDeepEqual(find({ level, count: 2, seed: 6 }), results);
-    for (const result of results) assert.deepEqual(checkLevel(result.level).problems, [], `level ${level}`);
+    for (const result of results) {
+      assert.deepEqual(checkLevel(result.level).problems, [], `level ${level}`);
+      assert.equal(result.level.dots, dotsOf(result.level));
+    }
   }
 });
 
@@ -83,9 +87,9 @@ test('a level is shown as a mat, as data and with a solution', () => {
 
 test('the command line shows a level and searches a room', () => {
   const run = (...args) => execFileSync(process.execPath, ['tools/levels.mjs', ...args], { encoding: 'utf8', stdio: 'pipe' });
-  assert.match(run('show', '1'), /Level 1 \(room 1\)/);
+  assert.match(run('show', '1'), /Level 1 \(set 1, place 1, room 1\)/);
   assert.match(run('find', '--room', '3', '--count', '2'), /id: 18/);
-  assert.match(run('table'), /level +room/);
+  assert.match(run('table'), /level +set +room/);
   assert.throws(() => run('find'), /Use: npm run levels/);
   assert.throws(() => run('show', '99'), /no level/);
 });
