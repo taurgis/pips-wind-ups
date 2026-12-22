@@ -5,6 +5,8 @@ import { Vector3 } from 'three';
 import { box, cyl, DETAIL, merge } from '../../../src/render/engine/geo.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 import { roomFor } from '../../../src/render/rooms/index.js';
+import { KINDS } from '../../../src/render/toys/kinds.js';
+import { createToyBatch } from '../../../src/render/toys/ToyBatch.js';
 
 /** For each place of a shape: the ink directions and normals of the corners there. */
 function corners(geometry) {
@@ -52,13 +54,21 @@ function inked(root) {
   return found;
 }
 
-test('Pip and every room with an ink line know which way it grows', () => {
+test('every shape with an ink line knows which way it grows', () => {
   for (const preset of Object.keys(DETAIL)) {
+    // Every kind as a deep sleeper on its cushion: all the parts a toy can have.
+    const batch = createToyBatch({ preset });
+    batch.setToys(Object.keys(KINDS).map((kind) => ({ kind, sleep: 2 }))).forEach((toy) => {
+      toy.cushion = { x: 0, z: 0 };
+    });
+    batch.update(1);
+    const toys = inked(batch.root);
+    assert.ok(toys.some((mesh) => mesh.name.startsWith('cushions')));
     const meshes = [
+      ...toys,
       ...inked(createPip({ preset }).group),
       ...[1, 2, 3, 4, 5].flatMap((room) => inked(roomFor(room).build(5, 7, preset))),
     ];
-    assert.equal(meshes.length, 6);
     for (const mesh of meshes) assert.ok(mesh.geometry.attributes.inkNormal, `${preset}: ${mesh.name}`);
   }
 });

@@ -1,6 +1,7 @@
 /** @file The bath duck: a flat orange bill pointing forward, a tail that turns up behind. */
 
 import { blob, merge, soft, CLAY } from '../engine/geo.js';
+import { GOLD } from './palette.js';
 
 const BILL = soft('#ff9438');
 
@@ -40,7 +41,7 @@ function body(detail) {
 }
 
 export default {
-  colour: '#ffc53d',
+  colour: GOLD,
   body,
   eyes: { at: [0, 0.66, 0.28], gap: 0.092, scale: 0.95, tilt: -0.85 },
   key: { at: [0, 0.42, -0.18], tilt: -0.5, scale: 1.2 },

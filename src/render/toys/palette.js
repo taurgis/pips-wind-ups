@@ -14,7 +14,7 @@ export const TOY_COLOURS = Object.freeze([
   '#ff6f61', // 1 coral
   '#2ec4b6', // 2 teal
   '#a98ae8', // 3 lilac
-  '#ffc53d', // 4 sun
+  GOLD, // 4 sun
   '#57b868', // 5 green
 ]);
 

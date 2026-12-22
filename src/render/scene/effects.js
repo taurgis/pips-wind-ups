@@ -9,9 +9,9 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintAll } from '../engine/geo.js';
-import { INK } from '../toys/palette.js';
+import { GOLD, INK } from '../toys/palette.js';
 
-export const CONFETTI = ['#ffc53d', '#2ec4b6', '#ff6f61', '#a98ae8', '#3a86ff'];
+export const CONFETTI = [GOLD, '#2ec4b6', '#ff6f61', '#a98ae8', '#3a86ff'];
 const MAX_SPARKS = 90;
 /** The confetti of a solved level; the large one is for what a child achieved. */
 export const HANDFUL = 18;
@@ -29,7 +29,7 @@ function bar(width, height, y, z, colour) {
 function bangGeometry() {
   const parts = [
     bar(0.24, 0.42, 0.37, 0, INK), bar(0.24, 0.22, 0.02, 0, INK),
-    bar(0.13, 0.31, 0.37, 0.03, '#ffc53d'), bar(0.13, 0.11, 0.02, 0.03, '#ffc53d'),
+    bar(0.13, 0.31, 0.37, 0.03, GOLD), bar(0.13, 0.11, 0.02, 0.03, GOLD),
   ];
   const merged = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();

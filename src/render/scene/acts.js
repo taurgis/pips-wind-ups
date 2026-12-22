@@ -6,7 +6,7 @@
 
 import { cellsOf } from '../../core/rules.js';
 import { lengthOf } from '../../core/toys.js';
-import { TURN } from '../toys/palette.js';
+import { GOLD, TURN } from '../toys/palette.js';
 import { BOXED, heapSpot } from './cast.js';
 import { CONFETTI } from './effects.js';
 import { halfOf, homeOf, poseAt, spotOf, trackOf } from './grid.js';
@@ -76,7 +76,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
   async function wake({ toy: j, effect }, by) {
     const sleeper = toys[j];
     const driver = toys[by];
-    effects.trail({ x: driver.x, y: 0.5, z: driver.z }, { x: sleeper.x, y: 0.7, z: sleeper.z }, ['#ffc53d', '#fff6de']);
+    effects.trail({ x: driver.x, y: 0.5, z: driver.z }, { x: sleeper.x, y: 0.7, z: sleeper.z }, [GOLD, '#fff6de']);
     lights.light([{ x: Math.round(driver.x + (level.cols - 1) / 2) - (level.cols - 1) / 2,
       z: Math.round(driver.z + (level.rows - 1) / 2) - (level.rows - 1) / 2 }], 0.8);
     cue(effect === 'cap' ? 'cap' : 'wake', { toy: j });

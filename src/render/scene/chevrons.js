@@ -10,7 +10,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIRS } from '../../core/rules.js';
 import { paintAll } from '../engine/geo.js';
-import { INK, TURN } from '../toys/palette.js';
+import { GOLD, INK, TURN } from '../toys/palette.js';
 import { halfOf, homeOf, spotOf } from './grid.js';
 
 const OUTLINE = [[-0.24, -0.07], [0, 0.17], [0.24, -0.07], [0.15, -0.17], [0, -0.02], [-0.15, -0.17]];
@@ -77,7 +77,7 @@ function layer(scale, y, colour) {
 
 export function createChevrons(capacity = 16) {
   const rim = layer(1.5, 0, INK);
-  const fill = layer(1.08, 0.012, '#ffc53d');
+  const fill = layer(1.08, 0.012, GOLD);
   const geometry = mergeGeometries([rim, fill], false);
   rim.dispose();
   fill.dispose();

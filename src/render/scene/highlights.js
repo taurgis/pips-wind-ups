@@ -9,9 +9,8 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintAll } from '../engine/geo.js';
-import { INK } from '../toys/palette.js';
+import { GOLD as SUN, INK } from '../toys/palette.js';
 
-const SUN = '#ffc53d';
 export const CORAL = '#ff6f61';
 
 /** A square with round corners, traced into `path`. */
