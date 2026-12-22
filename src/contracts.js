@@ -169,7 +169,7 @@ export const TEACH_KEYS = Object.freeze([
  * `card` is the toy of the card after that level. A `load` may come between any two steps.
  * `lively` is true while something moves or has just changed: every frame is drawn then.
  * Otherwise it is 30 pictures a second, and none when `calm`, so nothing else may move.
- * `stir` asks for every frame for some seconds (one without an argument).
+ * `stir` asks for every frame for some seconds (one without an argument). `toy` of `pipMood` is the hint's.
  * `goodNight` ends a tidied room: the toy comes out of the chest, hops to the 'bed' on the empty
  * mat, yawns and falls asleep, and Pip waves. With calm it is asleep at once. `load` takes it away.
  * Until `load`, the three things at `screenOf('surprise0'..'2')` answer a tap: they move unless calm, and `onCue` gets their sound.
@@ -193,7 +193,7 @@ export const TEACH_KEYS = Object.freeze([
  *   look(view: Look | null): void,
  *   prepare(level: Level, position: Position, canGo: number[], room: Room,
  *           card: { kind: string, color?: number, finish?: Finish }): Iterable<() => unknown>,
- *   pipMood(mood: PipMood): void,
+ *   pipMood(mood: PipMood, toy?: number): void,
  *   update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void,
  *   dispose(): void
