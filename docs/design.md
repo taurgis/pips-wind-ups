@@ -106,6 +106,7 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 - **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all; a line names the new thing for those who read or listen.
 - **Says.** At most six words per line in Dutch and English, with a read-aloud button where the device has a voice of its own for the language. Lines appear in a bubble beside Pip and never cover the mat. With the sound off nothing is read, and the speaker in the bubble is crossed out.
 - **Dead end.** Right after the move ends: "Oops, still asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
+- **Time.** When the day's limit passes during a level, he says once: "After this level, Pip rests." A dead end or a lesson's line goes first.
 - **Helps.** After two dead ends in one level, or 25 seconds without a tap, the hand points at a tap that keeps the level solvable. It waits longer each time it is ignored.
 - **Cheers.** He jumps when the chest is full, and his ears follow a chain.
 
@@ -123,7 +124,11 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 
 The sum has its own number keys, so no keyboard opens. Closing it keeps the same question, and three wrong answers make it wait 30 seconds. Closing a sum that was asked from the start screen leaves the child there.
 
-A play-time limit never stops a level. It shows "Pip is tired" once the level ends. The card that keeps Play closed has a small button to the grown-ups corner, behind the sum.
+A play-time limit never stops a level. Once the level ends, the card says "Pip is tired" and offers the way home, with a small button for a grown-up: 15 more minutes, behind the sum, counted from that moment. Next is then back on the same card. The card that keeps Play closed has the same button, and then offers Play.
+
+A break reminder is only a nudge: after 3, 5 or 10 levels the card asks to stretch and drink some water, with a glass instead of the moon, and Next and Again stay.
+
+After a crash, in a build that can send reports, a question over the start screen says that a grown-up can turn crash reports on. It links to the privacy page. "Grown-ups" leads through the sum to the part of the corner about this game, where the switch is, still off; "No thanks" ends the asking.
 
 ## 7. Look and sound
 
