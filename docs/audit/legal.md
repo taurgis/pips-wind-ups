@@ -8,15 +8,17 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 
 **Wind-Ups has no urgent legal problem that this audit could find.** It is free, has no ads, shop or accounts, sends no crash reports today, and its licence papers are right for what is in the build. Its papers are not complete yet: there is no privacy statement, the default branch shows no licence, and one sentence about privacy is not always true.
 
+**Since the audit** (2026-12-22): that sentence holds now, because reading aloud no longer uses an online voice (LEG-2, `dc5d75f`). The README and `LICENSE` are complete (LEG-3, `ccbb1e3`). The privacy statement, the default branch and Pocket Forts are still open.
+
 **Pocket Forts has one point to fix now.** Its live version can send crash reports to Sentry in the United States. The text an adult reads before saying yes is wrong on two points and leaves out what the GDPR asks for.
 
 | # | Point | Game | Kind | Urgency |
 | --- | --- | --- | --- | --- |
 | 1 | Crash reports: wrong promise, no complete privacy information | Forts | Required | Now |
 | 2 | Crash reports may not start before the conditions below are met | Wind-Ups | Required, once they are switched on | Before a DSN is added |
-| 3 | Reading aloud can use a voice on a server | Both | The privacy text must be true | Soon |
+| 3 | Reading aloud can use a voice on a server | Both | The privacy text must be true | Soon. Wind-Ups fixed in `dc5d75f`, Forts open |
 | 4 | No privacy statement that anyone can open | Both | Forts required, Wind-Ups sensible | Soon |
-| 5 | The default branch has no licence, and the README does not mention one | Wind-Ups | Sensible | Soon |
+| 5 | The default branch has no licence, and the README does not mention one | Wind-Ups | Sensible | Soon. README fixed in `ccbb1e3`, default branch open (owner) |
 | 6 | The heading font needs its licence in the same push | Wind-Ups | Required, once the font is added | With DS1 |
 | 7 | Old computer-spoken recordings are still in the git history | Forts | Owner | Can wait |
 | 8 | An app store asks for more | Both | Required there | Before a store release |
@@ -32,7 +34,7 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 | What | Finding | Status |
 | --- | --- | --- |
 | Own code | MIT, in `LICENSE` and `package.json` | Right on `develop` |
-| Code copied from Forts | MIT, same author. `LICENSE` keeps the Forts copyright line, as MIT asks | Right. Add Wind-Ups to that line |
+| Code copied from Forts | MIT, same author. `LICENSE` keeps the Forts copyright line, as MIT asks | Right. Add Wind-Ups to that line. Done in `ccbb1e3`, as a second line beside the Forts one |
 | Packages in the build | three.js, Workbox, the PWA helper, Vite's helper, the worker's loader (Apache-2.0); in Forts also Sentry and two fonts | All named with their licence text |
 | Packages used only to build | The licence gate allows a fixed list and fails on anything else | Right |
 | Notices for the player | Shipped, available offline, linked in the grown-ups corner | Right |
@@ -40,6 +42,8 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 **The default branch.** GitHub shows `main` first. In Wind-Ups `main` holds one README of two lines, so GitHub reports no licence for the repository. A visitor cannot know that the code is MIT. Owner: make `develop` the default branch, or move `main` up.
 
 **The README** has no licence, credits or privacy part. Forts has all three, and says that forks need their own name. Copy that structure.
+
+**Fixed** in `ccbb1e3`: the README on `develop` has privacy, credits and licence parts. `main` is unchanged.
 
 **Code written with AI.** Most commits in both repositories come from AI tools. The European Parliament's research service describes [how unsettled protection of AI-generated work is](https://www.europarl.europa.eu/thinktank/en/document/EPRS%5FBRI%282025%29782585). In practice others may be free to copy some parts anyway. MIT allows that already, so nothing needs doing. It matters only if the games are ever sold.
 
@@ -92,6 +96,8 @@ The rule for cookies also covers local storage, in Belgium through [article 10/2
 ### Reading aloud
 
 `pickVoice` in `src/audio/read-aloud.js` prefers a voice on the device, but takes a remote one when there is nothing else. [`localService: false`](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService) means a remote service speaks the text. The corner says that something leaves the device "only when you turn crash reports on", and `CLAUDE.md` rule 1 forbids requests to other servers. The sentences hold nothing about the child, so the harm is small, but the promise is not kept. Forts has the same code. Found in the code, not seen on a device.
+
+**Fixed for Wind-Ups** in `dc5d75f`: `pickVoice` drops voices with `localService: false`, and without another one no read-aloud button is offered. The description above is how it was before. Forts is open.
 
 ### Outside the EU
 
@@ -166,6 +172,8 @@ New texts need all 16 languages. Each package updates the documents it makes unt
 - **Size** M. **Risk** low.
 
 ### LEG-2: only voices on the device (both games; finding 3)
+**Done for Wind-Ups** in `dc5d75f` ([report](../progress/fix-LEG2-LEG3.md)). Forts is open. S6 was not done with it.
+
 - **Files here:** `src/audio/read-aloud.js`, `tests/audio/voice.test.js`. In Forts the same two places, by pull request.
 - **Change:** drop voices with `localService === false`. When none is left, behave as without a voice.
 - **Watch out:** some devices lose reading aloud. S6 in `settings-parents.md` tells the adult why, so do that first or together. SND-3 in `sound.md` also touches reading aloud.
@@ -173,6 +181,8 @@ New texts need all 16 languages. Each package updates the documents it makes unt
 - **Size** S. **Risk** low.
 
 ### LEG-3: papers in the repository (Wind-Ups; finding 5)
+**Done** in `ccbb1e3`. The two owner points below are open.
+
 - **Files:** `LICENSE` (add Pip's Wind-Ups to the copyright line, keep the Forts part), `README.md` (credits, licence, name not included, privacy).
 - **Owner:** the default branch, and the website field on GitHub.
 - **Size** S. **Risk** none.

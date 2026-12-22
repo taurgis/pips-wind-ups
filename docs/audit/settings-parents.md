@@ -113,6 +113,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 - Measured with no voices: the tile says "Aan" and can be pressed, while every read-aloud button in the game is hidden. A parent will look for a fault.
 - Forts greys it out and says why (`ui.js:1040-1062`). `reader.canSpeak()` also includes the switch itself, so settings needs the answer without the switch.
 
+Since `dc5d75f` (legal audit, LEG-2) a device with only online voices for the language is in this state too, so more devices show it.
+
 **Fix.** Pass `hasVoice()` to settings, disable the tile, show `settings.noVoice`, and draw again when the voices arrive or the language changes.
 
 ### S7. The same things have other names and other places
