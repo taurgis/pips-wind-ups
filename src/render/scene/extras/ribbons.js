@@ -59,7 +59,7 @@ function heart(size, height, hex) {
 }
 
 /** The knot of the ribbon: a heart on a darker rim. */
-const knot = () => join([heart(0.42, 0.05, EDGE), heart(0.3, 0.075, SATIN)]);
+const heartOnRim = () => join([heart(0.42, 0.05, EDGE), heart(0.3, 0.075, SATIN)]);
 
 /** @param {import('../../../contracts.js').Level} level */
 export function createRibbons(level) {
@@ -74,7 +74,7 @@ export function createRibbons(level) {
   const mesh = new InstancedMesh(geometry, material, pairs.length * LINKS);
   mesh.name = 'ribbons';
   mesh.frustumCulled = false;
-  const heartGeometry = knot();
+  const heartGeometry = heartOnRim();
   const hearts = new InstancedMesh(heartGeometry, material, pairs.length);
   hearts.name = 'hearts';
   hearts.frustumCulled = false;
