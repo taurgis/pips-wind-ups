@@ -143,8 +143,12 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `render/scene/BoardScene.js`: `createBoard(engine)`.
- * `play` resolves when the board is still again. `onCue('chest', { step })` counts 0, 1, 2... within one tap.
+ * `play` resolves when the next tap can be played: the toys have left the mat, and may still
+ * drive along its edge to the chest. When nothing is left to tap (solved or stuck) it waits for
+ * them. `onCue('chest', { step })` comes as a toy lands, also after a later `play` began: the
+ * toys in the chest before it are those gone before this tap plus `step`.
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
+ * A toy on its way to the chest drives on, unless the position puts it back on the mat.
  * `pick` returns the toy under a viewport point, or -1.
  * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
  * colour behind it, paper without one. `party` throws the large confetti, for what a child
