@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mergeSaves } from '../../src/app/merge-saves.js';
 
 const today = (day, patch = {}) => ({ day, seconds: 0, bonus: 0, levels: 0, sinceBreak: 0, ...patch });
-const save = (patch = {}) => ({ solved: [], feats: [], kept: [], muted: true, playToday: today('2026-12-22'), ...patch });
+const save = (patch = {}) => ({ solved: [], feats: [], kept: [], mats: [], muted: true, playToday: today('2026-12-22'), ...patch });
 
 test('nothing changed here: the other tab’s save comes over whole', () => {
   const base = save({ solved: [1, 2] });
@@ -38,4 +38,13 @@ test('the toys from before of both tabs stay, and a reset in the other tab is no
   assert.deepEqual(mergeSaves(base, save({ kept: [1, 2, 5] }), save({ kept: [1, 2, 3] })).kept, [1, 2, 3, 5]);
   assert.deepEqual(mergeSaves(base, base, save({ kept: [] })).kept, []);
   assert.deepEqual(mergeSaves(base, save({ kept: [1, 2], muted: false }), save({ kept: [] })).kept, []);
+});
+
+test('mats: each place for itself, and what changed here wins', () => {
+  const mat = (col) => ({ cols: 4, rows: 5, toys: [{ kind: 'robot', at: [col, 0], dir: 'U' }] });
+  const base = save({ mats: [mat(0), mat(1), null, mat(3)] });
+  const ours = save({ mats: [mat(0), mat(2), null, null] });
+  const theirs = save({ mats: [mat(3), mat(3), mat(2), mat(3)] });
+  assert.deepEqual(mergeSaves(base, ours, theirs).mats, [mat(3), mat(2), mat(2), null]);
+  assert.deepEqual(mergeSaves(base, base, save({ mats: [null, null, null, null] })).mats, [null, null, null, null]);
 });

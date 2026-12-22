@@ -42,6 +42,8 @@ export function mergeSaves(base, ours, theirs) {
   merged.solved = [...theirs.solved, ...added(base.solved, ours.solved, theirs.solved)].sort((a, b) => a - b);
   merged.feats = [...theirs.feats, ...added(base.feats, ours.feats, theirs.feats)];
   merged.kept = [...theirs.kept, ...added(base.kept, ours.kept, theirs.kept)].sort((a, b) => a - b);
+  // Each place for itself: what changed here wins, the rest is as the other tab has it.
+  merged.mats = theirs.mats.map((mat, place) => (same(ours.mats[place], base.mats[place]) ? mat : ours.mats[place]));
   if (!same(ours.playToday, base.playToday)) merged.playToday = mergeToday(base.playToday, ours.playToday, theirs.playToday);
   return merged;
 }

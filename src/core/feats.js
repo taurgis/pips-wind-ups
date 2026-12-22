@@ -50,10 +50,11 @@ export function createVisit(level, { own = false } = {}) {
 
     /** The mat is empty. @returns {string[]} the moments of this visit, in the order of `FEATS` */
     moments() {
+      // A mat of the child's own brings nothing but its own moment (docs/fun-plan.md, F6b).
+      if (own) return level.toys.some((toy) => toy.sleep) ? ['own'] : [];
       const alone = !stuck && !pointed;
       const thought = level.dots >= 2;
       const met = {
-        own: own && level.toys.some((toy) => toy.sleep),
         jack: alone && thought && Boolean(level.jacks?.length),
         hush: thought && !slept && level.toys.some((toy) => lulls(toy.kind)),
         parade: wished.has('parade'),

@@ -5,6 +5,7 @@
  */
 
 import { earn } from '../core/feats.js';
+import { cleanMat } from '../core/mats.js';
 import { loadStore, readStored, saveStore, watchStore } from '../platform/store.js';
 import { LEVELS_PER_SET, levelAt, setOf } from '../shared/campaign.js';
 import { connectCrashReports } from './crash.js';
@@ -110,6 +111,30 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
       if (earned) patch.newest = earned;
       if (Object.keys(patch).length) change(patch);
       return { isNew, earned };
+    },
+    /**
+     * A mat of the child's own is emptied: no level number, only what it may bring.
+     *
+     * @param {string[]} moments from a visit made with `own`
+     * @returns {{ earned: import('../contracts.js').Earned | null }}
+     */
+    emptiedOwn(moments) {
+      if (catchUp()) takeOver();
+      const earned = earn({ set: null, moments, feats: save.feats });
+      if (earned) change({ feats: [...save.feats, earned.feat], newest: earned });
+      return { earned };
+    },
+    /**
+     * Keep a mat in one of the places; null, or a mat without a toy, empties it.
+     *
+     * @param {number} place from 0
+     * @returns {boolean} false for a mat that `cleanMat` refuses: the place keeps what it had
+     */
+    keepMat(place, mat) {
+      const clean = cleanMat(mat);
+      if (!clean && mat?.toys.length) return false;
+      change({ mats: save.mats.map((kept, i) => (i === place ? clean : kept)) });
+      return true;
     },
     /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
     keep(patch) {

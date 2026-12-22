@@ -8,6 +8,7 @@
  */
 
 import { FEATS } from '../core/feats.js';
+import { cleanMat, MAT_PLACES } from '../core/mats.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { LEVELS_PER_SET } from '../shared/campaign.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
@@ -27,6 +28,8 @@ const HIGHEST_SET = Math.ceil(HIGHEST_LEVEL / LEVELS_PER_SET);
  * @property {number[]} kept the levels whose toy the child had before a toy came only for an achievement;
  *   nothing is ever added by playing
  * @property {{ set: number } | { feat: string } | null} newest the achievement whose toy came last
+ * @property {(import('../contracts-mats.js').Mat | null)[]} mats the mats the child made, one to each
+ *   of the `MAT_PLACES` places (`core/mats.js`)
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -92,6 +95,12 @@ function achievement(input) {
   return FEATS.includes(input.feat) ? { feat: input.feat } : null;
 }
 
+/** Every place, each with its mat or null. Anything past the last place is not looked at. */
+function matPlaces(input) {
+  const list = Array.isArray(input) ? input : [];
+  return Array.from({ length: MAT_PLACES }, (_, place) => cleanMat(list[place]));
+}
+
 /** Any value in, a complete and safe save out. A bad field falls back on its own. */
 function sanitize(input) {
   const raw = isObject(input) ? input : {};
@@ -104,6 +113,7 @@ function sanitize(input) {
     // A save of before this field gave a toy for every solved level: those toys stay.
     kept: Array.isArray(raw.kept) ? levelList(raw.kept) : [...solved],
     newest: achievement(raw.newest),
+    mats: matPlaces(raw.mats),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
     mix: mix(raw.mix),
@@ -250,9 +260,9 @@ export function importSave(text) {
   return { status: 'storage_failed' };
 }
 
-/** Progress is gone; the grown-up's choices and today's play time stay. */
+/** Progress and the child's own mats are gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [], kept: [], newest: null };
+  const next = { ...save, solved: [], feats: [], kept: [], newest: null, mats: matPlaces([]) };
   saveStore(next);
   return next;
 }

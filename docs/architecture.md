@@ -21,7 +21,7 @@ flowchart LR
 
 ## 2. Contracts
 
-`src/contracts.js` holds these as JSDoc types, with the exact shapes of every interface below, the world units of the 3D scene and the `teach` keys. Changing one is its own small commit by the owner of the file, pushed before any code depends on it. The message names every package it affects.
+`src/contracts.js` holds these as JSDoc types, with the exact shapes of every interface below, the world units of the 3D scene and the `teach` keys; the shapes of a mat a child makes are in `src/contracts-mats.js`, because the first file is full. Changing one is its own small commit by the owner of the file, pushed before any code depends on it. The message names every package it affects.
 
 ```js
 /** @typedef {'R'|'L'|'D'|'U'} Dir */
@@ -74,6 +74,8 @@ flowchart LR
 | `core/feats.js` | `FEATS`, `createVisit(level, { own })` → `{ tapped(outcome), pointed(), granted(name), moments() }`, `earn({ set, moments, feats })` → `{ set }`, `{ feat }` or null: what a child achieved in one visit ([fun-plan.md](fun-plan.md), R1) |
 | `core/look.js` | `look(compiled, position, i)` → what a finger on toy `i` shows ([design.md](design.md) section 3, "Looking first"): `{ roads, marks, tiles }`, or null for a toy in the chest. It follows the tap as far as the first drive |
 | `core/help.js` | `help(compiled, position, solver)` → what Pip can ask about: `{ sleeper, by, jack?, wake, way }`, the first sleeper that the solver's way out sends off, with the two looks of his questions; null when nobody sleeps or the position cannot be solved |
+| `core/mats.js` | A mat a child made: `MAT_PLACES` (6), `MAT_SIZES` (4x5, 5x6), `MAT_KINDS` (robot, mouse, train), at most `MOST_MAT_TOYS` (10) and `MOST_MAT_SLEEPERS` (3), `MAT_COLOURS`, `MAT_TURNS`. `cleanMat(any)` → the mat with only what is known, or null (also without a toy). `turned(mat, i)` → toy `i` after one tap that turns it, `turnsOf(mat, i)` → every other way taps can bring it to, `withToy(mat, i, toy)` |
+| `core/repair.js` | `advise(mat)` → `{ ok: true }`, `{ turn, at, dir }`, `{ remove }`, or null for an empty mat ([fun-plan.md](fun-plan.md), F6a) |
 | `core/toys.js` | `lengthOf(kind)`, `jumps(kind)`, `wakesAll(kind)`, `lulls(kind)`: what the rules know about a kind of toy; the board and the level tools ask here too |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(lively), dispose() }`, and `nextLevel()`: the board calls it in `load` before it builds, the one moment at which automatic quality may go up |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), arrive(newRoom): Promise<void>, play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'\|'bed'\|'surprise0'…'surprise2'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color, background, hat), hat(i), tossHat(i), party(), prepare(level, position, canGo, room, card), nod(i, place), look(view), pipMood(mood), update(dt), lively, calm, stir(seconds), dispose() }`. `show` cancels a running `play`. `arrive` pops the toys of the level just loaded onto the mat (`scene/arrive.js`); a `play`, `show` or `load` ends it at once. `look(view)` draws a `Look` (`scene/road-lights.js`: two meshes, none without a view); `load`, `play` and `show` take it away. The real board adds `mark(way)` and `marked` for the keyboard |
@@ -90,7 +92,7 @@ flowchart LR
 | `platform/buzz.js` | `buzz(ms)`: a short vibration where the browser can (never on an iPhone or iPad) |
 | `platform/install.js` | `createInstall({ win, nav })` → `{ way(): 'prompt'\|'ios'\|'browser'\|'installed', offlineReady(), ask(), onChange(fn) }`. Make it at the start of `boot()`: it holds back the browser's offer to install |
 | `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
-| `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }`. `solved` stores the level and the one thing it earned, and returns `{ isNew, earned }` |
+| `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), emptiedOwn(moments), keepMat(place, mat), keep(patch), store(), replace(save) }`. `solved` stores the level and the one thing it earned, and returns `{ isNew, earned }`; `emptiedOwn` is the same for a mat of the child's own, without a level number. `keepMat` stores a mat in one of the six places of `save.mats` (null or no toy: emptied) and returns false for one that `cleanMat` refuses |
 | `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SETS` (room, rhythm and light of all 25 sets), `setCount(levels)` (the sets the screens show: whole pages that have a level), `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
 | `shared/play-time.js` | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
 | `shared/settings.js` | `QUALITY_PRESETS`, `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
@@ -101,7 +103,7 @@ flowchart LR
 
 **Volumes.** `save.mix` is `{ master, music, sfx }`: everything, music, and effects with Pip's chirps. Each is a slider position from 0 to 1, as in Pip's Pocket Forts (a screen that shows 0 to 10 converts). It starts at `DEFAULT_VOLUMES` (`shared/settings.js`). A screen reads `save.mix` and writes it whole with `change({ mix })`; `app/preferences.js` hands it to `audio.setVolumes`, and `audio/mixer.js` cubes each position and multiplies it by the level of its bus. The field `volumes` of older saves is not read.
 
-**Two tabs, one save.** `store.js` says when another tab has written (`watchStore`), and `state.js` also looks before every write. It takes the other save over whole and lays on top only what this tab has not stored yet (`app/merge-saves.js`): newly solved levels, new clever moments and counted play time add up, and a reset or an import there is not undone here.
+**Two tabs, one save.** `store.js` says when another tab has written (`watchStore`), and `state.js` also looks before every write. It takes the other save over whole and lays on top only what this tab has not stored yet (`app/merge-saves.js`): newly solved levels, new clever moments and counted play time add up, a mat changed here wins its own place only, and a reset or an import there is not undone here.
 
 **Never raise the save's `VERSION` on its own.** Code that is still open in another tab, or cached on a device, reads another version as no save and writes over it. A new format goes under a new key (`pip-wind-ups.v2`), read once from the old one, which stays where it is. A new field needs no new version, but an older version that is still open drops it when it writes.
 
@@ -130,7 +132,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | Path | Contents | Owner |
 | --- | --- | --- |
 | `index.html`, `package.json`, `vite.config.js`, `.github/`, `.githooks/`, lint configs, `public/`, `src/polyfills.js`, `tools/lint-rules/`, `tools/compat-lint.mjs`, `tools/check-licenses.mjs`, `tools/license/`, `tests/tooling/`, `tests/helpers/` | Shell and tooling | A0 |
-| `src/contracts.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
+| `src/contracts.js`, `src/contracts-mats.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
 | `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus, the sum for grown-ups (`gate.js`) | A0 |
 | `src/ui/prompts/` | "Pip is tired" and the crash-report question over the start screen | B4, then D2 |
 | `tests/e2e/`, `docs/playtest.md` | The browser test (`npm run e2e`) and the child test sheet | B4, then D2 |
@@ -165,7 +167,7 @@ Tests live beside this layout in `tests/<same folder>/` and belong to the same o
 
 **The first level is prepared behind the start screen.** `app/warm-up.js` runs the steps of `board.prepare` for the level that Play opens, one after each frame: the room, the level, then for each mesh its program and a first picture of it alone in one pixel, shadow apart (`render/scene/prepare.js`), and the same for the card's picture. The engine and the board are themselves made in the first two of these steps, or by the tap on Play if that comes first, so the start screen does not wait for them; `app/preferences.js` hands a new board the choices applied before it (`applyToBoard`). A tap on Play stops the preparation, and `load` does what is left. The steps draw with `renderer.render`, not `engine.render`, so the quality watch does not count them. No step may block for more than about 50 ms at normal speed. What `load` leaves visible is prepared by itself; what only appears later, like sparks and tile lights, is not.
 
-**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `shared/` imports only `shared/`, has no DOM and no `Math.random()`, and every other part but `core/`, `levels/` and `i18n/` may use it. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/`, `ui/base/`, `shared/` and the types in `contracts.js`. Only `main.js` and `app/` import everything.
+**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `shared/` imports only `shared/`, has no DOM and no `Math.random()`, and every other part but `core/`, `levels/` and `i18n/` may use it. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/`, `ui/base/`, `shared/` and the types in `contracts.js` and `contracts-mats.js`. Only `main.js` and `app/` import everything.
 
 **Screens** do not read each other's classes, texts or page settings, and a test fails when one does (`tests/tooling/imports.test.js`). `ui/base/` answers what they need to know (`isDialogOpen()`, `isCalm()`, `deviceIsCalm()`), holds every drawing (`icons.js`), and puts a dialog on the back button (`openLayer()` in `layer.js`). The rest they are told by `app/`.
 

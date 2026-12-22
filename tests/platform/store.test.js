@@ -48,6 +48,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     feats: [],
     kept: [],
     newest: null,
+    mats: [null, null, null, null, null, null],
     muted: true,
     soundChosen: false,
     mix: { master: 1, music: 1, sfx: 0.8 },
@@ -72,6 +73,7 @@ test('every field survives saving and loading', () => {
     feats: ['think', 'again'],
     kept: [1, 2],
     newest: { feat: 'again' },
+    mats: [null, { cols: 4, rows: 5, toys: [{ kind: 'mouse', at: [1, 2], dir: 'L', color: 1, sleep: 1 }] }, null, null, null, null],
     muted: false,
     soundChosen: true,
     mix: { master: 0.5, music: 0, sfx: 1 },
@@ -241,6 +243,7 @@ test('reset takes the progress and leaves the choices and the play time', () => 
     feats: ['think'],
     kept: [1],
     newest: { set: 1 },
+    mats: [{ cols: 4, rows: 5, toys: [{ kind: 'robot', at: [0, 0], dir: 'U' }] }, null, null, null, null, null],
     leftHanded: true,
     parental: { limitMin: 15, breakEvery: 0 },
     playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
@@ -250,6 +253,7 @@ test('reset takes the progress and leaves the choices and the play time', () => 
   assert.deepEqual(next.feats, []);
   assert.deepEqual(next.kept, []);
   assert.equal(next.newest, null);
+  assert.deepEqual(next.mats, Array(6).fill(null));
   assert.deepEqual(loadStore(), next);
   assert.equal(loadStore().playToday.seconds, 600);
 });
@@ -277,8 +281,8 @@ test('a save written before the shared facts still loads, with its progress and 
   assert.deepEqual(save.playToday, { day: '2026-12-21', seconds: 125, bonus: 15, levels: 2, sinceBreak: 2 });
   assert.deepEqual(save.mix, { master: 1, music: 1, sfx: 0.8 }, 'the old volumes are not read');
   // The same save, with the sliders of today in place of the old `volumes`, no clever moment yet, and
-  // the toys of its solved levels kept.
-  const after = '{"version":1,"checksum":"eea65917","data":{"solved":[1,2,3,9],"feats":[],"kept":[1,2,3,9],"newest":null,"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
+  // the toys of its solved levels kept, and six empty places for mats.
+  const after = '{"version":1,"checksum":"97b97866","data":{"solved":[1,2,3,9],"feats":[],"kept":[1,2,3,9],"newest":null,"mats":[null,null,null,null,null,null],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
   assert.equal(exportSave(save), after);
 });
 
@@ -330,5 +334,23 @@ test('a damaged list of toys from before or a damaged last achievement never bre
   ]) {
     installStorage({ [KEY]: JSON.stringify({ solved: [], newest }) });
     assert.deepEqual(loadStore().newest, expected, JSON.stringify(newest));
+  }
+});
+
+test('a damaged or enormous list of mats never breaks a save', () => {
+  const good = { cols: 4, rows: 5, toys: [{ kind: 'train', at: [0, 0], dir: 'R' }] };
+  const crowd = { ...good, toys: Array.from({ length: 100_000 }, () => good.toys[0]) };
+  for (const [mats, expected] of [
+    [undefined, []],
+    ['mats', []],
+    [{ 0: good }, []],
+    [[crowd, good, 7, null, [good], { cols: 4, rows: 5 }], [null, good]],
+    [[{ ...good, toys: [good.toys[0], good.toys[0]] }, ...Array(5).fill(good), ...Array(20_000).fill(good)], [null, good, good, good, good, good]],
+  ]) {
+    installStorage({ [KEY]: JSON.stringify({ solved: [3], mats }) });
+    const save = loadStore();
+    assert.deepEqual(save.mats, Array.from({ length: 6 }, (_, place) => expected[place] ?? null));
+    assert.deepEqual(save.solved, [3], 'the progress stays');
+    assert.deepEqual(importSave(exportSave(save)).save.mats, save.mats);
   }
 });

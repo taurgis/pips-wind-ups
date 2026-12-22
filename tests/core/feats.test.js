@@ -86,6 +86,14 @@ test('own: a mat the child made, with a sleeper on it', () => {
   const made = createVisit(level, { own: true });
   solve(level, made);
   assert.deepEqual(made.moments(), ['own']);
+  // Also after a dead end, a mat of one's own brings nothing else.
+  const { level: tricky, wrong } = trap(2);
+  const back = createVisit({ ...tricky, toys: tricky.toys.map((toy) => ({ ...toy })) }, { own: true });
+  solve(tricky, back, (session) => {
+    back.tapped(session.tap(wrong));
+    session.undo();
+  });
+  assert.deepEqual(back.moments(), tricky.toys.some((toy) => toy.sleep) ? ['own'] : []);
   const awake = createVisit(LEVELS[0], { own: true });
   solve(LEVELS[0], awake);
   assert.deepEqual(awake.moments(), []);

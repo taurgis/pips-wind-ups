@@ -209,6 +209,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Done when** 1,000 random mats that cannot be solved get advice, and following it step by step always ends in a mat that can; advice takes under 50 ms for the fullest mat in Node; a damaged or enormous `mats` field never breaks a save.
 
+- **Built** on 2026-12-22 ([progress/F6a.md](progress/F6a.md)). The limits, the check of a stored mat and the way a toy turns are in `core/mats.js`; F6b reads "For F6b" there. A mat on which everyone sleeps cannot be helped by a turn, so its toys are taken away one by one.
+
 ### F6b Own mats: the screen
 **The child** opens an empty mat, puts toys on it and turns them. Pip nods as soon as it can be solved, or looks at the toy to turn. Then Play, or hand the device to someone else.
 
