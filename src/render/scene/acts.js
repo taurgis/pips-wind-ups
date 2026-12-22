@@ -1,6 +1,6 @@
 /**
- * @file The moves a tap can cause: drive off and hop into the chest, bump, wake,
- * lose a cap, doze off and snore. Everything comes from the Outcome; nothing here
+ * @file The moves a tap can cause: drive off the mat, bump, wake, lose a cap,
+ * doze off and snore. The way from the mat into the chest is in rim.js. Everything comes from the Outcome; nothing here
  * decides a rule. Each act stops at once when the board calls the tweens off.
  */
 
@@ -11,10 +11,10 @@ import { BOXED, heapSpot } from './cast.js';
 import { CONFETTI } from './effects.js';
 import { halfOf, homeOf, poseAt, spotOf, trackOf } from './grid.js';
 import { CORAL, ON_CUSHION } from './highlights.js';
+import { cornering, LONG_ON_RIM, ON_RIM, RIM } from './rim.js';
 import { arc, ease } from './timeline.js';
 
 const WIND = 0.14;
-const HOP = 0.42;
 /** How fast a key spins, in radians a second, while its toy winds up and drives. */
 const WINDING = 30;
 const SPINNING = 36;
@@ -27,6 +27,8 @@ const STRETCH = 0.14;
 const LEAP = 0.2;
 /** Tiles between two puffs of dust. */
 const PUFF_EVERY = 0.55;
+/** Over these last tiles of its road a toy shrinks to fit the edge and takes the corner onto it. */
+const OFF = 0.7;
 
 /** From the crouch to the stretch at once, then back to its own shape by the end of the drive. */
 const speedUp = (k) => (k < LEAP ? CROUCH - (k / LEAP) * (CROUCH + STRETCH) : -STRETCH * ((1 - k) / (1 - LEAP)));
@@ -46,7 +48,9 @@ const speedUp = (k) => (k < LEAP ? CROUCH - (k / LEAP) * (CROUCH + STRETCH) : -S
 export function createActs({ level, cast, timeline, effects, lights, pip, mouth, calm, cue }) {
   const tween = (seconds, step) => timeline.tween(seconds, step);
   const { toys, acting, leaving } = cast;
-  let landed = 0;
+  // The game counts the notes of the chest on from the toys that had gone before
+  // this tap. One of those may still be on its way, and lands after this one.
+  const before = cast.gone;
   // A toy that was hopping at rest stands on the mat again before anything else moves it.
   cast.settle();
 
@@ -120,46 +124,37 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     await cap;
   }
 
-  /** Into the chest: a high hop, or without motion a quick shrink here and there. */
-  async function hop(i) {
-    const toy = toys[i];
-    const from = { x: toy.x, y: toy.y, z: toy.z, turn: toy.turn };
-    const to = heapSpot(mouth, i, lengthOf(level.toys[i].kind) > 1);
-    if (calm) {
-      if (!(await tween(0.16, (k) => { toy.scale = 1 - k; }))) return false;
-      Object.assign(toy, to);
-      if (!(await tween(0.2, (k) => { toy.scale = BOXED * k; }))) return false;
-    } else {
-      const height = 1.3 + Math.hypot(to.x - from.x, to.z - from.z) * 0.18;
-      const done = await tween(HOP, (k) => {
-        toy.x = from.x + (to.x - from.x) * k;
-        toy.z = from.z + (to.z - from.z) * k;
-        toy.y = from.y + (to.y - from.y) * k + arc(k) * height;
-        toy.squash = -arc(k) * STRETCH;
-        toy.scale = 1 - (1 - BOXED) * k * k;
-        // Turn in the air to the way it will lie.
-        toy.turn = from.turn + Math.atan2(Math.sin(to.turn - from.turn), Math.cos(to.turn - from.turn)) * k;
-      });
-      if (!done) return false;
-    }
-    Object.assign(toy, to, { scale: BOXED, squash: 0, caps: 0 });
-    // It flattens as it lands, beside whatever comes next: nothing waits for it.
-    if (!calm) cast.land(i);
+  /** Toy `i` lies in the chest. */
+  function arrived(i) {
+    const to = toys[i];
     effects.burst({ x: to.x, y: to.y + 0.3, z: to.z }, CONFETTI, 8, 0.9);
-    cue('chest', { step: landed++, toy: i });
+    cue('chest', { step: cast.land(i, !calm) - before, toy: i });
+  }
+
+  /** With calm motion nothing drives to the chest or hops: the toy shrinks here and grows there. */
+  async function slip(i) {
+    const toy = toys[i];
+    const to = heapSpot(mouth, i, lengthOf(level.toys[i].kind) > 1);
+    if (!(await tween(0.16, (k) => { toy.scale = 1 - k; }))) return false;
+    Object.assign(toy, to);
+    if (!(await tween(0.2, (k) => { toy.scale = BOXED * k; }))) return false;
+    Object.assign(toy, to, { scale: BOXED, squash: 0, caps: 0 });
+    arrived(i);
     return true;
   }
 
   /**
-   * One toy of a drive step. Resolves when it has left the mat; `later` gets the
-   * promises of what still moves: its jump into the chest and the toys it woke.
+   * One toy of a drive step. Resolves when it has left the mat, and from there
+   * the cast takes it to the chest; `later` gets the promises of what still moves:
+   * the toys it woke.
    */
   async function drive(driver, pace, later) {
     const i = driver.toy;
     const toy = toys[i];
     const half = halfOf(level, i);
     const track = trackOf(level, i, driver.path.map(({ cell }) => cell), driver.exit);
-    const end = 2 * half + driver.path.length + (half ? 1.2 : 0.7);
+    // Half a tile past the middle of the last cell is the end of the mat, and then its edge.
+    const end = 2 * half + driver.path.length + 0.5 + RIM;
     const waiting = driver.wakes.map((pass) => ({ ...pass }));
     const fire = (upTo) => {
       // The toy pulls up next to the sleeper: its front reaches cell `at` of the road.
@@ -180,6 +175,8 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     if (!wound) return false;
     cue('drive', { toy: i });
     pip.perk();
+    const exit = track.at(end);
+    const small = half ? LONG_ON_RIM : ON_RIM;
     puff(i, 5, 1.25);
     let puffed = half;
     const seconds = Math.min(0.55, 0.24 + 0.07 * (end - half)) * pace;
@@ -190,6 +187,11 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
       toy.keyTurn = wind + k * seconds * SPINNING;
       toy.y = calm ? 0 : Math.abs(Math.sin(s * 8)) * 0.035;
       toy.squash = calm ? 0 : speedUp(k);
+      if (!calm) {
+        const off = Math.max(0, Math.min(1, 1 - (end - s) / OFF));
+        toy.scale = 1 - (1 - small) * off;
+        toy.turn = cornering(level, exit, mouth.x, toy.turn, off);
+      }
       if (s - puffed > PUFF_EVERY) {
         puffed = s;
         puff(i, 2, 0.8);
@@ -198,7 +200,8 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     });
     if (!done) return false;
     fire(Infinity);
-    later.push(hop(i));
+    if (calm) later.push(slip(i));
+    else cast.depart(i, () => arrived(i));
     return true;
   }
 
@@ -267,8 +270,11 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
       return wobble(i);
     },
 
-    /** Every step of a drive, one after the other, a little faster each time. */
-    async chain(steps) {
+    /**
+     * Every step of a drive, one after the other, a little faster each time. With
+     * `over` nothing is left to tap: it waits for the toys to reach the chest.
+     */
+    async chain(steps, over = false) {
       const later = [];
       let n = 0;
       for (const step of steps) {
@@ -282,8 +288,10 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
         const woke = step.drivers.some((driver) => driver.wakes.length);
         if (woke && step !== steps[steps.length - 1] && !(await tween(SEE * pace))) return false;
       }
-      // A wake resolves with nothing; a hop that was called off gives false.
-      return !(await Promise.all(later)).includes(false);
+      // A wake resolves with nothing; a slip that was called off gives false.
+      if ((await Promise.all(later)).includes(false)) return false;
+      if (over) await cast.hurry();
+      return true;
     },
   };
 }

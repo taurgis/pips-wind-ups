@@ -195,7 +195,8 @@ export function createBoard(engine) {
       level, cast, timeline, effects, lights, pip, calm,
       mouth: anchors.mouth,
       cue: (name, detail) => {
-        if (mine === token) onCue?.(name, detail);
+        // A toy reaches the chest when it gets there, also after the next tap.
+        if (mine === token || name === 'chest') onCue?.(name, detail);
       },
     });
     try {
@@ -208,7 +209,7 @@ export function createBoard(engine) {
         expected = outcome.after;
         chevrons.set([]);
         pip.rest();
-        const done = await acts.chain(outcome.steps);
+        const done = await acts.chain(outcome.steps, outcome.solved || outcome.stuck);
         if (done && mine === token) {
           if (outcome.solved) {
             effects.confetti(level.cols, level.rows, HANDFUL);
@@ -368,7 +369,7 @@ export function createBoard(engine) {
       lingering = Math.max(0, lingering - dt);
       if (!level) return;
       timeline.update(dt);
-      cast.update(dt, calm);
+      cast.update(dt, calm, (at, heading) => effects.dust(at, heading, 1, 0.6));
       bedtime.update(dt, calm);
       chevrons.update(dt, calm);
       lights.update(dt);

@@ -7,6 +7,7 @@ import { lengthOf } from '../../core/toys.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 import { TURN } from '../toys/palette.js';
 import { homeOf } from './grid.js';
+import { createTrips } from './rim.js';
 
 /** How large a toy is once it lies in the chest. */
 export const BOXED = 0.42;
@@ -57,6 +58,14 @@ export function createCast(preset) {
   let held = false;
   /** Toys that have just dropped into the chest, and for how long. */
   const landing = new Map();
+  /** How many toys lie in the chest: those that are gone and have arrived. */
+  let inChest = 0;
+  /** The toys that have left the mat and drive along its edge to the chest. */
+  const trips = createTrips({
+    toys: () => batch.toys,
+    spot: (i) => heapSpot(mouth, i, lengthOf(level.toys[i].kind) > 1),
+    boxed: BOXED,
+  });
 
   /** Put the hopping toy down, and count anew. A toy that an act moves is left to the act. */
   function settle() {
@@ -124,6 +133,8 @@ export function createCast(preset) {
       hopper = -1;
       hopped = -1;
       landing.clear();
+      inChest = 0;
+      trips.load(level);
     },
     /** Snap every toy to `position`. @param {number[]} canGo the toys that can drive */
     show(position, canGo) {
@@ -136,32 +147,54 @@ export function createCast(preset) {
       held = false;
       // A toy that Step back takes out of the chest has not landed.
       for (const i of landing.keys()) if (!((gone >> i) & 1)) landing.delete(i);
-      batch.toys.forEach((_, i) => rest(i, position));
+      trips.keep((i) => (gone >> i) & 1);
+      inChest = batch.toys.filter((_, i) => (gone >> i) & 1).length - trips.size;
+      // A toy on its way to the chest drives on.
+      batch.toys.forEach((_, i) => {
+        if (!trips.has(i)) rest(i, position);
+      });
     },
     /** Indices of the toys that stand on the mat and can be tapped. */
     standing: () => batch.toys.map((_, i) => i).filter((i) => !((gone >> i) & 1) && !leaving.has(i)),
     settle,
-    /** Toy `i` has just dropped into the chest. */
-    land: (i) => landing.set(i, 0),
+    /** How many toys had left the mat in the position last shown. */
+    get gone() { return batch.toys.filter((_, i) => (gone >> i) & 1).length; },
+    /** Toy `i` has just dropped into the chest. @returns {number} how many lay there before it */
+    land(i, flat = true) {
+      if (flat) landing.set(i, 0);
+      return inChest++;
+    },
+    /**
+     * Toy `i` has left the mat: it drives along the edge and hops in.
+     * @param {() => void} arrived when it lies in the chest
+     */
+    depart: (i, arrived) => trips.start(i, mouth.x, arrived),
+    /** Those on their way hurry. @returns {Promise<void>} when they all lie in the chest */
+    hurry: () => trips.hurry(),
     /** No hop while the mat is lit. @param {boolean} next */
     hold(next) {
       held = next;
       if (held) settle();
     },
-    /** A toy hops or lands: every frame is drawn meanwhile. */
-    get moving() { return hopper >= 0 || landing.size > 0; },
+    /** A toy hops, lands or drives to the chest: every frame is drawn meanwhile. */
+    get moving() { return hopper >= 0 || landing.size > 0 || trips.size > 0; },
     /**
      * Sleepers breathe, the keys of free toys turn, and after a while one hops.
+     * Toys on the edge drive on.
      * @param {number} dt @param {boolean} calm
+     * @param {(at: { x: number, z: number }, heading: number) => void} [dust]
      */
-    update(dt, calm) {
+    update(dt, calm, dust = () => {}) {
       time += dt;
       batch.toys.forEach((toy, i) => {
         if (acting.has(i) || (gone >> i) & 1) return;
         toy.squash = toy.zzz && !calm ? Math.sin(time * 2 + i) * 0.03 : 0;
         if (!calm && free.has(i)) toy.keyTurn += dt * 2.2;
       });
-      if (calm) landing.clear();
+      if (calm) {
+        landing.clear();
+        trips.finish();
+      } else trips.update(dt, dust);
       // At rest only: not while a toy drives, bumps or shakes.
       if (calm || held || acting.size || leaving.size) settle();
       else hopAtRest(dt);

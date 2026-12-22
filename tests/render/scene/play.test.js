@@ -6,7 +6,10 @@ import { createSession } from '../../../src/core/session.js';
 import { TURN } from '../../../src/render/toys/palette.js';
 import { BOXED, capsOf } from '../../../src/render/scene/cast.js';
 import { homeOf } from '../../../src/render/scene/grid.js';
-import { finish, makeBoard, toysOf } from './fake-engine.js';
+import { finish, makeBoard, step, toysOf } from './fake-engine.js';
+
+/** Longer than any toy takes from the mat along its edge into the chest. */
+const ON_THE_WAY = 1.6;
 
 const LEVELS = JSON.parse(readFileSync(new URL('../../../docs/reference/reference-levels.json', import.meta.url)))
   .map((level, i) => ({ ...level, id: i + 1, room: 1 }));
@@ -48,10 +51,11 @@ for (const calm of [false, true]) {
         assert.equal(outcome.type, 'drive', `level ${n + 1}, tap ${tap}`);
         const cues = [];
         await finish(board, board.play(outcome, (cue, detail) => cues.push({ cue, ...detail })));
+        await step(board, ON_THE_WAY);
         assertMatches(engine, level, session.position, `${level.name} after tap ${tap}`);
         const drivers = outcome.steps.filter((s) => s.kind === 'drive').flatMap((s) => s.drivers);
         const landed = cues.filter(({ cue }) => cue === 'chest');
-        assert.deepEqual(landed.map(({ step }) => step), drivers.map((_, i) => i), 'the tune climbs one step per toy');
+        assert.deepEqual(landed.map((chest) => chest.step), drivers.map((_, i) => i), 'the tune climbs one step per toy');
         const passes = drivers.flatMap((driver) => driver.wakes);
         assert.equal(cues.filter(({ cue }) => cue === 'wake').length, passes.filter((p) => p.effect === 'awake').length);
         assert.equal(cues.filter(({ cue }) => cue === 'cap').length, passes.filter((p) => p.effect === 'cap').length);
@@ -73,6 +77,7 @@ test('a bump, a tap on a sleeper and every first tap leave the toys in place', a
       board.show(session.position, session.canGo());
       const outcome = session.tap(i);
       await finish(board, board.play(outcome));
+      await step(board, ON_THE_WAY);
       assertMatches(engine, level, session.position, `${level.name}, first tap ${i} (${outcome.type})`);
       board.dispose();
     }
