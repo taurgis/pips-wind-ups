@@ -130,6 +130,12 @@ export function rangeFor(id, holes = 0) {
   };
 }
 
+/**
+ * Lines of the new toys (docs/level-plan.md section 5). A level that is not in the
+ * game yet may name one; L8 adds them, with their texts, to the game's TEACH_KEYS.
+ */
+export const COMING_TEACH_KEYS = Object.freeze(['play.teach.frog', 'play.teach.clock', 'play.teach.music', 'play.teach.jack']);
+
 /* ------------------------------------------------------------------- ideas */
 
 /**
