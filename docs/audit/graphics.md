@@ -122,7 +122,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** Those two and `engine/materials.js`. **Size** S. **Risk** low; judge it on a real screen.
 
 ### G12. Small things
-The first point (key speed) is **fixed** in `fc2682b` (GB). The second (fill light) is **fixed** in `f352b85` (GC).
+The first point (key speed) is **fixed** in `fc2682b` (GB). The second (fill light) is **fixed** in `f352b85` (GC). The fourth (no wind-up or stretch) is **fixed** in `7332370` (V-C).
 - The key turns a fixed step per frame during a drive (`scene/acts.js:161,170`), so twice as fast at 120 Hz. Multiply by `dt`.
 - Battery saver still calculates the fill light. Forts takes it out and makes the sky light stronger (`board/BoardScene.js:432-451`).
 - On the start screen Pip's pink rug is cut off flat at the bottom of the canvas (`shelf/shelfScene.js:153`). The start screen audit has the fix (finding 8, its package S2); leave it there.

@@ -151,6 +151,8 @@ After a crash, in a build that can send reports, a question over the start scree
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
 - Sleeping shows in closed eyes, a dimmer colour, a nightcap, a cushion and "zzz". Deep sleepers have two caps and a second border around the cushion.
 - A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.
+- A toy has some life in it: it crouches before it leaves, stretches as it shoots off, kicks up a little dust and is flat for a moment as it lands in the chest. None of this makes a drive longer.
+- At rest one toy that can go gives two small bounces every few seconds, each in its turn and never a sleeper. Not while a finger or Pip lights the mat.
 - A level arrives: the toys pop onto the mat in a wave of at most 0.45 s, then come the hand and Pip's line. A tap during the wave counts. In a room the child was not just in, Pip hops once. Start over and Step back bring no wave.
 - On an Android phone a toy that lands in the chest is felt as a short buzz, and the one that fills it as a longer one. An iPhone or iPad cannot.
 - Every toy that lands in the chest plays the next note of one tune that runs through the whole level. It is counted back from the end, so the last toy lands on the octave and the winning sound takes over. Step back takes the tune back.
@@ -159,7 +161,7 @@ After a crash, in a build that can send reports, a question over the start scree
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.
 - Off means off, for music, effects, Pip and reading aloud.
 - Every button answers with one soft wooden note. Step back, Start over and the sound switches have their own answer; the read-aloud buttons and the sum for grown-ups add none.
-- Calm motion, from the system setting or the game's own switch, removes hops, confetti, swaying, the wave of a new level and the buzz. A drive stays, because it shows what happened.
+- Calm motion, from the system setting or the game's own switch, removes hops, the crouch and stretch, dust, confetti, swaying, the wave of a new level and the buzz. A drive stays, because it shows what happened.
 
 ## 8. The child test
 
