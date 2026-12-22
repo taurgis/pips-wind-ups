@@ -108,7 +108,7 @@ export class PipVoiceGate {
 }
 
 /** Render a plan: per blip 2 oscillators (triangle + soft octave saw) -> band-pass "vowel" -> envelope -> destination. */
-export function playPipPlan(ctx, destination, plan, at, peak = 0.3) {
+export function playPipPlan(ctx, destination, plan, at, peak = 0.6) {
   for (const s of plan.syllables) {
     const start = at + s.at;
     const end = start + s.dur;

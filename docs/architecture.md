@@ -99,7 +99,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
 | `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
 | `src/platform/` | Save, offline, play limits, crash reports, device class | A3 |
-| `src/audio/`, `tools/sounds.html` | Music, effects, Pip's voice, read-aloud | A4 |
+| `src/audio/`, `tools/sounds.html`, `tools/sound-levels.mjs` | Music, effects, Pip's voice, read-aloud, the loudness meter | A4 |
 | `src/render/scene/`, `src/input/` | Board, animation of outcomes, camera, tapping | B1 |
 | `src/ui/play/` | HUD, bubble, hand, solved card | B2 |
 | `src/levels/index.js`, `room-1.js`, `room-2.js` levels 9-10 | Levels 1-10 | B3 |

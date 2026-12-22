@@ -91,10 +91,25 @@ const RECIPES = {
   button: (k, rng) => [note('marimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.08, 0.52, rng)],
 };
 
+/**
+ * How loud each effect is against the others: a factor on the levels of its
+ * recipe, set so that it lands on its target in `tools/sound-levels.mjs`. The
+ * rewards come first, then what tells something, then the clockwork.
+ */
+const TRIM = Object.freeze({
+  solved: 1.07, chest: 0.94, bump: 1.24, stuck: 0.81, doze: 0.82, undo: 0.68,
+  wake: 1.03, button: 0.8, cap: 1.12, wind: 1.95, drive: 0.94,
+});
+
+const atLevel = (step, factor) => (step.type === 'note'
+  ? { ...step, vel: step.vel * factor }
+  : { ...step, peak: step.peak * factor });
+
 /** The plan for one effect; empty for a name that does not exist. */
 export function effectPlan(name, theme, rng, detail = {}) {
   const recipe = RECIPES[name];
-  return recipe ? recipe((index, octave) => keyNote(theme, index, octave), rng, detail) : [];
+  if (!recipe) return [];
+  return recipe((index, octave) => keyNote(theme, index, octave), rng, detail).map((step) => atLevel(step, TRIM[name]));
 }
 
 /** Seconds from the start of a plan until its last step has faded. */

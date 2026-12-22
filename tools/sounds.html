@@ -24,9 +24,9 @@
   <div id="effects"></div>
 
   <h2>Volume</h2>
-  <label>Everything <input type="range" id="master" min="0" max="1" step="0.1" value="1"></label>
-  <label>Music <input type="range" id="music" min="0" max="1" step="0.1" value="0.6"></label>
-  <label>Effects <input type="range" id="sfx" min="0" max="1" step="0.1" value="0.8"></label>
+  <label>Everything <input type="range" id="master" min="0" max="1" step="0.1"></label>
+  <label>Music <input type="range" id="music" min="0" max="1" step="0.1"></label>
+  <label>Effects <input type="range" id="sfx" min="0" max="1" step="0.1"></label>
 
   <h2>Pip and read-aloud</h2>
   <input type="text" id="line" value="Kijk goed wie eerst gaat.">
@@ -38,6 +38,7 @@
     import { createReader } from '../src/audio/read-aloud.js';
     import { SOUND_NAMES } from '../src/audio/effects.js';
     import { LOCALE_IDS } from '../src/i18n/index.js';
+    import { DEFAULT_VOLUMES } from '../src/shared/settings.js';
 
     const byId = (id) => document.getElementById(id);
     const audio = createAudio();
@@ -89,7 +90,9 @@
       for (let step = 0; step < 8; step++) setTimeout(() => audio.sfx('chest', { step }), step * 220);
     });
 
+    // The sliders start where the game's do.
     for (const id of ['master', 'music', 'sfx']) {
+      byId(id).value = DEFAULT_VOLUMES[id];
       byId(id).addEventListener('input', (event) => audio.setVolumes({ [id]: Number(event.target.value) }));
     }
 
