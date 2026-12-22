@@ -26,3 +26,20 @@ npm run e2e      # play the whole game in a browser; once: npx playwright instal
 | [docs/playtest.md](docs/playtest.md) | How an adult watches a child play it |
 | [docs/research.md](docs/research.md) | Sources, measurements and what is still unproven |
 | [docs/reference/](docs/reference/) | Tested reference rules and example levels |
+
+## Privacy
+
+No ads, tracking, analytics, accounts or purchases.
+
+- **On your device.** Progress, language and settings stay in the browser's `localStorage`. Clearing the site's data erases them.
+- **The website.** The game is served by GitHub Pages, and GitHub [logs the visitor's IP address](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) as it does for every site it hosts.
+- **Reading aloud** only uses a voice that runs on the device itself, never an online one. A device without such a voice for the language shows no read-aloud button; Pip's sounds and the pointing hand still work.
+- **Crash reports** exist only in a build made with a Sentry address (`VITE_SENTRY_DSN`). Forks and local builds have none. Such a build sends nothing until an adult turns reports on in the grown-ups corner; then Sentry receives what went wrong, where in the code and which version, never names or progress. Sentry sees the internet connection, as any website does ([`src/platform/crash-reports.js`](src/platform/crash-reports.js)).
+
+## Credits
+
+The 3D models, rooms, textures, icons, music and sound effects are made by the game's own code and tools. Parts of the code come from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts), by the same author. The open-source software in the game is listed with its licences in [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), also linked from the grown-ups corner.
+
+## Licence
+
+The code of Pip's Wind-Ups is released under the [MIT License](LICENSE). The name "Pip's Wind-Ups" is not covered by that licence; please give a fork its own name. Third-party software keeps its own licences (see Credits).
