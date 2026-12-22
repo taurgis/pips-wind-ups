@@ -75,7 +75,7 @@ Two causes of the same problem: the child cannot see which toy is which.
 
 **Fix.** The graphics audit found the same thing with the same counts and tried a fix (its G2): follow that one. Two points to add. On levels with plates, a chevron one tile ahead can hide the plate's arrow: keep today's place there. On levels 18, 24 and 40 two chevrons point into one tile, 0.54 apart: pull both back a little towards their own toy.
 
-**Top row. Ran.** At 768x1024 in level 40 the "Level 40" label covers the head and eyes of a robot. `framePoints` in `src/render/scene/fit.js` keeps room for things 0.6 high, but a robot is 0.91 and a train 0.93.
+**Top row. Ran.** At 768x1024 in level 40 the "Level 40" label cuts off the top of a robot, down to its eyes. `framePoints` in `src/render/scene/fit.js` keeps room for things 0.6 high, but a robot is 0.91 and a train 0.93.
 
 **Fix.** Raise that point to 1.0. Calculated over all 40 levels, no body then reaches a label at any of these sizes, and tiles stay inside the limits of `docs/architecture.md`:
 
