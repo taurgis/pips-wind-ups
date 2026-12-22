@@ -13,6 +13,9 @@ import { shelfToy } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
+/** How long the full chest and the confetti are seen before the card covers them. */
+const CHEER_MS = 900;
+
 /** Moods of Pip that the board cannot see for itself. */
 const BOARD_MOODS = ['point', 'tired'];
 
@@ -27,8 +30,9 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {(levelId: number) => boolean} deps.onSolved stores it; true when it is new
  * @param {() => boolean} deps.restNow asked after a solved level: is it time to rest?
  * @param {() => void} deps.onHome
+ * @param {() => void} deps.onShelf the shelf, after the last level
  */
-export function createGame({ root, board, audio, reader, levels, roomFor, onSolved, restNow, onHome }) {
+export function createGame({ root, board, audio, reader, levels, roomFor, onSolved, restNow, onHome, onShelf }) {
   let level = null;
   let session = null;
   let busy = false;
@@ -43,6 +47,7 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     onNext: () => start(following().id),
     onAgain: () => start(level.id),
     onHome: () => onHome(),
+    onShelf: () => onShelf(),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     getHint: () => session.hint(),
@@ -93,7 +98,14 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     const isNew = onSolved(level.id);
     const rest = restNow();
     audio.sfx('solved');
-    ui.solved({ toy, picture: board.portrait(toy.kind, toy.color), isNew, last: !following(), rest });
+    const mine = run;
+    const card = () => {
+      // Step back, Start over or Home in the meantime: the card is no longer wanted.
+      if (mine !== run) return;
+      ui.solved({ toy, picture: board.portrait(toy.kind, toy.color), isNew, last: !following(), rest });
+    };
+    const calm = document.documentElement.classList.contains('calm');
+    window.setTimeout(card, calm ? 0 : CHEER_MS);
   }
 
   async function tap(i) {

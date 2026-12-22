@@ -18,11 +18,12 @@ registerMessages('home', messages);
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
- * @returns {import('../../contracts.js').Screen}
+ * @returns {import('../../contracts.js').Screen & { refresh(): void }}
  */
 export function createHome(root, callbacks) {
   const stage = createStage(callbacks.createShelfView);
   let screen = null;
+  let showing = null;
   let leaveLayer = null;
   let watcher = null;
 
@@ -42,6 +43,7 @@ export function createHome(root, callbacks) {
     stage.stop();
     screen?.node.remove();
     screen = null;
+    showing = null;
   }
 
   function leave() {
@@ -69,6 +71,7 @@ export function createHome(root, callbacks) {
     else if (name === 'shelf') screen = createShelf({ callbacks, back: backButton(name), stage });
     else screen = createStart({ callbacks, go: open });
     root.append(screen.node);
+    showing = name;
 
     watcher ??= new window.MutationObserver(makeRoom);
     watcher.observe(root, { childList: true });
@@ -87,11 +90,15 @@ export function createHome(root, callbacks) {
       }
     }
     const focus = name === 'start' ? screen.focus[from] ?? screen.focus.play : screen.focus;
-    focus.focus();
+    // Behind a dialog the focus stays where it is.
+    if (!document.querySelector('.modal')) focus.focus();
   }
 
   return {
     open,
+    refresh() {
+      if (showing === 'start') open('start');
+    },
     close() {
       watcher?.disconnect();
       leave();

@@ -22,6 +22,7 @@ export default [
       { kind: 'robot', at: [3, 4], dir: 'R', color: 3 },
     ],
     plates: [{ at: [0, 5], dir: 'L' }, { at: [2, 0], dir: 'R' }],
+    teach: 'play.teach.plate',
     hand: [0],
   },
   {

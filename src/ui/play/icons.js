@@ -10,6 +10,8 @@ const PATHS = {
   speaker: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   chest: 'M3 11h18v9H3zM3 11c0-4 2.5-6 5-6h8c2.5 0 5 2 5 6M10 11v3h4v-3',
   next: 'M5 12h14M13 5l7 7-7 7',
+  // The same drawing as on the start screen's Shelf button.
+  shelf: 'M3 11h18M3 20h18M5 11V6h4v5M14 11a2.500 3 0 0 1 5 0M6 20v-4a2 2 0 0 1 4 0v4M13 20v-5h6v5',
   moon: 'M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5zM15 4h5l-5 5h5',
   // A wind-up key: the card's picture when the board has none.
   key: 'M12 13v8M9 18h6M12 13c-2-3-8-6-8-1s6 3 8 1zm0 0c2-3 8-6 8-1s-6 3-8 1z',

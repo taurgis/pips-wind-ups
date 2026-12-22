@@ -33,6 +33,66 @@
       title: 'Your browser needs an update',
       text: 'Pip’s Wind-Ups is a 3D game and needs a modern browser with WebGL 2. Use ' + FLOOR + '. The 3D version cannot start on this device.',
       detail: 'Missing support'
+    },
+    es: {
+      title: 'Tu navegador necesita una actualización',
+      text: 'Pip’s Wind-Ups es un juego 3D y necesita un navegador moderno con WebGL 2. Usa ' + FLOOR + '. En este dispositivo la versión 3D no puede arrancar.',
+      detail: 'Falta compatibilidad'
+    },
+    pt: {
+      title: 'Seu navegador precisa de atualização',
+      text: 'Pip’s Wind-Ups é um jogo 3D e precisa de um navegador moderno com WebGL 2. Use ' + FLOOR + '. Neste aparelho a versão 3D não consegue iniciar.',
+      detail: 'Suporte ausente'
+    },
+    it: {
+      title: 'Il tuo browser va aggiornato',
+      text: 'Pip’s Wind-Ups è un gioco 3D e richiede un browser moderno con WebGL 2. Usa ' + FLOOR + '. Su questo dispositivo la versione 3D non può partire.',
+      detail: 'Supporto mancante'
+    },
+    pl: {
+      title: 'Przeglądarka wymaga aktualizacji',
+      text: 'Pip’s Wind-Ups to gra 3D i potrzebuje nowoczesnej przeglądarki z WebGL 2. Użyj: ' + FLOOR + '. Na tym urządzeniu wersja 3D nie może się uruchomić.',
+      detail: 'Brakuje obsługi'
+    },
+    tr: {
+      title: 'Tarayıcının güncellenmesi gerekiyor',
+      text: 'Pip’s Wind-Ups bir 3D oyundur ve WebGL 2 destekli modern bir tarayıcı ister. Şunu kullan: ' + FLOOR + '. Bu cihazda 3D sürüm açılamıyor.',
+      detail: 'Eksik destek'
+    },
+    id: {
+      title: 'Browser perlu diperbarui',
+      text: 'Pip’s Wind-Ups adalah game 3D dan memerlukan browser modern dengan WebGL 2. Gunakan ' + FLOOR + '. Di perangkat ini versi 3D tidak bisa dijalankan.',
+      detail: 'Dukungan yang kurang'
+    },
+    ru: {
+      title: 'Нужно обновить браузер',
+      text: 'Pip’s Wind-Ups — это 3D-игра, ей нужен современный браузер с WebGL 2. Используйте ' + FLOOR + '. На этом устройстве 3D-версия не запускается.',
+      detail: 'Не поддерживается'
+    },
+    ar: {
+      title: 'متصفحك يحتاج إلى تحديث',
+      text: 'Pip’s Wind-Ups لعبة ثلاثية الأبعاد وتحتاج إلى متصفح حديث يدعم WebGL 2. استخدم ' + FLOOR + '. لا يمكن تشغيل النسخة ثلاثية الأبعاد على هذا الجهاز.',
+      detail: 'دعم مفقود'
+    },
+    hi: {
+      title: 'आपके ब्राउज़र को अपडेट चाहिए',
+      text: 'Pip’s Wind-Ups एक 3D खेल है और इसे WebGL 2 वाला नया ब्राउज़र चाहिए। ' + FLOOR + ' इस्तेमाल करें। इस डिवाइस पर 3D संस्करण शुरू नहीं हो सकता।',
+      detail: 'यह सुविधा नहीं है'
+    },
+    zh: {
+      title: '浏览器需要更新',
+      text: 'Pip’s Wind-Ups 是一款 3D 游戏，需要支持 WebGL 2 的新版浏览器。请使用 ' + FLOOR + '。这台设备无法运行 3D 版本。',
+      detail: '缺少支持'
+    },
+    ja: {
+      title: 'ブラウザの こうしんが 必要です',
+      text: 'Pip’s Wind-Ups は 3D ゲームで、WebGL 2 に対応した新しいブラウザが必要です。' + FLOOR + ' をお使いください。この端末では 3D 版を起動できません。',
+      detail: '対応していない機能'
+    },
+    ko: {
+      title: '브라우저를 업데이트해야 해요',
+      text: 'Pip’s Wind-Ups는 3D 게임이라 WebGL 2를 지원하는 최신 브라우저가 필요합니다. ' + FLOOR + '를 사용해 주세요. 이 기기에서는 3D 버전을 시작할 수 없습니다.',
+      detail: '지원되지 않는 기능'
     }
   };
 
@@ -115,6 +175,7 @@
       if (loading && loading.classList) loading.classList.add('is-hidden');
       if (unsupported) {
         if (unsupported.classList) unsupported.classList.remove('is-hidden');
+        if (detectLocale() === 'ar') unsupported.setAttribute('dir', 'rtl');
         var title = unsupported.getElementsByTagName('h1')[0];
         var text = unsupported.getElementsByTagName('p')[0];
         if (title) title.textContent = msg.title;

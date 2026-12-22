@@ -6,7 +6,7 @@ import { shelfPlaces } from './progress.js';
 
 /**
  * @param {Object} deps
- * @param {import('../../contracts.js').HomeCallbacks & { onSfx?(name: string): void }} deps.callbacks
+ * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
  * @param {HTMLElement} deps.back the button to the start screen
  * @param {ReturnType<typeof import('./stage.js').createStage>} deps.stage
  */
@@ -21,7 +21,7 @@ export function createShelf({ callbacks, back, stage }) {
   function wind(index) {
     if (index < 0) return;
     stage.dance(index);
-    callbacks.onSfx?.('wind');
+    callbacks.onSfx('wind');
   }
 
   /** Call once the node is on the page. */

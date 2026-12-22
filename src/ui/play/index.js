@@ -72,7 +72,8 @@ export function createPlayUi(root, callbacks) {
     const sideButtons = bar.offsetHeight > bar.offsetWidth;
     const leftHanded = document.documentElement.classList.contains('left-handed');
     // With the buttons at the right, Pip's left is free and the chest is on his right.
-    const side = pip && bubbleSide(pip, view.node.clientWidth, sideButtons && !leftHanded ? 'left' : null);
+    const tablet = view.node.clientWidth >= 700 && view.node.clientHeight >= 700;
+    const side = pip && bubbleSide(pip, view.node.clientWidth, sideButtons && !leftHanded ? 'left' : null, tablet ? 66 : undefined);
     bubble.classList.toggle('is-beside', Boolean(side));
     if (!side) {
       bubble.removeAttribute('style');

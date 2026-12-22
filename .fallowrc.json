@@ -10,8 +10,6 @@
   ],
   "ignorePatterns": ["docs/**"],
   "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],
-  // @sentry/browser is loaded by the crash reports of package A3.
-  "ignoreDependencies": ["@sentry/browser"],
   "rules": {
     "circular-dependencies": "error",
     "unresolved-imports": "error",

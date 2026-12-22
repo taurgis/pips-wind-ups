@@ -17,10 +17,11 @@ export function createCard({ picture, isNew, last, rest }, callbacks) {
     icon(drawing),
     el('span', { text: t(key) }),
   ]);
-  const goesHome = rest || last;
-  const primary = goesHome
-    ? button('play.home', 'home', callbacks.onHome, 'btn--primary')
-    : button('play.next', 'next', callbacks.onNext, 'btn--primary');
+  // After the last level there is nothing next: the child goes to see the full shelf.
+  let primary;
+  if (rest) primary = button('play.home', 'home', callbacks.onHome, 'btn--primary');
+  else if (last) primary = button('play.shelf', 'shelf', callbacks.onShelf, 'btn--primary');
+  else primary = button('play.next', 'next', callbacks.onNext, 'btn--primary');
 
   const children = [el('h2', { text: t('play.hooray') })];
   children.push(el('div', { class: 'play-picture' }, [picture ?? icon('key')]));

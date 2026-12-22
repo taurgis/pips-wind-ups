@@ -23,8 +23,9 @@ import { shelfEntries } from './shelf.js';
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettingsClosed
+ * @param {(name: import('../contracts.js').SoundName) => void} deps.sfx
  */
-export function createMenus({ root, back, reader, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed }) {
+export function createMenus({ root, back, reader, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed, sfx }) {
   let updateReady = false;
   let crashed = false;
   let leaveSettings = () => {};
@@ -36,6 +37,13 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
   });
 
   const answerSound = (muted) => state().change({ muted, soundChosen: true });
+
+  /** @param {'settings'|'grownups'} name the grown-ups' corner asks the sum first */
+  function openSettings(name) {
+    loop.cover('settings', true);
+    leaveSettings = back.push('settings', () => settings.close());
+    settings.open(name);
+  }
 
   function askAboutCrash() {
     const { crashReports, crashPromptDismissed } = state().save;
@@ -63,17 +71,14 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
       // Playing without answering is a no: the question comes once.
       if (!state().save.soundChosen) answerSound(true);
       if (limitReached(state().save)) {
-        prompts.tired();
+        prompts.tired({ onGrownups: () => openSettings('grownups') });
         return;
       }
       home.close();
       onPlay(levelId);
     },
-    onSettings() {
-      loop.cover('settings', true);
-      leaveSettings = back.push('settings', () => settings.close());
-      settings.open('settings');
-    },
+    onSettings: () => openSettings('settings'),
+    onSfx: sfx,
     onSound: answerSound,
     onUpdate,
     onLayer: back.push,
@@ -105,8 +110,9 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
   });
 
   return {
-    showHome() {
-      home.open('start');
+    /** @param {'start'|'shelf'} [name] */
+    showHome(name = 'start') {
+      home.open(name);
       if (!state().save.soundChosen) prompts.sound(answerSound);
       askAboutCrash();
     },
@@ -120,7 +126,7 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
     },
     updateReady() {
       updateReady = true;
-      if (!playing()) home.open('start');
+      if (!playing()) home.refresh();
     },
   };
 }

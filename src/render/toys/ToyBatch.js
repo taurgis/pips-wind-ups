@@ -149,8 +149,9 @@ export function createToyBatch({ preset = 'balanced', capacity = 16 } = {}) {
     for (let n = 0; n < letters; n++) {
       // Without time (calm motion) the three letters stand still in a row.
       const k = time ? (time * 0.4 + n / 3 + index * 0.17) % 1 : (n + 0.5) / 3;
-      const size = (0.11 + k * 0.12) * Math.min(1, (1 - k) * 5);
-      compose(local, [hx + k * 0.3, hy + k * 0.55, hz - k * 0.2], [-0.75, 0, 0.12], size);
+      const size = (0.1 + k * 0.08) * Math.min(1, (1 - k) * 5);
+      // Sideways more than up: the toy in the row behind keeps its face.
+      compose(local, [hx + 0.04 + k * 0.34, hy + k * 0.32, hz - k * 0.05], [-0.75, 0, 0.12], size);
       add(part.z, local);
     }
   }

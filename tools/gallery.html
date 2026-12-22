@@ -30,6 +30,7 @@ import { Vector3 } from 'three';
 import { createEngine } from '../src/render/engine/Engine.js';
 import { createPip } from '../src/render/pip/Pip.js';
 import { POSES } from '../src/render/pip/poses.js';
+import { roomFor } from '../src/render/rooms/index.js';
 import playroom from '../src/render/rooms/playroom.js';
 import { TURN } from '../src/render/toys/palette.js';
 import { createToyBatch } from '../src/render/toys/ToyBatch.js';
@@ -75,8 +76,10 @@ function addBatch(defs, place) {
 
 /** One row per kind and state, one column per direction, at 60 px per tile. */
 function toys() {
-  const kinds = ['robot', 'mouse', 'train'];
   const states = [undefined, 1, 2];
+  // `?kinds=duck,teapot` shows other shapes; the train always closes the list.
+  const kinds = [...(query.get('kinds')?.split(',') ?? ['robot', 'mouse']), 'train'];
+  const singles = (kinds.length - 1) * states.length;
   const defs = kinds.flatMap((kind) => states.flatMap((sleep) => Object.keys(TURN).map((dir) => ({ kind, sleep, dir }))));
   const mat = playroom.build(10, 17, engine.preset);
   engine.scene.add(mat);
@@ -84,7 +87,7 @@ function toys() {
     const column = i % 4;
     const row = Math.floor(i / 4);
     // The rows of the train are further apart: it is two tiles long.
-    const z = row < 6 ? row * 1.45 : 8.7 + (row - 6) * 2.15;
+    const z = row < singles ? row * 1.45 : singles * 1.45 + (row - singles) * 2.15;
     toy.x = -3.3 + column * 2.2;
     toy.z = -7 + z;
     toy.turn = TURN[defs[i].dir];
@@ -96,6 +99,8 @@ function toys() {
 /** A full mat: 16 toys, the chest and Pip. */
 function room() {
   const [cols, rows] = [5, 7];
+  const floor = roomFor(Number(query.get('room') ?? 1));
+  engine.setBackground(floor.background);
   const at = (c, r) => [c - (cols - 1) / 2, r - (rows - 1) / 2];
   const layout = [
     ['train', 3, 0, 'R'], ['robot', 0, 0, 'D', 0, 2], ['mouse', 1, 0, 'L', 1], ['mouse', 0, 1, 'U'],
@@ -104,7 +109,7 @@ function room() {
     ['robot', 0, 5, 'R', 0, 1], ['mouse', 2, 5, 'R', 2], ['robot', 3, 6, 'U'], ['train', 0, 6, 'R'],
   ];
   const defs = layout.map(([kind, , , , sleep, color]) => ({ kind, sleep: sleep || undefined, color }));
-  engine.scene.add(playroom.build(cols, rows, engine.preset));
+  engine.scene.add(floor.build(cols, rows, engine.preset));
   addBatch(defs, (toy, i) => {
     const [kind, c, r, dir] = layout[i];
     const [x, z] = at(c, r);

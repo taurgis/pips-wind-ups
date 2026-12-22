@@ -30,6 +30,9 @@ export const TEACH_KEYS = Object.freeze([
   'play.teach.two', // level 6: two sleepers
   'play.teach.careful', // levels 7, 8, 10: the order matters
   'play.teach.chain', // level 9: one tap, three toys
+  'play.teach.plate', // level 17: a plate turns a toy
+  'play.teach.pair', // level 25: friends leave together
+  'play.teach.deep', // level 33: a deep sleeper needs two visits
 ]);
 
 /* ---------------------------------------------------------------- the rules */
@@ -124,7 +127,7 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{ level: number, kind: string, color: number, unlocked: boolean }} ShelfEntry */
 /** @typedef {{
- *   show(entries: ShelfEntry[]): void, pick(x: number, y: number): number, dance(index: number): void,
+ *   showPip(): void, show(entries: ShelfEntry[]): void, pick(x: number, y: number): number, dance(index: number): void,
  *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void
  * }} ShelfView */
 
@@ -138,6 +141,7 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onNext(): void, onAgain(): void, onHome(): void,
+ *   onShelf(): void,
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
  *   getHint(): number | null,
@@ -161,6 +165,7 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'rooms'|'shelf')`.
+ * `refresh` draws the start screen again if it is the one showing.
  * `onLayer` puts a screen on the device's back button: `onBack` runs when it is
  * pressed, and the returned function takes the screen off when the game closes it.
  */
@@ -171,6 +176,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onSettings(): void,
  *   onSound(muted: boolean): void,
  *   onUpdate(): void,
+ *   onSfx(name: SoundName): void,
  *   onLayer(kind: string, onBack: () => void): () => void,
  *   createShelfView(canvas: HTMLCanvasElement): ShelfView
  * }} HomeCallbacks */

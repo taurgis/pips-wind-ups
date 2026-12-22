@@ -21,6 +21,7 @@ export default [
       { kind: 'mouse', at: [1, 5], dir: 'R', color: 0 },
       { kind: 'ladybird', at: [3, 4], dir: 'U', color: 1 },
     ],
+    teach: 'play.teach.pair',
     hand: [2],
   },
   {

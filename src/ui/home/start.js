@@ -15,9 +15,11 @@ const labelled = (drawing, key) => [icon(drawing), el('span', { text: t(key) })]
 export function createStart({ callbacks, go }) {
   const { levels, solved, updateReady } = callbacks.getState();
   const next = nextLevel(levels, solved);
+  // With every level solved there is no next one: the child picks.
+  const allDone = levels.every((level) => solved.includes(level.id));
 
   const play = el('button', {
-    class: 'btn btn--primary home-play', onClick: () => callbacks.onPlay(next),
+    class: 'btn btn--primary home-play', onClick: () => (allDone ? go('rooms') : callbacks.onPlay(next)),
   }, labelled('play', 'home.play'));
   const place = (name) => el('button', { class: `btn home-place home-place--${name}`, onClick: () => go(name) },
     labelled(name, `home.${name}`));

@@ -47,7 +47,7 @@ jobs:
         with:
           path: dist
 
-  # The game played from level 1 to 10 in a real browser, on the production build.
+  # The game played through all 40 levels in a real browser, on the production build.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30

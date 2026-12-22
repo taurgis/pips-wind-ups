@@ -58,10 +58,11 @@ test('every attic level has a deep sleeper', () => {
   for (const level of room(5)) assert.ok(level.toys.some((toy) => toy.sleep === 2), `level ${level.id}`);
 });
 
-test('the first level of the kitchen, the garden and the attic shows its idea by hand, without words', () => {
+test('the first level of the kitchen, the garden and the attic shows its idea by hand and names it', () => {
+  const lines = { 3: 'play.teach.plate', 4: 'play.teach.pair', 5: 'play.teach.deep' };
   for (const number of [3, 4, 5]) {
     const level = levelById(firstOf(number));
-    assert.equal(level.teach, undefined, `level ${level.id}: no line fits the new idea yet`);
+    assert.equal(level.teach, lines[number], `level ${level.id}`);
     assert.ok(level.hand.length > 0, `level ${level.id}`);
     const session = createSession(level);
     for (const toy of level.hand) {

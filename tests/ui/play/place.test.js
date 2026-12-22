@@ -14,6 +14,12 @@ test('the bubble takes the side of Pip with the most room and stays on the scree
   assert.equal(bubbleSide({ x: 200 }, 1024).maxWidth, 300);
 });
 
+test('where Pip is larger the bubble keeps further off and may be wider', () => {
+  const tablet = bubbleSide({ x: 300 }, 1024, null, 66);
+  assert.equal(tablet.left, 366);
+  assert.ok(tablet.maxWidth > 300);
+});
+
 test('the bubble stays above the buttons', () => {
   assert.equal(bubbleTop({ y: 400 }, 60, 590), 378);
   assert.equal(bubbleTop({ y: 580 }, 60, 590), 522);

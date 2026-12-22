@@ -62,11 +62,12 @@ function boot() {
       playing = true;
       loop.cover('home', false);
       input.setEnabled(true);
-      leaveLevel = back.push('level', leaveGame);
+      leaveLevel = back.push('level', () => leaveGame());
       game.start(levelId);
     },
     onUpdate: () => pwa?.applyUpdate(),
     onSettingsClosed: () => showHome(),
+    sfx: (name) => audio.sfx(name),
   });
 
   const game = createGame({
@@ -78,24 +79,26 @@ function boot() {
     },
     restNow: () => playTime.levelDone(),
     onHome: leaveGame,
+    onShelf: () => leaveGame('shelf'),
   });
 
   const input = createTapInput(canvas, board, { onTap: game.tap });
 
-  function showHome() {
+  /** @param {'start'|'shelf'} [name] */
+  function showHome(name) {
     playing = false;
     input.setEnabled(false);
     loop.cover('home', true);
     audio.scene('menu');
-    menus.showHome();
+    menus.showHome(name);
   }
 
-  /** From a level to the start screen, by the home button or the device's back. */
-  function leaveGame() {
+  /** From a level to the start screen or the shelf, by a button or the device's back. */
+  function leaveGame(to) {
     leaveLevel();
     playTime.store();
     game.close();
-    showHome();
+    showHome(to);
   }
 
   state = createState(parts, { onApplied: menus.applied, onCrash: menus.crashed });
@@ -120,6 +123,7 @@ function boot() {
     screenOf: board.screenOf,
     busy: () => game.busy,
     drawn: () => ({ ...engine.renderer.info.render, quality: engine.preset }),
+    marked: () => board.marked,
     setQuality: board.setQuality,
   });
 

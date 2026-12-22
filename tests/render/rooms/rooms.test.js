@@ -134,13 +134,13 @@ test('the arrow of a plate is dark on white, and points the way of the plate', (
   assert.ok(matrix.elements[8] > 0.99, 'turned to +x for dir R');
 });
 
-test('a ribbon and its bow go with the friends, and are put away with them', () => {
+test('a ribbon and its heart go with the friends, and are put away with them', () => {
   const ribbons = createRibbons({ toys: [{ pair: 1 }, { pair: 0 }, {}] });
-  const [bows] = ribbons.mesh.children;
+  const [hearts] = ribbons.mesh.children;
   const toys = [{ x: 0, y: 0, z: 0, scale: 1 }, { x: 1, y: 0, z: 0, scale: 1 }, { x: 2, y: 0, z: 0, scale: 1 }];
   ribbons.update(toys);
   assert.ok(ribbons.mesh.visible && ribbons.mesh.count > 0);
-  assert.equal(bows.count, 1);
+  assert.equal(hearts.count, 1);
   toys[0].scale = toys[1].scale = 0.42; // in the chest
   ribbons.update(toys);
   assert.equal(ribbons.mesh.visible, false);

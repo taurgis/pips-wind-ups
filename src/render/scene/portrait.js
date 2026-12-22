@@ -34,7 +34,7 @@ export function takePortrait(engine, kind, color) {
   sun.position.set(-4, 8, 7);
   scene.add(batch.root, new HemisphereLight('#fff7df', '#7d70a8', 1.55), sun);
   // Far away with a narrow lens, like the board.
-  const tall = kind === 'train' ? 2.1 : 1.35;
+  const tall = kind === 'train' ? 2.1 : 1.2;
   const camera = new PerspectiveCamera(8, 1, 1, 100);
   const distance = tall / 2 / Math.tan((4 * Math.PI) / 180);
   camera.position.set(0, 0.45 + distance * 0.5, distance * 0.87);

@@ -21,6 +21,7 @@ export default [
       { kind: 'horse', at: [0, 3], dir: 'R', color: 1 },
       { kind: 'mouse', at: [1, 1], dir: 'D', color: 2 },
     ],
+    teach: 'play.teach.deep',
     hand: [1, 2],
   },
   {

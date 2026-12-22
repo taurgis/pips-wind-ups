@@ -17,6 +17,7 @@ const DRAWINGS = {
   on: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   off: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16 9.5l5 5M21 9.5l-5 5',
   moon: 'M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5zM15 4h5l-5 5h5',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
 };
 
 function drawing(name) {
@@ -71,7 +72,8 @@ export function createPrompts(root, { onLayer, onReadAloud, canReadAloud }) {
       root.append(soundCard);
     },
     closeSound,
-    tired() {
+    /** @param {{ onGrownups(): void }} actions the way to more time, behind the sum */
+    tired({ onGrownups }) {
       const text = t('prompts.tired');
       const children = [drawing('moon'), el('p', { text })];
       if (canReadAloud()) {
@@ -79,7 +81,16 @@ export function createPrompts(root, { onLayer, onReadAloud, canReadAloud }) {
           class: 'btn', text: t('prompts.readAloud'), onClick: () => onReadAloud(text),
         }));
       }
-      dialog(text, children);
+      const grownups = el('button', { class: 'btn btn--small prompt-grownups' }, [
+        drawing('lock'), el('span', { text: t('settings.grownups') }),
+      ]);
+      children.push(grownups);
+      const opened = dialog(text, children);
+      grownups.addEventListener('click', () => {
+        opened.close();
+        // The back button's history needs a moment before the next layer.
+        window.setTimeout(onGrownups, 0);
+      });
     },
     /** @param {{ onYes(): void, onNo(): void }} answers the yes comes after the sum */
     crash({ onYes, onNo }) {

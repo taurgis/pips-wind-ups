@@ -24,7 +24,7 @@
 }
 .play-top .btn { flex: none; }
 .play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; text-align: center; word-break: break-word; }
-.play-count { flex: none; display: flex; align-items: center; gap: var(--space-1); }
+.play-count { flex: none; display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 
 .play-bottom {
   position: absolute;
@@ -66,6 +66,8 @@
 .play-bubble.is-beside { bottom: auto; transform: none; }
 .play-bubble:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
 .play-bubble span { min-width: 0; word-break: break-word; }
+/* Japanese for a child has spaces between its phrases: break there, not inside a word. */
+:root:lang(ja) .play-bubble span { word-break: keep-all; overflow-wrap: break-word; }
 .play-bubble .play-icon { width: 22px; height: 22px; }
 
 .play-hand {
@@ -113,7 +115,8 @@
 .play-card h2 { font-size: 30px; word-break: break-word; }
 .play-card .btn--primary { width: 100%; }
 .play-picture { display: flex; align-items: center; justify-content: center; height: 96px; }
-.play-picture > * { max-width: 100%; max-height: 96px; }
+/* contain: a lower card makes the picture smaller, not squashed. */
+.play-picture > * { max-width: 100%; max-height: 96px; object-fit: contain; }
 .play-picture .play-icon { width: 80px; height: 80px; stroke-width: 1.8; }
 .play-tired { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .play-tired p { min-width: 0; word-break: break-word; }
@@ -146,7 +149,25 @@
     flex-direction: column;
     justify-content: flex-end;
   }
+  .play-label { padding-left: var(--space-1); padding-right: var(--space-1); }
   .play-bottom .btn { flex: none; width: 100%; max-width: none; }
   .left-handed .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
+}
+
+/* A tablet has room for larger words and buttons. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .play-label { font-size: 28px; }
+  .play-top .play-icon { width: 34px; height: 34px; }
+  .play-top .btn { min-width: var(--button); min-height: var(--button); }
+  .play-bottom .btn { max-width: 300px; font-size: 24px; }
+  .play-bottom .play-icon { width: 34px; height: 34px; }
+  .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
+  .play-bubble .play-icon { width: 30px; height: 30px; }
+  .play-card { max-width: 440px; gap: var(--space-3); padding: var(--space-4); font-size: 24px; }
+  .play-card h2 { font-size: 46px; }
+  .play-card .btn { font-size: 26px; }
+  .play-picture { height: 150px; }
+  /* portrait.js sets 96 px on the picture itself. */
+  .play-picture canvas { width: 150px !important; height: 150px !important; max-height: 150px; }
 }

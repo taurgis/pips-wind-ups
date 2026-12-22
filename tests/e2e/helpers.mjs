@@ -11,8 +11,8 @@ export async function serve() {
 }
 
 /** A fresh device: its own storage, a touch screen, and a record of anything that went wrong. */
-export async function openDevice(browser, url, viewport) {
-  const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL' });
+export async function openDevice(browser, url, viewport, options = {}) {
+  const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...options });
   await context.addInitScript(() => {
     window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
   });
@@ -69,3 +69,26 @@ export async function solve(page, session) {
 }
 
 export const levelTitle = (page) => page.textContent('.play-top h1');
+
+/** Write a save before the game loads it, as if the child had played before. */
+export async function withSave(page, save) {
+  await page.evaluate((data) => window.localStorage.setItem('pip-wind-ups.v1', JSON.stringify(data)), save);
+  await page.reload();
+  await page.waitForFunction(() => window.__pip);
+}
+
+export const storedSave = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-wind-ups.v1')).data);
+
+/**
+ * The sum in words, made predictable: with this "chance" the question is always
+ * "type ninety-seven".
+ */
+export async function expectGate(page) {
+  await page.evaluate(() => { Math.random = () => 0.99; });
+}
+
+export async function answerGate(page) {
+  await page.fill('.gate-input', '97');
+  await page.press('.gate-input', 'Enter');
+  await page.waitForSelector('.gate-input', { state: 'detached' });
+}

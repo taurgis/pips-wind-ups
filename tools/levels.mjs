@@ -15,17 +15,6 @@ import { checkLevel, checkLevels } from './levels/quality.mjs';
 import { find, levelForRoom } from './levels/find.mjs';
 import { asData, describe, drawMat, show } from './levels/print.mjs';
 
-/** The stand-in level of package A0, which is too small for the rules of a real level. */
-const STAND_IN = JSON.stringify({
-  id: 1,
-  room: 1,
-  cols: 4,
-  rows: 4,
-  toys: [{ kind: 'mouse', at: [0, 1], dir: 'R' }, { kind: 'robot', at: [2, 1], dir: 'D' }],
-  teach: 'play.teach.tap',
-  hand: [1],
-});
-
 const USAGE = 'Use: npm run levels check | show <level> | table | find -- --room <1-5> [--count N] [--seed N]';
 
 function fail(message) {
@@ -50,7 +39,7 @@ function readOptions(args) {
 const [command = 'check', ...args] = process.argv.slice(2);
 
 if (command === 'check') {
-  const problems = checkLevels(LEVELS, STAND_IN);
+  const problems = checkLevels(LEVELS);
   if (problems.length) fail(`${problems.join('\n')}\nLEVELS: ${problems.length} problem(s)`);
   console.log(`LEVELS OK: ${LEVELS.length} level(s) are valid, solvable and in range`);
 } else if (command === 'show') {

@@ -38,24 +38,27 @@ const SIZES = [
   { screen: [375, 667], tile: [60, 50] },
   { screen: [320, 568], tile: [50, 42] },
   { screen: [1024, 768], tile: [60, 50] },
+  // A tablet has larger buttons (ui/base/variables.css).
+  { screen: [1024, 768], tile: [60, 50], insets: { top: 92, right: 0, bottom: 112, left: 0 } },
   { screen: [390, 844], tile: [60, 50] },
   { screen: [768, 1024], tile: [60, 50] },
 ];
 
-for (const { screen, tile } of SIZES) {
-  test(`${screen.join('x')}: tiles are at least ${tile.join('x')} px, and all stays between the buttons`, (t) => {
+for (const { screen, tile, insets = INSETS } of SIZES) {
+  test(`${screen.join('x')}, ${insets.bottom} px of buttons: tiles are at least ${tile.join('x')} px, and all stays between the buttons`, (t) => {
     const { engine, board } = makeBoard(FULL, undefined, fakeEngine(...screen));
+    board.setInsets(insets);
     const size = smallestTile(engine, FULL);
     t.diagnostic(`${size.width.toFixed(1)} x ${size.height.toFixed(1)}`);
     assert.ok(size.width >= tile[0], `width ${size.width}`);
     assert.ok(size.height >= tile[1], `height ${size.height}`);
     const [left, top] = toPixel(engine, -2.5, 0, -3.5);
     const [right] = toPixel(engine, 2.5, 0, -3.5);
-    assert.ok(left >= 0 && right <= engine.width && top >= INSETS.top - 8);
+    assert.ok(left >= 0 && right <= engine.width && top >= insets.top - 8);
     for (const what of ['pip', 'chest']) {
       const spot = board.screenOf(what);
       assert.ok(spot.x > 0 && spot.x < engine.width, `${what} x ${spot.x}`);
-      assert.ok(spot.y < engine.height - INSETS.bottom, `${what} y ${spot.y}`);
+      assert.ok(spot.y < engine.height - insets.bottom, `${what} y ${spot.y}`);
       // Below the mat, so that the bubble beside Pip does not cover it.
       assert.ok(spot.y > toPixel(engine, 0, 0, 3.75)[1], `${what} is above the mat edge`);
     }

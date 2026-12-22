@@ -9,7 +9,7 @@ const PLACES = ROOM_COUNT * PER_ROOM;
 
 /** @typedef {{ id: number, state: 'done'|'open'|'locked' }} Slot */
 
-/** Play goes on at the first level that is not solved, or starts over after the last. */
+/** The first level that is not solved, or the first of all when every one is. */
 export function nextLevel(levels, solved) {
   return (levels.find((level) => !solved.includes(level.id)) ?? levels[0]).id;
 }

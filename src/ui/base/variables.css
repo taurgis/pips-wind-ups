@@ -44,6 +44,11 @@
 /* Korean breaks a line between words, not inside one. */
 :root:lang(ko) * { word-break: keep-all; overflow-wrap: break-word; }
 
+/* A tablet has larger buttons (ui/play/play.css), so the mat leaves more room. */
+@media (min-width: 700px) and (min-height: 700px) {
+  :root { --hud-top: 92px; --hud-bottom: 112px; }
+}
+
 /* A phone on its side: the buttons stand at the sides (ui/play/play.css). */
 @media (orientation: landscape) and (max-height: 500px) {
   :root { --hud-top: 26px; --hud-bottom: 4px; --hud-side: 124px; }

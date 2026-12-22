@@ -167,15 +167,13 @@ export function checkLevel(level) {
 }
 
 /** Every problem of a list of levels, as `level 3: ...` lines. */
-export function checkLevels(levels, standIn = null) {
+export function checkLevels(levels) {
   const lines = [];
   const shapes = new Map();
   let previous = 0;
   for (const level of levels) {
     if (level.id !== previous + 1) lines.push(`level ${level.id}: comes after level ${previous}; numbers must count up by one`);
     previous = level.id;
-    // The stand-in of package A0 only has to work; package B3 replaces it.
-    if (standIn && JSON.stringify(level) === standIn) continue;
     const { problems } = checkLevel(level);
     lines.push(...problems.map((problem) => `level ${level.id}: ${problem}`));
     if (compile(level).problems.length) continue;

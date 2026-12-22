@@ -1,12 +1,12 @@
 /**
  * @file The ribbon between two friends: a satin band with darker edges that hangs
- * from toy to toy, with a bow half way. Every ribbon of a level is drawn with two
- * instanced meshes: the pieces of the bands, and the bows.
+ * from toy to toy, with a heart half way. Every ribbon of a level is drawn with
+ * two instanced meshes: the pieces of the bands, and the hearts.
  */
 
 import {
-  BoxGeometry, BufferAttribute, Color, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry,
-  Quaternion, TorusGeometry, Vector3,
+  BoxGeometry, BufferAttribute, Color, ExtrudeGeometry, InstancedMesh, Matrix4, MeshBasicMaterial,
+  Quaternion, Shape, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -15,7 +15,6 @@ const LINKS = 10;
 const SNAP = 2.6;
 
 const SATIN = '#ff4f8b';
-const SHINE = '#ff8fb5';
 /** Dark enough to show the band on a pale mat, also without colour. */
 const EDGE = '#a8215c';
 
@@ -47,19 +46,20 @@ const band = () => join([
   bar(0.13, 1, 1, 0.435, 0, EDGE),
 ]);
 
-/** A bow lying flat: two loops to the sides, two tails and a knot. */
-function bow() {
-  const loop = (s, radius, tube, y, hex) => coloured(
-    new TorusGeometry(radius, tube, 4, 10).rotateX(Math.PI / 2).scale(1.25, 1, 0.8).translate(s * 0.125, y, 0), hex,
-  );
-  const tail = (s) => coloured(
-    new BoxGeometry(0.075, 0.035, 0.22).translate(0, 0, 0.11).rotateY(s * 0.6).translate(0, -0.01, 0.02), SATIN,
-  );
-  return join([
-    ...[-1, 1].flatMap((s) => [loop(s, 0.095, 0.042, 0, EDGE), loop(s, 0.095, 0.028, 0.02, SATIN), tail(s)]),
-    coloured(new OctahedronGeometry(0.085, 1).scale(1, 0.8, 1).translate(0, 0.02, 0), SHINE),
-  ]);
+/** A flat heart, its tip towards the child: it says "friends" by its shape, and no key looks like it. */
+function heart(size, height, hex) {
+  const outline = new Shape();
+  outline.moveTo(0, -0.5);
+  outline.bezierCurveTo(-0.2, -0.3, -0.56, -0.08, -0.52, 0.2);
+  outline.bezierCurveTo(-0.46, 0.52, -0.08, 0.52, 0, 0.22);
+  outline.bezierCurveTo(0.08, 0.52, 0.46, 0.52, 0.52, 0.2);
+  outline.bezierCurveTo(0.56, -0.08, 0.2, -0.3, 0, -0.5);
+  const flat = new ExtrudeGeometry(outline, { depth: height, bevelEnabled: false, curveSegments: 6 });
+  return coloured(flat.rotateX(-Math.PI / 2).scale(size, 1, size), hex);
 }
+
+/** The knot of the ribbon: a heart on a darker rim. */
+const knot = () => join([heart(0.42, 0.05, EDGE), heart(0.3, 0.075, SATIN)]);
 
 /** @param {import('../../../contracts.js').Level} level */
 export function createRibbons(level) {
@@ -74,11 +74,11 @@ export function createRibbons(level) {
   const mesh = new InstancedMesh(geometry, material, pairs.length * LINKS);
   mesh.name = 'ribbons';
   mesh.frustumCulled = false;
-  const bowGeometry = bow();
-  const bows = new InstancedMesh(bowGeometry, material, pairs.length);
-  bows.name = 'bows';
-  bows.frustumCulled = false;
-  mesh.add(bows);
+  const heartGeometry = knot();
+  const hearts = new InstancedMesh(heartGeometry, material, pairs.length);
+  hearts.name = 'hearts';
+  hearts.frustumCulled = false;
+  mesh.add(hearts);
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -87,9 +87,7 @@ export function createRibbons(level) {
   const along = new Vector3();
   const middle = new Vector3();
   const size = new Vector3();
-  const one = new Vector3(1, 1, 1);
   const FORWARD = new Vector3(0, 0, 1);
-  const UP = new Vector3(0, 1, 0);
 
   /** The band at `k` between two toys: tied on top, sagging, with a loose wave in it. */
   function point(out, a, b, k) {
@@ -123,24 +121,23 @@ export function createRibbons(level) {
           size.set(knot ? 0.2 : 0.14, knot ? 0.08 : 0.045, length * 1.14);
           mesh.setMatrixAt(count++, matrix.compose(middle.addVectors(from, to).multiplyScalar(0.5), turn, size));
         }
-        // The loops of the bow lie across the band.
+        // The heart stays upright, whichever way the friends stand, and above their keys.
         point(middle, a, b, 0.5);
-        turn.setFromAxisAngle(UP, Math.atan2(b.x - a.x, b.z - a.z));
-        middle.y += 0.04;
-        bows.setMatrixAt(tied++, matrix.compose(middle, turn, one));
+        middle.y += 0.24;
+        hearts.setMatrixAt(tied++, matrix.makeTranslation(middle));
       }
       mesh.count = count;
-      bows.count = tied;
-      // A hidden parent would hide the bows too, and there are none without bands.
+      hearts.count = tied;
+      // A hidden parent would hide the hearts too, and there are none without bands.
       mesh.visible = count > 0;
       mesh.instanceMatrix.needsUpdate = true;
-      bows.instanceMatrix.needsUpdate = true;
+      hearts.instanceMatrix.needsUpdate = true;
     },
     dispose() {
       geometry.dispose();
-      bowGeometry.dispose();
+      heartGeometry.dispose();
       material.dispose();
-      bows.dispose();
+      hearts.dispose();
       mesh.dispose();
     },
   };
