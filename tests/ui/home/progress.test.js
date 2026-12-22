@@ -34,8 +34,19 @@ test('a level that does not exist yet stays locked', () => {
   assert.deepEqual(states(rooms).slice(9, 12), ['done', 'locked', 'locked']);
 });
 
-test('the set of a level', () => {
-  assert.deepEqual([1, 8, 9, 33, 40, 41].map(setOfLevel), [1, 1, 2, 5, 5, 5]);
+test('the set of a level, within the pages of the game', () => {
+  const sets = (count, ids) => ids.map((id) => setOfLevel(levels(count), id));
+  assert.deepEqual(sets(40, [1, 8, 9, 33, 40, 41]), [1, 1, 2, 5, 5, 5]);
+  assert.deepEqual(sets(200, [1, 40, 41, 200, 201]), [1, 5, 6, 25, 25]);
+});
+
+test('a page that has no level yet is not there, and a page that has one is whole', () => {
+  assert.equal(setSlots(levels(40), []).length, 5);
+  assert.equal(setSlots(levels(48), []).length, 10);
+  assert.equal(setSlots(levels(200), []).length, 25);
+  const second = setSlots(levels(48), [])[6];
+  assert.deepEqual(second.map((slot) => slot.id), [49, 50, 51, 52, 53, 54, 55, 56]);
+  assert.ok(second.every((slot) => slot.state === 'locked'));
 });
 
 test('the toys from before stand in forty places, in the set of their level', () => {
@@ -48,7 +59,9 @@ test('the toys from before stand in forty places, in the set of their level', ()
 
 test('both languages have the same keys, with a name for every room', () => {
   assert.deepEqual(Object.keys(messages.en), Object.keys(messages.nl));
-  for (const text of Object.values(messages)) assert.deepEqual(Object.keys(text.room), ['1', '2', '3', '4', '5']);
+  for (const text of Object.values(messages)) {
+    assert.deepEqual(Object.keys(text.room), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  }
 });
 
 const upTo = (last) => Array.from({ length: last }, (_, i) => i + 1);

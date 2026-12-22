@@ -12,11 +12,17 @@ import {
 
 const COLOURS = 6;
 
-/** The toy of each room, and the colour of its first visit. Rooms 6 to 10 have no toy of their own yet. */
+/**
+ * The toy of each room, and the colour of its first visit. The toy shop (room 8)
+ * and the fairground (10) have no shape of their own: a mouse and a robot.
+ */
 const ROOM_TOYS = [
   ['robot', 0], ['duck', 3], ['teapot', 4], ['ladybird', 1], ['horse', 5],
-  ['duck', 0], ['teapot', 1], ['ladybird', 0], ['horse', 0], ['train', 1],
+  ['frog', 5], ['clock', 1], ['mouse', 3], ['music', 3], ['robot', 5],
 ];
+
+/** What the toy of a room wears on each visit; on the first it is plain. */
+const FINISHES = [undefined, 'spots', 'stripes'];
 
 /** A robot, mouse or train for each clever moment. No set has the same kind in the same colour. */
 const FEAT_TOYS = {
@@ -24,31 +30,38 @@ const FEAT_TOYS = {
   wish: ['mouse', 1], plan: ['train', 5], think: ['mouse', 4], again: ['robot', 3],
 };
 
-const toneOfRoom = (room) => ROOM_TONES[(room - 1) % ROOM_TONES.length];
+/** The clever moments stand before the colours of the first five rooms. */
+const FEAT_TONES = 5;
 
-/** @param {number} set from 1: the room's own toy, in another colour on every visit */
+const toneOfRoom = (room) => ROOM_TONES[room - 1];
+
+/**
+ * @param {number} set from 1
+ * @returns {{ kind: string, color: number, finish?: import('../contracts.js').Finish }}
+ *   the room's own toy, in another colour and another finish on every visit
+ */
 export function setToy(set) {
   const { room, light } = SETS[set - 1];
   const [kind, first] = ROOM_TOYS[room - 1];
-  return { kind, color: (first + (light - 1) * 2) % COLOURS };
+  const finish = FINISHES[light - 1];
+  return { kind, color: (first + (light - 1) * 2) % COLOURS, ...(finish && { finish }) };
 }
 
 /**
  * The toy of an achievement, as the card and the shelf show it.
  *
  * @param {import('../contracts.js').Earned} earned
- * @returns {{ key: string, kind: string, color: number, tone: string, line: string }} `line` is a message key
+ * @returns {import('../contracts.js').ShelfToy & { line: string }} `line` is a message key
  */
 export function prizeOf(earned) {
   if ('set' in earned) {
     const room = roomOfSet(earned.set);
-    // Rooms 6 to 10 get their own line when they get their name (L6).
-    const line = room <= ROOM_TONES.length ? `play.earned.done.${room}` : 'play.earned.room';
-    return { key: `set:${earned.set}`, ...setToy(earned.set), tone: toneOfRoom(room), line };
+    return { key: `set:${earned.set}`, ...setToy(earned.set), tone: toneOfRoom(room), line: `play.earned.done.${room}` };
   }
   const [kind, color] = FEAT_TOYS[earned.feat];
   return {
-    key: earned.feat, kind, color, tone: toneOfRoom(FEATS.indexOf(earned.feat) + 1), line: `play.earned.line.${earned.feat}`,
+    key: earned.feat, kind, color, tone: toneOfRoom((FEATS.indexOf(earned.feat) % FEAT_TONES) + 1),
+    line: `play.earned.line.${earned.feat}`,
   };
 }
 

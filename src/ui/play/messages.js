@@ -34,6 +34,11 @@ export default {
         3: 'De keuken is klaar!',
         4: 'De tuin is klaar!',
         5: 'De zolder is klaar!',
+        6: 'De vijver is klaar!',
+        7: 'Bij de klokkenmaker is het klaar!',
+        8: 'De speelgoedwinkel is klaar!',
+        9: 'De slaapkamer is klaar!',
+        10: 'De kermis is klaar!',
       },
       line: {
         own: 'Je eigen mat leeggemaakt!',
@@ -100,6 +105,11 @@ export default {
         3: 'The kitchen is done!',
         4: 'The garden is done!',
         5: 'The attic is done!',
+        6: 'The pond is done!',
+        7: 'The clockmaker’s is done!',
+        8: 'The toy shop is done!',
+        9: 'The bedroom is done!',
+        10: 'The fairground is done!',
       },
       line: {
         own: 'You emptied your own mat!',

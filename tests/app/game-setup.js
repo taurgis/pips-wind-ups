@@ -9,6 +9,9 @@ import { installBrowser, settle } from './fake-browser.js';
 
 export const LEVEL = LEVELS[0];
 
+/** A game that ends at level 40, for what happens at the end: pages that go live must not move it. */
+export const ONE_PAGE = LEVELS.slice(0, 40);
+
 /** Every level number from 1 to `last`. */
 export const upTo = (last) => Array.from({ length: last }, (_, i) => i + 1);
 
@@ -38,12 +41,12 @@ export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
 /**
  * The game on a board whose animations end when the test says so.
  * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any,
- *           rest?: 'limit'|'break'|null }} [options]
+ *           rest?: 'limit'|'break'|null, levels?: import('../../src/contracts.js').Level[] }} [options]
  *   `broken`: every sound throws; `solved` stands in for `app/state.js` (and may give its own list of
  *   solved levels); `rest` is what follows a level
  */
 export function setUp({
-  broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }), rest = null,
+  broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }), rest = null, levels = LEVELS,
 } = {}) {
   const browser = installBrowser();
   const seen = {
@@ -87,7 +90,7 @@ export function setUp({
     },
     audio: { sfx: sound, scene: sound, pipSay: sound },
     reader: { speak() {}, stop() {}, canSpeak: () => false },
-    levels: LEVELS,
+    levels,
     roomFor: () => null,
     onSolved(levelId, moments) {
       seen.solved.push(levelId);

@@ -72,7 +72,7 @@ export function createShelf({ callbacks, back, stage }) {
   function olderButton() {
     const stands = before.slice(-ON_BUTTON).map((toy) => {
       const stand = createStand(toy.tone);
-      spots.spot({ key: toy.key, kind: toy.kind, color: toy.color }, stand);
+      spots.spot({ key: toy.key, kind: toy.kind, color: toy.color, finish: toy.finish }, stand);
       return stand;
     });
     return el('button', { class: 'btn home-before', 'data-key': 'before', onClick: openBefore }, [

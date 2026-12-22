@@ -55,7 +55,7 @@ export function createFinale({ board, ui, sfx, guard }) {
       // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
       guard(() => {
         board.party();
-        picture = board.portrait(toy.kind, toy.color, toy.tone);
+        picture = board.portrait(toy.kind, toy.color, toy.tone, false, toy.finish);
       });
       return { picture, line: toy.line, nextRoom: null };
     },

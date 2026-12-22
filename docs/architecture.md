@@ -91,7 +91,7 @@ flowchart LR
 | `platform/install.js` | `createInstall({ win, nav })` → `{ way(): 'prompt'\|'ios'\|'browser'\|'installed', offlineReady(), ask(), onChange(fn) }`. Make it at the start of `boot()`: it holds back the browser's offer to install |
 | `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }`. `solved` stores the level and the one thing it earned, and returns `{ isNew, earned }` |
-| `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SETS` (room, rhythm and light of all 25 sets), `SET_COUNT` (the sets the screens show), `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
+| `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SETS` (room, rhythm and light of all 25 sets), `setCount(levels)` (the sets the screens show: whole pages that have a level), `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
 | `shared/play-time.js` | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
 | `shared/settings.js` | `QUALITY_PRESETS`, `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
 | `shared/pace.js` | `createPace()` → `{ reset(now), frame(now, { lively, calm }) }`: seconds since the last picture, or null when none is due; `createTicker(fps)` → `{ due(now), reset() }`; `REST_FPS` |
@@ -105,7 +105,7 @@ flowchart LR
 
 **Never raise the save's `VERSION` on its own.** Code that is still open in another tab, or cached on a device, reads another version as no save and writes over it. A new format goes under a new key (`pip-wind-ups.v2`), read once from the old one, which stays where it is. A new field needs no new version, but an older version that is still open drops it when it writes.
 
-**Sets and rooms.** A set is eight level numbers in a row, tidied when all eight are solved; a room is the scenery. `SETS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set. Until the screens have pages (L6), they show the sets of the first page: `SET_COUNT`.
+**Sets and rooms.** A set is eight level numbers in a row, tidied when all eight are solved; a room is the scenery. `SETS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set. The rooms screen shows one page of five sets at a time (`ui/home/rooms.js`); how many there are follows from the number of levels (`setCount`).
 
 **The card after a level** is put together in `ui/play/card.js` from parts in files of their own: the achievement (`earned.js`), a break or a used-up day (`card-rest.js`), the buttons (`card-actions.js`, with the two mats of a choice and the wish on Again), and where the card stands (`card-place.js`). `app/shelf.js` says which toy an achievement gives, and what the shelf shows of a save: the tidied sets follow from `solved`, the clever moments from `feats`, the toys from before from `kept`.
 

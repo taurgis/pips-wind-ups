@@ -3,7 +3,7 @@
  * levels, the solved level numbers and the shelf. No DOM.
  */
 
-import { LEVELS_PER_SET, SETS_PER_PAGE, SET_COUNT, levelAt, setOf } from '../../shared/campaign.js';
+import { LEVELS_PER_SET, SETS_PER_PAGE, levelAt, setCount, setOf } from '../../shared/campaign.js';
 
 /** @typedef {{ id: number, state: 'done'|'open'|'locked' }} Slot */
 
@@ -50,11 +50,15 @@ export function chooseMats(levels, solved) {
 /** What Play opens: the next mat, or the first level of all when every one is solved. */
 export const nextLevel = (levels, solved) => chooseMats(levels, solved).next ?? levels[0].id;
 
-/** @param {number} id @returns {number} the set of a level, kept within the game */
-export const setOfLevel = (id) => Math.min(SET_COUNT, Math.max(1, setOf(id)));
+/**
+ * @param {{ id: number }[]} levels
+ * @param {number} id
+ * @returns {number} the set of a level, kept within the sets the screens show
+ */
+export const setOfLevel = (levels, id) => Math.min(setCount(levels.length), Math.max(1, setOf(id)));
 
 /**
- * The levels of each set. A solved level can always be played again; which of
+ * The levels of each set, of every page that has a level. A solved level can always be played again; which of
  * the others is open says `openLevels`. A level that does not exist yet stays
  * locked.
  *
@@ -69,7 +73,7 @@ export function setSlots(levels, solved) {
     if (solved.includes(id)) return { id, state: 'done' };
     return { id, state: open.includes(id) ? 'open' : 'locked' };
   };
-  return Array.from({ length: SET_COUNT }, (_, set) =>
+  return Array.from({ length: setCount(levels.length) }, (_, set) =>
     Array.from({ length: LEVELS_PER_SET }, (__, place) => slot(levelAt(set + 1, place))));
 }
 
@@ -110,5 +114,6 @@ export function frontToys({ rooms, moments, before, newest }) {
   const own = [...(last ? [last] : []), ...earned.filter((toy) => toy !== last), ...[...before].reverse()]
     .slice(0, BESIDE_PIP);
   const company = STARTERS.filter((starter) => !own.some((toy) => toy.kind === starter.kind));
-  return [...own, ...company].slice(0, BESIDE_PIP).map(({ key, kind, color }) => ({ key, kind, color }));
+  return [...own, ...company].slice(0, BESIDE_PIP)
+    .map(({ key, kind, color, finish }) => ({ key, kind, color, ...(finish && { finish }) }));
 }

@@ -57,7 +57,7 @@ export function createPlace({ spots, toy, tone, label, onClick, under }) {
   const stand = createStand(toy?.tone ?? tone);
   const children = [stand, el('span', { class: 'home-wood' })];
   if (under) children.push(el('span', { class: 'home-under' }, [under]));
-  if (toy) spots.spot({ key: toy.key, kind: toy.kind, color: toy.color }, stand);
+  if (toy) spots.spot({ key: toy.key, kind: toy.kind, color: toy.color, finish: toy.finish }, stand);
   if (!toy || !onClick) return el('div', { class: 'home-place' }, children);
   const node = el('button', { class: 'home-place home-place--toy', 'data-key': `toy-${toy.key}`, 'aria-label': label }, children);
   node.addEventListener('click', () => onClick(node));

@@ -22,13 +22,23 @@ export const SETS = Object.freeze([
   [5, 'B', 2], [7, 'A', 2], [1, 'B', 3], [9, 'A', 2], [2, 'B', 3],
   [8, 'A', 2], [3, 'B', 3], [10, 'A', 2], [4, 'B', 3], [5, 'A', 3],
 ].map(([room, rhythm, light]) => Object.freeze({ room, rhythm, light })));
-/** The sets the screens show: the first page, until the screens have pages (L6). */
-export const SET_COUNT = SETS_PER_PAGE;
+/**
+ * The sets the screens show in a game of `levelCount` levels: whole pages, and
+ * only those that have a level.
+ *
+ * @param {number} levelCount
+ */
+export const setCount = (levelCount) => Math.min(
+  SETS.length, Math.ceil(levelCount / (LEVELS_PER_SET * SETS_PER_PAGE)) * SETS_PER_PAGE,
+);
 
 /** The flat colour of each room on the screens, room 1 first. `ui/home/home.css` has the same. */
-export const ROOM_TONES = Object.freeze(['#f9d0bb', '#c3e0fb', '#fbe29c', '#cbe8b6', '#dccff5']);
+export const ROOM_TONES = Object.freeze([
+  '#f9d0bb', '#c3e0fb', '#fbe29c', '#cbe8b6', '#dccff5',
+  '#b5e6dc', '#e9d3b2', '#f8c9dd', '#c9d0f7', '#ffd59e',
+]);
 
-/** @param {number} levelId @returns {number} from 1; past SET_COUNT for a level the game does not have */
+/** @param {number} levelId @returns {number} from 1; past the last set for a level the game does not have */
 export const setOf = (levelId) => Math.ceil(levelId / LEVELS_PER_SET);
 /** @returns {number} the place of a level in its set, from 0 */
 export const placeInSet = (levelId) => (levelId - 1) % LEVELS_PER_SET;

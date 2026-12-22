@@ -1,7 +1,11 @@
-/** @file The rooms screen: a tab per set of levels, with the room it is played in. */
+/**
+ * @file The rooms screen: a tab per set of levels, with the room it is played
+ * in. It shows one page of five sets at a time; with more than one page, a large
+ * arrow leads to the next and the one before. It opens on the page with Next.
+ */
 
 import { t } from '../../i18n/index.js';
-import { roomOfSet } from '../../shared/campaign.js';
+import { SETS, SETS_PER_PAGE, roomOfSet } from '../../shared/campaign.js';
 import { el } from '../base/dom.js';
 import { bindTablist } from '../base/focus-manager.js';
 import { icon } from '../base/icons.js';
@@ -10,10 +14,18 @@ import { nextLevel, setOfLevel, setSlots } from './progress.js';
 
 const STATE_KEYS = { done: 'home.levelDone', locked: 'home.levelLocked' };
 
+/** A room that comes back has the same name with a number: "Kitchen 2". */
+function setName(set) {
+  const { light } = SETS[set - 1];
+  const name = t(`home.room.${roomOfSet(set)}`);
+  return light > 1 ? `${name} ${light}` : name;
+}
+
 /** An open level shows its mat in small, with its dots; `level` is its data. */
 function levelButton({ id, state }, level, onPlay) {
   const button = el('button', {
-    class: `btn home-level is-${state}`, 'data-key': `level-${id}`,
+    // Three figures need a smaller size on a narrow phone.
+    class: `btn home-level is-${state}${id > 99 ? ' home-level--long' : ''}`, 'data-key': `level-${id}`,
     'aria-label': state === 'open' ? matName(level) : t(STATE_KEYS[state], { n: id }),
   }, [el('span', { text: String(id) })]);
   if (state === 'open') button.append(miniMat(level));
@@ -32,35 +44,74 @@ function levelButton({ id, state }, level, onPlay) {
 export function createRooms({ callbacks, back }) {
   const { levels, solved } = callbacks.getState();
   const sets = setSlots(levels, solved);
-  const current = setOfLevel(nextLevel(levels, solved));
+  const current = setOfLevel(levels, nextLevel(levels, solved));
+  const pages = Math.ceil(sets.length / SETS_PER_PAGE);
+  const pageOf = (set) => Math.ceil(set / SETS_PER_PAGE);
 
   const panel = el('div', { class: 'home-levels', role: 'tabpanel' });
   const name = el('h2', {});
+  const list = el('div', { class: 'home-tabs', role: 'tablist', 'aria-label': t('home.rooms') });
+  let page = 0;
+  let tabs = [];
+  let tablist = null;
+
   function show(set) {
-    const room = roomOfSet(set);
-    name.textContent = t(`home.room.${room}`);
-    panel.className = `home-levels home-room--${room}`;
+    name.textContent = setName(set);
+    panel.className = `home-levels home-room--${roomOfSet(set)}`;
     panel.setAttribute('aria-label', name.textContent);
     panel.replaceChildren(...sets[set - 1].map((slot) => levelButton(slot, levels.find((level) => level.id === slot.id), callbacks.onPlay)));
   }
 
-  const tabs = sets.map((slots, i) => {
-    const room = roomOfSet(i + 1);
-    const locked = slots.every((slot) => slot.state === 'locked');
+  function tabOf(set) {
+    const room = roomOfSet(set);
+    const locked = sets[set - 1].every((slot) => slot.state === 'locked');
     return el('button', {
       class: `btn home-tab home-room--${room}${locked ? ' is-locked' : ''}`,
-      'data-key': `room-${i + 1}`, role: 'tab', 'aria-label': t(`home.room.${room}`), 'aria-selected': String(i + 1 === current),
+      'data-key': `room-${set}`, role: 'tab', 'aria-label': setName(set), 'aria-selected': 'false',
     }, [icon(`room${room}`, 'home')]);
-  });
-  const list = el('div', { class: 'home-tabs', role: 'tablist', 'aria-label': t('home.rooms') }, tabs);
-  show(current);
-  bindTablist(list, { activeClass: 'is-current', onSelect: (tab) => show(tabs.indexOf(tab) + 1) });
+  }
+
+  /** The tabs of a page, on the set with Next when it is there, else on its first. */
+  function turn(to) {
+    page = to;
+    const first = (page - 1) * SETS_PER_PAGE + 1;
+    const set = pageOf(current) === page ? current : first;
+    tabs = Array.from({ length: SETS_PER_PAGE }, (_, i) => tabOf(first + i));
+    tabs[set - first].setAttribute('aria-selected', 'true');
+    list.replaceChildren(...tabs);
+    tablist?.sync(set - first);
+    show(set);
+  }
+
+  /** One of the two large arrows; where there is no page it keeps its place, unseen. */
+  function arrow(step, key, label, drawing) {
+    const button = el('button', { class: 'btn home-page', 'data-key': key, 'aria-label': t(label) }, [icon(drawing, 'home')]);
+    button.classList.add(`home-page--${step > 0 ? 'next' : 'back'}`);
+    button.addEventListener('click', () => {
+      turn(page + step);
+      mark();
+      // The arrow may be gone now: the focus must not be lost.
+      if (button.classList.contains('is-off')) tabs.find((tab) => tab.getAttribute('aria-selected') === 'true').focus();
+    });
+    return button;
+  }
+
+  const arrows = pages > 1
+    ? [arrow(-1, 'page-back', 'home.pageBack', 'chevronBack'), arrow(1, 'page-next', 'home.pageNext', 'chevronNext')]
+    : [];
+  function mark() {
+    arrows[0]?.classList.toggle('is-off', page === 1);
+    arrows[1]?.classList.toggle('is-off', page === pages);
+  }
+
+  turn(pageOf(current));
+  mark();
+  tablist = bindTablist(list, { activeClass: 'is-current', onSelect: (tab) => show(Number(tab.getAttribute('data-key').slice(5))) });
 
   const node = el('main', { class: 'home home--rooms' }, [
     el('header', { class: 'home-head' }, [back, el('h1', { text: t('home.rooms') })]),
-    list,
-    name,
+    el('div', { class: `home-nav${pages > 1 ? ' home-nav--paged' : ''}` }, [list, ...arrows.slice(0, 1), name, ...arrows.slice(1)]),
     panel,
   ]);
-  return { node, focus: tabs[current - 1] };
+  return { node, focus: tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') };
 }

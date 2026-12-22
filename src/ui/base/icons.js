@@ -59,12 +59,18 @@ const PATHS = {
   parade: 'M4.5 9 2 18h5zM12 6 9 18h6zM19.5 9 17 18h5zM4.5 9V7M12 6V4M19.5 9V7M2 21h20',
   jack: 'M5 14h14v7H5zM9 14l6-2-6-2 6-2M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   mat: 'M4 4h16v16H4zM4 12h16M12 4v16',
-  // One per room: a block, a duck, a teapot, a flower, a roof with a window.
+  // One per room: a block, a duck, a teapot, a flower, a roof with a window,
+  // a fish, a tall clock, a teddy bear, a bed, a balloon.
   room1: 'M4 9h11v11H4zM4 9l5-5h11v11l-5 5M15 9l5-5',
   room2: 'M9 10a4 4 0 1 1 7.5-2H20l-3 2.5c3 1 4 3 4 4.5 0 3-3 5-8 5s-9-2-9-7c3 1.5 5 1 7-1zM13 7.5v.5',
   room3: 'M6 11a6 6 0 0 1 12 0v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM6 14 2.5 8M18 11a3.5 3.5 0 0 1 0 7M9 5h6M12 3v2',
   room4: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 9.5C9 9 9 3 12 3s3 6 0 6.5zM14.5 12c.5-3 6.5-3 6.5 0s-6 3-6.5 0zM12 14.5c3 .5 3 6.5 0 6.5s-3-6 0-6.5zM9.5 12c-.5 3-6.5 3-6.5 0s6-3 6.5 0z',
   room5: 'M2 14 12 4l10 10M5 11v9h14v-9M12 11.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  room6: 'M3 12c3-5 9-6 13-1l5-4v10l-5-4c-4 5-10 4-13-1zM8 10.5v.5M11 9.5c1.2 1.5 1.2 3.5 0 5',
+  room7: 'M7 21V7a5 4 0 0 1 10 0v14M5 21h14M12 5.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 7.5V9l1.5 1M12 15.5v2.5',
+  room8: 'M12 6a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM6.5 9a3 3 0 1 1 3.5-3M17.5 9a3 3 0 1 0-3.5-3M9.5 11.5v.5M14.5 11.5v.5M9.5 15.5c1.5 1.5 3.5 1.5 5 0',
+  room9: 'M3 20V5M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7v6M7 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  room10: 'M12 3c3.5 0 6 2.7 6 6.5S14.5 17 12 17s-6-3.7-6-7.5S8.5 3 12 3zM11 17l-.5 1.5h3L13 17M12 18.5c-2 1 2 2 0 3.5M9 9a3 3 0 0 1 2.5-3',
 };
 
 /** @typedef {keyof typeof PATHS} IconName */

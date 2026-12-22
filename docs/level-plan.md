@@ -135,7 +135,7 @@ And a person or thread looks at each one. By eye: does it have a recognisable sh
 
 ## 5. New texts
 
-Twelve keys in 16 languages, 192 texts. Shaped mats need no line; the hand is enough. Returning rooms use the same name with a number ("Kitchen 2").
+Twelve keys in 16 languages, 192 texts. L6 made seven of them (the room names and the two arrows), and also the card's line for a tidied room of rooms 6 to 10 (`play.earned.done.6` to `.10`); L8 has the other five. Shaped mats need no line; the hand is enough. Returning rooms use the same name with a number ("Kitchen 2").
 
 | Key | Dutch | English |
 | --- | --- | --- |
@@ -240,6 +240,8 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** every room and light stays in budget with 16 toys; screenshots at 375x667 and 1024x768; toys and chevrons stand out in evening light, also in greyscale.
 
 ### L6 Pages for rooms
+**Done** on 2026-12-22: [progress/L6.md](progress/L6.md), which also says what L8 and L3 must pick up.
+
 **Owns** `src/ui/home/`, `src/app/{shelf,menus}.js`, `src/ui/play/card.js`, their tests.
 - Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The shelf has no pages: DS4 made room for all of it.
 - Which levels are open and which is next: the rule F4 made in `ui/home/progress.js`. Pages change nothing about it. The page that opens is the one with Next.
@@ -268,7 +270,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 
 ### L8 Texts, sound, and page 2 live
 **Owns** `messages*.js` in `ui/play/` and `ui/home/`, `src/audio/`, `ui/play/coach.js` for the choice of line, `tests/e2e/`.
-- The twelve keys in all languages. The four sounds (hop, ring, lullaby, box) exist since SND-2: the voices `frog`, `clock`, `music` and `jack` in `src/audio/toy-voices.js`. The first three play by the toy's kind; the box's needs `kind: 'jack'` in the detail of the board's `bump` cue. The new rooms use the music themes of [research/background-music.md](research/background-music.md) (MU-3); if MU-1 is not in yet, the five that exist.
+- The keys that L6 did not make (section 5), in all languages. The four sounds (hop, ring, lullaby, box) exist since SND-2: the voices `frog`, `clock`, `music` and `jack` in `src/audio/toy-voices.js`. The first three play by the toy's kind; the box's needs `kind: 'jack'` in the detail of the board's `bump` cue. The new rooms use the music themes of [research/background-music.md](research/background-music.md) (MU-3); if MU-1 is not in yet, the five that exist.
 - The lullaby and the bell are quiet and short. Nothing startles.
 - Page 2 into `index.js`; full browser run.
 

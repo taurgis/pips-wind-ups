@@ -11,6 +11,7 @@ import { levelToy, prizeOf } from '../../../src/app/shelf.js';
 import { FEATS } from '../../../src/core/feats.js';
 import { actorInk } from '../../../src/render/engine/materials.js';
 import { createShelfScene } from '../../../src/render/shelf/shelfScene.js';
+import { KINDS } from '../../../src/render/toys/kinds.js';
 import { SETS } from '../../../src/shared/campaign.js';
 
 const WIDTH = 360;
@@ -18,7 +19,7 @@ const HEIGHT = 500;
 
 /** `toys` in rows of `across`, each in a box of 56 by 60 pixels. */
 const boxes = (toys, across = 5) => toys.map((toy, i) => ({
-  key: toy.key, kind: toy.kind, color: toy.color,
+  key: toy.key, kind: toy.kind, color: toy.color, finish: toy.finish,
   box: { x: 20 + (i % across) * 64, y: 20 + Math.floor(i / across) * 66, width: 56, height: 60 },
 }));
 
@@ -47,7 +48,7 @@ function shelf(spots) {
 }
 
 const bodies = (view) => view.scene.children.at(-1).children
-  .filter((mesh) => ['robot', 'mouse', 'train', 'duck', 'teapot', 'ladybird', 'horse'].includes(mesh.name));
+  .filter((mesh) => Object.keys(KINDS).includes(mesh.name));
 
 test('every toy stands inside its box', () => {
   const spots = boxes(EARNED);

@@ -2,11 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { setUp, solution, upTo } from './game-setup.js';
+import { ALL_LEVELS } from '../helpers/all-levels.js';
+import { ONE_PAGE, setUp, solution, upTo } from './game-setup.js';
 
 /** Solve `level` on a game in which `solved` is then everything solved, and wait for the card. */
-async function card(level, solved, { isNew = true, earned = null, rest = null } = {}) {
-  const at = setUp({ solved: () => ({ isNew, earned, solved }), rest });
+async function card(level, solved, { isNew = true, earned = null, rest = null, levels = ONE_PAGE } = {}) {
+  const at = setUp({ solved: () => ({ isNew, earned, solved }), rest, levels });
   at.game.start(level);
   for (const toy of solution(LEVELS[level - 1])) {
     at.game.tap(toy);
@@ -74,4 +75,14 @@ test('the last level of the game with one passed over leads back to it', async (
 test('the last set tidied with one passed over: the next room is that mat’s room', async () => {
   const at = await card(40, upTo(40).filter((id) => id !== 13), { earned: { set: 5 } });
   assert.equal(at.shown.prize.nextRoom, LEVELS[12].room);
+});
+
+test('with a second page, the card of level 40 goes on to 41, and the room’s end to the pond', async () => {
+  const at = await card(40, upTo(40), { levels: ALL_LEVELS });
+  assert.equal(at.shown.last, false);
+  at.ui().onNext();
+  assert.equal(opened(at), 41);
+  const room = await card(40, upTo(40), { levels: ALL_LEVELS, earned: { set: 5 } });
+  assert.equal(room.shown.prize.nextRoom, 6);
+  assert.equal(room.shown.last, false);
 });
