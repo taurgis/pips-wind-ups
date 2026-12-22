@@ -57,7 +57,7 @@ A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 
 
 **Ran.** Level 12 at 7/10: Start over gives 0/10 and Step back is switched off. Level 12 at 3/10: Home and then Play gives 0/10. Neither asks, and neither can be taken back.
 
-**Seen.** Start over is as large as Step back and right beside it. Home is in a corner where a hand holds a tablet. `session.restart()` clears the history (`src/core/session.js`), and `close()` in `src/app/game.js` drops the session. Forts pauses instead of leaving. Its roadmap found the same mis-tap problem with its restart button.
+**Seen.** Start over is as large as Step back and right beside it. Home is in a corner where a hand holds a tablet. `session.restart()` clears the history (`src/core/session.js`), and `close()` in `src/app/game.js` drops the session. Forts pauses instead of leaving, and its restart button must be held down (`Forts:src/ui/ui.js:112-158`). Holding is hard to discover without reading, so taking it back suits this game better.
 
 **Fix.** No question on screen. Keep the old session in `src/app/game.js`:
 - After Start over, Step back brings the old position back, as long as no new toy has driven. If that position was a dead end, go on to the last solvable one.
@@ -158,13 +158,15 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 **Files** `src/ui/base/buttons.css`, `src/ui/play/play.css`, `tests/tooling/button-size.test.js`. **Size** S. **Risk** low; `buttons.css` also serves settings and the start screen.
 
-### 12. Buttons make no sound
+### 12. A landing toy cannot be felt
 
-**Seen.** The `button` sound exists, but only Start over plays it (`src/app/game.js:145`). Next, Home, Rooms, a room tab and a level tile are silent. Forts is mostly silent here as well, so this would be new for the series. Forts does let an Android phone buzz for 25 ms on a capture (`Forts:src/main.js:365`); Wind-Ups never does.
+**Seen.** Forts lets an Android phone buzz for 25 ms when a fort is taken (`Forts:src/main.js:365`). Wind-Ups never does.
 
-**Fix.** One listener in `src/main.js`: a click on a `.btn` plays `button`, except where a button has its own sound (Step back, Start over, sound on or off). A 15 ms buzz when a toy lands and 30 ms when the chest is full, not with calm motion, and only where `navigator.vibrate` exists (never on an iPhone or iPad).
+**Fix.** 15 ms when a toy lands in the chest, 30 ms when the chest is full. Not with calm motion, and only where `navigator.vibrate` exists (never on an iPhone or iPad).
 
-**Files** `src/main.js`, `src/app/game.js`, a small `src/platform/buzz.js`. **Size** S. **Risk** low. Nobody has listened to the sounds yet: ask the owner to do that before turning up the number of them.
+**Files** `src/app/game.js`, a small `src/platform/buzz.js`. **Size** S. **Risk** low.
+
+**Handed to the sound audit** (`sound.md`): the `button` sound exists, but only Start over plays it (`src/app/game.js:145`). Next, Home, Rooms, a room tab and a level tile are silent.
 
 ### 13. Rooms on a phone uses half the screen
 
@@ -245,10 +247,10 @@ GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
 - **Owns** `src/ui/play/{index,coach,place}.js`, `play.css`, `tests/ui/play/`.
 - **Done when** a tap on Pip answers in every state of the coach, in tests; a hint is never given earlier than the finding says; the bubble leaves the chest free at 1024x768; right to left and left-handed look right.
 
-### DS6: levels that arrive, buttons that answer (findings 9, 12 and 13)
+### DS6: levels that arrive, a landing you can feel (findings 9, 12 and 13)
 **Size** M.
-- **Owns** `src/render/scene/{cast,BoardScene}.js`, `src/main.js`, new `src/platform/buzz.js`, `src/ui/home/{rooms.js,home.css}`, `tests/render/scene/motion.test.js`.
-- **Done when** toys pop in within 0.45 s and a tap in that time counts; undo and Start over do not replay it; each button gives one sound, never two; muted stays silent.
+- **Owns** `src/render/scene/{cast,BoardScene}.js`, `src/app/game.js`, new `src/platform/buzz.js`, `src/ui/home/{rooms.js,home.css}`, `tests/render/scene/motion.test.js`.
+- **Done when** toys pop in within 0.45 s and a tap in that time counts; undo and Start over do not replay it; a device without `vibrate` gives no error.
 
 ## Order and overlap
 
@@ -267,17 +269,28 @@ Agreements with the start-screen audit:
 
 | File | Packages here | Also wanted by |
 | --- | --- | --- |
-| `src/app/game.js` | DS2, DS4 | code structure CS1, CS2; performance P1 |
+| `src/app/game.js` | DS2, DS4, DS6 | code structure CS1, CS2; performance P1 |
 | `src/render/scene/BoardScene.js` | DS2, DS6 | performance P1, P2, P3; code structure CS3; graphics GA, GB |
 | `cast.js` | DS6 | code structure CS5 |
 | `src/ui/base/*.css` | DS1 | start screen, settings and parents, code structure CS2 |
 | `src/ui/play/*` | DS1, DS4, DS5 | code structure CS2; settings P3 (`card.js`, `play.css`) |
 | `src/ui/home/*` | DS4, DS6 | start screen, code structure CS2, performance P2 |
 | `src/contracts.js` | DS2, DS4 | code structure, performance P3 |
-| `src/main.js` | DS6 | performance P2, P3; PWA |
 | `package.json`, offline files | DS1 (font) | PWA |
 
 If time is short: DS2 and graphics GB are small and take away the moments where the game seems not to listen or cannot be read. DS4 brings the most joy.
+
+## Bugs found in Pocket Forts
+
+For the separate Forts thread. Lines are from Forts `main` f685ff0. All measured in Chromium at a touch size, with a new save.
+
+1. **Island names are cut off in the middle of a word on a phone.** `src/styles.css:179` (`.level-button .level-name`) hides what does not fit, and a long single word cannot wrap. There is no "…" either. Names cut off, of 200: Dutch 43 at 320 px, 10 at 375 px, 8 at 390 px; German 18 at 375 px, 14 at 390 px; French 6 at 375 px, by 2 or 3 px; English none. Worst: "ZandloperSchuilplaats" loses 46 of 135 px at 375 px. *Fix:* let the word break (`overflow-wrap: anywhere`, with `hyphens: auto`); two lines are already allowed. Check that all 16 languages fit in two lines at 320 px, else use a smaller letter there.
+2. **"Ready to play offline!" lies over the headline.** On the first visit at 375x667 the message covers y 136 to 183 and the headline starts at 151, for 2.6 s. Also at 390x844 (161). `src/styles.css:221` and `:439` put the messages just below the top bar, on the start screen too; `src/main.js:937` shows it. *Fix:* on the start screen on a phone, show it at the bottom or not at all.
+3. **The top buttons lie over the name.** At 375 px wide "POCKET" runs to x 125 and the first button starts at 111. `src/styles.css:764-771` lets the name shrink, but its text does not. The start-screen audit saw this at 320 px too, and lists more start-screen points under "For Pocket Forts".
+4. **Text of 8 and 9 px in the game.** On a phone "ISLAND 1" is 8 px and the names of the two sides 9 px; 40 rules in `src/styles.css` are 11 px or smaller (for example 180, 425 and 535). `docs/visual-direction.md` section 2 says 16 px is the minimum for age 7. *Fix:* at least 12 px on what a child reads during play; that needs a look at the room in the pill, so it is a design job and not a one-line fix.
+5. **A document that is wrong.** `docs/visual-direction.md` section 1 names ink `#1C2B4A` and a sunflower main button; the game has `#173f45` and turquoise (`src/styles.css:2` and `:73`). Correct the document, not the game.
+
+Not a bug: restarting from the top bar has no question, but the button must be held.
 
 ## Not checked
 
