@@ -280,7 +280,7 @@ testInTurn('a finger looks before it taps: sliding away takes the tap back, a sm
   await context.close();
 });
 
-testInTurn('a tap on Pip helps a step at a time, and his button and bubble stay clear', { timeout: 120_000 }, async () => {
+testInTurn('a tap on Pip helps a step at a time, and his button and bubble stay clear', { timeout: 180_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, { width: 1024, height: 768 });
   // Level 15 has no lesson, and something stands in its sleeper's way.
   await withSave(page, { solved: ids(LEVELS.slice(0, 14)), soundChosen: true, muted: true });
@@ -301,8 +301,14 @@ testInTurn('a tap on Pip helps a step at a time, and his button and bubble stay 
     page.evaluate(() => window.__pip.screenOf('chest')),
   ]);
   assert.ok(bubble.x + bubble.width < chestAt.x - 60, 'the bubble leaves the chest free');
-  await page.waitForTimeout(10_500);
-  await page.click('.play [data-key="pip"]');
+  // The hand comes after 10 seconds without a tap on a toy. Pip counts them in the
+  // frames he sees, at most 0.1 s each, so a slow machine needs longer than 10 s of
+  // the wall: ask again until he gives it, and do not guess how long that takes.
+  const until = Date.now() + 90_000;
+  do {
+    await page.waitForTimeout(1000);
+    await page.click('.play [data-key="pip"]');
+  } while (await line() !== 'Probeer deze eens.' && Date.now() < until);
   assert.equal(await line(), 'Probeer deze eens.');
   await page.waitForSelector('.play-hand', { state: 'visible' });
   await shot(page, 'pip-step-3');
