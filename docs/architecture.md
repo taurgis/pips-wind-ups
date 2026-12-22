@@ -71,9 +71,9 @@ flowchart LR
 | `core/solver.js` | `createSolver(compiled)` → `{ isSolvable(position), analyse(), hint(position) }` |
 | `core/rules.js` | `compile(level)` (from `core/compile.js`: all that never changes, with `problems`), `play(compiled, position, i)` → Outcome, `move(compiled, position, i)` → the next position or null, `START` |
 | `core/toys.js` | `lengthOf(kind)`, `jumps(kind)`, `wakesAll(kind)`, `lulls(kind)`: what the rules know about a kind of toy; the board and the level tools ask here too |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(), dispose() }` |
-| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), pipMood(mood), update(dt), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
-| `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), showPip(), pick(x, y): number, dance(index), setCalm(bool), update(dt), resize(), dispose() }`. `showPip` draws Pip for the start screen in the same canvas |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(lively), dispose() }` |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), pipMood(mood), update(dt), lively, calm, stir(seconds), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
+| `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), showPip(), pick(x, y): number, dance(index), setCalm(bool), update(dt), lively, resize(), dispose() }`. `showPip` draws Pip for the start screen in the same canvas |
 | `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
 | `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onShelf, onReadAloud, canReadAloud, leftHanded, getHint, locate, onPipSay })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), busy(bool), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
 | `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and has `refresh()` for the start screen and `setQuestion(open)` for the sound question, and settings gets `onExtraTime()` |
@@ -85,6 +85,7 @@ flowchart LR
 | `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SET_ROOMS`, `SET_COUNT`, `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
 | `shared/play-time.js` | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
 | `shared/settings.js` | `QUALITY_PRESETS`, `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
+| `shared/pace.js` | `createPace()` → `{ reset(now), frame(now, { lively, calm }) }`: seconds since the last picture, or null when none is due; `createTicker(fps)` → `{ due(now), reset() }`; `REST_FPS` |
 | `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
 
 **The save has one writer.** Only `app/state.js` calls `saveStore` (a reset and an import are written by `store.js` itself), and a test says so. `change` stores and shows a choice at once; `keep` holds what changes often, such as play time, until `store()`.
@@ -98,6 +99,8 @@ flowchart LR
 **Sets and rooms.** A set is eight level numbers in a row with one shelf board; a room is the scenery. `SET_ROOMS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set.
 
 `play()` reports cues (`wind`, `drive`, `bump`, `wake`, `cap`, `doze`, `chest` with `step`) as they happen, and `app/` turns them into sounds. `stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.
+
+**Only what moves is drawn.** While something moves or has just changed the board is drawn on every frame of the screen; otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`, asked by `app/loop.js` and by the start screen). The board knows by itself about tweens (`timeline`), sparks, tile lights, Pip's timed poses and the first four seconds of his cheering, and about what its own interface changes. **Any other movement calls `board.stir(seconds)`** (inside `render/scene/`, the function `stir`), or it runs at 30 pictures a second at most and stands still in calm motion. Ask for no longer than the movement lasts. Shadows follow every full-rate picture and are otherwise redrawn ten times a second (`render/engine/Engine.js`). Only full-rate pictures feed the watch that lowers the quality.
 
 Sound names for `sfx`: `wind`, `drive`, `chest` (with `step` for the rising tune), `bump`, `wake`, `cap`, `doze`, `stuck`, `undo`, `solved`, `button`.
 
@@ -154,7 +157,7 @@ These counts include the shadow and ink passes, for the fullest level. They are 
 
 The example level is far over budget: 242 draw calls and 243,000 triangles with 13 toys. Two causes: each toy is 9 to 16 separate meshes, and models are always at the highest detail. Use one merged body per kind, drawn as instances, with keys, eyes, caps, cushions and chevrons as shared instanced parts. A per-vertex tint mask keeps wheels and faces their own colour while the body takes the toy's colour.
 
-Stop drawing when the page is hidden or a dialog covers the board.
+Stop drawing when the page is hidden or a dialog covers the board, and draw no more often than section 2 says under "Only what moves is drawn".
 
 **A phone on its side** (landscape, at most 500 px high) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`.
 

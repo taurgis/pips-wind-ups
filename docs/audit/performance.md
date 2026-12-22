@@ -37,6 +37,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 ## Findings, most valuable to the player first
 
 ### 1. The board draws at full rate while nothing happens
+**Fixed** in `170ed0b` (P2): 30 pictures a second at rest, none in calm motion. Numbers in `docs/progress/fix-P2.md`. The text below is the state at 82073a9.
 
 **Evidence**
 - `src/app/loop.js:19` draws whenever nothing covers the board. `src/main.js:45` updates and renders without asking whether anything changed.

@@ -83,6 +83,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** New `toys/contact.js`, `toys/ToyBatch.js`, budget tests. **Size** S. **Risk** low.
 
 ### G7. Full-rate drawing while nothing happens
+**Fixed** in `170ed0b` (P2), the shadow map too: it is redrawn ten times a second at rest. Numbers in `docs/progress/fix-P2.md`. The text below is the state at 82073a9.
 - **Evidence.** The same as finding 1 of `docs/audit/performance.md`: `src/app/loop.js:15-21` draws every frame, and with calm motion on, ten of ten successive idle frames were identical to the pixel. That audit has the fix for the frame rate (its package P2). Follow it.
 - **What graphics adds: the shadow map.** It is drawn again in every frame, with 6-8k triangles of furniture that never moves. Not redrawing it on level 40 saves: High 43 / 97,472 to 32 / 67,950, Balanced 42 / 64,660 to 31 / 43,304 (measured).
 - **Fix.** `renderer.shadowMap.autoUpdate = false`, and `needsUpdate = true` on load, a quality change, a returned context, during acts and Pip's jumps, and about ten times a second at rest. Together with 30 draws a second at rest, Balanced on level 40 goes from about 2,520 calls and 3.9 million triangles a second to about 930 and 1.3 million: 65% less (calculated from the counts).
