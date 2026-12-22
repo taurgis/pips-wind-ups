@@ -128,6 +128,9 @@ export const TEACH_KEYS = Object.freeze([
  * `pick` returns the toy under a viewport point, or -1.
  * `portrait` returns a picture of a toy for the solved card, or null.
  * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
+ * `prepare` does ahead what `load` and the first pictures of a level need, while something
+ * else covers the board: run its steps one at a time, waiting for what a step returns.
+ * `card` is the toy of the card after that level. A `load` may come between any two steps.
  * `lively` is true while something moves or has just changed: every frame is drawn then.
  * Otherwise it is 30 pictures a second, and none when `calm`, so nothing else may move.
  * `stir` asks for every frame for some seconds (one without an argument).
@@ -143,6 +146,8 @@ export const TEACH_KEYS = Object.freeze([
  *   setInsets(insets: Insets): void,
  *   portrait(kind: string, color?: number): HTMLElement | null,
  *   nod(i: number, place?: number): void,
+ *   prepare(level: Level, position: Position, canGo: number[], room: Room,
+ *           card: { kind: string, color?: number }): Iterable<() => unknown>,
  *   pipMood(mood: PipMood): void,
  *   update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void,
