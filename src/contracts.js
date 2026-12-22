@@ -223,7 +223,9 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`, where
- * `language` is the picker alone and a choice closes it.
+ * `language` is the picker alone and a choice closes it. `grownups` asks the sum first, and closing
+ * that leaves nothing open. `open('grownups', { part })` opens one part of the corner:
+ * 'time' (the default), 'game', 'saves', 'access' or 'about'.
  * `onChange` takes the save fields to replace, and applies and stores them at once.
  * `onExtraTime` adds play time for today, for behind the sum when the limit is reached.
  * `onImport` says `invalid` for a text that is not a copy and `storage_failed` for a copy
@@ -248,7 +250,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onClose(): void
  * }} SettingsCallbacks */
 
-/** @typedef {{ open(name: string): void, close(): void }} Screen */
+/** @typedef {{ open(name: string, options?: { part?: string }): void, close(): void }} Screen */
 
 /* ---------------------------------------------------------------- sound */
 
