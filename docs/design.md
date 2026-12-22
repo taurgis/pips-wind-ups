@@ -58,6 +58,8 @@ The order in which woken toys leave never changes the result (checked on 54,949 
 
 **Undo** goes back one tap, without limit. After a dead end it goes back to the last position that can still be solved, however many taps ago that was.
 
+Start over and Home are easy to hit by accident, so both can be taken back without a question. After Start over, Step back brings the toys back as long as none has driven. After Home, the same level goes on where it was; one level is kept, until the app is closed. A position that comes back is never a dead end, and a solved level starts fresh.
+
 ### Why these rules
 - If clearing toys only frees space, order never matters and random tapping always wins. The wake-and-doze rule fixes that: the first example level is won by random tapping exactly 50% of the time, and 100% without sleepers.
 - An earlier plan had fixed blocks in room 3. They are dropped. A toy facing a fixed block can never leave, so a solvable level can never have a block on any road, and the block would be decoration.
@@ -126,7 +128,7 @@ A play-time limit never stops a level. It shows "Pip is tired" once the level en
 - Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds.
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
 - Sleeping shows in closed eyes, a nightcap, a cushion and "zzz". Deep sleepers have two caps.
-- A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation and the next move starts as soon as this one ends.
+- A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.
 - Each toy in a chain plays the next note of a rising tune.
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered.
 - Calm motion, from the system setting or the game's own switch, removes hops, confetti and swaying. A drive stays, because it shows what happened.

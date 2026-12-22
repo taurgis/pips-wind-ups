@@ -27,6 +27,8 @@ Voor de serie: neem van Forts het koppenlettertype, de inktkleur, de focusrand e
 
 ### 1. Quick taps are lost, and nothing shows it
 
+**Fixed** in `96866ff` (DS2): up to three taps wait, and their tiles light up. Report in `docs/progress/fix-DS2.md`. The text below is the state at 82073a9.
+
 **Ran.** Level 1 at 390x844: the three toys that can go, tapped 120 ms apart. The chest ends at 2/4, not 3/4. **Seen.** `src/app/game.js:112-115` keeps one waiting toy; a third tap replaces it. A waiting toy gives no sign.
 
 A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 s, hop 0.42 s). A child who sees three arrows taps all three. The toy that stays behind then looks broken, just when the child is learning that a tap works. `docs/design.md` section 7 promises that a child can tap during an animation.
@@ -54,6 +56,8 @@ A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 
 **Files** `src/ui/play/card.js`, `play.css`, `src/app/game.js`, `src/app/shelf.js`, `src/contracts.js`, `tests/app/shelf.test.js`. **Size** M. **Risk** low to medium. The eight small pictures come from `board.portrait`, which draws a scene each time: make them once and keep them per kind and colour (performance P1 changes the same function).
 
 ### 3. One accidental tap throws away a level
+
+**Fixed** in `96866ff` (DS2): Step back takes back Start over, and after Home the level goes on where it was. The text below is the state at 82073a9.
 
 **Ran.** Level 12 at 7/10: Start over gives 0/10 and Step back is switched off. Level 12 at 3/10: Home and then Play gives 0/10. Neither asks, and neither can be taken back.
 
@@ -231,6 +235,7 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file's findings named here, an
 - **Done when** no `#1c2b4a` is left in `src/ui/`, `index.html` or `public/favicon.svg` (`extras/plates.js` has one too: leave it to the graphics thread); German and Polish still fit on 320x568 on the play screen, the card, rooms and shelf; the game makes no request to another host; the first download is reported before and after; no text jumps out of its box when the font arrives.
 
 ### DS2: no tap wasted, nothing lost (findings 1 and 3)
+**Done** in `96866ff`; report in `docs/progress/fix-DS2.md`.
 Build it as described. F2a in [fun-plan.md](../fun-plan.md) comes after it and lets a toy drive when the finger lifts.
 **Size** S.
 - **Owns** `src/app/game.js`, `src/contracts.js`, `src/render/scene/BoardScene.js` (one method), `tests/app/`, `tests/e2e/`.
