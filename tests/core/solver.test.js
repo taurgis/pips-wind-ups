@@ -38,23 +38,43 @@ function fullest(extra = () => ({})) {
   return mat(5, 7, ...edge, ['robot', 2, 0, 'U'], ['robot', 2, 6, 'D']);
 }
 
-test('the fullest level is solved in under 100 ms', () => {
+/**
+ * `move` reads `events` once for every tap that drives, so a getter counts the
+ * solver's work. It gives up past the limit: a solver that forgets the positions
+ * it has seen would otherwise run for hours.
+ */
+function counted(level, limit) {
+  const compiled = compile(level);
+  const { events } = compiled;
+  const work = { moves: 0 };
+  Object.defineProperty(compiled, 'events', {
+    get() {
+      work.moves += 1;
+      assert.ok(work.moves <= limit, `more than ${limit} moves`);
+      return events;
+    },
+  });
+  return { work, solver: createSolver(compiled) };
+}
+
+test('the fullest level is solved by trying every position once', () => {
   const cases = {
     'sixteen toys that can all go': fullest(),
     'sixteen toys, one of them asleep': fullest((i) => (i === 13 ? { sleep: 1 } : {})),
   };
+  // Every set of 16 toys, and from each the taps on the toys that still stand: half of them on average.
+  const everyPositionOnce = 16 * 2 ** 15;
+  const forTheHint = 1000;
   for (const [name, level] of Object.entries(cases)) {
-    // The best of five: other test files run at the same time and steal the processor.
-    let time = Infinity;
-    for (let run = 0; run < 5 && time >= 100; run++) {
-      const started = performance.now();
-      const solver = solverFor(level);
-      solver.analyse();
-      solver.hint(START);
-      time = Math.min(time, performance.now() - started);
-    }
-    // Shared CI machines are several times slower and vary a lot (docs/architecture.md section 5).
-    if (!process.env.CI) assert.ok(time < 100, `${name}: ${time.toFixed(0)} ms`);
+    const { work, solver } = counted(level, everyPositionOnce + forTheHint);
+    const started = performance.now();
+    solver.analyse();
+    solver.hint(START);
+    const time = performance.now() - started;
+    assert.ok(work.moves > 2 ** 16, `${name}: only ${work.moves} moves, so the count misses some`);
+    // About 60 ms. The wide limit only notices a move that became many times
+    // slower; shared CI machines vary too much for any (docs/architecture.md section 5).
+    if (!process.env.CI) assert.ok(time < 1000, `${name}: ${time.toFixed(0)} ms`);
   }
   assert.equal(solverFor(fullest()).analyse().states, 2 ** 16 - 1);
 });
