@@ -32,11 +32,15 @@ Production builds of both games, served from one origin under `/pips-wind-ups/` 
 ## Findings, most valuable to the player first
 
 ### 1. Installing on iPhone or iPad starts the child from zero, and nobody says so
+**Fixed** in `2a9530f` (PWA-3): the steps on an iPhone or iPad say the progress does not come along, and name the backup and the first start with internet. Still to try on a real iPhone or iPad.
+
 **Evidence.** Docs: a home-screen app gets its own storage. Since iOS 17.2 cookies are copied, "no other kind of local storage". The save is in `localStorage` (`src/platform/store.js:13`). The grown-ups corner advises installing to protect progress (`src/ui/settings/grownups.js:102`, `settings.install`), without saying the progress stays behind. The offline files do not come along either (inferred from the same source), so the first start from the home screen needs internet.
 **Fix.** Say it in the install steps: install first, then play. Already played? Copy the backup, install, open the app once with internet, restore. The backup and restore screens exist.
 **Files.** With finding 2. **Size** S. **Risk** low. **Device:** the whole route on an iPhone or iPad.
 
 ### 2. There is no way to install from the game, and Chrome may ask the child instead
+**Fixed** in `2a9530f` (PWA-3), as proposed, with two choices: as in Forts the iPhone steps open from an Install button, and every iOS browser gets them, not only Safari. The one-week warning about Safari now shows only on iOS. Still to try on a real Android phone.
+
 **Evidence.** Tested: nothing handles `beforeinstallprompt`; Forts prevents it and shows its own button. Without `preventDefault()` Chrome on Android may show its own install bar (Docs), here to a child. Wind-Ups has one sentence, shown on every device including desktops, that names Safari and gives no steps. Forts has a button and a two-step guide (`src/platform/pwa-core.js:189-226`, `src/ui/ui.js:654`, `1014`, `1176`). A3 left this out because no screen took it (`docs/progress/A3.md`).
 **Fix.** A section "App on this device" in the grown-ups corner, behind the sum:
 - a prompt was caught: an Install button;

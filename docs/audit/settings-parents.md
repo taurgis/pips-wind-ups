@@ -130,7 +130,7 @@ Since `dc5d75f` (legal audit, LEG-2) a device with only online voices for the la
 ### S7. The same things have other names and other places
 **Medium: this is the consistency the owner asked for. Size L. Medium risk because of 16 languages.**
 
-**Fixed** in `3a39b06` (first page) and `53a2589` (corner), both SET-P2. Differences kept: the last part is "Over dit spel" because there is no support link, and the crash-report and privacy texts stay this game’s. The install button’s part is left to PWA-3 (Forts has it under the game). The text below is the state at 82073a9.
+**Fixed** in `3a39b06` (first page) and `53a2589` (corner), both SET-P2. Differences kept: the last part is "Over dit spel" because there is no support link, and the crash-report and privacy texts stay this game’s. The install button's part is left to PWA-3 (Forts has it under the game); PWA-3 put it there in `2a9530f`. The text below is the state at 82073a9.
 
 | | Wind-Ups now | Forts, and the proposal |
 | --- | --- | --- |
