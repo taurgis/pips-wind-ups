@@ -3,11 +3,12 @@
  * calm motion, the rooms and the shelf, and the grown-ups' corner with its
  * backup, reset and restore.
  */
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { answerGate, expectGate, openDevice, SCREENS, shot, storedSave, useGame, withSave } from './helpers.mjs';
+import {
+  answerGate, expectGate, openDevice, SCREENS, shot, storedSave, testInTurn, useGame, withSave,
+} from './helpers.mjs';
 
 const game = useGame();
 
@@ -45,7 +46,7 @@ async function solveWithKeys(page, level) {
   await page.waitForSelector('.play-card');
 }
 
-test('keyboard only, with calm motion: play, the next level, rooms, shelf and settings', { timeout: 300_000 }, async () => {
+testInTurn('keyboard only, with calm motion: play, the next level, rooms, shelf and settings', { timeout: 300_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait, { reducedMotion: 'reduce' });
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('calm')));
   // Play has the focus on the start screen.
@@ -86,7 +87,7 @@ test('keyboard only, with calm motion: play, the next level, rooms, shelf and se
   await context.close();
 });
 
-test('a grown-up saves the progress, starts again and puts it back', { timeout: 120_000 }, async () => {
+testInTurn('a grown-up saves the progress, starts again and puts it back', { timeout: 120_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
   await withSave(page, { solved: [1, 2, 3], soundChosen: true, muted: true });
   await expectGate(page);

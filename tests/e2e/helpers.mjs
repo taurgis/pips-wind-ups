@@ -3,9 +3,10 @@
  * play it. Buttons are found by their `data-key`, so that the layout may move.
  */
 import assert from 'node:assert/strict';
-import { after, before } from 'node:test';
+import test, { after, before } from 'node:test';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { readPart } from './parts.mjs';
 
 /** Set PIP_SHOTS to a folder to get a picture of every step. */
 const SHOTS = process.env.PIP_SHOTS;
@@ -14,6 +15,16 @@ export const SCREENS = {
   portrait: { width: 375, height: 667 },
   landscape: { width: 667, height: 375 },
 };
+
+export const PART = readPart();
+
+let turns = 0;
+/** A test that one part runs: the parts take the tests of a file in turn. */
+export function testInTurn(name, options, fn) {
+  // Skipped, not left out: a file without any test never closes its server.
+  const skip = turns++ % PART.total !== PART.index - 1 && 'another part runs this';
+  test(name, { ...options, skip }, fn);
+}
 
 /**
  * One server and one browser for the tests of a file.

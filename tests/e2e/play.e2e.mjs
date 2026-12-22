@@ -2,15 +2,18 @@
  * The game from start to finish in a real browser, on the production build:
  * `npm run e2e` (it needs `npx playwright install chromium` once). Upright all
  * forty levels in one go; on its side the first room, then what each later room
- * adds and the fullest mats.
+ * adds and the fullest mats. CI cuts this into parts (`parts.mjs`): a later part
+ * starts from the save that the levels before it would have left.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import {
-  answerGate, expectGate, levelTitle, openDevice, pressPlay, SCREENS, shot, solve, storedSave, tapToy, useGame, withSave,
+  answerGate, expectGate, levelTitle, openDevice, PART, pressPlay, SCREENS, shot, solve, storedSave, tapToy, testInTurn,
+  useGame, withSave,
 } from './helpers.mjs';
+import { cut } from './parts.mjs';
 
 const game = useGame();
 
@@ -36,14 +39,29 @@ const PLANS = { portrait: LEVELS, landscape: LEVELS.slice(0, 10) };
 /** The first level of rooms 3, 4 and 5, and two of the fullest mats. */
 const SIDEWAYS_ALSO = [17, 25, 33, 39, 40];
 
-for (const [name, levels] of Object.entries(PLANS)) {
-  test(`${levels.length} levels in one go, ${name}`, { timeout: 1_500_000 }, async () => {
+const ids = (levels) => levels.map((level) => level.id);
+const openLevel = (page, id) => page.waitForFunction(
+  (number) => new RegExp(`\\b${number}$`).test(document.querySelector('.play-top h1')?.textContent),
+  id,
+);
+
+for (const [name, plan] of Object.entries(PLANS)) {
+  const levels = cut(plan, PART.total)[PART.index - 1];
+  if (levels.length === 0) continue;
+  const start = plan.indexOf(levels[0]);
+  const end = start + levels.length;
+
+  test(`levels ${levels[0].id} to ${levels.at(-1).id} in one go, ${name}`, { timeout: 120_000 + levels.length * 40_000 }, async () => {
     const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS[name]);
 
-    // Sound is asked about once. Upright the answer is yes; on its side Play is tapped at once.
-    await page.waitForSelector('.prompt-sound');
-    await shot(page, `${name}-start`);
-    if (name === 'portrait') await page.click('[data-key="sound-yes"]');
+    if (start === 0) {
+      // Sound is asked about once. Upright the answer is yes; on its side Play is tapped at once.
+      await page.waitForSelector('.prompt-sound');
+      await shot(page, `${name}-start`);
+      if (name === 'portrait') await page.click('[data-key="sound-yes"]');
+    } else {
+      await withSave(page, { solved: ids(plan.slice(0, start)), soundChosen: true, muted: name !== 'portrait' });
+    }
     await pressPlay(page);
 
     for (const level of levels) {
@@ -61,16 +79,18 @@ for (const [name, levels] of Object.entries(PLANS)) {
         await page.waitForFunction(() => window.__pip);
         assert.equal(await page.$('.prompt-sound'), null, 'sound is not asked twice');
         await pressPlay(page);
-      } else if (level.id !== levels.at(-1).id) {
+      } else if (level !== plan.at(-1)) {
         await page.click('[data-key="next"]');
       }
     }
+    // Where the next part takes over, the way into its first level is still walked here.
+    if (end < plan.length) await openLevel(page, plan[end].id);
 
     const save = await storedSave(page);
-    assert.deepEqual(save.solved, levels.map((level) => level.id));
+    assert.deepEqual(save.solved, ids(plan.slice(0, end)));
     assert.equal(save.muted, name !== 'portrait');
 
-    if (levels.length === LEVELS.length) {
+    if (end === LEVELS.length) {
       // The last card leads to the full shelf; with nothing left, Play lets the child pick.
       await page.click('.play-card [data-key="shelf"]');
       await page.waitForSelector('.home--shelf');
@@ -88,21 +108,21 @@ for (const [name, levels] of Object.entries(PLANS)) {
   });
 }
 
-test('on its side: what rooms 3 to 5 add, and the fullest mats', { timeout: 600_000 }, async () => {
-  for (const id of SIDEWAYS_ALSO) {
+for (const id of SIDEWAYS_ALSO) {
+  testInTurn(`on its side: level ${id}, for what its room adds or its full mat`, { timeout: 180_000 }, async () => {
     // A device per level: a game that was played would write its own save back on reload.
     const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.landscape);
-    await withSave(page, { solved: LEVELS.slice(0, id - 1).map((level) => level.id), soundChosen: true, muted: true });
+    await withSave(page, { solved: ids(LEVELS.slice(0, id - 1)), soundChosen: true, muted: true });
     await pressPlay(page);
     assert.match(await levelTitle(page), new RegExp(`\\b${id}$`));
     await shot(page, `sideways-level-${id}`);
     await solve(page, createSession(LEVELS[id - 1]));
     assert.deepEqual(problems, []);
     await context.close();
-  }
-});
+  });
+}
 
-test('works with the network off after one visit', { timeout: 120_000 }, async () => {
+testInTurn('works with the network off after one visit', { timeout: 120_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.waitForTimeout(1000);
@@ -115,7 +135,7 @@ test('works with the network off after one visit', { timeout: 120_000 }, async (
   await context.close();
 });
 
-test('the device back button leaves a level or the settings, and still works after the home button', { timeout: 120_000 }, async () => {
+testInTurn('the device back button leaves a level or the settings, and still works after the home button', { timeout: 120_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
   const leaveWithBack = async () => {
     await page.waitForSelector('.play');
@@ -138,7 +158,7 @@ test('the device back button leaves a level or the settings, and still works aft
   await context.close();
 });
 
-test('a used-up day says Pip is tired after the level, and keeps Play closed', { timeout: 120_000 }, async () => {
+testInTurn('a used-up day says Pip is tired after the level, and keeps Play closed', { timeout: 120_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
   await page.evaluate(() => {
     const day = new Date();

@@ -35,7 +35,7 @@ Several packages push to this branch at the same time. Work in your own clone an
 - Never force-push, and never rewrite a commit that is on `develop`.
 - A conflict in a file you do not own means one of you edited the wrong file. Keep the version on `develop` and move your change to your report.
 - Start commit messages with the package: `A1: add solver`.
-- Look at the checks on GitHub after your push. If your commit turned `develop` red, fix it or `git revert` it before anything else. If someone else's did, do not repair their files; say so in your report and keep working locally.
+- Look at the checks on GitHub after your push (a push that changes only documents starts none). If your commit turned `develop` red, fix it or `git revert` it before anything else. If someone else's did, do not repair their files; say so in your report and keep working locally.
 
 ## Your report: `docs/progress/XX.md`
 Each package has its own report file, so nobody edits the same one. Write it in your last push. It holds, in this order: `Status: done` or what is missing, how you checked each "Done when" line, what you did not check, and changes you need in files of others. A package that waits for yours looks for `Status: done` on `develop`.
