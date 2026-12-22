@@ -78,9 +78,23 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ toy: number, path: RoadCell[], exit: Dir,
  *              wakes: { toy: number, at: number, effect: 'awake'|'cap'|'lull' }[] }} Driver */
 
+/** A road of a look, from toy `toy`. `stop` is the first tile that is taken, by the toy `by`, or with
+ *  `by` -1 by the box `jack`. Without `stop` the road is clear and `exit` is the way off the mat.
+ *  `sleeper`: the road of a toy that is asleep. */
+/** @typedef {{ toy: number, path: RoadCell[], by: number, jack?: number, stop?: Cell, exit?: Dir,
+ *              sleeper?: true }} LookRoad */
+
+/** What a finger on a toy shows, facts only (core/look.js). `roads`: the toy's own first, then its
+ *  friend's, then one of each sleeper that the first drive wakes. `marks`: what that drive does to
+ *  whom; on a sleeper under the finger, what the next toy that passes would do to it. `tiles`:
+ *  where a toy has to pass to reach the sleeper under the finger. */
+/** @typedef {{ roads: LookRoad[], marks: { toy: number, effect: 'awake'|'cap'|'lull' }[],
+ *              tiles: Cell[] }} Look */
+
 /** @typedef {{
  *   level: Level, position: Position,
  *   tap(i: number): Outcome,
+ *   look(i: number): Look | null,
  *   undo(): Position | null,
  *   restart(): void,
  *   canGo(): number[],
@@ -130,6 +144,8 @@ export const TEACH_KEYS = Object.freeze([
  * colour behind it, paper without one. `party` throws the large confetti, for what a child
  * achieved; a solved level by itself gets a small handful.
  * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
+ * `look` draws what a finger sees until it is called again; null takes it away, as do `load`,
+ * `play` and `show`.
  * `prepare` does ahead what `load` and the first pictures of a level need, while something
  * else covers the board: run its steps one at a time, waiting for what a step returns.
  * `card` is the toy of the card after that level. A `load` may come between any two steps.
@@ -149,6 +165,7 @@ export const TEACH_KEYS = Object.freeze([
  *   portrait(kind: string, color?: number, background?: string): HTMLElement | null,
  *   party(): void,
  *   nod(i: number, place?: number): void,
+ *   look(view: Look | null): void,
  *   prepare(level: Level, position: Position, canGo: number[], room: Room,
  *           card: { kind: string, color?: number }): Iterable<() => unknown>,
  *   pipMood(mood: PipMood): void,
@@ -157,8 +174,12 @@ export const TEACH_KEYS = Object.freeze([
  *   dispose(): void
  * }} Board */
 
-/** Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i) })`. */
-/** @typedef {{ setEnabled(enabled: boolean): void, dispose(): void }} TapInput */
+/**
+ * Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i), onLook(i) })`.
+ * A finger that lands on a toy calls `onLook` with it and taps when it lifts there; -1: no toy
+ * is looked at any more. `release` forgets the fingers that are down: lifting them does nothing.
+ */
+/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
 
 /**
  * The toys of the shelf, and Pip, drawn in one canvas. Made by `render/shelf/ShelfView.js`:
