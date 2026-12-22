@@ -92,6 +92,8 @@ Then level the effects. Target punch in the playroom, within 1.5: `solved` -17.5
 ### 2. The rising tune is almost never heard
 **High. Size S. Low risk.**
 
+**Fixed** by SND-2 in `5c946ed`, as described below; the solved run also starts 0.2 s after the last landing. In all seven themes the notes of a level of eight are within 1.0 of each other in punch. Not yet judged by ear ([report](../progress/fix-SND-2.md)). The text below is the state at ed7cd0c.
+
 - The chest note climbs per tap (`src/render/scene/acts.js:135`, `landed` starts at 0 in every play). Playing all 40 levels with the solver's hints takes 288 taps, and 211 of them (73%) bring in one toy. So a child mostly hears the same first note, tap after tap. The longest run was seven notes.
 - The notes jump in loudness: in the playroom step 4 has a punch of -11.8 and step 5 of -19.1. The cause is in `src/audio/effects.js:46-47`: two voices play the same pitch 12 ms apart, so they add up at some pitches and cancel at others.
 - The first notes sit below 500 Hz, so a phone loses 8 of them, and 13 in the attic.
@@ -104,6 +106,8 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 ### 3. Pip talks through the sound that explains what happened
 **High. Size S to M. Low risk.**
 
+**Fixed** by SND-2 in `5c946ed`, as described below. A waiting line is also dropped by any button, by a new screen and by reading aloud. `stuck` is a little shorter (1.05 s), so that Pip can start after it. Not yet judged by ear.
+
 - Logged: a tap on a sleeper gives Pip's line and `doze` 1 ms apart; a dead end gives Pip's line and `stuck` 2 ms apart. Both are about a second long. At a dead end after a failed wake, `bump`, `doze`, `stuck` and Pip follow or cover each other within about a second and a half.
 - `doze` is used for "still asleep" and for "falls asleep again" (`acts.js:210,225`), and `stuck` starts with the same two falling flute notes.
 
@@ -115,6 +119,8 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 ### 4. Seven toys, one sound
 **High for delight. Size M. Low risk, needs an ear.**
 
+**Fixed** by SND-2 in `5c946ed`: `src/audio/toy-voices.js`, with voices for the frog, the alarm clock, the music box and the jack-in-the-box as well. The train's two toots last 0.7 s, as tried. Not yet judged by ear.
+
 - Robot, mouse, train, duck, teapot, ladybird and rocking horse all play the same `wind` and `drive`. The cue already carries the toy's number (`acts.js:157,164`), and `src/app/game.js` knows its kind.
 - The clockwork itself is the softest sound in the game. It is not masked, because the music has little above 2 kHz.
 
@@ -122,6 +128,8 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 
 ### 5. A bump disappears on a phone
 **Medium to high. Size S. Low risk.**
+
+**Fixed** by SND-2 in `5c946ed`: -22.8 on the small speaker (was -35.0 above, -36 after SND-1), and -18.3 on a large one. Not yet heard on a phone.
 
 - 97% of its energy is below 500 Hz. On the small speaker it is 13 softer than the first chest note. In the garden its strongest part between 400 and 1700 Hz does not rise above the music's loud moments; every other effect does, by 9 or more.
 - It is the only sound that says "not this one yet". The shake on screen still says it.
@@ -163,7 +171,7 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 ### 9. Smaller points
 - **Pip is soft.** *Fixed in `208bf70` (SND-1): peak 0.6, so -27 for a line and -19 at a dead end.* An ordinary line has a punch of -30.6. It stands clear of the music in the higher tones, so it is quiet, not lost. When the effects go down (finding 1) he must not go with them: raise `peak` in `playPipPlan` from 0.3 to about 0.6. Tried: -27 for a line, -19 at a dead end.
 - **Music at 0 still costs work.** *Fixed in `c2d4f33` (SND-1): nothing is composed while music or everything is at 0.* The engine keeps composing and playing at volume 0. Once the volume page exists, stop the scheduler at 0.
-- **`tools/sounds.html`** needs the new names, kinds and slider positions. *The slider positions are done (`208bf70`); names and kinds come with SND-2.*
+- **`tools/sounds.html`** needs the new names, kinds and slider positions. *The slider positions are done (`208bf70`), names and kinds too (SND-2, `5c946ed`).*
 
 ## Leave as it is
 
