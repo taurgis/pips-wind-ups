@@ -1,8 +1,175 @@
 /**
  * Set 16, levels 121-128: Attic (room 5), second visit, rhythm B, page 4 (package L7c).
+ * Old ideas in new pairs: deep sleepers with the alarm clock and the jack.
  * Not in the game yet: `index.js` takes a page in when it goes live.
  * `npm run levels find -- --level 121` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}
  */
-export default [];
+export default [
+  // 121: one ring of the alarm clock wakes all four corners, but the deep sleeper needs one more visit.
+  {
+    id: 121,
+    room: 5,
+    cols: 4,
+    rows: 5,
+    toys: [
+      { kind: 'horse', at: [0, 0], dir: 'D', color: 2, sleep: 1 },
+      { kind: 'horse', at: [3, 0], dir: 'R', color: 0, sleep: 1 },
+      { kind: 'mouse', at: [1, 1], dir: 'D', color: 4, sleep: 1 },
+      { kind: 'clock', at: [1, 2], dir: 'D', color: 3 },
+      { kind: 'robot', at: [0, 4], dir: 'L', color: 1, sleep: 2 },
+      { kind: 'horse', at: [3, 4], dir: 'U', color: 5, sleep: 1 },
+    ],
+    hand: [3],
+    dots: 1,
+  },
+  // 122: a treasure cross with a deep sleeper on one arm and the jack-in-the-box where the treasure lies.
+  {
+    id: 122,
+    room: 5,
+    cols: 5,
+    rows: 6,
+    toys: [
+      { kind: 'horse', at: [0, 0], dir: 'R', color: 1 },
+      { kind: 'horse', at: [2, 0], dir: 'D', color: 2 },
+      { kind: 'mouse', at: [4, 0], dir: 'U', color: 3 },
+      { kind: 'horse', at: [1, 1], dir: 'U', color: 4, sleep: 2 },
+      { kind: 'robot', at: [3, 1], dir: 'U', color: 5, sleep: 1 },
+      { kind: 'horse', at: [1, 3], dir: 'D', color: 0 },
+      { kind: 'horse', at: [3, 3], dir: 'D', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [0, 4], dir: 'R', color: 4 },
+      { kind: 'robot', at: [4, 4], dir: 'R', color: 2 },
+    ],
+    jacks: [{ at: [2, 2], up: true }],
+    dots: 2,
+    wish: { toy: 0, keys: 3 },
+  },
+  // 123: a sleepy face: two closed eyes, a mouth below and the alarm clock ringing at its cheek.
+  {
+    id: 123,
+    room: 5,
+    cols: 4,
+    rows: 4,
+    toys: [
+      { kind: 'horse', at: [0, 0], dir: 'D', color: 1, sleep: 1 },
+      { kind: 'horse', at: [3, 0], dir: 'D', color: 5, sleep: 1 },
+      { kind: 'clock', at: [0, 2], dir: 'L', color: 4 },
+      { kind: 'mouse', at: [3, 2], dir: 'R', color: 0, sleep: 2 },
+      { kind: 'robot', at: [1, 3], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'horse', at: [2, 3], dir: 'R', color: 3 },
+    ],
+    dots: 3,
+    wish: { parade: 4 },
+  },
+  // 124: a house with a pointed roof, and a deep sleeper behind the middle window.
+  {
+    id: 124,
+    room: 5,
+    cols: 5,
+    rows: 7,
+    toys: [
+      { kind: 'horse', at: [2, 0], dir: 'D', color: 1 },
+      { kind: 'horse', at: [1, 1], dir: 'D', color: 5 },
+      { kind: 'mouse', at: [3, 1], dir: 'D', color: 0 },
+      { kind: 'robot', at: [0, 2], dir: 'U', color: 2 },
+      { kind: 'horse', at: [4, 2], dir: 'L', color: 3 },
+      { kind: 'horse', at: [0, 4], dir: 'L', color: 4, sleep: 1 },
+      { kind: 'mouse', at: [2, 4], dir: 'D', color: 0, sleep: 2 },
+      { kind: 'robot', at: [4, 4], dir: 'R', color: 2, sleep: 1 },
+      { kind: 'horse', at: [0, 6], dir: 'D', color: 1, sleep: 1 },
+      { kind: 'horse', at: [2, 6], dir: 'R', color: 4, sleep: 1 },
+      { kind: 'mouse', at: [4, 6], dir: 'R', color: 3 },
+    ],
+    dots: 2,
+    wish: { toy: 0, keys: 4 },
+  },
+  // 125: a diamond of toys with the alarm clock in the middle, like the dial of a cuckoo clock.
+  {
+    id: 125,
+    room: 5,
+    cols: 5,
+    rows: 5,
+    toys: [
+      { kind: 'horse', at: [2, 0], dir: 'U', color: 2 },
+      { kind: 'horse', at: [1, 1], dir: 'U', color: 3 },
+      { kind: 'mouse', at: [3, 1], dir: 'D', color: 4, sleep: 1 },
+      { kind: 'robot', at: [0, 2], dir: 'U', color: 5, sleep: 1 },
+      { kind: 'clock', at: [2, 2], dir: 'U', color: 0 },
+      { kind: 'horse', at: [4, 2], dir: 'D', color: 1 },
+      { kind: 'horse', at: [1, 3], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'mouse', at: [3, 3], dir: 'D', color: 3 },
+      { kind: 'robot', at: [2, 4], dir: 'L', color: 0, sleep: 2 },
+    ],
+    dots: 2,
+  },
+  // 126: the attic stairs, with a jack-in-the-box waiting halfway.
+  {
+    id: 126,
+    room: 5,
+    cols: 4,
+    rows: 6,
+    toys: [
+      { kind: 'horse', at: [0, 0], dir: 'R', color: 3 },
+      { kind: 'horse', at: [0, 1], dir: 'U', color: 5, sleep: 1 },
+      { kind: 'mouse', at: [1, 1], dir: 'U', color: 4, sleep: 1 },
+      { kind: 'robot', at: [1, 2], dir: 'D', color: 0, sleep: 1 },
+      { kind: 'horse', at: [2, 3], dir: 'U', color: 1, sleep: 1 },
+      { kind: 'horse', at: [2, 4], dir: 'D', color: 2, sleep: 1 },
+      { kind: 'mouse', at: [3, 4], dir: 'R', color: 3 },
+      { kind: 'robot', at: [3, 5], dir: 'L', color: 2, sleep: 2 },
+    ],
+    jacks: [{ at: [1, 3], up: true }],
+    dots: 3,
+    wish: { parade: 5 },
+  },
+  // 127: one big Z: the attic is snoring.
+  {
+    id: 127,
+    room: 5,
+    cols: 5,
+    rows: 7,
+    toys: [
+      { kind: 'horse', at: [0, 0], dir: 'D', color: 3, sleep: 1 },
+      { kind: 'horse', at: [1, 0], dir: 'U', color: 4 },
+      { kind: 'mouse', at: [2, 0], dir: 'L', color: 5, sleep: 1 },
+      { kind: 'robot', at: [3, 0], dir: 'U', color: 0, sleep: 1 },
+      { kind: 'horse', at: [4, 0], dir: 'D', color: 1 },
+      { kind: 'horse', at: [3, 2], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'horse', at: [2, 3], dir: 'R', color: 0, sleep: 2 },
+      { kind: 'mouse', at: [1, 4], dir: 'R', color: 1, sleep: 1 },
+      { kind: 'robot', at: [0, 6], dir: 'D', color: 5 },
+      { kind: 'horse', at: [1, 6], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'horse', at: [2, 6], dir: 'D', color: 4 },
+      { kind: 'mouse', at: [3, 6], dir: 'U', color: 3, sleep: 1 },
+      { kind: 'robot', at: [4, 6], dir: 'D', color: 2 },
+    ],
+    dots: 3,
+    wish: { parade: 8 },
+  },
+  // 128: a merry-go-round of sleepers around the jack-in-the-box.
+  {
+    id: 128,
+    room: 5,
+    cols: 5,
+    rows: 6,
+    toys: [
+      { kind: 'horse', at: [1, 0], dir: 'D', color: 0 },
+      { kind: 'horse', at: [2, 0], dir: 'U', color: 4, sleep: 1 },
+      { kind: 'mouse', at: [3, 0], dir: 'D', color: 5, sleep: 1 },
+      { kind: 'robot', at: [0, 1], dir: 'L', color: 2 },
+      { kind: 'horse', at: [4, 1], dir: 'R', color: 1 },
+      { kind: 'horse', at: [0, 3], dir: 'D', color: 3, sleep: 1 },
+      { kind: 'mouse', at: [4, 3], dir: 'U', color: 0, sleep: 1 },
+      { kind: 'robot', at: [0, 4], dir: 'L', color: 5, sleep: 1 },
+      { kind: 'horse', at: [2, 4], dir: 'U', color: 1, sleep: 2 },
+      { kind: 'horse', at: [4, 4], dir: 'R', color: 2, sleep: 1 },
+      { kind: 'mouse', at: [1, 5], dir: 'L', color: 3 },
+      { kind: 'robot', at: [2, 5], dir: 'L', color: 4 },
+      { kind: 'horse', at: [3, 5], dir: 'R', color: 5 },
+    ],
+    jacks: [{ at: [2, 2], up: true }],
+    dots: 2,
+    wish: { toy: 8, keys: 4 },
+  },
+];

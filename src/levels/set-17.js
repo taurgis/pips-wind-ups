@@ -1,8 +1,175 @@
 /**
  * Set 17, levels 129-136: Clockmaker (room 7), second visit, rhythm A, page 4 (package L7c).
+ * Old ideas in new pairs: the alarm clock with the jack, the frog and the music box.
  * Not in the game yet: `index.js` takes a page in when it goes live.
  * `npm run levels find -- --level 129` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}
  */
-export default [];
+export default [
+  // 129: a cuckoo clock: the box pops up on top while the clock below wakes the room.
+  {
+    id: 129,
+    room: 7,
+    cols: 4,
+    rows: 5,
+    toys: [
+      { kind: 'robot', at: [0, 1], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'mouse', at: [3, 1], dir: 'U', color: 4, sleep: 1 },
+      { kind: 'clock', at: [1, 2], dir: 'U', color: 3 },
+      { kind: 'robot', at: [0, 4], dir: 'L', color: 5 },
+      { kind: 'mouse', at: [3, 4], dir: 'R', color: 0 },
+    ],
+    jacks: [{ at: [1, 0], up: false }],
+    hand: [2],
+    dots: 1,
+  },
+  // 130: a bell with the alarm clock at the top and a frog for its clapper.
+  {
+    id: 130,
+    room: 7,
+    cols: 5,
+    rows: 6,
+    toys: [
+      { kind: 'clock', at: [2, 0], dir: 'L', color: 4 },
+      { kind: 'robot', at: [1, 1], dir: 'D', color: 2 },
+      { kind: 'mouse', at: [3, 1], dir: 'L', color: 0, sleep: 1 },
+      { kind: 'robot', at: [0, 2], dir: 'U', color: 1 },
+      { kind: 'mouse', at: [4, 2], dir: 'U', color: 3, sleep: 1 },
+      { kind: 'robot', at: [0, 4], dir: 'L', color: 5, sleep: 1 },
+      { kind: 'frog', at: [2, 4], dir: 'D', color: 2 },
+      { kind: 'mouse', at: [4, 4], dir: 'R', color: 3, sleep: 1 },
+      { kind: 'robot', at: [2, 5], dir: 'U', color: 4 },
+    ],
+    dots: 2,
+    wish: { toy: 8, keys: 4 },
+  },
+  // 131: an hourglass: the clock waits above the narrow middle, the music box below it.
+  {
+    id: 131,
+    room: 7,
+    cols: 5,
+    rows: 7,
+    toys: [
+      { kind: 'robot', at: [0, 0], dir: 'R', color: 0 },
+      { kind: 'mouse', at: [2, 0], dir: 'U', color: 4, sleep: 1 },
+      { kind: 'robot', at: [4, 0], dir: 'U', color: 5, sleep: 1 },
+      { kind: 'mouse', at: [1, 1], dir: 'D', color: 3 },
+      { kind: 'robot', at: [3, 1], dir: 'L', color: 1, sleep: 1 },
+      { kind: 'clock', at: [2, 2], dir: 'L', color: 2 },
+      { kind: 'music', at: [2, 4], dir: 'L', color: 2 },
+      { kind: 'mouse', at: [1, 5], dir: 'L', color: 0 },
+      { kind: 'robot', at: [3, 5], dir: 'R', color: 4 },
+      { kind: 'mouse', at: [0, 6], dir: 'D', color: 5, sleep: 1 },
+      { kind: 'robot', at: [2, 6], dir: 'U', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [4, 6], dir: 'D', color: 3, sleep: 1 },
+    ],
+    dots: 2,
+    wish: { toy: 4, keys: 4 },
+  },
+  // 132: cog wheels: two jacks and the clock turn a tiny mat into a machine.
+  {
+    id: 132,
+    room: 7,
+    cols: 4,
+    rows: 4,
+    toys: [
+      { kind: 'robot', at: [1, 0], dir: 'D', color: 2 },
+      { kind: 'mouse', at: [3, 0], dir: 'D', color: 1, sleep: 1 },
+      { kind: 'robot', at: [0, 1], dir: 'R', color: 4, sleep: 1 },
+      { kind: 'mouse', at: [3, 2], dir: 'L', color: 3 },
+      { kind: 'robot', at: [0, 3], dir: 'U', color: 5, sleep: 1 },
+      { kind: 'clock', at: [2, 3], dir: 'U', color: 0 },
+    ],
+    jacks: [{ at: [2, 1], up: true }, { at: [1, 2], up: false }],
+    dots: 3,
+    wish: { toy: 0, keys: 3 },
+  },
+  // 133: tick, tock: pairs of toys swing from left to right down the mat.
+  {
+    id: 133,
+    room: 7,
+    cols: 4,
+    rows: 6,
+    toys: [
+      { kind: 'robot', at: [0, 0], dir: 'L', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [1, 0], dir: 'D', color: 2 },
+      { kind: 'robot', at: [2, 2], dir: 'L', color: 3, sleep: 1 },
+      { kind: 'mouse', at: [3, 2], dir: 'R', color: 5 },
+      { kind: 'clock', at: [0, 3], dir: 'L', color: 4 },
+      { kind: 'robot', at: [1, 3], dir: 'D', color: 0 },
+      { kind: 'frog', at: [2, 5], dir: 'U', color: 0 },
+      { kind: 'mouse', at: [3, 5], dir: 'U', color: 1, sleep: 1 },
+    ],
+    dots: 2,
+    wish: { parade: 3 },
+  },
+  // 134: a giant alarm clock with a bell on top, two legs and the music box as its heart.
+  {
+    id: 134,
+    room: 7,
+    cols: 5,
+    rows: 7,
+    toys: [
+      { kind: 'clock', at: [2, 0], dir: 'D', color: 4 },
+      { kind: 'robot', at: [1, 1], dir: 'D', color: 1 },
+      { kind: 'mouse', at: [3, 1], dir: 'L', color: 2, sleep: 1 },
+      { kind: 'robot', at: [0, 2], dir: 'D', color: 3, sleep: 1 },
+      { kind: 'mouse', at: [4, 2], dir: 'D', color: 5, sleep: 1 },
+      { kind: 'robot', at: [0, 3], dir: 'R', color: 0, sleep: 1 },
+      { kind: 'music', at: [2, 3], dir: 'D', color: 3 },
+      { kind: 'mouse', at: [3, 3], dir: 'D', color: 4, sleep: 1 },
+      { kind: 'robot', at: [0, 4], dir: 'D', color: 5, sleep: 1 },
+      { kind: 'mouse', at: [4, 4], dir: 'R', color: 0, sleep: 1 },
+      { kind: 'robot', at: [1, 5], dir: 'D', color: 1 },
+      { kind: 'mouse', at: [3, 5], dir: 'L', color: 2, sleep: 1 },
+      { kind: 'robot', at: [0, 6], dir: 'L', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [4, 6], dir: 'R', color: 2, sleep: 1 },
+    ],
+    dots: 3,
+    wish: { toy: 0, keys: 4 },
+  },
+  // 135: a big plus sign with the alarm clock in the middle and the jack at its foot.
+  {
+    id: 135,
+    room: 7,
+    cols: 5,
+    rows: 5,
+    toys: [
+      { kind: 'robot', at: [2, 0], dir: 'D', color: 3, sleep: 1 },
+      { kind: 'mouse', at: [2, 1], dir: 'R', color: 4 },
+      { kind: 'robot', at: [0, 2], dir: 'L', color: 2 },
+      { kind: 'mouse', at: [1, 2], dir: 'L', color: 5 },
+      { kind: 'clock', at: [2, 2], dir: 'D', color: 0 },
+      { kind: 'robot', at: [3, 2], dir: 'L', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [4, 2], dir: 'R', color: 3 },
+      { kind: 'robot', at: [2, 3], dir: 'D', color: 4 },
+    ],
+    jacks: [{ at: [2, 4], up: true }],
+    dots: 2,
+  },
+  // 136: trrring: nightcaps in every direction, and the clock sits in the middle of the noise.
+  {
+    id: 136,
+    room: 7,
+    cols: 5,
+    rows: 7,
+    toys: [
+      { kind: 'robot', at: [0, 0], dir: 'L', color: 5, sleep: 1 },
+      { kind: 'mouse', at: [2, 0], dir: 'U', color: 2 },
+      { kind: 'robot', at: [4, 0], dir: 'R', color: 3, sleep: 1 },
+      { kind: 'mouse', at: [1, 2], dir: 'U', color: 4, sleep: 1 },
+      { kind: 'robot', at: [3, 2], dir: 'U', color: 0, sleep: 1 },
+      { kind: 'mouse', at: [0, 3], dir: 'L', color: 1, sleep: 1 },
+      { kind: 'clock', at: [2, 3], dir: 'D', color: 1 },
+      { kind: 'robot', at: [4, 3], dir: 'R', color: 5 },
+      { kind: 'mouse', at: [1, 4], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'robot', at: [3, 4], dir: 'R', color: 3 },
+      { kind: 'mouse', at: [0, 6], dir: 'U', color: 0, sleep: 1 },
+      { kind: 'frog', at: [2, 6], dir: 'U', color: 4 },
+      { kind: 'robot', at: [4, 6], dir: 'L', color: 3, sleep: 1 },
+    ],
+    dots: 1,
+    wish: { toy: 6, keys: 3 },
+  },
+];

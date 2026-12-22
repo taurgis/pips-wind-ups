@@ -249,6 +249,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 
 ### L7a, L7b, L7c, L7d The levels, one page each
 **L7b (levels 81 to 120) is done** on 2026-12-22: [progress/L7b.md](progress/L7b.md).
+**L7c (levels 121 to 160) is done** on 2026-12-22: [progress/L7c.md](progress/L7c.md).
 
 **Read** sections 1 to 3, research sections 4 to 6, `docs/progress/C4.md` for how the present ones were made.
 **Owns** its own five `src/levels/set-NN.js` and `tests/levels/set-NN.test.js`.
