@@ -25,7 +25,7 @@ import {
   Color, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3,
 } from 'three';
 import { DETAIL } from '../engine/geo.js';
-import { actorInk, plainMaterial, tintedMaterial } from '../engine/materials.js';
+import { actorInk, brassMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../engine/materials.js';
 import { contactDisc, contactMaterial } from './contact.js';
 import { KINDS } from './kinds.js';
 import { SECOND, TOY_COLOURS } from './palette.js';
@@ -85,7 +85,7 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     let entry = meshes.get(name);
     if (entry) return entry;
     const geometry = build(detail);
-    const tint = material === tintedMaterial
+    const tint = material === tintedMaterial || material === tinMaterial
       ? new InstancedBufferAttribute(new Float32Array(max * 3), 3)
       : null;
     if (tint) geometry.setAttribute('instanceTint', tint);
@@ -117,11 +117,11 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     if (colour) colour.toArray(entry.tint.array, i * 3);
   }
 
-  const bodies = (kind) => pool(kind, KINDS[kind].body, { max: capacity, material: tintedMaterial });
+  const bodies = (kind) => pool(kind, KINDS[kind].body, { max: capacity, material: tinMaterial });
   const parts = () => ({
     open: pool('eyes-open', eyeOpen, { max: capacity * 2, material: plainMaterial, shadow: false, ink: false }),
     shut: pool('eyes-shut', eyeShut, { max: capacity * 2, material: plainMaterial, shadow: false, ink: false }),
-    key: pool('keys', key, { max: capacity, material: plainMaterial }),
+    key: pool('keys', key, { max: capacity, material: brassMaterial }),
     cap: pool('caps', nightcap, { max: capacity * 2, material: tintedMaterial }),
     cushion: pool('cushions', cushion, { max: capacity, material: plainMaterial, shadow: false }),
     frame: pool('frames', frame, { max: capacity, material: plainMaterial, shadow: false }),

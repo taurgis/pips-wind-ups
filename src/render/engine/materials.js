@@ -1,6 +1,9 @@
 /**
  * @file The soft-toy look, taken from Pip's Pocket Forts (MIT, same author):
  * toon light in three steps and a thin teal ink line drawn as an inverted hull.
+ * Toys are tin: they alone get a crisp streak of light, their brass keys also
+ * the bands of a bright room. It is arithmetic from the normal and the lamps,
+ * with no texture. Everything else stays matt, so the toys stand out.
  *
  * Every material is shared by the whole game. Disposing one only frees its
  * program; Three.js builds it again when it is next drawn.
@@ -25,12 +28,28 @@ float toonRamp( const in float x ) {
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
 	float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
 	reflectedLight.directDiffuse += toonRamp( dotNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
+	#ifdef PIP_TIN
+	// One hard-edged streak with a faint halo, as on lacquered tin.
+	float shine = dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) );
+	reflectedLight.directSpecular += directLight.color * ( smoothstep( 0.955, 0.970, shine ) * 0.26 + smoothstep( 0.86, 1.0, shine ) * 0.02 );
+	#endif
 }
 
 void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
 	float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) );
+	#ifdef PIP_BRASS
+	// Polished brass mirrors a room: darker below, a pale warm strip above.
+	float up = dot( reflect( - geometryViewDir, geometryNormal ), normalize( ( viewMatrix * vec4( -0.3, 1.0, 0.25, 0.0 ) ).xyz ) );
+	reflectedLight.indirectDiffuse *= mix( 0.55, 1.05, smoothstep( -0.35, 0.25, up ) );
+	reflectedLight.indirectSpecular += vec3( 1.0, 0.83, 0.42 ) * smoothstep( 0.52, 0.62, up ) * ( 1.0 - 0.75 * smoothstep( 0.80, 0.9, up ) ) * 0.42;
+	#endif
+	#ifdef PIP_TIN
+	// The rim of tin keeps more of the toy's own colour.
+	reflectedLight.indirectDiffuse += ( material.diffuseContribution * 0.7 + vec3( 0.05, 0.07, 0.1 ) ) * rim * 0.45;
+	#else
 	reflectedLight.indirectDiffuse += ( material.diffuseContribution * 0.35 + vec3( 0.10, 0.14, 0.2 ) ) * rim * 0.45;
+	#endif
 }
 
 void RE_IndirectSpecular_Toon( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {}
@@ -56,21 +75,36 @@ export function installToonShading() {
 
 const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
 
-/** Vertex colours only: the room, Pip and every part that keeps its own colour. */
+/** Vertex colours only, and matt: the room, Pip and the eyes, cushions and letters of toys. */
 export const plainMaterial = soft();
+
+/** Takes a colour per instance, as far as the `tint` of a vertex says (see `tintedMaterial`). */
+function tinted(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float tint;\nattribute vec3 instanceTint;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\n\tvColor.rgb *= mix( vec3( 1.0 ), instanceTint, tint );');
+  };
+  // The defines below are part of the key too, so tin and cloth get their own program.
+  material.customProgramCacheKey = () => 'wind-up-tint';
+  return material;
+}
 
 /**
  * Vertex colours times a colour per instance, as far as the `tint` of a vertex
  * says: 1 takes the toy's colour, 0 keeps its own, in between is a lighter shade.
- * Needs the attributes `tint` and (per instance) `instanceTint`.
+ * Needs the attributes `tint` and (per instance) `instanceTint`. Matt: the cloth
+ * of the nightcaps.
  */
-export const tintedMaterial = soft();
-tintedMaterial.onBeforeCompile = (shader) => {
-  shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float tint;\nattribute vec3 instanceTint;')
-    .replace('#include <color_vertex>', '#include <color_vertex>\n\tvColor.rgb *= mix( vec3( 1.0 ), instanceTint, tint );');
-};
-tintedMaterial.customProgramCacheKey = () => 'wind-up-tint';
+export const tintedMaterial = tinted(soft());
+
+/** The same, shiny: the bodies of the toys. */
+export const tinMaterial = tinted(soft());
+tinMaterial.defines.PIP_TIN = '';
+
+/** The brass keys. */
+export const brassMaterial = soft();
+Object.assign(brassMaterial.defines, { PIP_TIN: '', PIP_BRASS: '' });
 
 /**
  * Back faces pushed out along `inkNormal` (geo.js), or along the normal for a

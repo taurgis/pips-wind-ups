@@ -147,7 +147,7 @@ After a crash, in a build that can send reports, a question over the start scree
 
 ## 7. Look and sound
 
-- Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds.
+- Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds. The toys are shiny tin, with a crisp streak of light and bands on their brass keys; eyes, cloth, Pip and the room are matt, so the toys stand out.
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
 - Sleeping shows in closed eyes, a dimmer colour, a nightcap, a cushion and "zzz". Deep sleepers have two caps and a second border around the cushion.
 - A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.

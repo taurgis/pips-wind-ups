@@ -1,6 +1,6 @@
 # Better pictures without losing frames
 
-Researched and tried out on 2026-12-22. **State: V1 to V5 were chosen on 2026-12-22, V6 was not. V1 (clear colours) is built ([report](../progress/visual-V-A.md)); the others are not yet. See [Build packages](#build-packages).**
+Researched and tried out on 2026-12-22. **State: V1 to V5 were chosen on 2026-12-22, V6 was not. V1 (clear colours) and V2 (shiny tin) are built ([report](../progress/visual-V-A.md)); the others are not yet. See [Build packages](#build-packages).**
 
 The question: what can make the game look better without costing frame rate on older iPads and iPhones? The repairs of [the graphics audit](../audit/graphics.md) (GA, GB, GC) were already decided. They are the starting point here, called "now" below, and not a proposal.
 

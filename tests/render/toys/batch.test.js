@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix4, Vector3 } from 'three';
+import { brassMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../../../src/render/engine/materials.js';
 import { TOY_COLOURS, TURN } from '../../../src/render/toys/palette.js';
 import { createToyBatch } from '../../../src/render/toys/ToyBatch.js';
 
@@ -119,4 +120,19 @@ test('a toy on the board has a shade under it, which goes when it leaves the mat
   Object.assign(toy, { y: 0.1, scale: 0.42 });
   batch.update();
   assert.equal(count(batch, 'contacts'), 0, 'none in the chest');
+});
+
+test('only the toy and its key shine: eyes, caps, cushions and letters stay matt', () => {
+  const batch = createToyBatch({ preset: 'high' });
+  const [toy] = batch.setToys([{ kind: 'mouse', sleep: 2 }]);
+  toy.cushion = { x: 0, z: 0 };
+  batch.update(1);
+  assert.equal(mesh(batch, 'mouse').material, tinMaterial);
+  assert.equal(mesh(batch, 'keys').material, brassMaterial);
+  assert.equal(mesh(batch, 'caps').material, tintedMaterial);
+  for (const name of ['eyes-shut', 'cushions', 'frames', 'zzz']) assert.equal(mesh(batch, name).material, plainMaterial, name);
+  assert.ok('PIP_TIN' in tinMaterial.defines && 'PIP_BRASS' in brassMaterial.defines);
+  assert.ok(!('PIP_TIN' in tintedMaterial.defines) && !('PIP_TIN' in plainMaterial.defines));
+  assert.equal(count(batch, 'mouse'), 1);
+  assert.ok(mesh(batch, 'mouse').geometry.attributes.instanceTint, 'the shiny body keeps its colour per toy');
 });
