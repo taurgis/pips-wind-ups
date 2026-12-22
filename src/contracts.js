@@ -172,13 +172,14 @@ export const TEACH_KEYS = Object.freeze([
  * `stir` asks for every frame for some seconds (one without an argument).
  * `goodNight` ends a tidied room: the toy comes out of the chest, hops to the 'bed' on the empty
  * mat, yawns and falls asleep, and Pip waves. With calm it is asleep at once. `load` takes it away.
+ * Until `load`, the three things at `screenOf('surprise0'..'2')` answer a tap: they move unless calm, and `onCue` gets their sound.
  */
 /** @typedef {{
  *   load(level: Level, position: Position, room: Room): void,
  *   play(outcome: Outcome, onCue?: (cue: Cue, detail?: { step?: number, toy?: number }) => void): Promise<void>,
  *   show(position: Position, canGo: number[]): void,
  *   pick(x: number, y: number): number,
- *   screenOf(what: number | 'pip' | 'chest' | 'bed'): Point,
+ *   screenOf(what: number | 'pip' | 'chest' | 'bed' | `surprise${number}`): Point,
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
@@ -186,7 +187,7 @@ export const TEACH_KEYS = Object.freeze([
  *   hat(i: number): void,
  *   tossHat(i: number): void,
  *   party(): void,
- *   goodNight(toy: { kind: string, color: number, finish?: Finish }, onCue?: (cue: Cue) => void): Promise<void>,
+ *   goodNight(toy: { kind: string, color: number, finish?: Finish }, onCue?: (cue: Cue | SurpriseSound) => void): Promise<void>,
  *   nod(i: number, place?: number): void,
  *   arrive(newRoom?: boolean): Promise<void>,
  *   look(view: Look | null): void,
@@ -370,7 +371,8 @@ export const TEACH_KEYS = Object.freeze([
 
 /* ---------------------------------------------------------------- sound */
 
-/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'snore'|'stuck'|'undo'|'solved'|'button'} SoundName */
+/** The things of a tidied room (F5b). @typedef {'quack'|'squeak'|'boing'|'flutter'|'tune'|'ding'|'click'|'knock'|'blub'|'rustle'} SurpriseSound */
+/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'snore'|'stuck'|'undo'|'solved'|'button'|SurpriseSound} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. `scene` is 'menu' or a room number.
