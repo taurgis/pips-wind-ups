@@ -209,7 +209,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Owns** new files in `src/render/rooms/`, `rooms/index.js`, `tests/render/rooms/`.
 - Pond, clockmaker, toy shop, bedroom, fairground, made with the kit of CS3. Each has its own chest, colour and one thing to smile at.
 - A second and third visit: other light and two or three other props, as values and not as a copied file.
-- The kept room of P1 needs the light and the missing tiles in its key.
+- The board keeps the room it built last (`render/scene/scenery.js`). Its key is the room object and every argument of `build`, so give each light and each set of missing tiles its own room object, the same one every time, or pass them to `build`.
 
 **Done when** every room and light stays in budget with 16 toys; screenshots at 375x667 and 1024x768; toys and chevrons stand out in evening light, also in greyscale.
 

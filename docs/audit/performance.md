@@ -76,6 +76,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** new `src/app/warm-up.js`, `src/main.js`, `src/render/scene/BoardScene.js`, `src/contracts.js`. **Size** M. **Risk** low to medium.
 
 ### 3. Every level load rebuilds the whole room
+**Fixed** in `f54f8a2` (P1): the room stays until the room, the mat's size, the quality or anything else given to `build` changes. The text below is the state at 82073a9.
 
 **Evidence**
 - `src/render/scene/BoardScene.js:180` and `:191` throw the room away and build it again on every load, also for "Again" on the same level.
@@ -90,6 +91,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `src/render/scene/BoardScene.js`, a test in `tests/render/scene/`. **Size** S. **Risk** low: nothing changes a room after it is built [C].
 
 ### 4. The card after a level makes the confetti stutter
+**Fixed** in `f54f8a2` (P1): one stage for the picture, which is drawn with the last toy. Warming its shaders is part of P3. The text below is the state at 82073a9.
 
 **Evidence**
 - 0.9 s after the last toy, `src/app/game.js:105` asks for a picture of the won toy while the confetti still falls.
@@ -139,6 +141,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `src/platform/crash-reports.js`, one test. **Size** S. **Risk** low. Useful for Forts too.
 
 ### 8. Levels with plates leave one small buffer behind
+**Fixed** in `f54f8a2` (P1). The text below is the state at 82073a9.
 
 **Evidence**
 - Loading the same level twice left one extra WebGL buffer on levels 17-24, 37, 39 and 40, and nowhere else [M]. Those are the levels with plates. Every round of all 40 levels adds 11 buffers of at most a few hundred bytes.
