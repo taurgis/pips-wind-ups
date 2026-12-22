@@ -3,9 +3,10 @@
  * along the mat's thick edge, round the corner if need be, to the side of the
  * chest, and hops in. Nothing waits for it: the next toy can be tapped meanwhile.
  * Toys on the same side keep their distance, so none drives through another.
+ * The frog hops along the edge, and every toy hops over a notch of a shaped mat.
  */
 
-import { lengthOf } from '../../core/toys.js';
+import { jumps, lengthOf } from '../../core/toys.js';
 import { arc } from './timeline.js';
 
 /** How far outside the tiles a toy drives, on the edge of the mat. */
@@ -30,6 +31,11 @@ const TURNING = 18;
 const SPINNING = 36;
 /** Tiles between two puffs of dust on the edge. */
 const PUFF_EVERY = 1.2;
+/** A frog's hop along the edge is this long and this high, */
+const FROG_LEAP = 0.9;
+const FROG_HIGH = 0.28;
+/** and a hop over a missing tile this high. */
+const GAP_HIGH = 0.3;
 
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 const towards = (from, to, k) => ({ x: from.x + (to.x - from.x) * k, z: from.z + (to.z - from.z) * k });
@@ -87,6 +93,24 @@ export function cornering(mat, from, chest, turn, k) {
 }
 
 /**
+ * How high a toy on the edge is at `at` to clear a notch of the mat: 0 where a
+ * tile lies beside it, an arc over each missing one.
+ *
+ * @param {{ cols: number, rows: number, holes?: number[][] }} mat
+ */
+export function overGap({ cols, rows, holes = [] }, { x, z }) {
+  if (!holes.length) return 0;
+  const onSide = Math.abs(x) > cols / 2;
+  const onEnd = Math.abs(z) > rows / 2;
+  if (onSide === onEnd) return 0;
+  const along = onSide ? z + rows / 2 : x + cols / 2;
+  const across = onSide ? (x > 0 ? cols - 1 : 0) : (z > 0 ? rows - 1 : 0);
+  const n = Math.floor(along);
+  const tile = onSide ? [across, n] : [n, across];
+  return holes.some(([c, r]) => c === tile[0] && r === tile[1]) ? arc(along - n) * GAP_HIGH : 0;
+}
+
+/**
  * The toys that are on their way to the chest.
  *
  * @param {Object} deps
@@ -106,7 +130,7 @@ export function createTrips({ toys, spot, boxed }) {
   const gap = (a, b) => (a.length + b.length) / 2 + 0.08;
 
   function end(trip) {
-    Object.assign(toys()[trip.toy], spot(trip.toy), { scale: boxed, squash: 0, caps: 0 });
+    Object.assign(toys()[trip.toy], spot(trip.toy), { scale: boxed, squash: 0, roll: 0, caps: 0 });
     trips = trips.filter((other) => other !== trip);
     trip.arrived();
   }
@@ -141,7 +165,8 @@ export function createTrips({ toys, spot, boxed }) {
     const turn = difference(toy.turn, trip.heading);
     toy.turn += Math.sign(turn) * Math.min(Math.abs(turn), TURNING * dt);
     trip.gone += tiles;
-    Object.assign(toy, { x: trip.at.x, z: trip.at.z, y: Math.abs(Math.sin(trip.gone * 8)) * 0.03, squash: 0, scale: trip.scale });
+    const bob = trip.frog ? Math.abs(Math.sin((trip.gone * Math.PI) / FROG_LEAP)) * FROG_HIGH : Math.abs(Math.sin(trip.gone * 8)) * 0.03;
+    Object.assign(toy, { x: trip.at.x, z: trip.at.z, y: Math.max(bob, overGap(level, trip.at)), squash: 0, scale: trip.scale });
     toy.keyTurn += dt * SPINNING;
     if (tiles && trip.gone - trip.puffed > PUFF_EVERY) {
       trip.puffed = trip.gone;
@@ -194,7 +219,7 @@ export function createTrips({ toys, spot, boxed }) {
       const trip = {
         // `length`: how much of the edge it takes up.
         toy: i, scale, length: (long ? 1.9 : 0.8) * scale, arrived, side: way.side, corners: way.corners,
-        at: from, heading: toy.turn, gone: 0, puffed: 0, speed: SPEED, flight: null,
+        at: from, heading: toy.turn, gone: 0, puffed: 0, speed: SPEED, flight: null, frog: jumps(level.toys[i].kind),
       };
       trip.speed = Math.max(SPEED, lengthLeft(trip) / LONGEST);
       if (way.leap) trip.flight = flight(toy, { ...way.leap, y: 0 }, { seconds: LEAP, height: 0.9, scale });

@@ -36,7 +36,6 @@ import { createPip } from '../src/render/pip/Pip.js';
 import { POSES } from '../src/render/pip/poses.js';
 import { roomFor } from '../src/render/rooms/index.js';
 import playroom from '../src/render/rooms/playroom.js';
-import { createJacks } from '../src/render/scene/extras/jacks.js';
 import { createBoard } from '../src/render/scene/BoardScene.js';
 import { TURN } from '../src/render/toys/palette.js';
 import { createToyBatch } from '../src/render/toys/ToyBatch.js';
@@ -171,11 +170,6 @@ async function level() {
   const position = { gone: 0, stirred: 0, lulled: 0, beat };
   board.load(found, position, floor);
   board.show(position, []);
-  const jacks = createJacks(found, engine.preset);
-  if (jacks) {
-    jacks.show(beat);
-    engine.scene.add(jacks.root);
-  }
   updates.push((dt) => board.update(dt));
 }
 

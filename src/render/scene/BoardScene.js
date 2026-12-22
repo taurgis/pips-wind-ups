@@ -16,16 +16,15 @@ import { createCast } from './cast.js';
 import { chevronSpots, createChevrons } from './chevrons.js';
 import { createCompanion } from './companion.js';
 import { createEffects, HANDFUL } from './effects.js';
-import { buildPlates } from './extras/plates.js';
-import { createRibbons } from './extras/ribbons.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
 import { homeOf, spotOf } from './grid.js';
 import { createHighlights, ON_CUSHION } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
 import { firstPicture } from './prepare.js';
+import { createProps } from './props.js';
 import { createRoadLights } from './road-lights.js';
-import { createRoomKeeper, discard } from './scenery.js';
+import { createRoomKeeper } from './scenery.js';
 import { createTimeline } from './timeline.js';
 
 /** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
@@ -37,7 +36,8 @@ const WAVE_SECONDS = 7;
 /** One hop of Pip's cheering, for a room that the child has just come into. */
 const ONE_HOP = 0.52;
 
-const samePosition = (a, b) => Boolean(a && b) && a.gone === b.gone && a.stirred === b.stirred;
+const samePosition = (a, b) => Boolean(a && b)
+  && ['gone', 'stirred', 'lulled', 'beat'].every((key) => (a[key] ?? 0) === (b[key] ?? 0));
 
 /**
  * @param {import('../../contracts.js').Engine & { nextLevel?(): void }} engine
@@ -59,11 +59,10 @@ export function createBoard(engine) {
   engine.scene.add(root);
   const rooms = createRoomKeeper(root);
   const portraits = createPortraits(engine);
+  const props = createProps(root);
 
   let level = null;
   let anchors = null;
-  let scenery = []; // plates and ribbons of this level
-  let ribbons = null;
   let canGo = [];
   let insets = { top: 0, right: 0, bottom: 0, left: 0 };
   let fitted = '';
@@ -125,7 +124,7 @@ export function createBoard(engine) {
 
   const arrivals = createArrivals(timeline, () => {
     showChevrons();
-    ribbons?.update(cast.toys);
+    props.tie(cast.toys);
   });
 
   /** Call off whatever is moving; the promises of `play` and `arrive` resolve. */
@@ -144,19 +143,9 @@ export function createBoard(engine) {
     const over = arrivals.start(cast.standing().map((i) => cast.toys[i]));
     // No arrow, and no ribbon, for a toy that is not there yet.
     chevrons.set([]);
-    ribbons?.update(cast.toys);
+    props.tie(cast.toys);
     stir();
     return over;
-  }
-
-  function clearScenery() {
-    for (const object of scenery) {
-      root.remove(object);
-      discard(object);
-    }
-    scenery = [];
-    ribbons?.dispose();
-    ribbons = null;
   }
 
   function show(position, can) {
@@ -168,11 +157,15 @@ export function createBoard(engine) {
     bedtime.clear();
     if (interrupted) effects.clear();
     // Lights belong to the position that was reached: Step back takes them away.
-    if (interrupted || !samePosition(position, expected)) lights.clear();
+    if (interrupted || !samePosition(position, expected)) {
+      lights.clear();
+      props.boxes.still();
+    }
+    props.boxes.show(position.beat);
     canGo = can;
     cast.show(position, can);
     showChevrons();
-    ribbons?.update(cast.toys);
+    props.tie(cast.toys);
     if (marked >= 0 && !cast.standing().includes(marked)) {
       // From where its toy stood, not from where it lies now.
       const spots = cast.toys.map((toy, i) => (i === marked ? homeOf(level, i) : toy));
@@ -194,6 +187,7 @@ export function createBoard(engine) {
     const acts = createActs({
       level, cast, timeline, effects, lights, pip, calm,
       mouth: anchors.mouth,
+      boxes: props.boxes,
       cue: (name, detail) => {
         // A toy reaches the chest when it gets there, also after the next tap.
         if (mine === token || name === 'chest') onCue?.(name, detail);
@@ -204,20 +198,22 @@ export function createBoard(engine) {
         await acts.snore(outcome.toy, outcome.tiles);
       } else if (outcome.type === 'blocked') {
         pip.strike('oops', 1.2);
-        await acts.bump(outcome.toy, outcome.by, outcome.path);
+        await acts.bump(outcome.toy, outcome.by, outcome.path, outcome.jack);
       } else {
         expected = outcome.after;
         chevrons.set([]);
         pip.rest();
-        const done = await acts.chain(outcome.steps, outcome.solved || outcome.stuck);
+        props.boxes.show(outcome.before.beat);
+        const done = await acts.chain(outcome.steps, outcome.solved || outcome.stuck, outcome.beat ? outcome.after.beat : undefined);
         if (done && mine === token) {
           if (outcome.solved) {
             effects.confetti(level.cols, level.rows, HANDFUL);
             pip.strike('jump');
           } else if (outcome.stuck) {
             pip.strike('oops', 4);
-            const { lulled = 0 } = outcome.after;
-            await acts.restless(cast.standing().filter((i) => level.toys[i].sleep || (lulled >> i) & 1));
+            const { lulled = 0, beat } = outcome.after;
+            const asleep = cast.standing().filter((i) => level.toys[i].sleep || (lulled >> i) & 1);
+            await acts.deadEnd(asleep, props.boxes.inTheWay(cast.standing(), beat));
           }
         }
       }
@@ -241,7 +237,6 @@ export function createBoard(engine) {
     effects.clear();
     lights.clear();
     roads.show(null, null);
-    clearScenery();
     level = next;
     marked = -1;
     expected = null;
@@ -254,9 +249,7 @@ export function createBoard(engine) {
     bedtime.setPreset(engine.preset);
     cast.load(level, anchors.mouth);
     rooms.show(room, level.cols, level.rows, engine.preset, level.holes);
-    ribbons = createRibbons(level);
-    scenery = [buildPlates(level), ribbons?.mesh].filter(Boolean);
-    for (const object of scenery) root.add(object);
+    props.load(level, engine.preset);
     pip.place(anchors.pip);
     show(position, []);
     cast.update(0, calm);
@@ -363,7 +356,8 @@ export function createBoard(engine) {
       return marked >= 0 && cast.standing().includes(marked) ? marked : -1;
     },
     get lively() {
-      return lingering > 0 || playing || timeline.busy || effects.busy || cast.moving || lights.lit > 0 || pip.busy;
+      return lingering > 0 || playing || timeline.busy || effects.busy || cast.moving || props.boxes.moving
+        || lights.lit > 0 || pip.busy;
     },
     get calm() { return calm; },
     stir,
@@ -378,11 +372,12 @@ export function createBoard(engine) {
       lights.update(dt);
       effects.update(dt);
       pip.update(dt);
-      ribbons?.update(cast.toys);
+      props.boxes.update(dt);
+      props.tie(cast.toys);
     },
     dispose() {
       halt();
-      clearScenery();
+      props.clear();
       rooms.dispose();
       portraits.dispose();
       cast.dispose();

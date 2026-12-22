@@ -37,8 +37,8 @@ export function heapSpot(mouth, i, long = false) {
   };
 }
 
-/** Nightcaps a sleeper still wears in a position. */
-export const capsOf = (def, stirred) => Math.max(0, (def.sleep ?? 0) - (stirred ? 1 : 0));
+/** Nightcaps a sleeper still wears in a position; a toy the music box put to sleep has one. */
+export const capsOf = (def, stirred, lulled = 0) => (lulled ? 1 : Math.max(0, (def.sleep ?? 0) - (stirred ? 1 : 0)));
 
 /** @param {import('../../contracts.js').QualityPreset} preset */
 export function createCast(preset) {
@@ -127,11 +127,12 @@ export function createCast(preset) {
     const def = level.toys[i];
     const home = homeOf(level, i);
     const boxed = Boolean((position.gone >> i) & 1);
-    const sleeper = Boolean(def.sleep) && !boxed;
+    const lulled = ((position.lulled ?? 0) >> i) & 1;
+    const sleeper = (Boolean(def.sleep) || Boolean(lulled)) && !boxed;
     Object.assign(toy, {
       x: home.x, y: 0, z: home.z, turn: TURN[def.dir], roll: 0, squash: 0, scale: 1, visible: true,
       eyesOpen: !sleeper, zzz: sleeper,
-      caps: boxed ? 0 : capsOf(def, (position.stirred >> i) & 1), loose: 0,
+      caps: boxed ? 0 : capsOf(def, (position.stirred >> i) & 1, lulled), loose: 0,
       hat: i === crowned, toss: 0,
       cushion: sleeper ? { x: home.x, z: home.z, turn: TURN[def.dir] } : null,
       ...(boxed ? { ...heapSpot(mouth, i, lengthOf(def.kind) > 1), scale: BOXED } : {}),
@@ -180,6 +181,13 @@ export function createCast(preset) {
     /** Indices of the toys that stand on the mat and can be tapped. */
     standing: () => batch.toys.map((_, i) => i).filter((i) => !((gone >> i) & 1) && !leaving.has(i)),
     settle,
+    /** The music box reaches toy `i`: it gets its cushion, and its key stops turning. */
+    dozeOff(i) {
+      const def = level.toys[i];
+      const home = homeOf(level, i);
+      free.delete(i);
+      batch.toys[i].cushion = { x: home.x, z: home.z, turn: TURN[def.dir] };
+    },
     /** How many toys had left the mat in the position last shown. */
     get gone() { return batch.toys.filter((_, i) => (gone >> i) & 1).length; },
     /** Toy `i` has just dropped into the chest. @returns {number} how many lay there before it */

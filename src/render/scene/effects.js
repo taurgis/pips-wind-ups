@@ -1,7 +1,8 @@
 /**
- * @file Sparks, confetti, the dust behind a driving toy and the "!" above a toy
- * that wakes up. Three instanced meshes, whatever happens. Nothing here is needed
- * to follow the rules.
+ * @file Sparks, confetti, the dust behind a driving toy, the "!" above a toy
+ * that wakes up and the notes of the music box. Three instanced meshes, whatever
+ * happens: the notes and the "!" share one, since a music box wakes nobody.
+ * Nothing here is needed to follow the rules.
  */
 
 import {
@@ -18,6 +19,10 @@ const MAX_SPARKS = 90;
 export const HANDFUL = 18;
 const MAX_BANGS = 8;
 const BANG_SECONDS = 0.9;
+/** The colour of what the music box does, on the mat and in the air. */
+const LULL = '#7449cf';
+/** A note that stays behind a driving music box, */
+const PUFF_NOTE = 0.7;
 export const MAX_DUST = 24;
 /** A puff of dust is this light in the middle and this dark at its rim, so it looks round without any light. */
 const DUST = ['#f3e8d3', '#c4ab88'];
@@ -55,6 +60,26 @@ function bangGeometry() {
   return merged;
 }
 
+/** A note: its head with a pale rim, a stem and a flag, as large as the "!". */
+function noteGeometry() {
+  const head = (radius, z, colour) => {
+    const geometry = new CircleGeometry(radius, 10);
+    geometry.deleteAttribute('uv');
+    geometry.scale(1.2, 0.85, 1);
+    geometry.translate(-0.06, 0.1, z);
+    return paintAll(geometry, colour);
+  };
+  const stem = bar(0.055, 0.42, 0.3, 0, LULL);
+  stem.translate(0.045, 0, 0);
+  const flag = bar(0.17, 0.08, 0, 0, LULL);
+  flag.rotateZ(-0.6);
+  flag.translate(0.13, 0.46, 0);
+  const parts = [head(0.15, 0, '#fffbf1'), head(0.11, 0.02, LULL), stem, flag];
+  const merged = mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)), false);
+  for (const part of parts) part.dispose();
+  return merged;
+}
+
 function pool(name, geometry, material, max) {
   const mesh = new InstancedMesh(geometry, material, max);
   mesh.name = name;
@@ -69,6 +94,7 @@ export function createEffects() {
   const sparkMaterial = new MeshBasicMaterial({ toneMapped: false });
   const sparks = pool('sparks', sparkGeometry, sparkMaterial, MAX_SPARKS);
   const markGeometry = bangGeometry();
+  const tuneGeometry = noteGeometry();
   const markMaterial = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const bangs = pool('bangs', markGeometry, markMaterial, MAX_BANGS);
   const puffGeometry = dustGeometry();
@@ -89,6 +115,33 @@ export function createEffects() {
   let marks = [];
   let clouds = [];
   let calm = false;
+
+  /** Notes and "!" share their mesh, so the newer sort takes it over. */
+  function mark(entry, note) {
+    marks = marks.filter((other) => Boolean(other.note) === note);
+    bangs.geometry = note ? tuneGeometry : markGeometry;
+    marks.push({ time: 0, note, ...entry });
+    draw();
+  }
+
+  /** A "!" stands where it is; a note floats from where it was born to where it goes. */
+  function placeMark(m) {
+    if (!m.note) {
+      const pop = calm ? 1 : Math.min(1, m.time * 7) * (1 + 0.35 * Math.max(0, Math.sin(m.time * 14)) * (m.time < 0.25 ? 1 : 0));
+      const fade = Math.min(1, (BANG_SECONDS - m.time) * 6);
+      at.set(m.x, m.y, m.z);
+      turn.setFromEuler(euler.set(-0.7, 0, 0));
+      size.setScalar(Math.max(0.001, pop * fade) * 1.15);
+      return;
+    }
+    const k = m.time / m.seconds;
+    const sway = Math.sin(k * Math.PI * 3 + m.phase) * 0.09;
+    at.set(m.x + (m.tx - m.x) * k + sway, m.y + (m.ty - m.y) * k + Math.sin(k * Math.PI) * m.lift, m.z + (m.tz - m.z) * k);
+    turn.setFromEuler(euler.set(-0.7, 0, sway));
+    size.setScalar(Math.max(0.001, Math.min(1, k * 8, (1 - k) * 5)) * m.size);
+  }
+
+  const lifeOf = (m) => (m.note ? m.seconds : BANG_SECONDS);
 
   /** Each puff drifts back and slows down, swells at once and then shrinks away. */
   function drawDust() {
@@ -120,12 +173,8 @@ export function createEffects() {
     sparks.instanceMatrix.needsUpdate = true;
     if (sparks.instanceColor) sparks.instanceColor.needsUpdate = true;
 
-    marks.slice(0, MAX_BANGS).forEach((mark, i) => {
-      const pop = calm ? 1 : Math.min(1, mark.time * 7) * (1 + 0.35 * Math.max(0, Math.sin(mark.time * 14)) * (mark.time < 0.25 ? 1 : 0));
-      const fade = Math.min(1, (BANG_SECONDS - mark.time) * 6);
-      at.set(mark.x, mark.y, mark.z);
-      turn.setFromEuler(euler.set(-0.7, 0, 0));
-      size.setScalar(Math.max(0.001, pop * fade) * 1.15);
+    marks.slice(0, MAX_BANGS).forEach((m, i) => {
+      placeMark(m);
       bangs.setMatrixAt(i, matrix.compose(at, turn, size));
     });
     bangs.count = Math.min(marks.length, MAX_BANGS);
@@ -187,8 +236,20 @@ export function createEffects() {
     },
     /** A "!" that stands at a point for a moment. */
     bang({ x, y, z }) {
-      marks.push({ x, y, z, time: 0 });
-      draw();
+      mark({ x, y, z }, false);
+    },
+    /**
+     * A note of the music box: it drifts up where it is left, or with `to`
+     * floats over to a toy. With calm motion only the one that goes to a toy
+     * is shown, standing over it.
+     */
+    note({ x, y, z }, to, seconds = PUFF_NOTE) {
+      if (calm) {
+        if (to) mark({ x: to.x, y: to.y, z: to.z, tx: to.x, ty: to.y, tz: to.z, seconds, lift: 0, size: 1, phase: 0 }, true);
+        return;
+      }
+      const end = to ?? { x: x + (Math.random() - 0.5) * 0.4, y: y + 0.55, z: z - 0.2 };
+      mark({ x, y, z, tx: end.x, ty: end.y, tz: end.z, seconds, lift: to ? 0.45 : 0, size: to ? 1.15 : 0.8, phase: Math.random() * 6 }, true);
     },
     setCalm(next) {
       calm = next;
@@ -207,9 +268,9 @@ export function createEffects() {
       }
       if (!particles.length && !marks.length) return;
       for (const p of particles) p.time += dt;
-      for (const mark of marks) mark.time += dt;
+      for (const m of marks) m.time += dt;
       particles = particles.filter((p) => p.time < p.seconds);
-      marks = marks.filter((mark) => mark.time < BANG_SECONDS);
+      marks = marks.filter((m) => m.time < lifeOf(m));
       draw();
     },
     clear() {
@@ -223,6 +284,7 @@ export function createEffects() {
       sparkGeometry.dispose();
       sparkMaterial.dispose();
       markGeometry.dispose();
+      tuneGeometry.dispose();
       markMaterial.dispose();
       sparks.dispose();
       bangs.dispose();

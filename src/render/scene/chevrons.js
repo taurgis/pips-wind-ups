@@ -1,7 +1,7 @@
 /**
  * @file The yellow chevron in front of every toy that can drive: where each one
  * lies and how it is drawn. Dark rim, so it also reads without colour. All of
- * them are one instanced mesh.
+ * them are one instanced mesh. The frog's lies on the tile where it lands.
  */
 
 import {
@@ -9,9 +9,11 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIRS } from '../../core/rules.js';
+import { jumps } from '../../core/toys.js';
 import { paintAll } from '../engine/geo.js';
 import { GOLD, INK, TURN } from '../toys/palette.js';
 import { halfOf, homeOf, spotOf } from './grid.js';
+import { STRIDE } from './hop.js';
 
 const OUTLINE = [[-0.24, -0.07], [0, 0.17], [0.24, -0.07], [0.15, -0.17], [0, -0.02], [-0.15, -0.17]];
 const UP = new Vector3(0, 1, 0);
@@ -32,6 +34,16 @@ const SMALL = 0.75;
 const CROWDED = 0.66;
 /** so both are small too, and move this far back towards their own toy. */
 const BACK = 0.12;
+/** A frog that lands off the mat has its chevron this far past the last tile's middle, as other toys do. */
+const PAST = 0.62;
+/** A frog's chevron that another one crowds moves on over its tile instead of back. */
+const FURTHER = 0.4;
+
+/** Tiles between the frog and the edge of the mat, the way it faces. */
+function tilesAhead({ cols, rows }, [c, r], [dx, dz]) {
+  if (dx) return dx > 0 ? cols - 1 - c : c;
+  return dz > 0 ? rows - 1 - r : r;
+}
 
 /**
  * Where the chevrons of the toys `shown` lie.
@@ -52,16 +64,24 @@ export function chevronSpots(level, shown) {
     const edge = dir === 'U' && front < -(level.rows - 1) / 2 + 0.5;
     let ahead = dir === 'U' ? AWAY[half] - (edge ? AT_EDGE : 0) : half + AHEAD;
     let size = 1;
-    if (onPlate(at(ahead)) || onPlate(at(half + AHEAD))) {
+    if (jumps(level.toys[i].kind)) {
+      // On the tile where it lands, or just past the edge when that is off the mat.
+      const left = tilesAhead(level, level.toys[i].at, DIRS[dir]);
+      ahead = left >= STRIDE ? STRIDE : Math.max(left + PAST, left ? 0 : ahead);
+      if (onPlate(at(ahead))) {
+        ahead -= BY_PLATE;
+        size = SMALL;
+      }
+    } else if (onPlate(at(ahead)) || onPlate(at(half + AHEAD))) {
       ahead = half + BY_PLATE;
       size = SMALL;
     }
-    return { ...at(ahead), dx, dz, turn: TURN[dir], size };
+    return { ...at(ahead), dx, dz, turn: TURN[dir], size, step: jumps(level.toys[i].kind) ? FURTHER : -BACK };
   });
   // Both of a crowded pair step back, decided before either has moved.
   const crowded = spots.map((spot) => spots.some((other) => other !== spot && Math.hypot(other.x - spot.x, other.z - spot.z) < CROWDED));
-  return spots.map(({ x, z, dx, dz, turn, size }, n) => ({
-    x: x - (crowded[n] ? dx * BACK : 0), z: z - (crowded[n] ? dz * BACK : 0), turn,
+  return spots.map(({ x, z, dx, dz, turn, size, step }, n) => ({
+    x: x + (crowded[n] ? dx * step : 0), z: z + (crowded[n] ? dz * step : 0), turn,
     size: crowded[n] ? SMALL : size,
   }));
 }

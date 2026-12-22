@@ -4,13 +4,16 @@
  * voice to play.
  */
 
+import { wakesAll } from '../core/toys.js';
+
 /** Milliseconds a landing in the chest is felt, and the one that fills it. */
 const LANDED = 15;
 const FULL = 30;
 
 /**
  * The cues of one tap. Only the toy that was tapped, and its friend, speak: in a
- * chain the clockwork rattles alone.
+ * chain the clockwork rattles alone. An alarm clock rings in a chain too, since
+ * that is why everybody wakes.
  *
  * @param {import('../contracts.js').Level} level
  * @param {import('../contracts.js').Outcome} outcome of the tap
@@ -26,8 +29,11 @@ export function cuesFor(level, outcome, inChest, sfx, feel = () => {}) {
       const count = inChest + detail.step;
       sfx(cue, { count, total: toys.length });
       feel(count + 1 === toys.length ? FULL : LANDED);
-    } else if (cue === 'drive' && tapped.includes(detail.toy)) sfx(cue, { kind: toys[detail.toy].kind });
-    else sfx(cue, { kind: detail.kind });
+    } else {
+      const kind = cue === 'drive' ? toys[detail.toy]?.kind : undefined;
+      const speaks = kind && (tapped.includes(detail.toy) || wakesAll(kind));
+      sfx(cue, { kind: speaks ? kind : detail.kind });
+    }
   };
 }
 

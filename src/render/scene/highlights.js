@@ -78,7 +78,7 @@ export function createHighlights(capacity = 24) {
     tiles.visible = tiles.count > 0;
     lights.slice(0, capacity).forEach((light, i) => {
       // Comes up at once, stays, and shrinks away at the end.
-      const size = Math.max(0.001, Math.min(1, light.time * 8, (light.seconds - light.time) * 3));
+      const size = Math.max(0.001, Math.min(1, light.time * 8, (light.seconds - light.time) * 3)) * light.wide;
       tiles.setMatrixAt(i, matrix.makeScale(size, 1, size).setPosition(light.x, 0.014 + light.lift, light.z));
       tiles.setColorAt(i, colour.set(light.colour));
     });
@@ -90,9 +90,9 @@ export function createHighlights(capacity = 24) {
     root,
     get lit() { return lights.length; },
     get marker() { return marker; },
-    /** @param {{ x: number, z: number }[]} spots */
-    light(spots, seconds = 1.4, hex = SUN, lift = 0) {
-      for (const { x, z } of spots) lights.push({ x, z, lift, colour: hex, time: 0, seconds });
+    /** @param {{ x: number, z: number }[]} spots @param {number} [wide] over 1 rings what stands on the tile */
+    light(spots, seconds = 1.4, hex = SUN, lift = 0, wide = 1) {
+      for (const { x, z } of spots) lights.push({ x, z, lift, wide, colour: hex, time: 0, seconds });
       draw();
     },
     /** @param {{ x: number, z: number, turn: number, length: number, lift?: number } | null} spot */
