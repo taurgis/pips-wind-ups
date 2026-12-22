@@ -7,6 +7,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { ball, books, eased, lamp, notched } from './bits.js';
 import { atChest, byVisit, createRoom, FLOOR, flat, walls } from './kit.js';
+import { surprise } from './surprise.js';
 
 const PURPLE = soft('#8d5bd1');
 const WHITE = soft('#fdfaf3');
@@ -183,11 +184,11 @@ function props(cols, rows, d, visit) {
       () => parcel(d, -w - 0.95, h - 1.2, 0.46, GOLD, PURPLE, -0.3),
       () => piggy(d, -w - 1, h - 1.2)),
     // Three things with room around them: beside the mat on a wide screen, above it on a tall one.
-    ...bear(d, -w - 1.55, 0.25),
+    ...surprise('squeak', 'hop', bear(d, -w - 1.55, 0.25)),
     ...byVisit(visit,
-      () => shopBell(d, 0.15, -h - 1.25),
-      () => piggy(d, 0.15, -h - 1.25)),
-    ...top(d, w + 1.6, -h + 0.9),
+      () => surprise('ding', 'shake', shopBell(d, 0.15, -h - 1.25)),
+      () => surprise('knock', 'hop', piggy(d, 0.15, -h - 1.25))),
+    ...surprise('flutter', 'spin', top(d, w + 1.6, -h + 0.9)),
     ...parcel(d, -1.75, -h - 1.35, 0.55, BLUE, GOLD, 0.25),
     ...parcel(d, 1.75, -h - 1.35, 0.5, GREEN, PINK, -0.3),
   ];

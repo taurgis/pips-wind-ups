@@ -39,6 +39,8 @@ export function createRoomKeeper(parent) {
   }
 
   return {
+    /** The room that stands, or null. */
+    get built() { return built; },
     /**
      * @param {import('../../contracts.js').Room} next
      * @param {...any} wanted what `build` gets: numbers, texts and plain objects

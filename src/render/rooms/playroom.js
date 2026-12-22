@@ -6,6 +6,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { GOLD as SUN } from '../toys/palette.js';
 import { atChest, byVisit, createRoom, FLOOR, plank, walls } from './kit.js';
+import { surprise } from './surprise.js';
 
 const PLANKS = ['#f2d9a9', '#eccf9b', '#f5e0b4'];
 const WOOD = soft('#c28d5d');
@@ -88,17 +89,17 @@ function props(cols, rows, d, visit) {
     ...atChest(cols, rows, chest(d)),
     // Three places beside the mat, with other things when the child comes back.
     ...byVisit(visit,
-      () => block(d, -w - 0.85, -h + 0.3, CORAL, 0.4),
-      () => ball(d, -w - 0.9, -h + 0.4, 0.34),
-      () => stacker(d, -w - 0.95, -h + 0.4)),
+      () => surprise('knock', 'hop', block(d, -w - 0.85, -h + 0.3, CORAL, 0.4)),
+      () => surprise('boing', 'hop', ball(d, -w - 0.9, -h + 0.4, 0.34)),
+      () => surprise('ding', 'wobble', stacker(d, -w - 0.95, -h + 0.4))),
     ...byVisit(visit,
-      () => block(d, w + 0.9, -0.8, LILAC, -0.3),
-      () => stacker(d, w + 0.95, -0.7),
-      () => ball(d, w + 0.9, -0.8, 0.36)),
+      () => surprise('squeak', 'spin', block(d, w + 0.9, -0.8, LILAC, -0.3)),
+      () => surprise('ding', 'wobble', stacker(d, w + 0.95, -0.7)),
+      () => surprise('boing', 'hop', ball(d, w + 0.9, -0.8, 0.36))),
     ...byVisit(visit,
-      () => block(d, -w - 0.95, h - 0.9, GOLD, 0.8),
-      () => [...crayon(d, -w - 0.8, h - 1.2, 1.9, BLUE), ...crayon(d, -w - 1.05, h - 1, 1.5, CORAL)],
-      () => ball(d, -w - 0.9, h - 1, 0.3)),
+      () => surprise('click', 'shake', block(d, -w - 0.95, h - 0.9, GOLD, 0.8)),
+      () => surprise('rustle', 'shake', [crayon(d, -w - 0.8, h - 1.2, 1.9, BLUE), crayon(d, -w - 1.05, h - 1, 1.5, CORAL)]),
+      () => surprise('boing', 'hop', ball(d, -w - 0.9, h - 1, 0.3))),
   ];
   if (d.level > 0) {
     // Further out: seen mostly when the screen is wide.

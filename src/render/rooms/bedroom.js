@@ -7,6 +7,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { ball, books, candle, disc, eased, lamp } from './bits.js';
 import { atChest, byVisit, createRoom, FLOOR, flat, walls } from './kit.js';
+import { surprise } from './surprise.js';
 
 const SKY = soft('#7ea6f0');
 const WHITE = soft('#fdfaf3');
@@ -162,9 +163,9 @@ function props(cols, rows, d, visit) {
       () => ball(d, w + 0.9, -0.5, 0.33, LILAC),
       () => lamp(d, w + 0.9, -0.5, { dark: '#8d5bd1', light: '#e4d4ff' })),
     // Three things with room around them: beside the mat on a wide screen, above it on a tall one.
-    ...slippers(d, -w - 1.6, 0.3),
-    ...moonCushion(d, 0.15, -h - 1.2),
-    ...nightTable(d, w + 1.6, -h + 0.9),
+    ...surprise('squeak', 'hop', slippers(d, -w - 1.6, 0.3)),
+    ...surprise('tune', 'wobble', moonCushion(d, 0.15, -h - 1.2)),
+    ...surprise('click', 'wobble', nightTable(d, w + 1.6, -h + 0.9)),
     ...bed(d, -h - 2.05),
   ];
   if (d.level > 0) {

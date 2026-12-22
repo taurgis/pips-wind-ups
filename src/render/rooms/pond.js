@@ -7,6 +7,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { ball, circle, disc, notched } from './bits.js';
 import { atChest, byVisit, createRoom, FLOOR, flat } from './kit.js';
+import { surprise } from './surprise.js';
 
 const RED = soft('#e5503f');
 const WHITE = soft('#fdfaf3');
@@ -131,16 +132,17 @@ function paperBoat(x, z) {
   ];
 }
 
+/** A dragonfly over its reeds: only the insect answers a tap. */
 function dragonfly(d, x, z) {
   const wing = (s, back) => blob({
     c: [x + s * 0.27, FLOOR + 1.05, z + back], r: [0.26, 0.015, 0.08], seg: d.small, rot: [0, s * back * 1.5, s * 0.2],
   }, '#e6f8ff');
-  return [
-    ...reeds(d, x, z, 0.85),
+  const insect = [
     blob({ c: [x, FLOOR + 1.02, z + 0.06], r: [0.055, 0.055, 0.3], seg: d.small }, BLUE),
     blob({ c: [x, FLOOR + 1.04, z + 0.36], r: [0.09, 0.09, 0.09], seg: d.small }, BLUE),
     wing(-1, -0.04), wing(1, -0.04), wing(-1, 0.14), wing(1, 0.14),
   ];
+  return [...reeds(d, x, z, 0.85), ...surprise('flutter', 'fly', insect)];
 }
 
 /** A life ring lying down. */
@@ -183,10 +185,10 @@ function props(cols, rows, d, visit) {
       () => bucket(d, w + 0.82, -0.6, SUN),
       () => stones(d, w + 0.85, -0.6)),
     // Three things with room around them: beside the mat on a wide screen, above it on a tall one.
-    ...fish(d, -w - 1.6, 0.35),
+    ...surprise('blub', 'hop', fish(d, -w - 1.6, 0.35)),
     ...byVisit(visit,
-      () => paperBoat(0.15, -h - 1.45),
-      () => [...lantern(d, 0.15, -h - 1.45), notched(0.15, -h - 1.45, 0.5, 0.6, 5.6, '#2f8f57', 1)]),
+      () => surprise('rustle', 'wobble', paperBoat(0.15, -h - 1.45)),
+      () => [...surprise('click', 'wobble', lantern(d, 0.15, -h - 1.45)), notched(0.15, -h - 1.45, 0.5, 0.6, 5.6, '#2f8f57', 1)]),
     ...dragonfly(d, w + 1.6, -h + 0.9),
     ...reeds(d, -1.75, -h - 1.55, 0.8),
     ...reeds(d, 1.8, -h - 1.6, 0.7),

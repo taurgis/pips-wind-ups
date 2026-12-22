@@ -233,7 +233,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** a test plays a solution of every level and every draft on the board without a screen and compares the picture with the rules after each tap; undo in the middle of a chain leaves boxes and nightcaps right; no toy takes longer than 0.9 seconds.
 
 ### L5 Five rooms and evening light
-**Built** on 2026-12-22 ([progress/L5.md](progress/L5.md)). On a phone held upright only the things behind the mat fit on the screen; the two beside it show on a wider screen, so F5b has to bring them into view.
+**Built** on 2026-12-22 ([progress/L5.md](progress/L5.md)). On a phone held upright only the things behind the mat fit on the screen; the two beside it show on a wider screen, so F5b has to bring them into view (done: the camera steps back a little at the end of a room).
 
 **Owns** new files in `src/render/rooms/`, `rooms/index.js`, `tests/render/rooms/`.
 - Pond, clockmaker, toy shop, bedroom, fairground, made with the kit of CS3. Each has its own chest, colour and one thing to smile at.

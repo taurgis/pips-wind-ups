@@ -53,6 +53,29 @@ export function pickToy(ray, level, toys, standing) {
   return best;
 }
 
+/** A finger this far beside a thing of a room, in tiles, still means it. */
+const NEAR = 0.3;
+
+/**
+ * The thing of a room under the finger (`extras/surprises.js`), or -1.
+ * @param {{ intersectBox: Function, distanceToPoint: Function }} ray
+ * @param {import('three').Box3[]} boxes where each thing stands
+ */
+export function pickThing(ray, boxes) {
+  let best = -1;
+  let nearest = Infinity;
+  boxes.forEach((thing, i) => {
+    if (!ray.intersectBox(box.copy(thing).expandByScalar(NEAR), hit)) return;
+    // Of two under one finger, the one whose middle the finger is closest to.
+    const distance = ray.distanceToPoint(thing.getCenter(hit));
+    if (distance < nearest) {
+      best = i;
+      nearest = distance;
+    }
+  });
+  return best;
+}
+
 /**
  * The toy an arrow key goes to from `from`: the closest one that way, or `from`
  * when there is none. Without a current toy, the one nearest to the child.

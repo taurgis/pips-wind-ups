@@ -7,6 +7,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { books, candle, cog, lamp } from './bits.js';
 import { atChest, byVisit, createRoom, FLOOR, flat, strips, walls } from './kit.js';
+import { surprise } from './surprise.js';
 
 const WALNUT = soft('#8a5230');
 const PINE = soft('#d29a5c');
@@ -194,11 +195,11 @@ function props(cols, rows, d, visit) {
       () => dish(d, w + 0.88, -0.5),
       () => lamp(d, w + 0.9, -0.5, { dark: '#3f9a7c', light: '#c4f2dc' })),
     // Three things with room around them: beside the mat on a wide screen, above it on a tall one.
-    ...tallClock(d, -w - 1.6, 0.25),
-    ...wheelStand(d, 0.15, -h - 1.2),
+    ...surprise('ding', 'wobble', tallClock(d, -w - 1.6, 0.25)),
+    ...surprise('knock', 'shake', wheelStand(d, 0.15, -h - 1.2)),
     ...byVisit(visit,
-      () => oilCan(d, w + 1.6, -h + 0.9),
-      () => hourglass(d, w + 1.55, -h + 0.9)),
+      () => surprise('squeak', 'hop', oilCan(d, w + 1.6, -h + 0.9)),
+      () => surprise('click', 'spin', hourglass(d, w + 1.55, -h + 0.9))),
     ...books(d, -1.7, -h - 1.3, [BLUE, RED]),
     ...dish(d, 1.8, -h - 1.3),
   ];

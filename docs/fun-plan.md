@@ -199,6 +199,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Done when** each of the thirty was tapped in a test and looked at in a picture; the fullest level stays inside the budget of all three qualities; calm motion keeps the sound and drops the movement.
 
+**Built** on 2026-12-22 ([progress/F5b.md](progress/F5b.md)). `app/game.js` did not need a change; the board (`BoardScene.js`) and `contracts.js` did. The things are built into the furniture and only become meshes at the end of a room, and the camera steps back a little there so that they are in view on a phone held upright.
+
 ### F6a Own mats: rules and save
 **Owns** new `src/core/repair.js`, `src/platform/store.js`, `src/app/merge-saves.js`, `src/contracts.js`, their tests.
 - `advise(level)` returns `{ ok: true }`, or a toy to turn and the way it should face, or a toy to take away. Turning comes first, because it repairs 77 to 100% of random mats (research section 5).

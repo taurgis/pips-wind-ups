@@ -6,6 +6,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { GOLD } from '../toys/palette.js';
 import { atChest, byVisit, createRoom, cube, FLOOR, flat, spot, tiles } from './kit.js';
+import { surprise } from './surprise.js';
 
 const PINE = soft('#e0a862');
 const WALNUT = soft('#a86b3c');
@@ -183,9 +184,9 @@ function props(cols, rows, d, visit) {
       () => mug(d, w + 0.9, -h + 0.4, RED),
       () => [cube(d, w + 0.8, -h + 0.3, 0.34, WHITE, 0.4), cube(d, w + 1.1, -h + 0.7, 0.3, ORANGE, -0.3)]),
     // Along the far side: what a tall phone sees above the mat.
-    ...carrot(d, -1.5, -h - 1.15, 0.25),
-    ...jar(d, 0.35, -h - 1.2, soft('#8d5bd1')),
-    ...mug(d, 1.6, -h - 1.2, BLUE),
+    ...surprise('squeak', 'spin', carrot(d, -1.5, -h - 1.15, 0.25)),
+    ...surprise('click', 'hop', jar(d, 0.35, -h - 1.2, soft('#8d5bd1'))),
+    ...surprise('ding', 'wobble', mug(d, 1.6, -h - 1.2, BLUE)),
   ];
   if (d.level > 0) {
     parts.push(

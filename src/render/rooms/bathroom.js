@@ -6,6 +6,7 @@
 import { blob, box, cyl, ring, soft } from '../engine/geo.js';
 import { GOLD as SUN } from '../toys/palette.js';
 import { atChest, byVisit, createRoom, FLOOR, flat, spot, tiles } from './kit.js';
+import { surprise } from './surprise.js';
 
 const CHINA = soft('#fdfdff');
 const SEA = soft('#4ea8de');
@@ -92,6 +93,18 @@ function bottle(d, x, z, colour, cap, tall = 0.8) {
   ];
 }
 
+/** A rubber duck: it floats no more, and has no key. */
+function rubberDuck(d, x, z) {
+  const yellow = soft('#ffd23f');
+  return [
+    blob({ c: [x, FLOOR + 0.22, z], r: [0.3, 0.23, 0.34], seg: d.big }, yellow),
+    blob({ c: [x, FLOOR + 0.57, z + 0.12], r: [0.2, 0.19, 0.2], seg: d.mid }, yellow),
+    blob({ c: [x, FLOOR + 0.53, z + 0.33], r: [0.11, 0.045, 0.09], seg: d.small }, soft('#ff8a2a')),
+    ...[-1, 1].map((s) => blob({ c: [x + s * 0.09, FLOOR + 0.63, z + 0.29], r: [0.032, 0.04, 0.025], seg: d.tiny }, '#1f3440')),
+    ...[-1, 1].map((s) => blob({ c: [x + s * 0.27, FLOOR + 0.25, z - 0.03], r: [0.06, 0.11, 0.19], seg: d.small }, soft('#f5b91f'))),
+  ];
+}
+
 /** A cup with two toothbrushes. */
 function cup(d, x, z) {
   return [
@@ -162,9 +175,9 @@ function props(cols, rows, d, visit) {
     ...bubble(d, w + 0.85, -h + 0.3, 0.2),
     ...bubble(d, w + 1.15, -h + 0.7, 0.12),
     // Along the far side: what a tall phone sees above the mat.
-    ...towel(d, -0.9, -h - 1.25, 0.12, SEA),
-    ...bottle(d, 1.1, -h - 1.35, MINT, CORAL),
-    ...bottle(d, 1.7, -h - 1.05, LILAC, GOLD, 0.55),
+    ...surprise('rustle', 'shake', towel(d, -0.9, -h - 1.25, 0.12, SEA)),
+    ...surprise('blub', 'hop', bottle(d, 0.7, -h - 1.35, MINT, CORAL)),
+    ...surprise('quack', 'wobble', rubberDuck(d, 1.7, -h - 1.1)),
     ...bubble(d, 0.3, -h - 0.85, 0.14),
   ];
   if (d.level > 0) {

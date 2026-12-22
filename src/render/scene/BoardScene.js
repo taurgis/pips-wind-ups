@@ -15,6 +15,7 @@ import { BED, createBedtime } from './bedtime.js';
 import { createCast } from './cast.js';
 import { chevronSpots, createChevrons } from './chevrons.js';
 import { createCompanion } from './companion.js';
+import { createSurprises } from './extras/surprises.js';
 import { createEffects, HANDFUL } from './effects.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
 import { homeOf, spotOf } from './grid.js';
@@ -58,6 +59,7 @@ export function createBoard(engine) {
   root.add(cast.root, chevrons.mesh, lights.root, roads.root, effects.root, bedtime.root);
   engine.scene.add(root);
   const rooms = createRoomKeeper(root);
+  const surprises = createSurprises({ engine, root, rooms, bedtime, calm: () => calm, stir });
   const portraits = createPortraits(engine);
   const props = createProps(root);
 
@@ -85,10 +87,10 @@ export function createBoard(engine) {
 
   function refit() {
     if (!level) return;
-    const key = `${engine.width}x${engine.height}:${Object.values(insets)}`;
+    const key = `${engine.width}x${engine.height}:${Object.values(insets)}:${surprises.dark}`;
     if (key === fitted) return;
     fitted = key;
-    fitCamera(engine, framePoints(level, anchors, engine.width), insets);
+    fitCamera(engine, framePoints(level, anchors, engine.width).concat(surprises.frame()), insets);
     stir();
   }
 
@@ -154,7 +156,7 @@ export function createBoard(engine) {
     const interrupted = playing;
     halt();
     roads.show(level, null);
-    bedtime.clear();
+    surprises.end();
     if (interrupted) effects.clear();
     // Lights belong to the position that was reached: Step back takes them away.
     if (interrupted || !samePosition(position, expected)) {
@@ -233,7 +235,7 @@ export function createBoard(engine) {
 
   function load(next, position, room) {
     halt();
-    bedtime.clear();
+    surprises.end();
     effects.clear();
     lights.clear();
     roads.show(null, null);
@@ -288,10 +290,12 @@ export function createBoard(engine) {
     },
     screenOf(what) {
       if (!level) return { x: engine.width / 2, y: engine.height / 2 };
+      if (what === 'bed') surprises.fall();
       refit();
       if (what === 'pip') return screenPoint(anchors.pip.x, anchors.pip.y + 0.55, anchors.pip.z);
       if (what === 'chest') return screenPoint(anchors.mouth.x, anchors.mouth.y, anchors.mouth.z);
       if (what === 'bed') return screenPoint(BED.x, 0.4, BED.z);
+      if (typeof what === 'string') return screenPoint(...surprises.middle(Number(what.at(-1))).toArray());
       const home = homeOf(level, what);
       return screenPoint(home.x, 0.4, home.z);
     },
@@ -326,6 +330,7 @@ export function createBoard(engine) {
     async goodNight(toy, onCue) {
       if (!level) return;
       pip.strike('wave', WAVE_SECONDS);
+      surprises.wake(onCue);
       stir();
       await bedtime.play(toy, anchors.mouth, calm, onCue);
     },
@@ -357,7 +362,7 @@ export function createBoard(engine) {
     },
     get lively() {
       return lingering > 0 || playing || timeline.busy || effects.busy || cast.moving || props.boxes.moving
-        || lights.lit > 0 || pip.busy;
+        || lights.lit > 0 || pip.busy || surprises.busy;
     },
     get calm() { return calm; },
     stir,
@@ -368,6 +373,7 @@ export function createBoard(engine) {
       timeline.update(dt);
       cast.update(dt, calm, (at, heading) => effects.dust(at, heading, 1, 0.6));
       bedtime.update(dt, calm);
+      surprises.update(dt);
       chevrons.update(dt, calm);
       lights.update(dt);
       effects.update(dt);
@@ -378,6 +384,7 @@ export function createBoard(engine) {
     dispose() {
       halt();
       props.clear();
+      surprises.dispose();
       rooms.dispose();
       portraits.dispose();
       cast.dispose();

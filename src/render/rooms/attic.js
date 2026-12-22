@@ -5,6 +5,7 @@
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { atChest, byVisit, createRoom, cube, FLOOR, flat, spot, strips, walls } from './kit.js';
+import { surprise } from './surprise.js';
 
 const BOARD = soft('#d8a76a');
 const TAPE = soft('#f4dfae');
@@ -184,9 +185,10 @@ function props(cols, rows, d, visit) {
       () => candle(d, w + 0.9, -0.5)),
     cube(d, w + 0.85, -h + 0.3, 0.42, CORAL, 0.5),
     // Along the far side: what a tall phone sees above the mat.
-    ...books(d, -1.5, -h - 1.3, [PLUM, MOSS, CORAL]),
-    ...lamp(d, 0.35, -h - 1.45),
-    ...carton(d, 1.75, -h - 1.4, 1.15, 0.7, 0.85, -0.2),
+    ...surprise('knock', 'hop', books(d, -1.5, -h - 1.3, [PLUM, MOSS, CORAL])),
+    ...surprise('click', 'wobble', lamp(d, 0.35, -h - 1.45)),
+    // Something is in it.
+    ...surprise('boing', 'shake', carton(d, 1.75, -h - 1.4, 1.15, 0.7, 0.85, -0.2)),
     // A beam of the roof.
     box({ c: [0, -0.1, -h - 2.45], size: [13, 0.4, 0.5], radius: 0.08, detail: d }, soft('#7d5234')),
   ];

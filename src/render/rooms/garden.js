@@ -6,6 +6,7 @@
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { GOLD } from '../toys/palette.js';
 import { atChest, byVisit, createRoom, FLOOR, flat, spot, strips } from './kit.js';
+import { surprise } from './surprise.js';
 
 const RED = soft('#e8483c');
 const WHITE = soft('#fdfaf3');
@@ -173,12 +174,12 @@ function props(cols, rows, d, visit) {
     stone(d, w + 0.8, -h + 0.2, 0.8),
     // Along the far side: what a tall phone sees above the mat.
     ...fence(d, -h - 2.1),
-    ...bush(d, -1.8, -h - 1.3, 0.8, PINK),
+    ...surprise('rustle', 'shake', bush(d, -1.8, -h - 1.3, 0.8, PINK)),
     ...byVisit(visit,
-      () => flowerpot(d, 0.6, -h - 1.2, LILAC),
-      () => mushroom(d, 0.6, -h - 1.2, 1.2),
-      () => flowerpot(d, 0.6, -h - 1.2, SUN)),
-    ...butterfly(d, 1.8, -h - 1.05, SUN),
+      () => surprise('boing', 'wobble', flowerpot(d, 0.6, -h - 1.2, LILAC)),
+      () => surprise('boing', 'swell', mushroom(d, 0.6, -h - 1.2, 1.2)),
+      () => surprise('boing', 'wobble', flowerpot(d, 0.6, -h - 1.2, SUN))),
+    ...surprise('flutter', 'fly', butterfly(d, 1.8, -h - 1.05, SUN)),
   ];
   if (d.level > 0) {
     parts.push(

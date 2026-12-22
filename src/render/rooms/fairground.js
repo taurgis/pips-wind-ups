@@ -9,6 +9,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import { blob, box, cyl, paint, ring, slab, soft } from '../engine/geo.js';
 import { ball, candle, disc } from './bits.js';
 import { atChest, byVisit, createRoom, FLOOR, flat, walls } from './kit.js';
+import { surprise } from './surprise.js';
 
 const RED = soft('#e5433d');
 const WHITE = soft('#fdfaf3');
@@ -223,9 +224,9 @@ function props(cols, rows, d, visit) {
       () => ball(d, -w - 0.9, h - 1.2, 0.3, GREEN),
       () => popcorn(d, -w - 0.95, h - 1.2)),
     // Three things with room around them: beside the mat on a wide screen, above it on a tall one.
-    ...balloonDog(d, -w - 1.55, 0.3, byVisit(visit, () => LILAC, () => GREEN)),
-    ...floss(d, 0.15, -h - 1.25, byVisit(visit, () => PINK, () => soft('#8fd8ff'))),
-    ...balloons(d, w + 1.65, -h + 0.9, byVisit(visit, () => [RED, BLUE, GOLD], () => [LILAC, PINK, TEAL])),
+    ...surprise('squeak', 'wobble', balloonDog(d, -w - 1.55, 0.3, byVisit(visit, () => LILAC, () => GREEN))),
+    ...surprise('rustle', 'swell', floss(d, 0.15, -h - 1.25, byVisit(visit, () => PINK, () => soft('#8fd8ff')))),
+    ...surprise('boing', 'wobble', balloons(d, w + 1.65, -h + 0.9, byVisit(visit, () => [RED, BLUE, GOLD], () => [LILAC, PINK, TEAL]))),
     ...bunting(d, -h - 2.1),
   ];
   if (d.level > 0) {

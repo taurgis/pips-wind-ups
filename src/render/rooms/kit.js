@@ -7,7 +7,8 @@
  * back the room of a first visit, and in `visits` the room of each visit: other
  * light (light.js) and two or three other things, which the room picks with
  * `byVisit`. A mat with missing tiles gets an edge that follows them
- * (shaped.js). The rest of this file is shapes that several rooms use.
+ * (shaped.js). Three of the things answer a tap once the room is tidied
+ * (surprise.js). The rest of this file is shapes that several rooms use.
  */
 
 import { Color, Group, Mesh, PlaneGeometry } from 'three';
@@ -16,6 +17,7 @@ import { bareFloorMaterial, floorMaterial, lightFloor, plainMaterial, sceneInk }
 import { anchors, FLOOR } from './anchors.js';
 import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
 import { enclosed, missing, shapedEdge } from './shaped.js';
+import { thingsOf } from './surprise.js';
 
 export { FLOOR };
 
@@ -170,7 +172,11 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
       const edge = holes?.length
         ? shapedEdge(cols, rows, holes, d, soft(base))
         : box({ c: [0, -0.17, 0], size: [cols + 0.5, 0.3, rows + 0.5], radius: 0.14, detail: d }, soft(base));
-      const standing = new Mesh(merge([edge, ...stands]), plainMaterial);
+      const parts = [edge, ...stands];
+      // Before the merge takes the parts.
+      const things = thingsOf(parts);
+      const standing = new Mesh(merge(parts), plainMaterial);
+      standing.userData.things = things;
       if (lit) lightShapes(standing.geometry, lit);
       standing.name = 'props';
       standing.castShadow = true;
