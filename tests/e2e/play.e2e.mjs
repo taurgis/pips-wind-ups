@@ -195,3 +195,37 @@ testInTurn('a used-up day says Pip is tired after the level, and keeps Play clos
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+testInTurn('quick taps all count, and neither Start over nor Home loses the level', { timeout: 180_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
+  await withSave(page, { solved: [], soundChosen: true, muted: true });
+  await pressPlay(page);
+  await page.waitForSelector('.play-top h1');
+  const inChest = (count) => page.waitForFunction(
+    (text) => document.querySelector('.play-count')?.textContent === text,
+    count,
+    { timeout: 30_000 },
+  );
+
+  // Three toys that can go, tapped faster than one can drive.
+  const toys = createSession(LEVELS[0]).canGo();
+  const points = await page.evaluate((list) => list.map((i) => window.__pip.screenOf(i)), toys);
+  assert.equal(points.length, 3);
+  for (const point of points) {
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForTimeout(120);
+  }
+  await inChest('3/4');
+
+  await page.click('.play [data-key="restart"]');
+  await inChest('0/4');
+  await page.click('.play [data-key="undo"]');
+  await inChest('3/4');
+
+  await page.click('.play [data-key="home"]');
+  await pressPlay(page);
+  await inChest('3/4');
+  await shot(page, 'kept-after-home');
+  assert.deepEqual(problems, []);
+  await context.close();
+});

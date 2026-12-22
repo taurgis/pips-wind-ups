@@ -2,8 +2,13 @@
  * @file The game screen: it connects the session (what happens), the board (the
  * picture), the play buttons and the sound.
  *
- * While the board plays, one next tap is remembered. Undo and restart act at
- * once: the board snaps to the new position and the old animation is forgotten.
+ * While the board plays, up to three next taps wait their turn. Undo, Start over
+ * and Home act at once: the board snaps to the new position, and the old
+ * animation and the waiting taps are forgotten.
+ *
+ * Start over and Home are easy to hit by accident, so neither loses the level
+ * at once: Step back brings back what Start over took away, and after Home the
+ * level goes on where it was.
  */
 
 import { createSession } from '../core/session.js';
@@ -16,6 +21,9 @@ const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
 /** How long the full chest and the confetti are seen before the card covers them. */
 const CHEER_MS = 900;
+
+/** How many taps wait while the board plays: as many as a child's quick run over the arrows. */
+const WAITING = 3;
 
 /** Moods of Pip that the board cannot see for itself. */
 const BOARD_MOODS = ['point', 'tired'];
@@ -58,8 +66,15 @@ export function createGame({
 }) {
   let level = null;
   let session = null;
+  /** The session that Start over replaced, until a toy drives: Step back brings it back. */
+  let before = null;
+  /** `{ session, before }` of the last unsolved level that was left, in memory only. */
+  let kept = null;
   let busy = false;
-  let queued = null;
+  /** Toys tapped while the board plays, the first one next. */
+  let waiting = [];
+  let recorded = false;
+  let isNew = false;
   let run = 0;
 
   const following = () => levels[levels.indexOf(level) + 1] ?? null;
@@ -89,11 +104,11 @@ export function createGame({
     ui.busy(next);
   }
 
-  /** Forget the animation that is running and the tap that waits for it. */
+  /** Forget the animation that is running and the taps that wait for it. */
   function cancel() {
     run += 1;
     setBusy(false);
-    queued = null;
+    waiting = [];
     reader.stop();
   }
 
@@ -102,26 +117,53 @@ export function createGame({
     ui.sync({
       inChest: countBits(session.position.gone),
       total: level.toys.length,
-      canUndo: session.position.gone !== 0 || session.position.stirred !== 0,
+      canUndo: session.taps > 0 || before !== null,
       stuck: session.stuck,
     });
+  }
+
+  /**
+   * Back in the middle of a level: the lesson's hand moves on past the toys that
+   * have gone already, as if they had just been tapped.
+   */
+  function catchUp() {
+    const gone = (i) => Boolean((session.position.gone >> i) & 1);
+    const hand = level.hand ?? [];
+    const others = level.toys.map((_, i) => i).filter((i) => !hand.includes(i));
+    for (const toy of [...hand, ...others].filter(gone)) ui.tapped(toy, 'drive');
+  }
+
+  /** A saved position is never given back as a dead end. */
+  function leaveDeadEnd() {
+    if (session.stuck) session.undo();
   }
 
   function start(levelId) {
     cancel();
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-    session = createSession(level);
+    const resumed = kept?.session.level === level ? kept : null;
+    if (resumed) kept = null;
+    ({ session, before } = resumed ?? { session: createSession(level), before: null });
+    leaveDeadEnd();
+    recorded = false;
     board.setInsets(readInsets());
     board.load(level, session.position, roomFor(level.room));
     guard(() => audio.scene(level.room));
-    ui.start(level);
+    // In the middle of a level Pip does not introduce it again.
+    ui.start(session.taps ? { ...level, teach: undefined } : level);
     ui.pipAt(board.screenOf('pip'));
+    catchUp();
     refresh();
+  }
+
+  function record() {
+    recorded = true;
+    isNew = onSolved(level.id);
   }
 
   function finish() {
     const toy = shelfToy(level.id);
-    const isNew = onSolved(level.id);
+    record();
     const rest = restNow();
     sfx('solved');
     // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
@@ -141,12 +183,18 @@ export function createGame({
   async function tap(i) {
     if (!session || session.solved) return;
     if (busy) {
-      queued = i;
+      wait(i);
       return;
     }
     const outcome = session.tap(i);
     ui.tapped(i, outcome.type);
-    if (outcome.type === 'ignored') return;
+    // A waiting toy may have left in the meantime, woken by the one before it.
+    if (outcome.type === 'ignored') {
+      takeNext();
+      return;
+    }
+    // A toy drives: what Start over took away is not coming back.
+    if (outcome.type === 'drive') before = null;
     const mine = run;
     setBusy(true);
     let failed = false;
@@ -164,21 +212,40 @@ export function createGame({
       if (outcome.stuck) sfx('stuck');
       if (outcome.solved) finish();
     }
-    const next = queued;
-    queued = null;
-    if (next !== null) tap(next);
+    takeNext();
+  }
+
+  /** Keep a tap for after the animation, and show at once that it was heard. */
+  function wait(i) {
+    const gone = (session.position.gone >> i) & 1;
+    if (gone || waiting.includes(i) || waiting.length >= WAITING) return;
+    waiting.push(i);
+    guard(() => board.nod(i, waiting.length));
+  }
+
+  function takeNext() {
+    if (waiting.length) tap(waiting.shift());
   }
 
   function undo() {
     cancel();
-    if (!session.undo()) return;
+    if (before) {
+      session = before;
+      before = null;
+      leaveDeadEnd();
+      catchUp();
+    } else if (!session.undo()) return;
     sfx('undo');
     refresh();
   }
 
   function restart() {
     cancel();
-    session.restart();
+    // Nothing to lose without a move, and a second Start over keeps what the first one took.
+    if (session.taps) {
+      before = session.solved ? null : session;
+      session = createSession(level);
+    }
     sfx('button');
     ui.start(level);
     refresh();
@@ -189,7 +256,12 @@ export function createGame({
     tap,
     close() {
       cancel();
+      // Left while the last toy was still on its way: the level is solved all the same.
+      if (session?.solved && !recorded) record();
+      // A solved level starts fresh; one that was only looked at leaves the kept one alone.
+      else if (session && !session.solved && (session.taps || before)) kept = { session, before };
       session = null;
+      before = null;
       level = null;
       ui.close();
     },

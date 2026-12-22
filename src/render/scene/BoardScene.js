@@ -6,7 +6,7 @@
  */
 
 import { Group, Raycaster, Vector2, Vector3 } from 'three';
-import { DIRS } from '../../core/rules.js';
+import { cellsOf, DIRS } from '../../core/rules.js';
 import { lengthOf } from '../../core/toys.js';
 import { TURN } from '../toys/palette.js';
 import { createActs } from './acts.js';
@@ -17,7 +17,7 @@ import { createEffects } from './effects.js';
 import { buildPlates } from './extras/plates.js';
 import { createRibbons } from './extras/ribbons.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
-import { halfOf, homeOf } from './grid.js';
+import { halfOf, homeOf, spotOf } from './grid.js';
 import { createHighlights } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
@@ -256,6 +256,11 @@ export function createBoard(engine) {
       stir();
     },
     portrait: portraits.take,
+    /** A tap that waits its turn: the toy's tiles light up, longer further down the line. */
+    nod(i, place = 1) {
+      if (!level) return;
+      lights.light(cellsOf(level.toys[i]).map((cell) => spotOf(level, cell)), 1.4 * place);
+    },
     /** The hint and the tired card; the board sees the other moods for itself. */
     pipMood(mood) {
       if (!(mood in MOODS)) return;

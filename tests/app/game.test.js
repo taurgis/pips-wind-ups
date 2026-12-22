@@ -19,13 +19,27 @@ function solution(level) {
   return taps;
 }
 
+/** The toys of `level` that drive from the start, in the order of the level. */
+const free = (level) => createSession(level).canGo();
+
+/** A first tap that leaves `level` without a solution. */
+const wrongTap = (level) => free(level).find((toy) => {
+  const trial = createSession(level);
+  trial.tap(toy);
+  return trial.stuck;
+});
+
+const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
+
 /**
  * The game on a board whose animations end when the test says so.
  * @param {{ broken?: boolean, portrait?: () => any }} [options] `broken`: every sound throws
  */
 function setUp({ broken = false, portrait = () => null } = {}) {
   const browser = installBrowser();
-  const seen = { plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], busy: false };
+  const seen = {
+    plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], busy: false,
+  };
   let callbacks = null;
   const sound = (name) => {
     seen.sounds.push(name);
@@ -39,6 +53,7 @@ function setUp({ broken = false, portrait = () => null } = {}) {
       pipMood() {},
       screenOf: () => ({ x: 0, y: 0 }),
       portrait,
+      nod: (toy, place) => seen.nods.push([toy, place]),
       show: (position) => seen.shown.push({ ...position }),
       play(outcome, onCue) {
         return new Promise((resolve, reject) => seen.plays.push({ outcome, onCue, resolve, reject }));
@@ -48,14 +63,17 @@ function setUp({ broken = false, portrait = () => null } = {}) {
     reader: { speak() {}, stop() {}, canSpeak: () => false },
     levels: LEVELS,
     roomFor: () => null,
-    onSolved: () => true,
+    onSolved(levelId) {
+      seen.solved.push(levelId);
+      return true;
+    },
     restNow: () => false,
     onHome() {},
     onShelf() {},
     createUi(_root, given) {
       callbacks = given;
       return {
-        start() {},
+        start: (level) => seen.started.push(level),
         sync: (state) => seen.synced.push(state),
         tapped: (toy) => seen.tapped.push(toy),
         busy: (next) => { seen.busy = next; },
@@ -67,8 +85,15 @@ function setUp({ broken = false, portrait = () => null } = {}) {
     },
   });
   game.start(LEVEL.id);
+  /** Let the board finish until no tap waits any more. */
+  async function drain() {
+    while (game.busy) {
+      seen.plays.at(-1).resolve();
+      await settle();
+    }
+  }
   return {
-    browser, game, seen,
+    browser, game, seen, drain,
     ui: () => callbacks,
     /** The board finishes the animation it was given last. */
     async finish() {
@@ -78,21 +103,147 @@ function setUp({ broken = false, portrait = () => null } = {}) {
   };
 }
 
-test('while the board plays, only the last tap is remembered', async () => {
-  const { game, seen, finish } = setUp();
-  const [first, second] = solution(LEVEL);
-  const other = LEVEL.toys.findIndex((_, i) => i !== first && i !== second);
+test('quick taps on three free toys all drive, one after the other', async () => {
+  const { game, seen, drain } = setUp();
+  const [first, second, third] = free(LEVEL);
   game.tap(first);
-  game.tap(other);
   game.tap(second);
+  game.tap(third);
   assert.equal(seen.plays.length, 1);
   assert.equal(seen.busy, true);
-  await finish();
-  assert.deepEqual(seen.tapped, [first, second]);
+  assert.deepEqual(seen.nods, [[second, 1], [third, 2]], 'a waiting toy answers at once');
+  await drain();
+  assert.deepEqual(seen.tapped, [first, second, third]);
+  assert.equal(seen.plays.length, 3);
+  assert.equal(seen.synced.at(-1).inChest, 3);
+});
+
+test('three taps wait at most, each toy once, and none for a toy that has gone', () => {
+  const level = LEVELS[11];
+  const { game, seen } = setUp();
+  game.start(level.id);
+  const first = free(level)[0];
+  const others = level.toys.map((_, i) => i).filter((i) => i !== first);
+  game.tap(first);
+  for (const toy of [first, others[0], others[0], others[1], others[2], others[3]]) game.tap(toy);
+  assert.deepEqual(seen.nods, [[others[0], 1], [others[1], 2], [others[2], 3]]);
+});
+
+test('a waiting toy that has left in the meantime is passed over', async () => {
+  const { game, seen, drain } = setUp();
+  const [first, second] = free(LEVEL);
+  game.tap(first);
+  game.tap(second);
+  game.tap(first);
+  await drain();
   assert.equal(seen.plays.length, 2);
 });
 
-test('step back during an animation snaps the board and forgets the waiting tap', async () => {
+test('Start over, then Step back: the toys are where they were', async () => {
+  const { game, seen, ui, finish } = setUp();
+  const [first, second] = solution(LEVEL);
+  for (const toy of [first, second]) {
+    game.tap(toy);
+    await finish();
+  }
+  const position = seen.shown.at(-1);
+  ui().onRestart();
+  assert.deepEqual(seen.shown.at(-1), START);
+  assert.equal(seen.synced.at(-1).canUndo, true, 'Step back stays on');
+  ui().onRestart();
+  assert.equal(seen.synced.at(-1).canUndo, true, 'a second Start over takes nothing more away');
+  seen.tapped.length = 0;
+  ui().onUndo();
+  assert.deepEqual(seen.shown.at(-1), position);
+  assert.deepEqual(seen.tapped.toSorted(), [first, second].toSorted(), 'the lesson moves on past what has gone');
+  ui().onUndo();
+  ui().onUndo();
+  assert.deepEqual(seen.shown.at(-1), START, 'and it steps back as before');
+  assert.equal(seen.synced.at(-1).canUndo, false);
+});
+
+test('a toy that drives after Start over makes it final', async () => {
+  const { game, seen, ui, finish } = setUp();
+  const [first, second] = free(LEVEL);
+  game.tap(first);
+  await finish();
+  game.tap(second);
+  await finish();
+  ui().onRestart();
+  game.tap(second);
+  await finish();
+  ui().onUndo();
+  assert.deepEqual(seen.shown.at(-1), START);
+  assert.equal(seen.synced.at(-1).canUndo, false);
+});
+
+for (const [name, between] of [['Home', []], ['another level and Home', [2]]]) {
+  test(`${name}: the level goes on where it was`, async () => {
+    const { game, seen, finish } = setUp();
+    game.tap(free(LEVEL)[0]);
+    await finish();
+    const position = seen.shown.at(-1);
+    game.close();
+    for (const id of between) {
+      game.start(id);
+      game.close();
+    }
+    game.start(LEVEL.id);
+    assert.deepEqual(seen.shown.at(-1), position);
+    assert.equal(seen.synced.at(-1).inChest, 1);
+    assert.equal(seen.synced.at(-1).canUndo, true);
+    assert.equal(seen.started.at(-1).teach, undefined, 'Pip does not introduce the level again');
+  });
+}
+
+test('after Start over and Home, Step back still brings the toys back', async () => {
+  const { game, seen, ui, finish } = setUp();
+  game.tap(free(LEVEL)[0]);
+  await finish();
+  const position = seen.shown.at(-1);
+  ui().onRestart();
+  game.close();
+  game.start(LEVEL.id);
+  assert.deepEqual(seen.shown.at(-1), START);
+  ui().onUndo();
+  assert.deepEqual(seen.shown.at(-1), position);
+});
+
+for (const [name, back] of [
+  ['Start over and Step back', ({ ui }) => { ui().onRestart(); ui().onUndo(); }],
+  ['Home and back', ({ game }, level) => { game.close(); game.start(level.id); }],
+]) {
+  test(`from a dead end, ${name} gives a position that can still be solved`, async () => {
+    const level = LEVELS[6];
+    const at = setUp();
+    at.game.start(level.id);
+    at.game.tap(wrongTap(level));
+    await at.drain();
+    assert.equal(at.seen.synced.at(-1).stuck, true);
+    const synced = at.seen.synced.length;
+    back(at, level);
+    const states = at.seen.synced.slice(synced);
+    assert.equal(states.at(-1).stuck, false);
+    assert.equal(states.filter((state) => state.stuck).length, 0, 'no new dead end for Pip');
+  });
+}
+
+test('a solved level starts fresh, also when it was left during the last drive', async () => {
+  const { game, seen, finish } = setUp();
+  const taps = solution(LEVEL);
+  for (const toy of taps.slice(0, -1)) {
+    game.tap(toy);
+    await finish();
+  }
+  game.tap(taps.at(-1));
+  assert.deepEqual(seen.solved, []);
+  game.close();
+  assert.deepEqual(seen.solved, [LEVEL.id], 'the last tap counts');
+  game.start(LEVEL.id);
+  assert.deepEqual(seen.shown.at(-1), START);
+});
+
+test('step back during an animation snaps the board and forgets the waiting taps', async () => {
   const { game, seen, ui, finish } = setUp();
   const [first, second] = solution(LEVEL);
   game.tap(first);
