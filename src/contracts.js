@@ -198,16 +198,17 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'rooms'|'shelf')`.
- * `refresh` draws the start screen again if it is the one showing. `setQuestion` says
- * whether the sound question lies over the screen, so that its place is kept free.
+ * `refresh` draws the start screen again if it is the one showing. `syncSound` draws its
+ * sound button again, which asks about sound until `soundChosen` is true.
  * `onLayer` puts a screen on the device's back button: `onBack` runs when it is
  * pressed, and the returned function takes the screen off when the game closes it.
  */
 /** @typedef {{
- *   getState(): { solved: number[], muted: boolean, updateReady: boolean,
+ *   getState(): { solved: number[], muted: boolean, soundChosen: boolean, updateReady: boolean,
  *                 levels: { id: number, room: number }[], shelf: ShelfEntry[] },
  *   onPlay(levelId: number): void,
  *   onSettings(): void,
+ *   onLanguage(): void,
  *   onSound(muted: boolean): void,
  *   onUpdate(): void,
  *   onSfx(name: SoundName): void,
@@ -216,7 +217,8 @@ export const TEACH_KEYS = Object.freeze([
  * }} HomeCallbacks */
 
 /**
- * Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups')`.
+ * Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`, where
+ * `language` is the picker alone and a choice closes it.
  * `onChange` takes the save fields to replace, and applies and stores them at once.
  * `onExtraTime` adds play time for today, for behind the sum when the limit is reached.
  * The dialog itself is already on the back button; `onLayer` is for screens inside it.

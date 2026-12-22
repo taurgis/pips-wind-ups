@@ -76,7 +76,7 @@ flowchart LR
 | `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), showPip(), pick(x, y): number, dance(index), setCalm(bool), update(dt), lively, resize(), dispose() }`. `showPip` draws Pip for the start screen in the same canvas |
 | `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
 | `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onShelf, onReadAloud, canReadAloud, leftHanded, getHint, locate, onPipSay })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), busy(bool), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
-| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and has `refresh()` for the start screen and `setQuestion(open)` for the sound question, and settings gets `onExtraTime()` |
+| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and `onLanguage()` and has `refresh()` for the start screen and `syncSound()` for its sound button (which asks about sound until that is answered), and settings gets `onExtraTime()` |
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
 | `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)`, `readStored()` → `{ text, save }`, `watchStore(onWrite)` |
@@ -113,7 +113,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `index.html`, `package.json`, `vite.config.js`, `.github/`, `.githooks/`, lint configs, `public/`, `src/polyfills.js`, `tools/lint-rules/`, `tools/compat-lint.mjs`, `tools/check-licenses.mjs`, `tools/license/`, `tests/tooling/`, `tests/helpers/` | Shell and tooling | A0 |
 | `src/contracts.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
 | `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus, the sum for grown-ups (`gate.js`) | A0 |
-| `src/ui/prompts/` | The sound question, "Pip is tired" and the crash-report question over the start screen | B4, then D2 |
+| `src/ui/prompts/` | "Pip is tired" and the crash-report question over the start screen | B4, then D2 |
 | `tests/e2e/`, `docs/playtest.md` | The browser test (`npm run e2e`) and the child test sheet | B4, then D2 |
 | `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
 | `src/shared/`, `tests/shared/` | Facts that more than one part needs: sets and rooms, play limits, setting names and defaults | fix CS4 |

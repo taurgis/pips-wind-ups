@@ -140,7 +140,7 @@ testInTurn('a second tab shows the progress of the first and does not write over
   await second.goto(game.url);
   await second.waitForFunction(() => window.__pip);
 
-  await page.click('[data-key="sound-yes"]');
+  await page.click('.home [data-key="sound"]');
   await pressPlay(page);
   await solve(page, createSession(LEVELS[0]));
 

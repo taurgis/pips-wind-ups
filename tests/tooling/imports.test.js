@@ -112,7 +112,7 @@ test('screens do not find each other through the page', () => {
 
 test('the check itself notices each of those links', () => {
   const home = (text) => links('src/ui/home/index.js', text);
-  assert.deepEqual(home("root.querySelector('.prompt-sound')"), ['the class .prompt-sound']);
+  assert.deepEqual(home("root.querySelector('.prompt-grownups')"), ['the class .prompt-grownups']);
   assert.deepEqual(home("document.querySelector('.modal')"), ['the class .modal']);
   assert.deepEqual(home("document.documentElement.classList.contains('calm')"), ['a class on the page']);
   assert.deepEqual(home('new window.MutationObserver(makeRoom)'), ['a MutationObserver']);

@@ -44,7 +44,7 @@ function setUp(context, changes = {}) {
     onPlay: (id) => seen.played.push(id),
     playing: () => seen.playing,
     onUpdate() {},
-    onSettingsClosed() {},
+    onSettingsClosed: () => menus.showHome(),
     sfx() {},
   });
   /** The sum, answered right. */
@@ -89,19 +89,57 @@ test('the crash question waits for the start screen', (context) => {
   assert.equal(browser.find('crash-yes'), null, 'asked once');
 });
 
-test('the sound question keeps its place on every screen until it is answered', (context) => {
-  const { browser, menus } = setUp(context, { soundChosen: false });
+const sound = (browser) => browser.find('sound');
+
+test('the sound button asks about sound until it is answered, and a tap is a yes', (context) => {
+  const { browser, menus, seen } = setUp(context, { soundChosen: false });
   menus.showHome();
-  const asked = () => browser.byClass('home').classList.contains('has-question');
-  assert.equal(asked(), true);
+  assert.equal(sound(browser).getAttribute('aria-pressed'), null, 'a question, not a switch yet');
+  assert.equal(sound(browser).children.length, 2, 'the drawing and the question');
   browser.find('rooms').click();
-  assert.equal(asked(), true, 'the next screen too');
   browser.find('back').click();
-  const soundButton = () => browser.byClass('home-sound').children.at(-1).textContent;
-  const silent = soundButton();
-  browser.find('sound-yes').click();
-  assert.equal(asked(), false);
-  assert.notEqual(soundButton(), silent, 'the sound button shows the answer');
+  assert.ok(sound(browser).classList.contains('is-asking'), 'still asked after another screen');
+  sound(browser).click();
+  assert.deepEqual(seen.changes, [{ muted: false, soundChosen: true }]);
+  assert.equal(sound(browser).classList.contains('is-asking'), false);
+  assert.equal(sound(browser).getAttribute('aria-pressed'), 'true');
+  assert.equal(sound(browser).children.length, 1, 'only the drawing is left');
+  sound(browser).click();
+  assert.equal(sound(browser).getAttribute('aria-pressed'), 'false');
+});
+
+test('Play without an answer about sound is a no', (context) => {
+  const { browser, menus, seen } = setUp(context, { soundChosen: false, muted: false });
+  menus.showHome();
+  browser.find('play').click();
+  assert.deepEqual(seen.changes, [{ muted: true, soundChosen: true }]);
+  assert.deepEqual(seen.played, [1]);
+});
+
+test('the globe opens the languages alone, and a choice goes back to the start screen', async (context) => {
+  const { browser, menus, seen, history } = setUp(context);
+  menus.showHome();
+  browser.find('language').click();
+  await history.settle();
+  assert.ok(browser.find('lang-de'));
+  assert.equal(browser.find('back'), null, 'no settings page under it');
+  browser.find('lang-de').click();
+  await history.settle();
+  assert.deepEqual(seen.changes, [{ locale: 'de', localeChosen: true }]);
+  assert.equal(browser.byClass('modal'), null);
+  assert.equal(history.depth, 0);
+  assert.ok(browser.find('play'));
+});
+
+test('the device back button closes the languages', async (context) => {
+  const { browser, menus, history } = setUp(context);
+  menus.showHome();
+  browser.find('language').click();
+  await history.settle();
+  history.back();
+  await history.settle();
+  assert.equal(browser.byClass('modal'), null);
+  assert.equal(history.depth, 0);
 });
 
 test('from the tired card to the grown-ups, and back again step by step', async (context) => {

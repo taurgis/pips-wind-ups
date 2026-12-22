@@ -56,9 +56,10 @@ for (const [name, plan] of Object.entries(PLANS)) {
 
     if (start === 0) {
       // Sound is asked about once. Upright the answer is yes; on its side Play is tapped at once.
-      await page.waitForSelector('.prompt-sound');
+      await page.waitForSelector('.home-sound.is-asking');
       await shot(page, `${name}-start`);
-      if (name === 'portrait') await page.click('[data-key="sound-yes"]');
+      // The button wiggles only its drawing, so a plain tap reaches it.
+      if (name === 'portrait') await page.click('.home [data-key="sound"]');
     } else {
       await withSave(page, { solved: ids(plan.slice(0, start)), soundChosen: true, muted: name !== 'portrait' });
     }
@@ -77,7 +78,7 @@ for (const [name, plan] of Object.entries(PLANS)) {
         // The progress survives a reload, and Play goes on where the child was.
         await page.reload();
         await page.waitForFunction(() => window.__pip);
-        assert.equal(await page.$('.prompt-sound'), null, 'sound is not asked twice');
+        assert.equal(await page.$('.home-sound.is-asking'), null, 'sound is not asked twice');
         await pressPlay(page);
       } else if (level !== plan.at(-1)) {
         await page.click('[data-key="next"]');

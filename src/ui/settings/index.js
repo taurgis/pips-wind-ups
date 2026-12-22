@@ -42,8 +42,10 @@ export function createSettings(_root, callbacks) {
   let note = '';
   /** Set while this dialog makes room for the sum, which is not a real close. */
   let stepping = false;
+  /** The first page: the settings, or the picker alone for the start screen's globe. */
+  let first = 'main';
 
-  const current = () => (layers.length ? layers[layers.length - 1].view : 'main');
+  const current = () => (layers.length ? layers[layers.length - 1].view : first);
 
   const screen = {
     save: () => callbacks.getSave(),
@@ -76,7 +78,9 @@ export function createSettings(_root, callbacks) {
     if (view === 'language') {
       return languageView((id) => {
         callbacks.onChange({ locale: id, localeChosen: true });
-        up();
+        // Opened from the start screen, a choice goes straight back there.
+        if (first === 'language') dialog.close();
+        else up();
       });
     }
     if (view === 'grownups') {
@@ -96,7 +100,7 @@ export function createSettings(_root, callbacks) {
     dialog.card.setAttribute('aria-label', title);
     dialog.closeButton?.setAttribute('aria-label', t('base.close'));
     const header = el('header', { class: 'settings-head' }, [
-      ...(view === 'main' ? [] : [button({
+      ...(view === first ? [] : [button({
         key: 'back', className: 'btn--small settings-back', 'aria-label': t('settings.back'),
         onClick: up, children: [icon('chevronBack', 'settings')],
       })]),
@@ -188,6 +192,7 @@ export function createSettings(_root, callbacks) {
   return {
     open(name) {
       if (dialog || gate) return;
+      first = name === 'language' ? 'language' : 'main';
       openShell();
       if (name === 'grownups') throughGate('grownups');
     },

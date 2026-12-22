@@ -1,30 +1,5 @@
 .prompt-icon { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-.prompt-sound {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: max(var(--space-3), var(--safe-bottom));
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  width: max-content;
-  max-width: calc(100% - 24px);
-  font-weight: 800;
-  font-size: 19px;
-}
-/* A long question wraps beside the two answers, so the card stays one button high. */
-.prompt-sound p { min-width: 0; text-align: center; }
-.prompt-sound .btn { flex: none; padding: var(--space-1) var(--space-2); white-space: nowrap; }
-
-/* A phone on its side: in the corner, beside the start screen's buttons. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .prompt-sound { left: auto; right: max(var(--space-2), var(--safe-right)); transform: none; flex-direction: column; }
-  .prompt-sound .btn { width: 100%; }
-}
-
 .prompt { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-top: var(--space-4); font-weight: 700; font-size: 18px; }
 .prompt .prompt-icon { width: 80px; height: 80px; stroke-width: 1.8; }
 .prompt .prompt-grownups .prompt-icon { width: 22px; height: 22px; stroke-width: 2.2; }

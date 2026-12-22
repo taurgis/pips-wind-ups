@@ -1,11 +1,25 @@
-/** @file The start screen: Pip, the name, one large Play button and the small ones. */
+/**
+ * @file The start screen: Pip, the name, one large Play button and the small
+ * ones. The top row is the same as in Pip's Pocket Forts: the language, then
+ * sound and settings. Until it is answered, the sound button asks about sound.
+ */
 
-import { t } from '../../i18n/index.js';
+import { getLocale, t } from '../../i18n/index.js';
+import { LOCALES } from '../../i18n/locale-list.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { nextLevel } from './progress.js';
 
 const labelled = (drawing, key) => [icon(drawing, 'home'), el('span', { text: t(key) })];
+
+/** @param {{ id: number, room: number }} level the level that Play opens */
+const playText = (level) => el('span', { class: 'home-play-text' }, [
+  el('span', { text: t('home.play') }),
+  ...(level ? [el('span', { class: 'home-play-level' }, [
+    icon(`room${level.room}`, 'home'),
+    el('span', { text: t('home.level', { n: level.id }) }),
+  ])] : []),
+]);
 
 /**
  * @param {Object} deps
@@ -20,39 +34,62 @@ export function createStart({ callbacks, go }) {
 
   const play = el('button', {
     class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => (allDone ? go('rooms') : callbacks.onPlay(next)),
-  }, labelled('play', 'home.play'));
+  }, [
+    icon(allDone ? 'rooms' : 'play', 'home'),
+    playText(allDone ? null : levels.find((level) => level.id === next)),
+  ]);
   const place = (name) => el('button', {
     class: `btn home-place home-place--${name}`, 'data-key': name, onClick: () => go(name),
   }, labelled(name, `home.${name}`));
   const places = { rooms: place('rooms'), shelf: place('shelf') };
 
-  const sound = el('button', { class: 'btn btn--small home-sound', 'data-key': 'sound' });
+  // The language in its own name, so that it is found by someone who reads no other.
+  const language = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';
+  const globe = el('button', {
+    class: 'btn home-lang', 'data-key': 'language',
+    'aria-label': `${t('home.language')}: ${language}`, onClick: callbacks.onLanguage,
+  }, [icon('globe', 'home'), el('span', { class: 'home-lang-name', text: language })]);
+
+  const sound = el('button', { class: 'btn home-sound', 'data-key': 'sound' });
   function syncSound() {
-    const { muted } = callbacks.getState();
-    sound.replaceChildren(...labelled(muted ? 'soundOff' : 'soundOn', muted ? 'home.soundOn' : 'home.soundOff'));
+    const { muted, soundChosen } = callbacks.getState();
+    const asking = !soundChosen;
+    sound.classList.toggle('is-asking', asking);
+    if (asking) {
+      sound.removeAttribute('aria-pressed');
+      sound.removeAttribute('aria-label');
+      sound.replaceChildren(...labelled('soundOn', 'home.askSound'));
+    } else {
+      // A switch keeps its name; the drawing and `aria-pressed` show how it stands.
+      sound.setAttribute('aria-pressed', String(!muted));
+      sound.setAttribute('aria-label', t('home.soundOn'));
+      sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'home'));
+    }
   }
   sound.addEventListener('click', () => {
-    callbacks.onSound(!callbacks.getState().muted);
+    const { muted, soundChosen } = callbacks.getState();
+    // A tap on the question is a yes.
+    callbacks.onSound(soundChosen ? !muted : false);
     syncSound();
   });
   syncSound();
 
-  const row = [sound, el('button', { class: 'btn btn--small', 'data-key': 'settings', onClick: callbacks.onSettings },
-    labelled('settings', 'home.settings'))];
+  const settings = el('button', {
+    class: 'btn', 'data-key': 'settings', 'aria-label': t('home.settings'), onClick: callbacks.onSettings,
+  }, [icon('settings', 'home')]);
+
+  const actions = [play, el('div', { class: 'home-places' }, [places.rooms, places.shelf])];
   if (updateReady) {
-    row.push(el('button', { class: 'btn btn--small', 'data-key': 'update', onClick: callbacks.onUpdate },
+    actions.push(el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: callbacks.onUpdate },
       labelled('restart', 'home.update')));
   }
 
   const stage = el('div', { class: 'home-stage' });
   const node = el('main', { class: 'home home--start' }, [
+    el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
     el('h1', { text: t('home.title') }),
     stage,
-    el('div', { class: 'home-actions' }, [
-      play,
-      el('div', { class: 'home-places' }, [places.rooms, places.shelf]),
-      el('div', { class: 'home-row' }, row),
-    ]),
+    el('div', { class: 'home-actions' }, actions),
   ]);
   return { node, stage, focus: { play, ...places }, syncSound };
 }

@@ -32,16 +32,15 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
   let crashed = false;
   let leaveSettings = () => {};
 
-  const prompts = createPrompts(root, {
+  const prompts = createPrompts({
     onLayer: back.push,
-    onSoundAsked: (open) => home.setQuestion(open),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
   });
 
   const answerSound = (muted) => state().change({ muted, soundChosen: true });
 
-  /** @param {'settings'|'grownups'} name the grown-ups' corner asks the sum first */
+  /** @param {'settings'|'grownups'|'language'} name the grown-ups' corner asks the sum first */
   function openSettings(name) {
     loop.cover('settings', true);
     openLayer(back.push, 'settings', (leave) => {
@@ -64,10 +63,11 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
 
   const home = createHome(root, {
     getState: () => {
-      const { solved, muted } = state().save;
+      const { solved, muted, soundChosen } = state().save;
       return {
         solved,
         muted,
+        soundChosen,
         updateReady,
         levels: levels.map(({ id, room }) => ({ id, room })),
         shelf: shelfEntries(levels, solved),
@@ -84,6 +84,7 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
       onPlay(levelId);
     },
     onSettings: () => openSettings('settings'),
+    onLanguage: () => openSettings('language'),
     onSfx: sfx,
     onSound: answerSound,
     onUpdate,
@@ -119,12 +120,11 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
     /** @param {'start'|'shelf'} [name] */
     showHome(name = 'start') {
       home.open(name);
-      if (!state().save.soundChosen) prompts.sound(answerSound);
       askAboutCrash();
     },
-    /** A choice was applied, maybe the one the sound card asks about. */
-    applied(save) {
-      if (save.soundChosen) prompts.closeSound();
+    /** A choice was applied, maybe one that the start screen shows. */
+    applied() {
+      home.syncSound();
     },
     crashed() {
       crashed = true;

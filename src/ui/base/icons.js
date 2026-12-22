@@ -18,7 +18,8 @@ const PATHS = {
   restart: 'M19 12a7 7 0 1 1-2.5-5.4M17 2.5V7h-4.5',
   soundOn: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   soundOff: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16 9.5l5 5M21 9.5l-5 5',
-  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  // The gear of Pip's Pocket Forts, so that both games look the same here.
+  settings: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM9 3l-.7 2.2-2 .9L4 5.5 2.5 9l1.8 1.5v3L2.5 15 4 18.5l2.3-.6 2 .9L9 21h6l.7-2.2 2-.9 2.3.6L20.5 15l-1.8-1.5v-3l1.8-1.5L19 5.5l-2.3.6-2-.9L15 3z',
   close: 'm6 6 12 12M18 6 6 18',
   send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
   // Settings.

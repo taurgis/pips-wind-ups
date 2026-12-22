@@ -19,26 +19,13 @@ registerMessages('home', messages);
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
- * @returns {import('../../contracts.js').Screen & { refresh(): void, setQuestion(open: boolean): void }}
+ * @returns {import('../../contracts.js').Screen & { refresh(): void, syncSound(): void }}
  */
 export function createHome(root, callbacks) {
   const stage = createStage(callbacks.createShelfView);
   let screen = null;
   let showing = null;
   let leaveLayer = null;
-  /** The sound question lies over the screen. */
-  let asked = false;
-
-  /**
-   * The sound question lies over the screen until it is answered: keep its place
-   * free, and show the answer on the sound button once it is gone.
-   */
-  function makeRoom() {
-    if (!screen) return;
-    const had = screen.node.classList.contains('has-question');
-    screen.node.classList.toggle('has-question', asked);
-    if (had && !asked) screen.syncSound?.();
-  }
 
   function clear() {
     stage.stop();
@@ -74,8 +61,6 @@ export function createHome(root, callbacks) {
     root.append(screen.node);
     showing = name;
 
-    makeRoom();
-
     if (name === 'shelf') screen.draw();
     else if (name === 'start') {
       const canvas = stage.mount(screen.stage, (view) => view.showPip());
@@ -98,9 +83,9 @@ export function createHome(root, callbacks) {
     refresh() {
       if (showing === 'start') open('start');
     },
-    setQuestion(next) {
-      asked = next;
-      makeRoom();
+    /** The sound button shows the save as it is now. */
+    syncSound() {
+      screen?.syncSound?.();
     },
     close() {
       leave();
