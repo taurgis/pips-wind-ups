@@ -39,7 +39,7 @@ Also looked at: frames of the wave on level 14 (375x667), level 40 (1024x768) an
 
 ## A browser test that depends on the runner's speed
 
-`e2e (4)` went red on GitHub for `71ee7c5` (twice) and for `2421f40` (V-A), and green for `fbfaff2`, which holds this package and V-A. Each time it was the same line of F2b's test "a tap on Pip helps a step at a time" (`tests/e2e/play.e2e.mjs`): after waiting 10.5 s Pip still asked his second question. Pip counts 10 s of game time, and a frame counts for at most 0.1 s (`app/loop.js`), so on a slow runner game time falls behind the clock (inferred). The red runs took 32 s for that test, the green ones 23 s. **Change wanted, by the owner of the file:** tap Pip again until the hand's line shows, instead of once after 10.5 s.
+`e2e (4)` went red on GitHub for `71ee7c5` (twice) and for `2421f40` (V-A), and green for `fbfaff2`, which holds this package and V-A. Each time it was the same line of F2b's test "a tap on Pip helps a step at a time" (`tests/e2e/play.e2e.mjs`): after waiting 10.5 s Pip still asked his second question. Pip counts 10 s of game time, and a frame counts for at most 0.1 s (`app/loop.js`), so on a slow runner game time falls behind the clock (inferred). The red runs took 32 s for that test, the green ones 23 s. **Change wanted, by the owner of the file:** tap Pip again until the hand's line shows, instead of once after 10.5 s. **Done** in `76c7403` (F2b), where slowed frames gave the same failure: see [F2b.md](F2b.md).
 
 ## For the packages that follow
 

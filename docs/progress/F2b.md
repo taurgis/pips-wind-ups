@@ -40,6 +40,12 @@ Before, a child who thought for 25 seconds got the hand, and that visit earned n
 | Pip's button covers no toy | The same kind of script on levels 1-40 at 320x568, 375x667, 568x320, 667x375, 1024x768 and 768x1024: no toy's middle under or within 22 px of it |
 | `npm run verify`, `npm run e2e` | green; the browser test ran here in its four parts |
 
+## The browser test that failed on GitHub
+
+Fixed in `76c7403`, 2026-12-22. "A tap on Pip helps a step at a time" went red for `71ee7c5` and `2421f40`: Pip still asked his second question after the test had waited 10.5 s. The race was in the test, not in the help. Pip counts his 10 s in frames of at most 0.1 s (`app/loop.js`), so a runner that draws slowly needs longer than 10 s of the clock. Checked by adding 160 ms of work to every frame: the old test failed with the same line, the new one passed. It now taps Pip again until the hand's line shows, for at most 90 s.
+
+On a device that draws fewer than 10 pictures a second, Pip's waits are longer in the same way. That is left as it is: a stall should not count as thinking time.
+
 ## Not checked
 
 - Safari, iOS and a real device.
