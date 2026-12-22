@@ -236,7 +236,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 
 ### L8 Texts, sound, and page 2 live
 **Owns** `messages*.js` in `ui/play/` and `ui/home/`, `src/audio/`, `ui/play/coach.js` for the choice of line, `tests/e2e/`.
-- The twelve keys in all languages. Four sounds: hop, ring, lullaby, box; they fit the rising tune. The new rooms use the five music themes that exist.
+- The twelve keys in all languages. Four sounds: hop, ring, lullaby, box; they fit the rising tune. The new rooms use the music themes of [research/background-music.md](research/background-music.md) (MU-3); if MU-1 is not in yet, the five that exist.
 - The lullaby and the bell are quiet and short. Nothing startles.
 - Page 2 into `index.js`; full browser run.
 
