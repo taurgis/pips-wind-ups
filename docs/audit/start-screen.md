@@ -69,7 +69,7 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 
 ### 5. Play does not say where you are
 **Evidence.** "Play" reads the same at level 1, at level 13 and with everything solved, where it opens the rooms instead. Pocket Forts has a second line on the button.
-**Fix.** A second line with the existing key `home.level` ("Level 13"), present in all 16 languages, and the small icon of the room (`room1` to `room5` in `icons.js`). With everything solved: no line, and the door icon instead of the triangle.
+**Fix.** A second line with the existing key `home.level` ("Level 13"), present in all 16 languages, and the small icon of the room (`room1` to `room5` in `icons.js`, since CS2 `ui/base/icons.js`). With everything solved: no line, and the door icon instead of the triangle.
 **Files.** `ui/home/start.js`, `home.css`. **Size** S. **Risk** low.
 
 ### 6. No way to the languages from the start screen
@@ -80,7 +80,7 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 ### 7. Settings and sound look different from Pocket Forts
 **Evidence.** Sliders instead of a gear, text buttons at the bottom instead of icons at the top. They are 44 px high on every size, also on a tablet where all other buttons grow; `docs/architecture.md` says buttons are at least 64 px and nothing is under 44.
 **Fix.** Top row: globe at the start, speaker and gear at the end, 56 px, on tablets 64 px. The speaker shows the state, with `aria-pressed`. The words stay as accessible names. Copy the gear from Pocket Forts (`icon-settings`). Update keeps its own labelled button under Rooms and Shelf, only when there is one.
-**Files.** `ui/home/start.js`, `icons.js`, `home.css`. **Size** S, part of finding 1. **Risk** low.
+**Files.** `ui/home/start.js`, `icons.js` (since CS2 `ui/base/icons.js`), `home.css`. **Size** S, part of finding 1. **Risk** low.
 
 ### 8. The rug under Pip is cut off
 **Evidence.** Its lower edge is a straight line wherever height is the limit, clearest on a phone on its side. `placePip` keeps 0.2 under his feet, but the rug reaches 0.8 x sin(0.33) = 0.26.
@@ -141,7 +141,7 @@ Wordmark, loading screen, app icon, error screen. **Done when.** Loading, start 
 | --- | --- | --- |
 | Settings and parental controls | `ui/settings/index.js`, `app/menus.js`, `contracts.js` | Do their restructuring first, then S1. The gear belongs in both |
 | PWA | `index.html`, `public/favicon.svg`, `public/icons/`, the Update button | S3 makes the drawings; let one thread do the icons, launch images and `index.html` |
-| Design | `ui/home/home.css`, `icons.js`, `ui/base/buttons.css` | S1 before design work on rooms and shelf, because they share `home.css` |
+| Design | `ui/home/home.css`, `ui/base/icons.js`, `ui/base/buttons.css` | S1 before design work on rooms and shelf, because they share `home.css` |
 | Graphics | `render/shelf/shelfScene.js`, Pip's model | Changes to Pip or the toys show up here by themselves. S2 after them, or rebase |
 | Performance | `index.html`, `main.js`, the second renderer in `ShelfView.js` | If the two renderers become one, do that before S2 |
 | Code structure | `app/menus.js`, `ui/prompts/`, `ui/home/index.js` | S1 makes these smaller. Move files first, then S1 |
@@ -149,7 +149,7 @@ Wordmark, loading screen, app icon, error screen. **Done when.** Loading, start 
 Read after the PWA and code structure audits were in:
 
 - **The icon goes to PWA-4** in `pwa.md`, which has a starting drawing for it. S3 then keeps the wordmark, the loading screen and the error screen, and uses the same Pip head. The loading screen and the launch images must match.
-- **Code structure finding 4** replaces the observer around `.prompt-sound` with `home.setQuestion(open)`. S1 removes the card, so that one part can be skipped.
+- **Code structure finding 4** replaces the observer around `.prompt-sound` with `home.setQuestion(open)`. S1 removes the card, so that one part can be skipped. CS2 has built it; S1 takes it out together with the card.
 - **The `data-key` attributes** of the code structure audit come before S1. S1 then no longer needs to keep `home-row` and its second button for the tests.
 
 ## For Pocket Forts (noted, not planned)

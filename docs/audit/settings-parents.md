@@ -198,7 +198,7 @@ One thread, in this order, pushing after each step. The steps share `settings/in
 3. **Corner (rest of S7, S9):** `src/ui/settings/grownups.js` (split it into one file per part), `index.js`, `settings.css`, all four message files. `settings.open('grownups', { part: 'about' })` opens a part after the sum; P3 needs that. Closing the sum closes settings when settings was not open before. PF `grownups.title, sections, time, limit, breakEvery, minutes, game, saves, access, accessHelp, danger, dangerHelp, readAloudHelp, crashReports, resetHelp` (without islands and stars), `settings.quality, high, balanced, battery, leftHandHelp`.
    - `qualityHelp` quotes the name of the saver choice, so it changes in 16 languages.
    - New text: the hint on the corner's button (Forts' mentions difficulty) and what calm motion does here (no hops, confetti or swaying).
-   - `settings.grownups` is also used by `src/ui/prompts/index.js`.
+   - The text "for grown-ups" is also used by `src/ui/prompts/index.js`; since CS2 both use `base.grownups` (in `src/ui/base/messages.js`).
 - **Keep:** the `data-key` names, because the browser tests use them. `backup`, `restore`, `reset` and `extra` will sit in a part that has to be opened first.
 - **Done when:** a parent finds each shared option under the same name and part as in Forts, in 16 languages; no part needs more than one scroll area; the "cannot be reached without the sum" test covers the volume page and all five parts.
 - **Size** L. **Risk** medium.

@@ -76,6 +76,8 @@ Forts tests these parts: `tests/webgl-recovery-boot.test.js` (context lost and r
 
 ### 4. Screens find each other through CSS classes
 
+**Fixed** in `6b693f6` (CS2), with the six steps below. `play`'s `leftHanded()` comes from `main.js`, through `createGame`. The table and the text below are the state at 82073a9.
+
 **Seen.** `tests/tooling/imports.test.js` forbids one feature to import another. These links go around it:
 
 | Where | What it reads | Belongs to |
@@ -170,6 +172,8 @@ Delete `ui/settings/play-today.js`; `platform/play-limits.js` keeps only what ch
 
 ### 10. Small helpers copied per folder
 
+**Partly fixed:** the drawings are in `ui/base/icons.js` since `6b693f6` (CS2). The colours and lights belong to CS3; `countBits` is as it was.
+
 **Seen.**
 - The SVG icon function: `ui/home/icons.js:24`, `ui/play/icons.js:24`, `ui/prompts/index.js:23-32`, `ui/settings/parts.js:21`, and a loose close icon in `ui/base/dialog.js:8`. The speaker is drawn in more than one of them.
 - Vertex colours for a flat shape: `scene/chevrons.js:22-25`, `scene/effects.js:22-25`, `scene/highlights.js:37-40`, `scene/extras/ribbons.js:27-30`, `shelf/boards.js:29-32`.
@@ -205,6 +209,8 @@ Keep `replaceTop`, `clear` and `depth` in `platform/back-navigation.js`: the fil
 **Files** as listed, `.fallowrc.json`, `package.json`. **Size** S. **Risk** low.
 
 ### 13. Every dialog arranges the back button itself
+
+**Fixed** in `6b693f6` (CS2): `ui/base/layer.js`, tested with the real back navigation and a late `popstate`; both `setTimeout` calls are gone. The pages inside the settings keep their own entry, because no dialog opens there. The text below is the state at 82073a9.
 
 **Seen.** The pattern "open, put on the back stack, take off when closed" is written out in `app/menus.js:42-46`, `ui/prompts/index.js:48-58`, `:111-116` and `ui/settings/index.js:116-125,157-186`. Going from one dialog to the next uses `setTimeout(…, 0)` with "The back button's history needs a moment" (`prompts/index.js:91-92,111-116`).
 
