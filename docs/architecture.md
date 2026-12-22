@@ -73,7 +73,7 @@ flowchart LR
 | `core/wish.js` | `createWish(compiled, wish)` → `{ judge(trail): { keys, state: 'open'\|'granted'\|'missed' }, canGrant(trail) }`. `trail`: the positions from the start to now, one per tap that made something leave |
 | `core/feats.js` | `FEATS`, `createVisit(level, { own })` → `{ tapped(outcome), pointed(), moments() }`, `earn({ set, moments, feats })` → `{ set }`, `{ feat }` or null: what a child achieved in one visit ([fun-plan.md](fun-plan.md), R1) |
 | `core/toys.js` | `lengthOf(kind)`, `jumps(kind)`, `wakesAll(kind)`, `lulls(kind)`: what the rules know about a kind of toy; the board and the level tools ask here too |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(lively), dispose() }` |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(lively), dispose() }`, and `nextLevel()`: the board calls it in `load` before it builds, the one moment at which automatic quality may go up |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), prepare(level, position, canGo, room, card), nod(i, place), pipMood(mood), update(dt), lively, calm, stir(seconds), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
 | `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), showPip(), pick(x, y): number, dance(index), setCalm(bool), update(dt), lively, resize(), dispose() }`. `showPip` draws Pip for the start screen in the same canvas |
 | `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
@@ -102,7 +102,7 @@ flowchart LR
 
 `play()` reports cues (`wind`, `drive`, `bump`, `wake`, `cap`, `doze`, `chest` with `step`) as they happen, and `app/` turns them into sounds. `stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `app/game.js` keeps up to three next taps and lets `nod(i, place)` light each one's tiles.
 
-**Only what moves is drawn.** While something moves or has just changed the board is drawn on every frame of the screen; otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`, asked by `app/loop.js` and by the start screen). The board knows by itself about tweens (`timeline`), sparks, tile lights, Pip's timed poses and the first four seconds of his cheering, and about what its own interface changes. **Any other movement calls `board.stir(seconds)`** (inside `render/scene/`, the function `stir`), or it runs at 30 pictures a second at most and stands still in calm motion. Ask for no longer than the movement lasts. Shadows follow every full-rate picture and are otherwise redrawn ten times a second (`render/engine/Engine.js`). Only full-rate pictures feed the watch that lowers the quality.
+**Only what moves is drawn.** While something moves or has just changed the board is drawn on every frame of the screen; otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`, asked by `app/loop.js` and by the start screen). The board knows by itself about tweens (`timeline`), sparks, tile lights, Pip's timed poses and the first four seconds of his cheering, and about what its own interface changes. **Any other movement calls `board.stir(seconds)`** (inside `render/scene/`, the function `stir`), or it runs at 30 pictures a second at most and stands still in calm motion. Ask for no longer than the movement lasts. Shadows follow every full-rate picture and are otherwise redrawn ten times a second (`render/engine/Engine.js`). Only full-rate pictures feed the watch that lowers and raises the quality.
 
 Sound names for `sfx`: `wind`, `drive`, `chest` (with `step` for the rising tune), `bump`, `wake`, `cap`, `doze`, `stuck`, `undo`, `solved`, `button`.
 
@@ -122,7 +122,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `tools/privacy/` | The privacy page: its texts, and the build step that makes `privacy.html` with only what that build does (no crash reports without a DSN) | fix LEG-1 |
 | `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
 | `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
-| `src/platform/` | Save, offline, play limits, crash reports, device class | A3 |
+| `src/platform/` | Save, offline, play limits, crash reports | A3 |
 | `src/audio/`, `tools/sounds.html`, `tools/sound-levels.mjs` | Music, effects, Pip's voice, read-aloud, the loudness meter | A4 |
 | `src/render/scene/`, `src/input/` | Board, animation of outcomes, camera, tapping | B1 |
 | `src/ui/play/` | HUD, bubble, hand, solved card | B2 |
@@ -156,10 +156,12 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | Quality | Draw calls | Triangles per frame | Triangles per toy | Pixel ratio | Shadows, ink lines |
 | --- | --- | --- | --- | --- | --- |
 | High | 80 | 200,000 | 3,000 | up to 2 | both |
-| Balanced | 60 | 100,000 | 1,500 | up to 1.5, at most 1.2 million pixels | shadows; ink on toys and Pip only |
+| Balanced | 60 | 100,000 | 1,500 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on toys and Pip only |
 | Battery saver | 40 | 40,000 | 700 | up to 1, at most 0.8 million pixels | neither |
 
 These counts include the shadow and ink passes, for the fullest level. They are workload limits; frame rate on a real device is still unmeasured.
+
+**Automatic quality** (`render/engine/quality.js`). "Auto" starts at Balanced on phones and tablets, High on a strong computer and Battery saver on a very weak one. While playing it steps down when two windows of 3 seconds stay under 26 frames a second. At a level load, and only then, it climbs one step after four windows in a row at 57 or more; the climbed quality has to stay at 50, or it goes back. After any step down it does not climb again in that visit. An **old** device (iOS 15 or older, or a screen 320 px wide) never climbs above Balanced and draws it at up to 1.5 pixels per CSS pixel. A quality a grown-up chose does not move. An installed web app on an iPad may name no version; there, the lack of what Safari 16 added marks it as old.
 
 **Music.** The notes of the instruments are computed by the game into buffers, at most 6 MB for a theme (`tests/audio/instruments.test.js`). They are built a few ms at a time, only when no `sfx` or `scene` call came for 2 s, and until then the live voice plays. A new movement that makes no sound does not hold the building back.
 

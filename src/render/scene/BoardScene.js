@@ -33,7 +33,7 @@ const SETTLE = 1;
 const samePosition = (a, b) => Boolean(a && b) && a.gone === b.gone && a.stirred === b.stirred;
 
 /**
- * @param {import('../../contracts.js').Engine} engine
+ * @param {import('../../contracts.js').Engine & { nextLevel?(): void }} engine
  * @returns {import('../../contracts.js').Board & { mark(way: number[]|null): number, readonly marked: number }}
  */
 export function createBoard(engine) {
@@ -206,6 +206,7 @@ export function createBoard(engine) {
     fitted = '';
     anchors = room.anchors?.(level.cols, level.rows) ?? defaultAnchors(level.cols, level.rows);
     engine.setBackground(room.background);
+    engine.nextLevel?.(); // before anything is built at its quality
     cast.setPreset(engine.preset);
     pip.setPreset(engine.preset);
     cast.load(level, anchors.mouth);

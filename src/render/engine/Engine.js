@@ -1,9 +1,10 @@
 /**
  * @file Renderer, scene, camera and lights, at one of three qualities.
  *
- * Without a `quality` the engine picks one for the device and steps down once
- * frames stay slow. The step changes resolution, shadows and ink at once; the
- * detail of the models follows at the next level, because they read `preset`.
+ * Without a `quality` the engine picks one for the device, steps down once frames
+ * stay slow, and climbs at a level load once they stay fast (`quality.js`). A step
+ * changes resolution, shadows and ink at once; after a step down the detail of the
+ * models follows at the next level, because they read `preset`.
  *
  * The shadow map is redrawn with every lively picture, and otherwise only ten
  * times a second: the furniture never moves and the toys hardly do.
@@ -15,7 +16,7 @@ import {
 import { createTicker } from '../../shared/pace.js';
 import { addLights } from './lights.js';
 import { actorInk, installToonShading, sceneInk } from './materials.js';
-import { createFrameWatch, firstQuality, lower, pixelRatioFor, QUALITY } from './quality.js';
+import { createAutoQuality, QUALITY } from './quality.js';
 
 installToonShading();
 
@@ -31,13 +32,16 @@ function describeDevice(renderer) {
     cores: nav.hardwareConcurrency,
     memory: nav.deviceMemory,
     maxTextureSize: renderer.capabilities.maxTextureSize,
+    screenWidth: window.screen.width,
+    screenHeight: window.screen.height,
+    modern: typeof Array.prototype.toSorted === 'function',
   };
 }
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {{ quality?: import('../../contracts.js').QualityPreset }} [options]
- * @returns {import('../../contracts.js').Engine}
+ * @returns {import('../../contracts.js').Engine & { nextLevel(): void }}
  */
 export function createEngine(canvas, { quality } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -50,25 +54,23 @@ export function createEngine(canvas, { quality } = {}) {
   // A long lens: the mat looks almost flat on, and tiles far and near stay alike.
   const camera = new PerspectiveCamera(22, 1, 1, 200);
   const sun = addLights(scene, { shadows: true });
-  const watch = createFrameWatch();
   const shadows = createTicker(SHADOW_FPS);
 
-  let automatic = !QUALITY[quality];
-  let preset = automatic ? firstQuality(describeDevice(renderer)) : quality;
+  const auto = createAutoQuality(describeDevice(renderer), quality);
   let width = 1;
   let height = 1;
 
   function resize() {
     width = canvas.clientWidth || window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(pixelRatioFor(preset, window.devicePixelRatio, width, height));
+    renderer.setPixelRatio(auto.pixelRatio(window.devicePixelRatio, width, height));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }
 
   function apply() {
-    const settings = QUALITY[preset];
+    const settings = QUALITY[auto.preset];
     // Three.js rebuilds the programs by itself when a light stops casting.
     sun.castShadow = settings.shadows;
     if (sun.shadow.mapSize.x !== settings.shadowMapSize) {
@@ -88,26 +90,25 @@ export function createEngine(canvas, { quality } = {}) {
     renderer,
     scene,
     camera,
-    get preset() { return preset; },
+    get preset() { return auto.preset; },
     get width() { return width; },
     get height() { return height; },
     resize,
     /** A preset fixes the quality; anything else goes back to automatic. */
     setQuality(next) {
-      automatic = !QUALITY[next];
-      preset = automatic ? firstQuality(describeDevice(renderer)) : next;
-      watch.reset();
+      auto.choose(next);
       apply();
+    },
+    /** A level is about to be built: the one moment the quality may go up. */
+    nextLevel() {
+      if (auto.nextLevel()) apply();
     },
     setBackground(color) {
       scene.background = new Color(color);
     },
     render(lively = true) {
       const now = window.performance.now();
-      if (watch.frame(now, lively) && automatic && preset !== 'saver') {
-        preset = lower(preset);
-        apply();
-      }
+      if (auto.frame(now, lively)) apply();
       if (lively || shadows.due(now)) renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
     },

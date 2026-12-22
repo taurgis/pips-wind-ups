@@ -156,3 +156,21 @@ test('the pictures follow the quality and end with the board', (t) => {
   board.dispose();
   assert.equal(disposed, seen[1].size);
 });
+
+test('a load asks the engine first whether the quality goes up, and builds at the answer', () => {
+  const room = counted();
+  const engine = fakeEngine();
+  let asked = 0;
+  engine.nextLevel = () => {
+    asked += 1;
+    engine.preset = 'high';
+  };
+  const board = boardOn(engine);
+  board.load(level(5, 6), START, room);
+  assert.equal(asked, 1);
+  assert.equal(room.built[0].args[2], 'high');
+  board.show(START, []);
+  board.update(1 / 60);
+  assert.equal(asked, 1, 'only a load asks');
+  board.dispose();
+});
