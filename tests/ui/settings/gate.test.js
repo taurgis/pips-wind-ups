@@ -93,19 +93,14 @@ test('starting again needs the sum a second time and then a yes', async () => {
   assert.ok(ui.find('reset'), 'no answer: still in the corner');
   assert.equal(ui.find('reset-yes'), null);
 
-  const random = Math.random;
-  Math.random = () => 0.9;
   ui.press('reset');
-  ui.answer('90');
-  Math.random = random;
+  ui.answerRight();
   assert.equal(ui.app.resets, 0);
   ui.press('reset-no');
   assert.equal(ui.app.resets, 0);
 
-  Math.random = () => 0.9;
   ui.press('reset');
-  ui.answer('90');
-  Math.random = random;
+  ui.answerRight();
   ui.press('reset-yes');
   assert.equal(ui.app.resets, 1);
   assert.match(ui.text(), /The progress is erased/);

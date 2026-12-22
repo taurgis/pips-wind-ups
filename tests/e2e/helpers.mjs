@@ -118,15 +118,14 @@ export async function withSave(page, save) {
 export const storedSave = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-wind-ups.v1')).data);
 
 /**
- * The sum in words, made predictable: with this "chance" the question is always
- * "type ninety-seven".
+ * The sum in words, made predictable: with this "chance" the next new question
+ * is always fifty-eight plus fifty-eight. A question that is already open stays.
  */
 export async function expectGate(page) {
   await page.evaluate(() => { Math.random = () => 0.99; });
 }
 
 export async function answerGate(page) {
-  await page.fill('.gate-input', '97');
-  await page.press('.gate-input', 'Enter');
-  await page.waitForSelector('.gate-input', { state: 'detached' });
+  for (const key of ['1', '1', '6', 'ok']) await page.click(`.gate [data-key="gate-${key}"]`);
+  await page.waitForSelector('.gate', { state: 'detached' });
 }

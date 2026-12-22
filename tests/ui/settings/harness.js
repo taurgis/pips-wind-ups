@@ -1,5 +1,6 @@
 /** The settings dialog on the fake browser, with callbacks that note what was asked. */
-import { setLocale } from '../../../src/i18n/index.js';
+import { getLocale, setLocale } from '../../../src/i18n/index.js';
+import { challengeWords } from '../../../src/ui/base/parental-gate.js';
 import { createSettings } from '../../../src/ui/settings/index.js';
 import { installDom } from './fake-dom.js';
 
@@ -9,6 +10,32 @@ export const freshSave = () => ({
   parental: { limitMin: 0, breakEvery: 0 }, playToday: { day: '', seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 },
   crashReports: false, crashPromptDismissed: false,
 });
+
+/**
+ * The right answer to a sum as it stands on the screen, found by trying every
+ * sum the game can ask. The open question survives a closed dialog, so a test
+ * cannot choose it with `Math.random`.
+ */
+export function solveSum(asked) {
+  for (const [kind, from, to] of [['times', 6, 9], ['plus', 13, 58]]) {
+    for (let a = from; a <= to; a += 1) {
+      for (let b = from; b <= to; b += 1) {
+        if (asked === `${challengeWords({ kind, a, b }, getLocale()).words} =\u00a0?`) {
+          return String(kind === 'times' ? a * b : a + b);
+        }
+      }
+    }
+  }
+  throw new Error(`no sum reads "${asked}"`);
+}
+
+/** Press the digits and OK on the sum's own keys. */
+export function typeSum(document, typed) {
+  const nodes = [...document.body.walk()];
+  const key = (name) => nodes.find((node) => node.getAttribute('data-key') === `gate-${name}`);
+  for (const digit of typed) key(digit).click();
+  key('ok').click();
+}
 
 export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true } = {}) {
   const document = installDom(dom);
@@ -61,22 +88,15 @@ export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {
       await Promise.resolve();
     },
     gateOpen: () => all().some((node) => node.className === 'gate-question'),
-    /** Answer the real sum. With `Math.random` held at 0.9 it is "type ninety". */
-    answer(typed) {
-      const input = all().find((node) => node.className === 'gate-input');
-      input.value = typed;
-      all().find((node) => node.className === 'gate').dispatch('submit');
+    /** Type on the real sum. */
+    answer(typed) { typeSum(document, typed); },
+    answerRight() {
+      ui.answer(solveSum(all().find((node) => node.className === 'gate-sum').textContent));
     },
     /** From the first page, through the sum, into the grown-ups corner. */
     enterCorner() {
-      const random = Math.random;
-      Math.random = () => 0.9;
-      try {
-        ui.press('grownups');
-        ui.answer('90');
-      } finally {
-        Math.random = random;
-      }
+      ui.press('grownups');
+      ui.answerRight();
     },
   };
   return ui;

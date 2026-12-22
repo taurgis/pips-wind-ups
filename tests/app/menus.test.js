@@ -6,6 +6,7 @@ import { LEVELS } from '../../src/levels/index.js';
 import { createBackNavigation } from '../../src/platform/back-navigation.js';
 import { localDay } from '../../src/shared/play-time.js';
 import { lateHistory } from '../helpers/history.js';
+import { solveSum, typeSum } from '../ui/settings/harness.js';
 import { installBrowser } from './fake-browser.js';
 
 /** @param {Object} [changes] to the save of a child who has answered about sound */
@@ -46,11 +47,8 @@ function setUp(context, changes = {}) {
     onSettingsClosed() {},
     sfx() {},
   });
-  /** The sum, answered right: with `Math.random` held at 0.9 it is "type ninety". */
-  const answerSum = () => {
-    browser.byClass('gate-input').value = '90';
-    browser.byClass('gate').dispatch('submit');
-  };
+  /** The sum, answered right. */
+  const answerSum = () => typeSum(browser.document, solveSum(browser.byClass('gate-sum').textContent));
   return { browser, menus, seen, history, answerSum };
 }
 
@@ -107,7 +105,6 @@ test('the sound question keeps its place on every screen until it is answered', 
 });
 
 test('from the tired card to the grown-ups, and back again step by step', async (context) => {
-  context.mock.method(Math, 'random', () => 0.9);
   const { browser, menus, seen, history, answerSum } = setUp(context, usedUp());
   menus.showHome();
   browser.find('play').click();

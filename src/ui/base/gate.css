@@ -1,15 +1,57 @@
-.gate { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); font-weight: 700; }
-.gate h2 { padding: 0 var(--space-4); font-size: 22px; }
-.gate-question { font-size: 20px; }
-.gate-input {
-  width: 9ch;
-  min-height: var(--button-small);
+.modal-card.gate-card { max-width: 380px; }
+.gate { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-weight: 700; }
+/* Both sides: the close button stands in a corner, which side depends on the language. */
+.gate h2 { min-height: 30px; padding: 0 var(--button-small); font-size: 22px; }
+.gate-question { width: 100%; padding: var(--space-1) var(--space-2); border: var(--edge); border-radius: var(--radius); background: #fff; }
+.gate-question small { display: block; color: var(--ink-soft); font-size: 14px; }
+.gate-question strong { display: block; font-size: 22px; overflow-wrap: break-word; }
+.gate-answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(220px, 100%);
+  min-height: 52px;
   border: var(--edge);
   border-radius: var(--radius);
   background: #fff;
-  color: var(--ink);
-  font: 800 24px/1.2 var(--font);
-  text-align: center;
-  -webkit-user-select: text;
-  user-select: text;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+.gate-answer:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
+/* Number keys read 1 2 3 from the left in every language, as on a telephone. */
+.gate-pad, .gate-answer { direction: ltr; }
+.gate-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(280px, 100%); }
+.gate .gate-key { min-width: 0; min-height: 52px; font-size: 24px; }
+.gate .gate-key--ok { background: var(--sun); }
+.gate-message { min-height: calc(var(--line) * 1em); color: var(--ink-soft); font-size: 15px; }
+.gate-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+:root[dir="rtl"] .gate-cancel .gate-icon { transform: scaleX(-1); }
+
+/* A small phone held upright: the whole sum without scrolling. */
+@media (max-height: 640px) {
+  .gate { gap: var(--space-1); }
+  .gate h2 { font-size: 19px; }
+  .gate-question small, .gate-message { font-size: 13px; }
+  .gate-question strong { font-size: 18px; }
+  .gate-answer { min-height: var(--button-small); font-size: 24px; }
+  .gate .gate-key { min-height: var(--button-small); }
+}
+
+/* A phone on its side: the question at the start side, the keys beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .modal-card.gate-card { max-width: 620px; padding-top: var(--space-3); }
+  .gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-3); justify-items: center; align-items: center; }
+  .gate > * { grid-column: 1; }
+  .gate h2 { min-height: 0; padding: 0; }
+  /* The top margin keeps the keys clear of the close button. */
+  .gate > .gate-pad { grid-column: 2; grid-row: 1 / span 5; align-self: end; margin-top: 44px; }
+  .gate .gate-key { min-height: var(--button-small); }
+}
+
+/* The smallest phone on its side (568 by 320): less room around it all. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .modal-card.gate-card { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  .gate { row-gap: 2px; }
+  .gate > .gate-pad { margin-top: 48px; }
 }

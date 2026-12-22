@@ -4,7 +4,7 @@
  * Follows Apple's parental-gate guidance (an adult-level task such as a math
  * problem) and common practice: questions are randomised so they cannot be
  * memorised, shown in words, and wrong answers trigger a calm cooldown.
- * Pure logic; the DOM lives in the settings screens.
+ * Pure logic; the DOM lives in `gate.js`.
  */
 
 import { numberWords } from '../../i18n/number-words.js';
@@ -26,9 +26,9 @@ const PLUS = {
 
 /**
  * @typedef {Object} GateChallenge
- * @property {'times'|'plus'|'type'} kind - Question style.
+ * @property {'times'|'plus'} kind - Question style.
  * @property {number} a - First number.
- * @property {number} b - Second number (0 for `type`).
+ * @property {number} b - Second number.
  * @property {number} answer - Expected result.
  */
 
@@ -36,25 +36,21 @@ const PLUS = {
 const between = (rng, min, max) => min + Math.floor(rng() * (max - min + 1));
 
 /**
- * Build a random challenge: 7 × 8, 37 + 48 or "type the number 42".
+ * Build a random challenge: 7 × 8 or 37 + 48. Never just "type this number":
+ * many 7-year-olds can read number words.
  *
  * @param {() => number} [rng] - Random source in [0, 1) (injectable for tests).
  * @returns {GateChallenge}
  */
 export function makeChallenge(rng = Math.random) {
-  const roll = rng();
-  if (roll < 0.4) {
+  if (rng() < 0.5) {
     const a = between(rng, 6, 9);
     const b = between(rng, 6, 9);
     return { kind: 'times', a, b, answer: a * b };
   }
-  if (roll < 0.85) {
-    const a = between(rng, 13, 58);
-    const b = between(rng, 13, 58);
-    return { kind: 'plus', a, b, answer: a + b };
-  }
-  const a = between(rng, 21, 97);
-  return { kind: 'type', a, b: 0, answer: a };
+  const a = between(rng, 13, 58);
+  const b = between(rng, 13, 58);
+  return { kind: 'plus', a, b, answer: a + b };
 }
 
 /**
@@ -67,21 +63,37 @@ export function makeChallenge(rng = Math.random) {
  */
 export function challengeWords(challenge, locale) {
   const a = numberWords(challenge.a, locale);
-  if (challenge.kind === 'type') return { words: a, kind: 'type' };
   const b = numberWords(challenge.b, locale);
   const op = (challenge.kind === 'times' ? TIMES : PLUS)[locale] || (challenge.kind === 'times' ? TIMES.nl : PLUS.nl);
   return { words: `${a} ${op} ${b}`, kind: challenge.kind };
+}
+
+/** The zero of each other row of digits a keyboard may type: Arabic, Persian, Hindi, full width. */
+const ZEROS = [0x0660, 0x06f0, 0x0966, 0xff10];
+
+/**
+ * The same text with those digits as 0 to 9.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function toAsciiDigits(text) {
+  return String(text).replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\uff10-\uff19]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code - ZEROS.find((zero) => code >= zero && code <= zero + 9));
+  });
 }
 
 /**
  * Is the typed text the right answer?
  *
  * @param {GateChallenge} challenge
- * @param {string} typed - Digits typed on the keypad.
+ * @param {string} typed - Digits from the number keys or a keyboard.
  * @returns {boolean}
  */
 export function isCorrect(challenge, typed) {
-  return /^\d{1,3}$/.test(String(typed)) && Number(typed) === challenge.answer;
+  const digits = toAsciiDigits(typed);
+  return /^\d{1,3}$/.test(digits) && Number(digits) === challenge.answer;
 }
 
 /**
