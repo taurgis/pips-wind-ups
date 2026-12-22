@@ -3,7 +3,7 @@ export default {
   de: {
     title: 'Einstellungen', back: 'Zurück', language: 'Sprache', chosen: 'Gewählt',
     sound: 'Ton', calm: 'Ruhige Bewegung', readAloud: 'Vorlesen', leftHanded: 'Linkshänder',
-    on: 'An', off: 'Aus', device: 'Vom Gerät', grownups: 'Für Erwachsene',
+    on: 'An', off: 'Aus', device: 'Vom Gerät',
 
     playTime: 'Spielzeit pro Tag, in Minuten',
     playTimeHelp: 'Pip wird erst nach einem Level müde, nie mittendrin.',
@@ -45,7 +45,7 @@ export default {
   fr: {
     title: 'Réglages', back: 'Retour', language: 'Langue', chosen: 'Choisie',
     sound: 'Son', calm: 'Mouvements doux', readAloud: 'Lecture à voix haute', leftHanded: 'Gaucher',
-    on: 'Oui', off: 'Non', device: 'Selon l’appareil', grownups: 'Pour les adultes',
+    on: 'Oui', off: 'Non', device: 'Selon l’appareil',
 
     playTime: 'Temps de jeu par jour, en minutes',
     playTimeHelp: 'Pip ne se fatigue qu’après un niveau, jamais au milieu.',
@@ -87,7 +87,7 @@ export default {
   es: {
     title: 'Ajustes', back: 'Atrás', language: 'Idioma', chosen: 'Elegido',
     sound: 'Sonido', calm: 'Movimiento suave', readAloud: 'Leer en voz alta', leftHanded: 'Para zurdos',
-    on: 'Sí', off: 'No', device: 'Según el aparato', grownups: 'Para mayores',
+    on: 'Sí', off: 'No', device: 'Según el aparato',
 
     playTime: 'Tiempo de juego al día, en minutos',
     playTimeHelp: 'Pip solo se cansa al acabar un nivel, nunca a la mitad.',
@@ -129,7 +129,7 @@ export default {
   pt: {
     title: 'Ajustes', back: 'Voltar', language: 'Idioma', chosen: 'Escolhido',
     sound: 'Som', calm: 'Movimento calmo', readAloud: 'Ler em voz alta', leftHanded: 'Canhoto',
-    on: 'Sim', off: 'Não', device: 'Do aparelho', grownups: 'Para adultos',
+    on: 'Sim', off: 'Não', device: 'Do aparelho',
 
     playTime: 'Tempo de jogo por dia, em minutos',
     playTimeHelp: 'Pip só se cansa depois de uma fase, nunca no meio.',
@@ -171,7 +171,7 @@ export default {
   it: {
     title: 'Impostazioni', back: 'Indietro', language: 'Lingua', chosen: 'Scelta',
     sound: 'Audio', calm: 'Movimento calmo', readAloud: 'Lettura ad alta voce', leftHanded: 'Mancini',
-    on: 'Sì', off: 'No', device: 'Dal dispositivo', grownups: 'Per i grandi',
+    on: 'Sì', off: 'No', device: 'Dal dispositivo',
 
     playTime: 'Tempo di gioco al giorno, in minuti',
     playTimeHelp: 'Pip si stanca solo alla fine di un livello, mai a metà.',

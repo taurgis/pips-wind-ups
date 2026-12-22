@@ -7,7 +7,8 @@
 import { getLocale, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
 import { el } from '../base/dom.js';
-import { button, drawing } from './parts.js';
+import { icon } from '../base/icons.js';
+import { button } from './parts.js';
 
 const displayNames = new Map();
 
@@ -60,7 +61,7 @@ export function languageView(onPick) {
       children: [
         endonym(locale, ''),
         el('small', { text: chosen ? t('settings.chosen') : local }),
-        ...(chosen ? [drawing('check', 'settings-check')] : []),
+        ...(chosen ? [icon('tick', 'settings', 'settings-check')] : []),
       ],
     });
     if (chosen) tile.setAttribute('aria-current', 'true');

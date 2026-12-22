@@ -79,10 +79,6 @@ export function installBrowser() {
     },
     cancelAnimationFrame: (id) => frames.delete(id),
     getComputedStyle: () => ({}),
-    MutationObserver: class {
-      observe() {}
-      disconnect() {}
-    },
   });
   globalThis.window = window;
 

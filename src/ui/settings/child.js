@@ -5,12 +5,11 @@
 
 import { getLocale, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
+import { deviceIsCalm } from '../base/calm.js';
 import { el } from '../base/dom.js';
+import { icon } from '../base/icons.js';
 import { endonym } from './language.js';
-import { button, drawing, toggle } from './parts.js';
-
-/** The device's own wish for less motion, which the game follows whatever the switch says. */
-const deviceIsCalm = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+import { button, toggle } from './parts.js';
 
 /**
  * @param {{ save(): Object, change(patch: Object): void,
@@ -21,8 +20,8 @@ export function childView(screen) {
   const save = screen.save();
   const current = LOCALES.find((locale) => locale.id === getLocale());
   const state = (on) => t(on ? 'settings.on' : 'settings.off');
-  const onOff = (key, icon, on, patch) => toggle({
-    key, icon, on, state: state(on), label: t(`settings.${key}`), onToggle: () => screen.change(patch),
+  const onOff = (key, drawing, on, patch) => toggle({
+    key, drawing, on, state: state(on), label: t(`settings.${key}`), onToggle: () => screen.change(patch),
   });
   const device = deviceIsCalm();
   const calm = device || Boolean(save.calm);
@@ -34,19 +33,19 @@ export function childView(screen) {
       'aria-haspopup': 'true',
       onClick: screen.openLanguages,
       children: [
-        drawing('globe'),
+        icon('globe', 'settings'),
         el('span', { class: 'settings-row-label' }, [
           el('small', { text: t('settings.language') }),
           endonym(current, ''),
         ]),
-        drawing('next', 'settings-arrow'),
+        icon('chevronNext', 'settings', 'settings-arrow'),
       ],
     }),
     el('div', { class: 'settings-grid' }, [
-      onOff('sound', save.muted ? 'muted' : 'sound', !save.muted, { muted: !save.muted, soundChosen: true }),
+      onOff('sound', save.muted ? 'soundOff' : 'soundOn', !save.muted, { muted: !save.muted, soundChosen: true }),
       toggle({
         key: 'calm',
-        icon: 'calm',
+        drawing: 'calm',
         label: t('settings.calm'),
         on: calm,
         state: device ? t('settings.device') : state(calm),
@@ -54,13 +53,13 @@ export function childView(screen) {
         onToggle: () => screen.change({ calm: !save.calm }),
       }),
       onOff('readAloud', 'read', save.readAloud, { readAloud: !save.readAloud }),
-      onOff('leftHanded', 'hand', save.leftHanded, { leftHanded: !save.leftHanded }),
+      onOff('leftHanded', 'leftHand', save.leftHanded, { leftHanded: !save.leftHanded }),
     ]),
     button({
       key: 'grownups',
       className: 'settings-row settings-grownups',
       onClick: screen.openGrownups,
-      children: [drawing('lock'), el('span', { class: 'settings-row-label', text: t('settings.grownups') })],
+      children: [icon('lock', 'settings'), el('span', { class: 'settings-row-label', text: t('base.grownups') })],
     }),
   ];
 }

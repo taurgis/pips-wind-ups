@@ -9,7 +9,7 @@ import { registerMessages, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { createCard } from './card.js';
 import { createCoach } from './coach.js';
-import { icon } from './icons.js';
+import { icon } from '../base/icons.js';
 import messages from './messages.js';
 import { bubbleSide, bubbleTop } from './place.js';
 
@@ -17,15 +17,15 @@ registerMessages('play', messages);
 
 function buildView(level, callbacks) {
   const count = el('span', { dir: 'ltr' });
-  const counter = el('output', { class: 'card play-label play-count' }, [icon('chest'), count]);
+  const counter = el('output', { class: 'card play-label play-count' }, [icon('chest', 'play'), count]);
   const undo = el('button', { class: 'btn', 'data-key': 'undo', onClick: callbacks.onUndo }, [
-    icon('undo'), el('span', { text: t('play.undo') }),
+    icon('undo', 'play'), el('span', { text: t('play.undo') }),
   ]);
   const restart = el('button', { class: 'btn', 'data-key': 'restart', onClick: callbacks.onRestart }, [
-    icon('restart'), el('span', { text: t('play.restart') }),
+    icon('restart', 'play'), el('span', { text: t('play.restart') }),
   ]);
   const line = el('span', { 'aria-live': 'polite' });
-  const speaker = icon('speaker');
+  const speaker = icon('soundOn', 'play');
   // The whole bubble reads aloud: a large target that takes no extra room.
   const bubble = el('button', {
     class: 'card play-bubble', 'data-key': 'bubble', title: t('play.readAloud'),
@@ -36,14 +36,14 @@ function buildView(level, callbacks) {
   }, [speaker, line]);
   bubble.hidden = true;
   const hand = el('div', { class: 'play-hand', 'aria-hidden': 'true' }, []);
-  hand.append(icon('hand'));
+  hand.append(icon('hand', 'play'));
   hand.hidden = true;
   const bar = el('div', { class: 'play-bottom' }, [undo, restart]);
   const node = el('div', { class: 'play' }, [
     el('div', { class: 'play-top' }, [
       el('button', {
         class: 'btn btn--small', 'data-key': 'home', 'aria-label': t('play.home'), onClick: callbacks.onHome,
-      }, [icon('home')]),
+      }, [icon('home', 'play')]),
       el('h1', { class: 'card play-label', text: t('play.level', { n: level.id }) }),
       counter,
     ]),
@@ -72,7 +72,7 @@ export function createPlayUi(root, callbacks) {
     const { bubble, bar } = view;
     if (bubble.hidden) return;
     const sideButtons = bar.offsetHeight > bar.offsetWidth;
-    const leftHanded = document.documentElement.classList.contains('left-handed');
+    const leftHanded = callbacks.leftHanded();
     // With the buttons at the right, Pip's left is free and the chest is on his right.
     const tablet = view.node.clientWidth >= 700 && view.node.clientHeight >= 700;
     const side = pip && bubbleSide(pip, view.node.clientWidth, sideButtons && !leftHanded ? 'left' : null, tablet ? 66 : undefined);

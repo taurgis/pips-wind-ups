@@ -4,6 +4,8 @@
  * of them is up with nothing over it.
  */
 
+import { isCalm } from '../base/calm.js';
+import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
 
 /**
@@ -29,7 +31,7 @@ export function createStage(createShelfView) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     // A dialog covers it: nothing to draw.
-    if (document.querySelector('.modal')) return;
+    if (isDialogOpen()) return;
     fit();
     view.update(dt);
   }
@@ -64,7 +66,7 @@ export function createStage(createShelfView) {
       create();
       if (!view) return null;
       parent.append(canvas);
-      view.setCalm(document.documentElement.classList.contains('calm'));
+      view.setCalm(isCalm());
       setup(view);
       size = '';
       fit();

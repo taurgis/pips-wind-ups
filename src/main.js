@@ -78,6 +78,7 @@ function boot() {
       return true;
     },
     restNow: () => playTime.levelDone(),
+    leftHanded: () => state.save.leftHanded,
     onHome: leaveGame,
     onShelf: () => leaveGame('shelf'),
   });

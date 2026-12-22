@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMenus } from '../../src/app/menus.js';
 import { LEVELS } from '../../src/levels/index.js';
+import { createBackNavigation } from '../../src/platform/back-navigation.js';
 import { localDay } from '../../src/platform/play-limits.js';
+import { lateHistory } from '../helpers/history.js';
 import { installBrowser } from './fake-browser.js';
 
 /** @param {Object} [changes] to the save of a child who has answered about sound */
@@ -13,6 +15,8 @@ function setUp(context, changes = {}) {
   context.mock.method(console, 'error', () => {});
   const browser = installBrowser();
   const seen = { played: [], changes: [], playing: false };
+  const history = lateHistory();
+  let menus = null;
   const state = {
     save: {
       solved: [], muted: true, soundChosen: true, crashReports: false, crashPromptDismissed: false,
@@ -21,11 +25,12 @@ function setUp(context, changes = {}) {
     change(patch) {
       seen.changes.push(patch);
       state.save = { ...state.save, ...patch };
+      menus.applied(state.save);
     },
   };
-  const menus = createMenus({
+  menus = createMenus({
     root: browser.document.body,
-    back: { push: () => () => {} },
+    back: createBackNavigation(history),
     reader: { speak() {}, canSpeak: () => false },
     levels: LEVELS,
     state: () => state,
@@ -36,7 +41,12 @@ function setUp(context, changes = {}) {
     onSettingsClosed() {},
     sfx() {},
   });
-  return { browser, menus, seen };
+  /** The sum, answered right: with `Math.random` held at 0.9 it is "type ninety". */
+  const answerSum = () => {
+    browser.byClass('gate-input').value = '90';
+    browser.byClass('gate').dispatch('submit');
+  };
+  return { browser, menus, seen, history, answerSum };
 }
 
 const usedUp = () => ({
@@ -74,4 +84,57 @@ test('the crash question waits for the start screen', (context) => {
   assert.equal(browser.find('crash-yes'), null);
   menus.crashed();
   assert.equal(browser.find('crash-yes'), null, 'asked once');
+});
+
+test('the sound question keeps its place on every screen until it is answered', (context) => {
+  const { browser, menus } = setUp(context, { soundChosen: false });
+  menus.showHome();
+  const asked = () => browser.byClass('home').classList.contains('has-question');
+  assert.equal(asked(), true);
+  browser.find('rooms').click();
+  assert.equal(asked(), true, 'the next screen too');
+  browser.find('back').click();
+  const soundButton = () => browser.byClass('home-sound').children.at(-1).textContent;
+  const silent = soundButton();
+  browser.find('sound-yes').click();
+  assert.equal(asked(), false);
+  assert.notEqual(soundButton(), silent, 'the sound button shows the answer');
+});
+
+test('from the tired card to the grown-ups, and back again step by step', async (context) => {
+  context.mock.method(Math, 'random', () => 0.9);
+  const { browser, menus, history, answerSum } = setUp(context, usedUp());
+  menus.showHome();
+  browser.find('play').click();
+  assert.equal(history.depth, 1, 'the card');
+  browser.find('grownups').click();
+  assert.ok(browser.byClass('gate'), 'the sum comes at once');
+  assert.equal(browser.byClass('prompt'), null);
+  await history.settle();
+  assert.equal(history.depth, 2, 'settings, and the sum over them');
+  answerSum();
+  await history.settle();
+  assert.ok(browser.find('extra'), "the grown-ups' corner");
+  history.back();
+  await history.settle();
+  assert.equal(browser.find('extra'), null);
+  assert.ok(browser.byClass('settings'));
+  history.back();
+  await history.settle();
+  assert.equal(browser.byClass('modal'), null);
+  assert.equal(history.depth, 0);
+});
+
+test('yes to crash reports asks the sum at once, and back closes it', async (context) => {
+  const { browser, menus, history } = setUp(context);
+  menus.crashed();
+  menus.showHome();
+  browser.find('crash-yes').click();
+  assert.ok(browser.byClass('gate'));
+  await history.settle();
+  assert.equal(history.depth, 1);
+  history.back();
+  await history.settle();
+  assert.equal(browser.byClass('modal'), null);
+  assert.equal(history.depth, 0);
 });

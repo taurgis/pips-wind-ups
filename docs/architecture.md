@@ -61,8 +61,8 @@ flowchart LR
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), pipMood(mood), update(dt), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
 | `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), showPip(), pick(x, y): number, dance(index), setCalm(bool), update(dt), resize(), dispose() }`. `showPip` draws Pip for the start screen in the same canvas |
 | `input/TapInput.js` | `createTapInput(canvas, board, { onTap(i) })` → `{ setEnabled(bool), dispose() }` |
-| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onShelf, onReadAloud, canReadAloud, getHint, locate, onPipSay })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), busy(bool), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
-| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and has `refresh()` for the start screen, and settings gets `onExtraTime()` |
+| `ui/play/index.js` | `createPlayUi(root, { onUndo, onRestart, onNext, onAgain, onHome, onShelf, onReadAloud, canReadAloud, leftHanded, getHint, locate, onPipSay })` → `{ start(level), sync({ inChest, total, canUndo, stuck }), tapped(toy, type), pipSays(key, mood), pipAt(point), hand(point\|null), busy(bool), solved({ toy, picture, isNew, last, rest }), update(dt), close() }` |
+| `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and has `refresh()` for the start screen and `setQuestion(open)` for the sound question, and settings gets `onExtraTime()` |
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
 | `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)` |
@@ -101,6 +101,8 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
 
 **Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
+
+**Screens** do not read each other's classes, texts or page settings, and a test fails when one does (`tests/tooling/imports.test.js`). `ui/base/` answers what they need to know (`isDialogOpen()`, `isCalm()`, `deviceIsCalm()`), holds every drawing (`icons.js`), and puts a dialog on the back button (`openLayer()` in `layer.js`). The rest they are told by `app/`.
 
 **Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…}, … }`, one block per language, and registers it under its own name. Where that would pass 400 lines (`ui/play/`, `ui/settings/`), `messages.js` holds Dutch and English and takes the others from `messages-west.js`, `messages-middle.js` and `messages-asia.js`. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts.
 

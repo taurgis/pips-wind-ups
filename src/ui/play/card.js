@@ -5,7 +5,7 @@
 
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
-import { icon } from './icons.js';
+import { icon } from '../base/icons.js';
 
 /**
  * @param {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} result
@@ -14,7 +14,7 @@ import { icon } from './icons.js';
  */
 export function createCard({ picture, isNew, last, rest }, callbacks) {
   const button = (name, drawing, onClick, extra) => el('button', { class: `btn ${extra}`, 'data-key': name, onClick }, [
-    icon(drawing),
+    icon(drawing, 'play'),
     el('span', { text: t(`play.${name}`) }),
   ]);
   // After the last level there is nothing next: the child goes to see the full shelf.
@@ -24,16 +24,16 @@ export function createCard({ picture, isNew, last, rest }, callbacks) {
   else primary = button('next', 'next', callbacks.onNext, 'btn--primary');
 
   const children = [el('h2', { text: t('play.hooray') })];
-  children.push(el('div', { class: 'play-picture' }, [picture ?? icon('key')]));
+  children.push(el('div', { class: 'play-picture' }, [picture ?? icon('key', 'play')]));
   if (isNew) children.push(el('p', { text: t('play.newToy') }));
   if (rest) {
     const text = t('play.tired');
-    const row = [icon('moon'), el('p', { text })];
+    const row = [icon('moon', 'play'), el('p', { text })];
     if (callbacks.canReadAloud()) {
       row.push(el('button', {
         class: 'btn btn--small', 'data-key': 'read-aloud', 'aria-label': t('play.readAloud'),
         onClick: () => callbacks.onReadAloud(text),
-      }, [icon('speaker')]));
+      }, [icon('soundOn', 'play')]));
     }
     children.push(el('div', { class: 'play-tired' }, row));
   } else if (last) {

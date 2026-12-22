@@ -3,7 +3,7 @@ export default {
   hi: {
     title: 'सेटिंग', back: 'वापस', language: 'भाषा', chosen: 'चुनी हुई',
     sound: 'आवाज़', calm: 'धीमी हलचल', readAloud: 'पढ़कर सुनाना', leftHanded: 'बाएँ हाथ से',
-    on: 'चालू', off: 'बंद', device: 'डिवाइस से', grownups: 'बड़ों के लिए',
+    on: 'चालू', off: 'बंद', device: 'डिवाइस से',
 
     playTime: 'रोज़ खेलने का समय, मिनटों में',
     playTimeHelp: 'पिप लेवल पूरा होने के बाद ही थकता है, बीच में कभी नहीं।',
@@ -45,7 +45,7 @@ export default {
   'zh-Hans': {
     title: '设置', back: '返回', language: '语言', chosen: '已选',
     sound: '声音', calm: '轻柔动画', readAloud: '朗读', leftHanded: '左手模式',
-    on: '开', off: '关', device: '跟随设备', grownups: '大人专区',
+    on: '开', off: '关', device: '跟随设备',
 
     playTime: '每天游戏时间（分钟）',
     playTimeHelp: 'Pip只会在过完一关后累，不会在中途打断。',
@@ -87,7 +87,7 @@ export default {
   ja: {
     title: 'せってい', back: 'もどる', language: 'ことば', chosen: 'えらんだ',
     sound: 'おと', calm: 'ゆっくりうごく', readAloud: 'よみあげ', leftHanded: 'ひだりきき',
-    on: 'オン', off: 'オフ', device: 'たんまつの設定', grownups: 'おとなの方へ',
+    on: 'オン', off: 'オフ', device: 'たんまつの設定',
 
     playTime: '1日のあそぶ時間（分）',
     playTimeHelp: 'ピップが疲れるのはレベルが終わってからで、途中では止まりません。',
@@ -129,7 +129,7 @@ export default {
   ko: {
     title: '설정', back: '뒤로', language: '언어', chosen: '선택됨',
     sound: '소리', calm: '차분한 움직임', readAloud: '읽어 주기', leftHanded: '왼손잡이',
-    on: '켬', off: '끔', device: '기기 설정', grownups: '어른 코너',
+    on: '켬', off: '끔', device: '기기 설정',
 
     playTime: '하루 놀이 시간(분)',
     playTimeHelp: 'Pip은 한 단계를 끝낸 뒤에만 지쳐요. 중간에는 멈추지 않아요.',

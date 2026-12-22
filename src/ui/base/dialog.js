@@ -3,9 +3,9 @@
  * and focus back to the opener. Taken from Pip's Pocket Forts.
  */
 
+import { iconMarkup } from './icons.js';
 import './register.js';
 
-const CLOSE_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 function isVisibleFocusable(el) {
@@ -13,6 +13,11 @@ function isVisibleFocusable(el) {
   if (typeof el.closest === 'function' && el.closest('[hidden], .is-hidden')) return false;
   return true;
 }
+
+let openCount = 0;
+
+/** A dialog lies over the screens: what is under it can rest and leaves the focus alone. */
+export const isDialogOpen = () => openCount > 0;
 
 /**
  * Open a modal dialog using the shared core chrome and keyboard focus trap.
@@ -55,7 +60,7 @@ export function openDialog({
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-label', label);
-  card.innerHTML = `<button type="button" class="btn btn--small modal-close" data-dialog-close aria-label="${closeLabel}">${CLOSE_ICON}</button>
+  card.innerHTML = `<button type="button" class="btn btn--small modal-close" data-dialog-close aria-label="${closeLabel}">${iconMarkup('close')}</button>
       ${contentHtml}`;
 
   overlay.appendChild(backdrop);
@@ -71,6 +76,7 @@ export function openDialog({
   function close(options) {
     if (closed) return;
     closed = true;
+    openCount -= 1;
     overlay.remove();
     doc.removeEventListener('keydown', handleKeyDown, true);
     onClose?.(options);
@@ -115,6 +121,7 @@ export function openDialog({
   });
 
   doc.body.appendChild(overlay);
+  openCount += 1;
   doc.addEventListener('keydown', handleKeyDown, true);
 
   const focusInitial = () => {

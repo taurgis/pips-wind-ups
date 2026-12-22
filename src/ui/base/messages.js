@@ -1,6 +1,7 @@
 export default {
   nl: {
     close: 'Sluiten',
+    grownups: 'Voor grote mensen',
     reload: 'Opnieuw laden',
     startupError: 'Het spel kan niet starten.',
     contextLost: 'Het beeld is even weg.',
@@ -15,6 +16,7 @@ export default {
   },
   en: {
     close: 'Close',
+    grownups: 'For grown-ups',
     reload: 'Reload',
     startupError: 'The game cannot start.',
     contextLost: 'The picture is gone for a moment.',
@@ -29,6 +31,7 @@ export default {
   },
   de: {
     close: 'Schließen',
+    grownups: 'Für Erwachsene',
     reload: 'Neu laden',
     startupError: 'Das Spiel kann nicht starten.',
     contextLost: 'Das Bild ist kurz weg.',
@@ -43,6 +46,7 @@ export default {
   },
   fr: {
     close: 'Fermer',
+    grownups: 'Pour les adultes',
     reload: 'Recharger',
     startupError: 'Le jeu ne peut pas démarrer.',
     contextLost: 'L’image a disparu un instant.',
@@ -57,6 +61,7 @@ export default {
   },
   es: {
     close: 'Cerrar',
+    grownups: 'Para mayores',
     reload: 'Volver a cargar',
     startupError: 'El juego no puede arrancar.',
     contextLost: 'La imagen se ha ido un momento.',
@@ -71,6 +76,7 @@ export default {
   },
   pt: {
     close: 'Fechar',
+    grownups: 'Para adultos',
     reload: 'Recarregar',
     startupError: 'O jogo não consegue abrir.',
     contextLost: 'A imagem sumiu por um instante.',
@@ -85,6 +91,7 @@ export default {
   },
   it: {
     close: 'Chiudi',
+    grownups: 'Per i grandi',
     reload: 'Ricarica',
     startupError: 'Il gioco non riesce a partire.',
     contextLost: 'L’immagine è sparita un attimo.',
@@ -99,6 +106,7 @@ export default {
   },
   pl: {
     close: 'Zamknij',
+    grownups: 'Dla dorosłych',
     reload: 'Wczytaj ponownie',
     startupError: 'Gra nie może się uruchomić.',
     contextLost: 'Obraz na chwilę zniknął.',
@@ -113,6 +121,7 @@ export default {
   },
   tr: {
     close: 'Kapat',
+    grownups: 'Büyükler için',
     reload: 'Yeniden yükle',
     startupError: 'Oyun açılamıyor.',
     contextLost: 'Görüntü bir an için gitti.',
@@ -127,6 +136,7 @@ export default {
   },
   id: {
     close: 'Tutup',
+    grownups: 'Untuk orang dewasa',
     reload: 'Muat ulang',
     startupError: 'Permainan tidak bisa dimulai.',
     contextLost: 'Gambarnya hilang sebentar.',
@@ -141,6 +151,7 @@ export default {
   },
   ru: {
     close: 'Закрыть',
+    grownups: 'Для взрослых',
     reload: 'Перезагрузить',
     startupError: 'Игра не может запуститься.',
     contextLost: 'Картинка ненадолго пропала.',
@@ -155,6 +166,7 @@ export default {
   },
   ar: {
     close: 'إغلاق',
+    grownups: 'للكبار',
     reload: 'إعادة التحميل',
     startupError: 'تعذّر تشغيل اللعبة.',
     contextLost: 'اختفت الصورة للحظة.',
@@ -169,6 +181,7 @@ export default {
   },
   hi: {
     close: 'बंद करें',
+    grownups: 'बड़ों के लिए',
     reload: 'दोबारा लोड करें',
     startupError: 'खेल शुरू नहीं हो पा रहा।',
     contextLost: 'तस्वीर थोड़ी देर के लिए चली गई।',
@@ -183,6 +196,7 @@ export default {
   },
   'zh-Hans': {
     close: '关闭',
+    grownups: '大人专区',
     reload: '重新加载',
     startupError: '游戏无法启动。',
     contextLost: '画面暂时不见了。',
@@ -197,6 +211,7 @@ export default {
   },
   ja: {
     close: 'とじる',
+    grownups: 'おとなの方へ',
     reload: '再読み込み',
     startupError: 'ゲームを始められません。',
     contextLost: '画面が少しのあいだ消えました。',
@@ -211,6 +226,7 @@ export default {
   },
   ko: {
     close: '닫기',
+    grownups: '어른 코너',
     reload: '다시 불러오기',
     startupError: '게임을 시작할 수 없어요.',
     contextLost: '화면이 잠깐 사라졌어요.',

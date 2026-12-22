@@ -3,7 +3,7 @@
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { bindTablist } from '../base/focus-manager.js';
-import { icon } from './icons.js';
+import { icon } from '../base/icons.js';
 import { nextLevel, roomOfLevel, roomSlots } from './progress.js';
 
 const STATE_KEYS = { done: 'home.levelDone', open: 'home.level', locked: 'home.levelLocked' };
@@ -14,8 +14,8 @@ function levelButton({ id, state }, onPlay) {
   }, [el('span', { text: String(id) })]);
   if (state === 'locked') button.disabled = true;
   else button.addEventListener('click', () => onPlay(id));
-  if (state === 'done') button.append(icon('check'));
-  if (state === 'locked') button.append(icon('lock'));
+  if (state === 'done') button.append(icon('check', 'home'));
+  if (state === 'locked') button.append(icon('lock', 'home'));
   return button;
 }
 
@@ -43,7 +43,7 @@ export function createRooms({ callbacks, back }) {
     return el('button', {
       class: `btn home-tab home-room--${i + 1}${locked ? ' is-locked' : ''}`,
       'data-key': `room-${i + 1}`, role: 'tab', 'aria-label': t(`home.room.${i + 1}`), 'aria-selected': String(i + 1 === current),
-    }, [icon(`room${i + 1}`)]);
+    }, [icon(`room${i + 1}`, 'home')]);
   });
   const list = el('div', { class: 'home-tabs', role: 'tablist', 'aria-label': t('home.rooms') }, tabs);
   show(current);

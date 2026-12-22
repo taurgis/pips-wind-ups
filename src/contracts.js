@@ -144,6 +144,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onShelf(): void,
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
+ *   leftHanded(): boolean,
  *   getHint(): number | null,
  *   locate(toy: number): Point,
  *   onPipSay?(text: string, mood: PipMood): void
@@ -165,7 +166,8 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'rooms'|'shelf')`.
- * `refresh` draws the start screen again if it is the one showing.
+ * `refresh` draws the start screen again if it is the one showing. `setQuestion` says
+ * whether the sound question lies over the screen, so that its place is kept free.
  * `onLayer` puts a screen on the device's back button: `onBack` runs when it is
  * pressed, and the returned function takes the screen off when the game closes it.
  */

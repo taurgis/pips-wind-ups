@@ -2,10 +2,10 @@
 
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
-import { icon } from './icons.js';
+import { icon } from '../base/icons.js';
 import { nextLevel } from './progress.js';
 
-const labelled = (drawing, key) => [icon(drawing), el('span', { text: t(key) })];
+const labelled = (drawing, key) => [icon(drawing, 'home'), el('span', { text: t(key) })];
 
 /**
  * @param {Object} deps
@@ -41,7 +41,7 @@ export function createStart({ callbacks, go }) {
     labelled('settings', 'home.settings'))];
   if (updateReady) {
     row.push(el('button', { class: 'btn btn--small', 'data-key': 'update', onClick: callbacks.onUpdate },
-      labelled('update', 'home.update')));
+      labelled('restart', 'home.update')));
   }
 
   const stage = el('div', { class: 'home-stage' });

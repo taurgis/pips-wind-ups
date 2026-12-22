@@ -3,7 +3,7 @@ export default {
   pl: {
     title: 'Ustawienia', back: 'Wstecz', language: 'Język', chosen: 'Wybrany',
     sound: 'Dźwięk', calm: 'Spokojny ruch', readAloud: 'Czytanie na głos', leftHanded: 'Dla leworęcznych',
-    on: 'Wł.', off: 'Wył.', device: 'Z urządzenia', grownups: 'Dla dorosłych',
+    on: 'Wł.', off: 'Wył.', device: 'Z urządzenia',
 
     playTime: 'Czas gry dziennie, w minutach',
     playTimeHelp: 'Pip męczy się dopiero po poziomie, nigdy w trakcie.',
@@ -48,7 +48,7 @@ export default {
   tr: {
     title: 'Ayarlar', back: 'Geri', language: 'Dil', chosen: 'Seçili',
     sound: 'Ses', calm: 'Sakin hareket', readAloud: 'Sesli okuma', leftHanded: 'Solak',
-    on: 'Açık', off: 'Kapalı', device: 'Cihazdan', grownups: 'Büyükler için',
+    on: 'Açık', off: 'Kapalı', device: 'Cihazdan',
 
     playTime: 'Günlük oyun süresi (dakika)',
     playTimeHelp: 'Pip ancak bir bölüm bitince yorulur, asla ortasında değil.',
@@ -90,7 +90,7 @@ export default {
   id: {
     title: 'Pengaturan', back: 'Kembali', language: 'Bahasa', chosen: 'Dipilih',
     sound: 'Suara', calm: 'Gerak tenang', readAloud: 'Dibacakan', leftHanded: 'Tangan kiri',
-    on: 'Nyala', off: 'Mati', device: 'Dari perangkat', grownups: 'Untuk orang dewasa',
+    on: 'Nyala', off: 'Mati', device: 'Dari perangkat',
 
     playTime: 'Waktu bermain per hari, dalam menit',
     playTimeHelp: 'Pip baru lelah setelah satu level, tidak pernah di tengah permainan.',
@@ -132,7 +132,7 @@ export default {
   ru: {
     title: 'Настройки', back: 'Назад', language: 'Язык', chosen: 'Выбран',
     sound: 'Звук', calm: 'Спокойные движения', readAloud: 'Чтение вслух', leftHanded: 'Для левшей',
-    on: 'Вкл.', off: 'Выкл.', device: 'С устройства', grownups: 'Для взрослых',
+    on: 'Вкл.', off: 'Выкл.', device: 'С устройства',
 
     playTime: 'Время игры в день, в минутах',
     playTimeHelp: 'Пип устаёт только после уровня, никогда посреди игры.',
@@ -177,7 +177,7 @@ export default {
   ar: {
     title: 'الإعدادات', back: 'رجوع', language: 'اللغة', chosen: 'مختارة',
     sound: 'الصوت', calm: 'حركة هادئة', readAloud: 'القراءة بصوت', leftHanded: 'لليد اليسرى',
-    on: 'يعمل', off: 'متوقف', device: 'من الجهاز', grownups: 'للكبار',
+    on: 'يعمل', off: 'متوقف', device: 'من الجهاز',
 
     playTime: 'وقت اللعب في اليوم، بالدقائق',
     playTimeHelp: 'لا يتعب بيب إلا بعد انتهاء المستوى، وليس في وسطه أبدًا.',

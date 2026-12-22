@@ -11,18 +11,20 @@ import { registerMessages, t } from '../../i18n/index.js';
 import { openDialog } from '../base/dialog.js';
 import { el } from '../base/dom.js';
 import { openGate } from '../base/gate.js';
+import { icon } from '../base/icons.js';
+import { openLayer } from '../base/layer.js';
 import { childView } from './child.js';
 import { grownupsView } from './grownups.js';
 import { languageView } from './language.js';
 import messages from './messages.js';
 import { PAGES } from './pages.js';
-import { button, drawing } from './parts.js';
+import { button } from './parts.js';
 
 registerMessages('settings', messages);
 
 /** What a child can reach without the sum. */
 const OPEN_VIEWS = ['main', 'language'];
-const TITLES = { main: 'settings.title', language: 'settings.language', grownups: 'settings.grownups' };
+const TITLES = { main: 'settings.title', language: 'settings.language', grownups: 'base.grownups' };
 
 /**
  * @param {HTMLElement} _root dialogs are mounted on the body
@@ -96,7 +98,7 @@ export function createSettings(_root, callbacks) {
     const header = el('header', { class: 'settings-head' }, [
       ...(view === 'main' ? [] : [button({
         key: 'back', className: 'btn--small settings-back', 'aria-label': t('settings.back'),
-        onClick: up, children: [drawing('back')],
+        onClick: up, children: [icon('chevronBack', 'settings')],
       })]),
       el('h2', { text: title }),
     ]);
@@ -163,8 +165,7 @@ export function createSettings(_root, callbacks) {
     dialog = null;
 
     let passed = false;
-    let leave = () => {};
-    const opened = openGate({
+    const opened = openLayer(callbacks.onLayer, 'gate', (leave) => openGate({
       onPass() {
         passed = true;
         unlocked = true;
@@ -180,9 +181,8 @@ export function createSettings(_root, callbacks) {
           if (!passed) openShell();
         });
       },
-    });
+    }));
     gate = opened;
-    leave = callbacks.onLayer('gate', () => opened.close());
   }
 
   return {

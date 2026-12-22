@@ -6,6 +6,7 @@ import { grantExtraTime, limitReached } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, saveStore } from '../platform/store.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
+import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
@@ -32,6 +33,7 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
 
   const prompts = createPrompts(root, {
     onLayer: back.push,
+    onSoundAsked: (open) => home.setQuestion(open),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
   });
@@ -41,8 +43,11 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
   /** @param {'settings'|'grownups'} name the grown-ups' corner asks the sum first */
   function openSettings(name) {
     loop.cover('settings', true);
-    leaveSettings = back.push('settings', () => settings.close());
-    settings.open(name);
+    openLayer(back.push, 'settings', (leave) => {
+      leaveSettings = leave;
+      settings.open(name);
+      return settings;
+    });
   }
 
   function askAboutCrash() {

@@ -19,7 +19,6 @@ export default {
     on: 'Aan',
     off: 'Uit',
     device: 'Van dit apparaat',
-    grownups: 'Voor grote mensen',
 
     playTime: 'Speeltijd per dag, in minuten',
     playTimeHelp: 'Pip wordt pas na een level moe, nooit midden in het spel.',
@@ -81,7 +80,6 @@ export default {
     on: 'On',
     off: 'Off',
     device: 'Set by this device',
-    grownups: 'For grown-ups',
 
     playTime: 'Play time per day, in minutes',
     playTimeHelp: 'Pip only gets tired after a level, never in the middle of one.',

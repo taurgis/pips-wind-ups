@@ -66,3 +66,51 @@ test('only the store touches browser storage, and nobody clears it', () => {
   assert.deepEqual(files.filter((file) => /localStorage/.test(source(file))), ['src/platform/store.js']);
   assert.deepEqual(files.filter((file) => /localStorage\??\.clear\s*\(/.test(source(file))), []);
 });
+
+/** The features of ui/, each with what its class names start with. */
+const CLASSES = { home: 'home', play: 'play', prompts: 'prompt', settings: 'settings' };
+
+/**
+ * Links that go around the import rules: one screen reading what another, or
+ * ui/base, made. What they need to know, they are told or ask ui/base for.
+ */
+function links(file, text) {
+  const path = file.replace(/^src\//, '');
+  const found = [];
+  const feature = /^ui\/(\w+)\//.exec(path)?.[1];
+  if (feature in CLASSES) {
+    for (const [, owner] of text.matchAll(/['"`](home|play|prompts|settings)\.[\w$]/g)) {
+      if (owner !== feature) found.push(`a text of ui/${owner}`);
+    }
+    const own = new RegExp(`^${CLASSES[feature]}(-|$)`);
+    for (const [, , selector] of text.matchAll(/\b(?:querySelector(?:All)?|closest|matches)\??\.?\(\s*(['"`])(.*?)\1/g)) {
+      for (const [, name] of selector.matchAll(/\.([A-Za-z][\w-]*)/g)) {
+        if (!own.test(name)) found.push(`the class .${name}`);
+      }
+    }
+  }
+  const pageClasses = ['ui/base/calm.js', 'app/preferences.js'];
+  if (!pageClasses.includes(path) && /\b(documentElement|body)\??\.classList/.test(text)) found.push('a class on the page');
+  if (path !== 'ui/base/calm.js' && text.includes('prefers-reduced-motion')) found.push('its own reduced-motion query');
+  if (/\bMutationObserver\b/.test(text)) found.push('a MutationObserver');
+  return found;
+}
+
+test('screens do not find each other through the page', () => {
+  const wrong = filesIn('src', ['.js'])
+    .flatMap((file) => links(file, source(file)).map((link) => `${file} reads ${link}`));
+  assert.deepEqual(wrong, []);
+});
+
+test('the check itself notices each of those links', () => {
+  const home = (text) => links('src/ui/home/index.js', text);
+  assert.deepEqual(home("root.querySelector('.prompt-sound')"), ['the class .prompt-sound']);
+  assert.deepEqual(home("document.querySelector('.modal')"), ['the class .modal']);
+  assert.deepEqual(home("document.documentElement.classList.contains('calm')"), ['a class on the page']);
+  assert.deepEqual(home('new window.MutationObserver(makeRoom)'), ['a MutationObserver']);
+  assert.deepEqual(links('src/app/game.js', "document.documentElement.classList.contains('calm')"), ['a class on the page']);
+  assert.deepEqual(links('src/ui/play/index.js', "document.documentElement.classList.contains('left-handed')"), ['a class on the page']);
+  assert.deepEqual(links('src/ui/settings/child.js', "window.matchMedia('(prefers-reduced-motion: reduce)')"), ['its own reduced-motion query']);
+  assert.deepEqual(links('src/ui/prompts/index.js', "t('settings.grownups')"), ['a text of ui/settings']);
+  assert.deepEqual(links('src/ui/prompts/index.js', "t('base.grownups'); t(`prompts.${name}`); node.querySelector('.prompt-icon')"), []);
+});

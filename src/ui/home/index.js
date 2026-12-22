@@ -5,8 +5,9 @@
 
 import './home.css';
 import { registerMessages, t } from '../../i18n/index.js';
+import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
-import { icon } from './icons.js';
+import { icon } from '../base/icons.js';
 import messages from './messages.js';
 import { createRooms } from './rooms.js';
 import { createShelf } from './shelf.js';
@@ -18,14 +19,15 @@ registerMessages('home', messages);
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
- * @returns {import('../../contracts.js').Screen & { refresh(): void }}
+ * @returns {import('../../contracts.js').Screen & { refresh(): void, setQuestion(open: boolean): void }}
  */
 export function createHome(root, callbacks) {
   const stage = createStage(callbacks.createShelfView);
   let screen = null;
   let showing = null;
   let leaveLayer = null;
-  let watcher = null;
+  /** The sound question lies over the screen. */
+  let asked = false;
 
   /**
    * The sound question lies over the screen until it is answered: keep its place
@@ -33,7 +35,6 @@ export function createHome(root, callbacks) {
    */
   function makeRoom() {
     if (!screen) return;
-    const asked = Boolean(root.querySelector('.prompt-sound'));
     const had = screen.node.classList.contains('has-question');
     screen.node.classList.toggle('has-question', asked);
     if (had && !asked) screen.syncSound?.();
@@ -54,7 +55,7 @@ export function createHome(root, callbacks) {
   function backButton(from) {
     return el('button', {
       class: 'btn home-back', 'data-key': 'back', 'aria-label': t('home.back'), onClick: () => open('start', from),
-    }, [icon('back')]);
+    }, [icon('back', 'home')]);
   }
 
   function open(name = 'start', from = null) {
@@ -73,8 +74,6 @@ export function createHome(root, callbacks) {
     root.append(screen.node);
     showing = name;
 
-    watcher ??= new window.MutationObserver(makeRoom);
-    watcher.observe(root, { childList: true });
     makeRoom();
 
     if (name === 'shelf') screen.draw();
@@ -91,7 +90,7 @@ export function createHome(root, callbacks) {
     }
     const focus = name === 'start' ? screen.focus[from] ?? screen.focus.play : screen.focus;
     // Behind a dialog the focus stays where it is.
-    if (!document.querySelector('.modal')) focus.focus();
+    if (!isDialogOpen()) focus.focus();
   }
 
   return {
@@ -99,8 +98,11 @@ export function createHome(root, callbacks) {
     refresh() {
       if (showing === 'start') open('start');
     },
+    setQuestion(next) {
+      asked = next;
+      makeRoom();
+    },
     close() {
-      watcher?.disconnect();
       leave();
       clear();
     },

@@ -56,7 +56,7 @@ function crashReports(screen) {
   return section(t('settings.crash'), [
     toggle({
       key: 'crash',
-      icon: 'send',
+      drawing: 'send',
       label: t('settings.crash'),
       on,
       state: t(on ? 'settings.on' : 'settings.off'),

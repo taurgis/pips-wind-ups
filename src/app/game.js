@@ -7,6 +7,7 @@
  */
 
 import { createSession } from '../core/session.js';
+import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { shelfToy } from './shelf.js';
@@ -47,12 +48,13 @@ function guard(action) {
  * @param {(room: number) => import('../contracts.js').Room} deps.roomFor
  * @param {(levelId: number) => boolean} deps.onSolved stores it; true when it is new
  * @param {() => boolean} deps.restNow asked after a solved level: is it time to rest?
+ * @param {() => boolean} deps.leftHanded the buttons stand at the other side
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  */
 export function createGame({
-  root, board, audio, reader, levels, roomFor, onSolved, restNow, onHome, onShelf, createUi = createPlayUi,
+  root, board, audio, reader, levels, roomFor, onSolved, restNow, leftHanded, onHome, onShelf, createUi = createPlayUi,
 }) {
   let level = null;
   let session = null;
@@ -73,6 +75,7 @@ export function createGame({
     onShelf: () => onShelf(),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
+    leftHanded,
     getHint: () => session.hint(),
     locate: (toy) => board.screenOf(toy),
     onPipSay(text, mood) {
@@ -127,8 +130,7 @@ export function createGame({
       if (mine !== run) return;
       ui.solved({ toy, picture: board.portrait(toy.kind, toy.color), isNew, last: !following(), rest });
     };
-    const calm = document.documentElement.classList.contains('calm');
-    window.setTimeout(card, calm ? 0 : CHEER_MS);
+    window.setTimeout(card, isCalm() ? 0 : CHEER_MS);
   }
 
   async function tap(i) {
