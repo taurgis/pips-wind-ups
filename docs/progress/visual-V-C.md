@@ -1,6 +1,6 @@
 # V-C: livelier driving
 
-Status: done. The owner tried the first round on an iPad on 2026-12-22 and found it fine. Nobody has seen the second round, the way along the edge, on a real device.
+Status: done. The owner tried the first round on an iPad on 2026-12-22 and found it fine. The owner tried the second round, the way along the edge, on the same day on an iPad: it runs smoothly.
 
 Proposal V5 of [the visual research](../research/visual-upgrade.md). First round: `7332370`. The way along the edge: `187ca86`, with its contract line in `fbf019b`.
 
@@ -52,7 +52,7 @@ Asked by the owner after trying the first round: a toy should not fly to the che
 
 Checked with `tests/render/scene/rim.test.js` (the way from every side stays off the tiles, keeping apart, the next tap, the last toy, Step back and loading, calm, and that the edge is in view at 320x568 to 1024x768), and frame by frame with a stopped clock on levels 6 and 12 at 375x667, 320x568 and 1024x768. `play.test.js` now waits for the toys to arrive before it looks in the chest. The board test of the contract changed with it (`src/contracts.js`, a commit of its own, comment only).
 
-At 320 px wide a train on the edge is only just inside the screen. **Not checked:** a real device, a mat with holes (no level on screen has one), and a frog, which drives along the edge like the others.
+At 320 px wide a train on the edge is only just inside the screen. **Not checked:** a phone (the owner tried an iPad, no frame rate was measured), a mat with holes (no level on screen has one), and a frog, which drives along the edge like the others.
 
 ## Outside the package's files
 
@@ -69,7 +69,7 @@ At 320 px wide a train on the edge is only just inside the screen. **Not checked
 
 ## Not checked
 
-- **Any real device and Safari:** frame rate, and whether the dust, the landing and the hop are seen at phone size. The time per frame was not measured either; only draw calls, triangles and shader programs were counted.
+- **A phone, and any measurement on a real device:** frame rate, and whether the dust, the landing and the hop are seen at phone size. The time per frame was not measured either; only draw calls, triangles and shader programs were counted.
 - A child. Whether the hop reads as "I can go" or is taken as Pip pointing at that toy.
 - Trains, pairs and a long chain by eye; the tests cover chains.
 
