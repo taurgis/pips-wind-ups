@@ -228,6 +228,8 @@ export const TEACH_KEYS = Object.freeze([
  * `onExtraTime` adds play time for today, for behind the sum when the limit is reached.
  * `onImport` says `invalid` for a text that is not a copy and `storage_failed` for a copy
  * that the browser would not store. `storageWorks` is false when progress is not being kept.
+ * `hasVoice` says whether the device can read the language on screen aloud, and `onVoices`
+ * tells when that may have changed. `onSfx` lets a volume be heard.
  * The dialog itself is already on the back button; `onLayer` is for screens inside it.
  */
 /** @typedef {{
@@ -239,6 +241,9 @@ export const TEACH_KEYS = Object.freeze([
  *   storageWorks(): boolean,
  *   crashAvailable(): boolean,
  *   onExtraTime(): void,
+ *   hasVoice(): boolean,
+ *   onVoices(listener: () => void): void,
+ *   onSfx(name: SoundName): void,
  *   onLayer(kind: string, onBack: () => void): () => void,
  *   onClose(): void
  * }} SettingsCallbacks */
@@ -259,5 +264,11 @@ export const TEACH_KEYS = Object.freeze([
  *   suspend(): void, resume(): void
  * }} Audio */
 
-/** Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled })`. */
-/** @typedef {{ canSpeak(): boolean, speak(text: string): void, stop(): void }} Reader */
+/**
+ * Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled })`.
+ * `hasVoice` is `canSpeak` without the switch: the device has a voice for the language.
+ */
+/** @typedef {{
+ *   canSpeak(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
+ *   speak(text: string): void, stop(): void
+ * }} Reader */
