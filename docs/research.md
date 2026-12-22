@@ -4,6 +4,8 @@ Read on 2026-12-21. "Measured" means run here; everything else has a source.
 
 More on how other games keep hundreds of levels varied, and what that means for ours: [research/level-variety.md](research/level-variety.md) (2026-12-22).
 
+What can make the picture better without costing frames on old iPads, tried out and measured: [research/visual-upgrade.md](research/visual-upgrade.md) (2026-12-22, not chosen yet).
+
 What helps a child of 7 to think and enjoy it, how much thinking our levels ask, and six proposals: [research/kids-fun.md](research/kids-fun.md) (2026-12-22, not chosen yet).
 
 ## Similar games
