@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; background: var(--room); }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--room); }
 body {
   font-family: var(--font);
   line-height: var(--line);
