@@ -55,6 +55,8 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 ### 4. A second tab can overwrite newer progress
 **Evidence.** Tested: tab B was open with levels 1-3 solved, the stored save then had 1-6, and tapping Sound in B wrote 1-3 back. `src/app/state.js` reads the save once and always writes its own copy. On Android and desktop the installed app and a browser tab share storage (inferred from the platform model). One tab is the normal case on a child's tablet, so this is rare, but it cannot be undone: the backup is replaced at the next write.
 **Fix.** Listen for the window's `storage` event on our key and take over the other tab's save. Taking it over whole, not merging levels, keeps "start again" working. The listener belongs in `store.js`, the only file that may know the key.
+**Since `c76702d` (CS4):** `playToday` is no longer changed in place, and only `app/state.js` stores the save. Play time that is kept and not yet stored (at most 10 seconds) is in `state.save` only: decide what a save taken over from another tab does with it.
+
 **Files.** `src/platform/store.js`, `src/app/state.js`, tests. **Size** S. **Risk** medium: `playToday` is changed in place, so check the play limit afterwards.
 
 ### 5. A failed first download leaves a spinner forever

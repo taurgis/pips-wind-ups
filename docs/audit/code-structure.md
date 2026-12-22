@@ -133,6 +133,8 @@ Every design or start-screen fix will break these, and the thread will find out 
 
 ### 7. The same facts are written in several places
 
+**Fixed** in `c76702d` (CS4), except the gold: sets and rooms are in `shared/campaign.js`, play limits in `shared/play-time.js`, quality names and default volumes in `shared/settings.js`; a test holds the room colours of `home.css` to `ROOM_TONES` and `--sun` to `GOLD`. `ui/settings/play-today.js` is gone. **Still open:** `#ffc53d` is written out in files of `render/`, left to a graphics thread. The text below is the state at 82073a9.
+
 **Seen.** `ui/` may not import `platform/`, `levels/` or `render/`, so facts were copied:
 
 | Fact | Places |
@@ -155,6 +157,8 @@ Delete `ui/settings/play-today.js`; `platform/play-limits.js` keeps only what ch
 **Files** the ones in the table, `imports.test.js`, `docs/architecture.md`. **Size** M. **Risk** low.
 
 ### 8. The save has several writers
+
+**Fixed** in `c76702d` (CS4): only `app/state.js` calls `saveStore` (a test says so), with `change`, `keep` and `store`; `play-limits.js` returns a new `playToday`; asking `limitReached` changes nothing; `applyPreferences` compares with the previous save. The text below is the state at 82073a9.
 
 **Seen.** `app/state.js:28-37` looks like the one place that changes the save. But `app/play-time.js:18,38` and `app/menus.js:99-102` store it too, and `platform/play-limits.js` changes `save.playToday` in place. That happens even in functions that sound like questions: `limitReached` and `restKind` start a new day (`:22-28,51-54`), and `restKind` resets the break counter. The test has to pass copies for this reason (`tests/ui/settings/play-today.test.js:20-21`).
 

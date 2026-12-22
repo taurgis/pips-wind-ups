@@ -235,6 +235,8 @@ CS1 first, as every audit says. SND-1 can start right after it: only CS4 and the
 | `src/contracts.js` | SND-2 | code structure, design, settings |
 | `src/ui/play/index.js` | SND-3 | design DS5, code structure CS2 |
 
+Since `c76702d` (CS4) the default volumes are `DEFAULT_VOLUMES` in `src/shared/settings.js`, read by both `mixer.js` and `store.js`. SND-1 changes them there.
+
 - **SND-1 before settings P2.** The volume page then shows 100, 100 and 80, as in Forts, and uses `button` as its sample sound.
 - **Design DS4** lets a toy hop onto the shelf with `wind`: use the toy's voice if SND-2 is in.
 - **Design DS6** keeps the buzz for Android and leaves the button sounds to SND-3.

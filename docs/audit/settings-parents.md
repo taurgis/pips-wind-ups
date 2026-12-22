@@ -86,7 +86,7 @@ What a child may change is the same in both games: language, sound, calm motion,
 - The corner promises "Playing on is allowed" (`breaksHelp`). It is, but only by going home and pressing Play. The child sees that Pip is tired and must stop.
 - Forts keeps the normal buttons and shows "a stretch and some water" for a break, and a stop for the limit (`ui.js:1304-1313`).
 - On the limit card there is no way for an adult to add time. The route is: Home, Play, "Pip is tired", For grown-ups, sum, find the button, close, Play. Forts: one button, the sum, done (`ui.js:1327`, `:1133-1139`).
-- `addPlayTime` returns true the moment the limit passes, but `play-time.js` ignores it. Forts then says "Finish this island, then Pip takes a rest" (`main.js:780`). A child who knows it in advance is not surprised by the stop.
+- `addPlayTime` returns true the moment the limit passes, but `play-time.js` ignores it. Forts then says "Finish this island, then Pip takes a rest" (`main.js:780`). A child who knows it in advance is not surprised by the stop. Since `c76702d` (CS4) `addPlayTime` returns the new `playToday`; the limit passes when `limitReached` (`shared/play-time.js`) turns true with it. `finishLevel` in `play-limits.js` already says `'break'`, `'limit'` or nothing.
 
 **Fix.** Pass `'break' | 'limit' | null` through to the card. Break: Forts' `result.restBreak`, with Next and Again as usual. Limit: as now, plus "Grown-up: more time" (`rest.more`), the sum, 15 minutes, and the card with Next. Put the same direct button on the "Pip is tired" card in place of the way through the corner. When the limit passes during a level, let Pip say so once, in at most six words.
 
@@ -102,7 +102,7 @@ What a child may change is the same in both games: language, sound, calm motion,
 ### S5. The volume page is missing
 **Medium to high. Size M. Low risk.**
 
-- The save holds `volumes` for all, music and effects, and the sound uses them (`src/platform/store.js:19`, `src/audio/mixer.js`), but no screen changes them. C2 left it out because `design.md` asks for on or off.
+- The save holds `volumes` for all, music and effects, and the sound uses them (`src/platform/store.js:19`, `src/audio/mixer.js`), but no screen changes them. C2 left it out because `design.md` asks for on or off. Since `c76702d` (CS4) the default volumes are in `src/shared/settings.js`.
 - Forts has the page (`ui.js:916-938`), added on 2026-12-21 because the effects drowned the music. `docs/research/sound-settings.md` there also gives the accessibility reason: a child who has trouble with overlapping sounds needs to turn one down.
 
 **Fix.** Copy the page: three sliders in steps of 10%, "Sound is off right now" with a button, and a short sound when all or effects change. The save here uses 0 to 1 and not 0 to 10, so convert only in the screen. Keep Wind-Ups' own mix (100, 60 and 80). Do not copy `subgrid` from Forts' `styles.css:689`: Safari 15 does not have it. All texts exist in Forts (`settings.volume*`, `settings.vol_*`, `settings.volMuted`, `settings.volTurnOn`).
