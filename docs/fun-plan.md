@@ -138,6 +138,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Done when** what DS5 asks is done; a test walks all three steps in every state of the coach; in every position with a wrong choice, in levels 1 to 40, `help()` names a sleeper; both new lines fit the bubble in 16 languages at 320x568.
 
+- **Built** on 2026-12-22 ([progress/F2b.md](progress/F2b.md)). `session.help()` returns the two looks as well (`wake`, `way`), so `app/game.js` only passes them on. A looking finger holds the 25 seconds.
+
 ### F5 A calm end after each room
 **The child** has tidied a whole room. The light on the mat turns to evening, the room's own toy hops out of the chest, yawns and falls asleep, and Pip waves. Two buttons of the same size and colour: "Done for now" and "Next room".
 

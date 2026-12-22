@@ -115,11 +115,13 @@ Drafts for levels 1 to 10 are in `reference-levels.json`. What each one teaches:
 
 Pip guides and cheers. He is not a playing piece and never blames the child.
 
-- **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all; a line names the new thing for those who read or listen.
-- **Says.** At most six words per line in Dutch and English, with a read-aloud button where the device has a voice of its own for the language. Lines appear in a bubble beside Pip and never cover the mat. With the sound off nothing is read, and the speaker in the bubble is crossed out.
+- **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all; a line names the new thing for those who read or listen. From level 41 on the child tries first: on the level that shows a new idea the hand waits 8 seconds, and the line comes with it or after the first tap.
+- **Says.** At most six words per line in Dutch and English, with a read-aloud button where the device has a voice of its own for the language. Lines appear in a bubble beside Pip and never cover the mat. On an upright screen it rests just above the buttons, and on a wide one it stands at Pip's left, so that the chest stays in view. With the sound off nothing is read, and the speaker in the bubble is crossed out.
 - **Dead end.** Right after the move ends: "Oops, still asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
 - **Time.** When the day's limit passes during a level, he says once: "After this level, Pip rests." A dead end or a lesson's line goes first.
-- **Helps.** After two dead ends in one level, or 25 seconds without a tap, the hand points at a tap that keeps the level solvable. It waits longer each time it is ignored.
+- **Helps, in three steps.** He asks "Who can wake him up?" and lights a sleeper and the tiles around it. Then "Who is in the way?" and lights that sleeper's road and what stands in it. Only then "Try this one", with the hand on a tap that keeps the level solvable. The sleeper is the first one that a way out sends off. With nothing in its way the second question is left out, and with no sleeper left the hand comes at once.
+- **When the next step comes.** A tap on Pip, 25 seconds without a sign of life, or another dead end after the first one. A finger that rests on a toy holds the 25 seconds. A toy that drives off and leaves the mat solvable starts again at the first question. The hand never comes right after a tap: only after a dead end in this level, or 10 seconds without one. It waits longer each time it is ignored.
+- **Pip is a button.** A tap on him makes him jump and chirp. On a level with a lesson he first says its line again, and at a dead end "Step back?".
 - **Cheers.** He jumps when the chest is full, and his ears follow a chain.
 
 ## 6. Screens

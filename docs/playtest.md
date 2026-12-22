@@ -20,6 +20,8 @@ Eén kind van ongeveer 7, tien minuten, op een echte telefoon of tablet. We test
 
 **Over kijken met je vinger** (zeg het niet voor): ontdekt het kind zelf dat een vinger die blijft liggen de weg laat zien? Schuift het weleens weg om toch iets anders te doen? Voelt een snelle tik nog vlot, of tikt het harder of vaker omdat er niets lijkt te gebeuren? Vraag na afloop, met de vinger op een speeltje: "Wat zie je nu?"
 
+**Over de hulp van Pip** (zeg het niet voor): tikt het kind weleens op Pip? Als Pip iets vraagt en een slaper oplicht, kijkt het dan naar de slaper, of wacht het alleen op het handje? Vraag na afloop: "Wat bedoelde Pip met die vraag?"
+
 **Over het einde van een kamer** (na level 8): kiest het kind zelf tussen "Klaar voor nu" en "Volgende kamer", en waarom? Vraag: "Wat gebeurde er met het speeltje?"
 
 ## English
@@ -41,6 +43,8 @@ One child of about 7, ten minutes, on a real phone or tablet. We test the game, 
 **About the rewards:** does the child miss a toy after an ordinary level? Look at the shelf together and ask: "Why is that toy there?" And: "What does the little picture under it mean?"
 
 **About looking with a finger** (do not show it): does the child find out alone that a resting finger shows the road? Does it ever slide away to do something else instead? Does a quick tap still feel quick, or does it tap harder or again because nothing seems to happen? Afterwards, with a finger on a toy, ask: "What do you see now?"
+
+**About Pip's help** (do not show it): does the child ever tap Pip? When Pip asks something and a sleeper lights up, does it look at the sleeper, or only wait for the hand? Afterwards ask: "What did Pip mean with that question?"
 
 **About the end of a room** (after level 8): does the child choose between "Done for now" and "Next room" by itself, and why? Ask: "What happened to the toy?"
 

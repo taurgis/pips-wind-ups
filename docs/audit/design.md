@@ -101,6 +101,8 @@ This goes together with the extra point of G2. On levels that have that point it
 
 ### 5. Pip does not react, and his lesson cannot be asked for again
 
+**Fixed** in `e430e9b` (F2b). Pip is a button, and helps in three steps (`design.md` section 5): a tap goes a step further instead of pointing at once. The text below is the state at 82073a9.
+
 **Ran.** Tapping Pip in a level does nothing. On the start screen he jumps, so a child will try it here too. **Seen.** The lesson line disappears at the first drive (`coach.js`, `tapped`) and comes back only with Start over. Help comes only after 25 quiet seconds or two dead ends.
 
 **Forts** has a paw the child can tap for a hint once it seems stuck (`Forts:src/ui/features/hint-paw.js`). Wind-Ups has the hint, but not the way to ask for it.
@@ -135,6 +137,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 **Files** `src/render/toys/ToyBatch.js`, `parts.js`, `src/render/scene/cast.js`, `tests/render/toys/`. **Size** S to M. **Risk** low; stay inside the triangle budget. The graphics audit makes sleepers stand out (its G3, with a cushion of two layers), but does not mention the second cap. Do both in one go, so that the new cushion can carry the difference.
 
 ### 8. Pip's line covers the chest
+
+**Fixed** in `e430e9b` and `96f7afe` (F2b): on a wide screen the bubble stands at Pip's left, upright it rests on the buttons (on the fullest mats about half of the chest stays covered), and with the buttons at the left of a phone on its side it goes past the chest. The text below is the state at 82073a9.
 
 **Ran.** On the 16 levels with a lesson, at a dead end and with a hint, the bubble lies over the chest, on phone and tablet. That is where the toys go and where the child sees progress. It goes away at the first drive, so the landing is visible.
 
@@ -265,6 +269,7 @@ GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
 
 ### DS5: Pip as a helper (findings 5 and 8)
 **No thread of its own any more** (2026-12-22): it is built inside F2b of [fun-plan.md](../fun-plan.md), which lets Pip help in three steps. What stands here still counts there.
+**Done** in `e430e9b`; report in `docs/progress/F2b.md`.
 **Size** M.
 - **Owns** `src/ui/play/{index,coach,place}.js`, `play.css`, `tests/ui/play/`.
 - **Done when** a tap on Pip answers in every state of the coach, in tests; a hint is never given earlier than the finding says; the bubble leaves the chest free at 1024x768; right to left and left-handed look right.
