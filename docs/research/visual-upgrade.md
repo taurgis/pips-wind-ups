@@ -151,6 +151,7 @@ V-C shares no files with V-A and V-B and may run beside them. L3 draws missing t
 - At rest one toy that can go gives a small hop now and then, never two at once and never a sleeper. It reports itself to the rule of P2, and the board goes back to rest after it.
 - With calm motion: no crouch, stretch, dust or hop.
 - A tap is answered as fast as now. The whole drive takes at most 0.1 seconds longer, and the waiting taps of DS2 keep working.
+- Changed afterwards, 2026-12-22, on the owner's ask: a toy no longer flies to the chest but drives along the mat's edge and hops in from beside it. It reaches the chest later, and the next tap no longer waits for that ([report](../progress/visual-V-C.md#along-the-edge)).
 
 **Done when**
 - tests show that the hop picks one free toy, that calm motion holds everything back, and that the board rests again between hops;
