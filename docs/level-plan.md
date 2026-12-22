@@ -248,6 +248,8 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** a save with 40 solved opens page 2 at level 41; sets 1 to 5 give the toys DS4 gave them, in a test, and toys from before are still there; 25 sets give 25 different toys; it works with the back button, the keyboard and right to left; everything fits at 320x568.
 
 ### L7a, L7b, L7c, L7d The levels, one page each
+**L7b (levels 81 to 120) is done** on 2026-12-22: [progress/L7b.md](progress/L7b.md).
+
 **Read** sections 1 to 3, research sections 4 to 6, `docs/progress/C4.md` for how the present ones were made.
 **Owns** its own five `src/levels/set-NN.js` and `tests/levels/set-NN.test.js`.
 - For the places that need two taps ahead, most drafts do not fit. Take `docs/reference/kids-fun/look-drafts.json` or `find`. That file was not checked for likeness or looked at.
