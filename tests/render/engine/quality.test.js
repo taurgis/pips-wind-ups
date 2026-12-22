@@ -50,3 +50,30 @@ test('slow frames step down once per two bad windows, pauses do not count', () =
 test('every quality the settings name is a picture the engine knows', () => {
   assert.deepEqual(Object.keys(QUALITY).sort(), [...QUALITY_PRESETS].sort());
 });
+
+test('resting pictures never make the quality step down, slow lively ones do, also in bursts', () => {
+  const watch = createFrameWatch();
+  let now = 1000;
+  let steps = 0;
+  const pictures = (count, ms, lively) => {
+    for (let i = 0; i < count; i++) {
+      now += ms;
+      steps += watch.frame(now, lively) ? 1 : 0;
+    }
+  };
+  // A 50 Hz screen capped at 30 lands near 25 a second, under the limit of the watch.
+  pictures(1000, 40, false);
+  assert.equal(steps, 0);
+  // Fast while lively, long rests between: the rests are not frame times.
+  for (let burst = 0; burst < 30; burst++) {
+    pictures(60, 1000 / 60, true);
+    pictures(60, 100, false);
+  }
+  assert.equal(steps, 0);
+  // Slow while lively, one second at a time.
+  for (let burst = 0; burst < 8; burst++) {
+    pictures(21, 50, true);
+    pictures(30, 33, false);
+  }
+  assert.equal(steps, 1);
+});

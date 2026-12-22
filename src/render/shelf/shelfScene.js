@@ -175,6 +175,8 @@ export function createShelfScene() {
   return {
     scene,
     camera,
+    /** Pip jumps or a toy dances: more than breathing, so every frame is drawn. */
+    get lively() { return jumping > 0 || dancing.size > 0; },
     resize(nextWidth, nextHeight) {
       width = Math.max(1, nextWidth);
       height = Math.max(1, nextHeight);

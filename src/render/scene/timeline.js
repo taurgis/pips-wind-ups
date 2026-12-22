@@ -8,6 +8,8 @@
 export function createTimeline() {
   const running = new Set();
   return {
+    /** Something is still moving. */
+    get busy() { return running.size > 0; },
     /** @param {number} seconds @param {(k: number) => void} [step] gets 0..1 */
     tween(seconds, step) {
       return new Promise((resolve, reject) => running.add({ time: 0, seconds, step, resolve, reject }));

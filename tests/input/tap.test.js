@@ -86,3 +86,12 @@ test('a disabled or disposed input does nothing', () => {
   s.finger(150, 900);
   assert.deepEqual(s.taps, []);
 });
+
+test('a finger anywhere on the board asks for a picture at once, also beside the toys', () => {
+  const s = setup();
+  let stirred = 0;
+  s.board.stir = () => { stirred += 1; };
+  s.finger(150, 1000);
+  s.finger(-1, 2000);
+  assert.equal(stirred, 2);
+});

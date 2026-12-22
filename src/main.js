@@ -43,9 +43,10 @@ function boot() {
   const playTime = createPlayTime(() => state);
 
   const loop = createLoop({
-    board(dt) {
+    motion: () => board,
+    board(dt, lively) {
       board.update(dt);
-      engine.render();
+      engine.render(lively);
     },
     always(dt) {
       game.update(dt);
@@ -107,7 +108,10 @@ function boot() {
   watchContext(canvas, {
     onLost: () => loop.cover('lost', true),
     // Three.js uploads models and materials again by itself.
-    onRestored: () => loop.cover('lost', false),
+    onRestored: () => {
+      loop.cover('lost', false);
+      board.stir();
+    },
   });
   window.addEventListener('resize', () => {
     engine.resize();

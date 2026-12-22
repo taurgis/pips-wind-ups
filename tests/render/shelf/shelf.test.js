@@ -135,3 +135,21 @@ test('Pip sits in his canvas and moves unless motion is calm', () => {
   view.show(entries(() => true));
   view.dispose();
 });
+
+test('only a jump or a dance asks for every frame', () => {
+  const view = createShelfScene();
+  view.resize(320, 260);
+  view.showPip();
+  assert.equal(view.lively, false, 'Pip breathing');
+  view.dance(0);
+  assert.equal(view.lively, true);
+  view.update(2);
+  assert.equal(view.lively, false);
+  view.show(entries(() => true));
+  assert.equal(view.lively, false);
+  view.dance(3);
+  assert.equal(view.lively, true);
+  view.update(2);
+  assert.equal(view.lively, false);
+  view.dispose();
+});

@@ -2,6 +2,9 @@
 
 import { createPip } from '../pip/Pip.js';
 
+/** Seconds he cheers at full rate. He hops on, but by then the card covers him. */
+const CHEER_SECONDS = 4;
+
 /**
  * @param {any} parent the scene group he stands in
  * @param {import('../../contracts.js').QualityPreset} preset
@@ -11,16 +14,20 @@ export function createCompanion(parent, preset) {
   let pip = createPip({ preset });
   let calm = false;
   let left = 0;
+  let cheering = 0;
   parent.add(pip.group);
 
   const rest = () => {
     left = 0;
+    cheering = 0;
     pip.setPose('idle');
   };
 
   return {
     get pose() { return pip.pose; },
     get group() { return pip.group; },
+    /** A pose that ends by itself, or the first cheering: both are more than breathing. */
+    get busy() { return left > 0 || (!calm && cheering > 0); },
     /** @param {{ x: number, y: number, z: number, turn?: number }} spot */
     place({ x, y, z, turn = 0 }) {
       pip.group.position.set(x, y, z);
@@ -31,6 +38,7 @@ export function createCompanion(parent, preset) {
     strike(name, seconds = 0) {
       pip.setPose(name);
       left = seconds;
+      cheering = name === 'jump' ? CHEER_SECONDS : 0;
     },
     rest,
     perk: () => pip.perk(),
@@ -53,6 +61,7 @@ export function createCompanion(parent, preset) {
       parent.add(pip.group);
     },
     update(dt) {
+      cheering = Math.max(0, cheering - dt);
       if (left > 0) {
         left -= dt;
         if (left <= 0) rest();

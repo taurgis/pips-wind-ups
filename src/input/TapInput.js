@@ -22,6 +22,8 @@ export function createTapInput(canvas, board, { onTap }) {
 
   // On the way down: the toy answers the moment the finger lands.
   const point = (event) => {
+    // At once, so that the answer to a finger is never held back by the resting rate.
+    board.stir?.();
     if (!enabled || event.button > 0) return;
     board.mark?.(null);
     const toy = board.pick(event.clientX, event.clientY);

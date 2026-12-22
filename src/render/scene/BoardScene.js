@@ -26,6 +26,8 @@ import { createTimeline } from './timeline.js';
 
 /** How long a mood lasts that the play screen asks for; 0 = until the next one. */
 const MOODS = { point: 2.5, tired: 0 };
+/** How many seconds every frame is drawn after the picture changed. */
+const SETTLE = 1;
 
 const samePosition = (a, b) => Boolean(a && b) && a.gone === b.gone && a.stirred === b.stirred;
 
@@ -60,6 +62,17 @@ export function createBoard(engine) {
   let playing = false;
   let expected = null; // the position the last drive ends in
   let marked = -1;
+  let lingering = 0; // seconds that every frame is still drawn
+
+  /**
+   * Something moves or has changed: draw every frame for this long. Tweens,
+   * sparks, tile lights and Pip's timed poses are seen by `lively` itself;
+   * any other movement has to call this, or it is drawn 30 times a second at
+   * most and not at all in calm motion.
+   */
+  function stir(seconds = SETTLE) {
+    lingering = Math.max(lingering, seconds);
+  }
 
   function refit() {
     if (!level) return;
@@ -67,6 +80,7 @@ export function createBoard(engine) {
     if (key === fitted) return;
     fitted = key;
     fitCamera(engine, framePoints(level, anchors), insets);
+    stir();
   }
 
   function showChevrons() {
@@ -111,6 +125,7 @@ export function createBoard(engine) {
 
   function show(position, can) {
     if (!level) return;
+    stir();
     const interrupted = playing;
     halt();
     if (interrupted) {
@@ -145,26 +160,29 @@ export function createBoard(engine) {
         if (mine === token) onCue?.(name, detail);
       },
     });
-    if (outcome.type === 'asleep') {
-      await acts.snore(outcome.toy, outcome.tiles);
-    } else if (outcome.type === 'blocked') {
-      pip.strike('oops', 1.2);
-      await acts.bump(outcome.toy, outcome.by, outcome.path);
-    } else {
-      expected = outcome.after;
-      chevrons.set([]);
-      pip.rest();
-      const done = await acts.chain(outcome.steps);
-      if (done && mine === token) {
-        if (outcome.solved) {
-          effects.confetti(level.cols, level.rows);
-          pip.strike('jump');
-        } else if (outcome.stuck) {
-          pip.strike('oops', 4);
+    try {
+      if (outcome.type === 'asleep') {
+        await acts.snore(outcome.toy, outcome.tiles);
+      } else if (outcome.type === 'blocked') {
+        pip.strike('oops', 1.2);
+        await acts.bump(outcome.toy, outcome.by, outcome.path);
+      } else {
+        expected = outcome.after;
+        chevrons.set([]);
+        pip.rest();
+        const done = await acts.chain(outcome.steps);
+        if (done && mine === token) {
+          if (outcome.solved) {
+            effects.confetti(level.cols, level.rows);
+            pip.strike('jump');
+          } else if (outcome.stuck) {
+            pip.strike('oops', 4);
+          }
         }
       }
+    } finally {
+      if (mine === token) playing = false;
     }
-    if (mine === token) playing = false;
   }
 
   function screenPoint(x, y, z) {
@@ -199,6 +217,7 @@ export function createBoard(engine) {
       show(position, []);
       cast.update(0, calm);
       refit();
+      stir();
     },
     play,
     show,
@@ -222,20 +241,26 @@ export function createBoard(engine) {
       calm = Boolean(next);
       effects.setCalm(calm);
       pip.setCalm(calm);
+      stir();
     },
     setQuality(preset) {
       engine.setQuality(preset);
       cast.setPreset(engine.preset);
       pip.setPreset(engine.preset);
+      stir();
     },
     setInsets(next) {
       insets = next;
       refit();
+      // Asked after every resize, which clears the canvas, even one that keeps the size.
+      stir();
     },
     portrait: portraits.take,
     /** The hint and the tired card; the board sees the other moods for itself. */
     pipMood(mood) {
-      if (mood in MOODS) pip.strike(mood, MOODS[mood]);
+      if (!(mood in MOODS)) return;
+      pip.strike(mood, MOODS[mood]);
+      stir();
     },
     /**
      * Keyboard: move the marker one toy that `way` ([x, z]), or hide it (null).
@@ -245,13 +270,20 @@ export function createBoard(engine) {
       if (!way || !level) marked = -1;
       else marked = neighbour(cast.toys, cast.standing(), marked, way);
       showMarker();
+      stir();
       return marked;
     },
     get marked() {
       return marked >= 0 && cast.standing().includes(marked) ? marked : -1;
     },
+    get lively() {
+      return lingering > 0 || playing || timeline.busy || effects.busy || lights.lit > 0 || pip.busy;
+    },
+    get calm() { return calm; },
+    stir,
     update(dt) {
       refit();
+      lingering = Math.max(0, lingering - dt);
       if (!level) return;
       timeline.update(dt);
       cast.update(dt, calm);

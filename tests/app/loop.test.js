@@ -49,3 +49,38 @@ test('a cover stops drawing the board, not the clock', () => {
   browser.frame();
   assert.deepEqual([seen.board.length, seen.always.length], [1, 3]);
 });
+
+test('the board is drawn as often as what moves on it needs', () => {
+  const browser = installBrowser();
+  const motion = { lively: false, calm: false };
+  const drawn = [];
+  let always = 0;
+  const loop = createLoop({
+    motion: () => motion,
+    board: (dt, lively) => drawn.push({ dt, lively }),
+    always: () => { always += 1; },
+    onHidden: () => {},
+    onVisible: () => {},
+  });
+  const second = () => {
+    drawn.length = 0;
+    for (let i = 0; i < 60; i++) browser.frame(1000 / 60);
+    return drawn.length;
+  };
+  loop.start();
+  assert.ok(Math.abs(second() - 30) <= 1, 'at rest');
+  assert.equal(always, 60, 'the clock runs on every frame');
+  motion.lively = true;
+  assert.equal(second(), 60);
+  assert.ok(drawn.every((picture) => picture.lively));
+  Object.assign(motion, { lively: false, calm: true });
+  assert.equal(second(), 0, 'calm and nothing moves');
+
+  loop.cover('settings', true);
+  second();
+  loop.cover('settings', false);
+  assert.equal(second(), 1, 'what was covered is drawn once');
+  browser.hide(true);
+  browser.hide(false);
+  assert.equal(second(), 1, 'and so is a page that comes back');
+});

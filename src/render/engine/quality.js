@@ -63,24 +63,41 @@ export function createFrameWatch({ slowFps = 26, window = 3, patience = 2 } = {}
   let time = 0;
   let frames = 0;
   let slow = 0;
+  let previous = null;
+
+  /** @param {number} dt seconds since the previous frame @returns {boolean} step down now */
+  function sample(dt) {
+    if (!(dt > 0) || dt > 0.25) return false; // a pause or a hidden page says nothing
+    time += dt;
+    frames += 1;
+    if (time < window) return false;
+    slow = frames / time < slowFps ? slow + 1 : 0;
+    time = 0;
+    frames = 0;
+    if (slow < patience) return false;
+    slow = 0;
+    return true;
+  }
+
   return {
-    /** @param {number} dt seconds since the previous frame @returns {boolean} step down now */
-    sample(dt) {
-      if (!(dt > 0) || dt > 0.25) return false; // a pause or a hidden page says nothing
-      time += dt;
-      frames += 1;
-      if (time < window) return false;
-      slow = frames / time < slowFps ? slow + 1 : 0;
-      time = 0;
-      frames = 0;
-      if (slow < patience) return false;
-      slow = 0;
-      return true;
+    sample,
+    /**
+     * A picture was drawn. Pictures at the resting rate are held back on purpose
+     * and say nothing about the device, so only the time between two lively ones
+     * counts. Short bursts add up to the three seconds.
+     * @param {number} now ms @param {boolean} lively
+     * @returns {boolean} step down now
+     */
+    frame(now, lively) {
+      const before = previous;
+      previous = lively ? now : null;
+      return lively && before !== null && sample((now - before) / 1000);
     },
     reset() {
       time = 0;
       frames = 0;
       slow = 0;
+      previous = null;
     },
   };
 }

@@ -1,9 +1,11 @@
 /**
  * @file The one canvas for Pip on the start screen and the toys on the shelf.
  * It is made once and moves between the screens, and it is drawn only while one
- * of them is up with nothing over it.
+ * of them is up with nothing over it: every frame while Pip jumps or a toy
+ * dances, 30 times a second otherwise, and only when the picture changed.
  */
 
+import { createPace } from '../../shared/pace.js';
 import { isCalm } from '../base/calm.js';
 import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
@@ -16,8 +18,8 @@ export function createStage(createShelfView) {
   let view = null;
   let failed = false;
   let frame = 0;
-  let last = 0;
   let size = '';
+  const pace = createPace();
 
   function fit() {
     const next = `${canvas.clientWidth}x${canvas.clientHeight}`;
@@ -28,12 +30,14 @@ export function createStage(createShelfView) {
 
   function tick(now) {
     frame = window.requestAnimationFrame(tick);
-    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-    last = now;
     // A dialog covers it: nothing to draw.
-    if (isDialogOpen()) return;
+    if (isDialogOpen()) {
+      pace.reset(now);
+      return;
+    }
     fit();
-    view.update(dt);
+    const dt = pace.frame(now, { lively: view.lively });
+    if (dt !== null) view.update(dt);
   }
 
   function create() {
@@ -70,7 +74,7 @@ export function createStage(createShelfView) {
       setup(view);
       size = '';
       fit();
-      last = window.performance.now();
+      pace.reset(window.performance.now());
       frame = window.requestAnimationFrame(tick);
       return canvas;
     },
