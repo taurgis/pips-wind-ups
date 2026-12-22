@@ -14,9 +14,15 @@
 /** Level data. `at` is the rear cell; `pair` is the index of the friend; `sleep` 1 = sleeper, 2 = deep sleeper.
  *  `color` is an index into the toy palette; without it a toy has the colour of its kind. */
 /** @typedef {{ kind: string, at: Cell, dir: Dir, color?: number, sleep?: 1|2, pair?: number }} ToyDef */
+/** A jack-in-the-box on a tile. It is no toy and never leaves. `up`: it closes the road at the start. */
+/** @typedef {{ at: Cell, up: boolean }} Jack */
 /** @typedef {{ id: number, room: 1|2|3|4|5, cols: number, rows: number, toys: ToyDef[],
- *              plates?: { at: Cell, dir: Dir }[], teach?: string, hand?: number[] }} Level */
-// kind: core/toys.js says how many cells a kind covers; a train covers two.
+ *              plates?: { at: Cell, dir: Dir }[], jacks?: Jack[], holes?: Cell[],
+ *              teach?: string, hand?: number[] }} Level */
+// kind: core/toys.js says what a kind does. A train covers two cells; a 'frog' jumps,
+//   a 'clock' wakes every sleeper as it leaves, a 'music' box puts toys to sleep.
+// jacks: a box that is up blocks the road. After every tap that makes something leave, all change.
+// holes: missing tiles of a shaped mat. A road ends where the mat ends, also in the middle.
 // teach: message key of Pip's line at the start, one of TEACH_KEYS.
 // hand: toys the hand points at, in order.
 
@@ -37,26 +43,32 @@ export const TEACH_KEYS = Object.freeze([
 
 /* ---------------------------------------------------------------- the rules */
 
-/** Position: two bitmasks, bit i = toy i. */
-/** @typedef {{ gone: number, stirred: number }} Position */
+/** Position. `gone`, `stirred` and `lulled` are bitmasks, bit i = toy i: in the chest; a deep
+ *  sleeper with one cap off; put to sleep by the music box, and a sleeper until it leaves.
+ *  `beat` 1: every box is the other way from its `up`. */
+/** @typedef {{ gone: number, stirred: number, lulled: number, beat: 0|1 }} Position */
 
-/** A cell of a road, and the way a toy leaves it: a plate turns it here. */
-/** @typedef {{ cell: Cell, dir: Dir }} RoadCell */
+/** A cell of a road, and the way a toy leaves it: a plate turns it here.
+ *  A frog's road holds only the tiles it lands on, each with `hop`. */
+/** @typedef {{ cell: Cell, dir: Dir, hop?: true }} RoadCell */
 
-/** What one tap did. */
+/** What one tap did. What is in the way is the toy `by`, or else `by` is -1 and `jack` is the
+ *  index in `level.jacks` of a box that is up. */
 /** @typedef {{ type: 'ignored' }                                       // already in the chest
  *   | { type: 'asleep', toy: number, tiles: Cell[] }                    // tiles to light up
- *   | { type: 'blocked', toy: number, by: number, path: RoadCell[] }    // path: free cells before the bump
+ *   | { type: 'blocked', toy: number, by: number, jack?: number, path: RoadCell[] } // path: free cells before the bump
  *   | { type: 'drive', steps: Step[], before: Position, after: Position,
- *       solved: boolean, stuck: boolean }} Outcome */
+ *       solved: boolean, stuck: boolean, beat?: true }} Outcome        // beat: all boxes change after the last step
+ */
 
 /** @typedef {{ kind: 'drive', drivers: Driver[] }                      // two drivers for friends
- *   | { kind: 'doze', toy: number, by: number, path: RoadCell[] }} Step */
+ *   | { kind: 'doze', toy: number, by: number, jack?: number, path: RoadCell[] }} Step */
 
 /** `path` runs from the first cell after the toy to the edge. `wakes[].at` is the index in `path`
- *  where it happens; -1 = while still parked. `effect` 'cap' = a deep sleeper lost its first cap. */
+ *  where it happens; -1 = while still parked, as with all that an alarm clock wakes.
+ *  `effect` 'cap' = a deep sleeper lost its first cap; 'lull' = the music box put `toy` to sleep. */
 /** @typedef {{ toy: number, path: RoadCell[], exit: Dir,
- *              wakes: { toy: number, at: number, effect: 'awake'|'cap' }[] }} Driver */
+ *              wakes: { toy: number, at: number, effect: 'awake'|'cap'|'lull' }[] }} Driver */
 
 /** @typedef {{
  *   level: Level, position: Position,
