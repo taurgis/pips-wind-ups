@@ -9,22 +9,27 @@
  * program; Three.js builds it again when it is next drawn.
  */
 
-import { BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial } from 'three';
+import {
+  BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial, UniformsLib, UniformsUtils,
+} from 'three';
 import { FLOOR } from '../rooms/anchors.js';
 
 const INK_LINE = '#2e5a5f';
 
-const toonGlsl = /* glsl */`
-#undef RE_Direct
-#undef RE_IndirectDiffuse
-#undef RE_IndirectSpecular
-
+/** The light in three steps. */
+const RAMP = /* glsl */`
 float toonRamp( const in float x ) {
 	float a = smoothstep( 0.11, 0.21, x );
 	float b = smoothstep( 0.53, 0.63, x );
 	return 0.52 * a + 0.48 * b;
 }
+`;
 
+const toonGlsl = /* glsl */`
+#undef RE_Direct
+#undef RE_IndirectDiffuse
+#undef RE_IndirectSpecular
+${RAMP}
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
 	float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
 	reflectedLight.directDiffuse += toonRamp( dotNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
@@ -105,6 +110,82 @@ tinMaterial.defines.PIP_TIN = '';
 /** The brass keys. */
 export const brassMaterial = soft();
 Object.assign(brassMaterial.defines, { PIP_TIN: '', PIP_BRASS: '' });
+
+/**
+ * The floor fills most of the screen, so it has a program of its own that does
+ * the light sums at the corners instead of at every pixel. A flat face has one
+ * direction and the lamps are far away, so the picture is that of the toon
+ * shader. A pixel only looks up the shadow. The lamps are the scene's own, and a
+ * shadow takes away the light of the lamp that casts it.
+ */
+export const floorMaterial = new ShaderMaterial({
+  lights: true,
+  vertexColors: true,
+  uniforms: UniformsUtils.clone(UniformsLib.lights),
+  vertexShader: /* glsl */`
+    #include <common>
+    #include <lights_pars_begin>
+    #include <shadowmap_pars_vertex>
+    ${RAMP}
+    varying vec3 vPaint;
+    varying vec3 vSun;
+    varying vec3 vSoft;
+    varying vec3 vRim;
+    void main() {
+      vPaint = color;
+      #include <beginnormal_vertex>
+      #include <defaultnormal_vertex>
+      #include <begin_vertex>
+      #include <project_vertex>
+      #include <worldpos_vertex>
+      #include <shadowmap_vertex>
+      vec3 facing = normalize( transformedNormal );
+      vec3 sun = vec3( 0.0 );
+      vec3 rest = vec3( 0.0 );
+      #if NUM_DIR_LIGHTS > 0
+      IncidentLight lamp;
+      // Lamps that cast a shadow come first.
+      #pragma unroll_loop_start
+      for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
+        getDirectionalLightInfo( directionalLights[ i ], lamp );
+        #if UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS
+        sun += toonRamp( saturate( dot( facing, lamp.direction ) ) ) * lamp.color;
+        #else
+        rest += toonRamp( saturate( dot( facing, lamp.direction ) ) ) * lamp.color;
+        #endif
+      }
+      #pragma unroll_loop_end
+      #endif
+      #if NUM_HEMI_LIGHTS > 0
+      #pragma unroll_loop_start
+      for ( int i = 0; i < NUM_HEMI_LIGHTS; i ++ ) {
+        rest += getHemisphereLightIrradiance( hemisphereLights[ i ], facing );
+      }
+      #pragma unroll_loop_end
+      #endif
+      // The pale rim of the toon shader: only faces seen almost edge-on get it.
+      float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( facing, normalize( - mvPosition.xyz ) ) ) );
+      vSun = sun * RECIPROCAL_PI;
+      vSoft = rest * RECIPROCAL_PI + 0.35 * 0.45 * rim;
+      vRim = vec3( 0.10, 0.14, 0.2 ) * 0.45 * rim;
+    }
+  `,
+  fragmentShader: /* glsl */`
+    #include <common>
+    #include <lights_pars_begin>
+    #include <shadowmap_pars_fragment>
+    #include <shadowmask_pars_fragment>
+    varying vec3 vPaint;
+    varying vec3 vSun;
+    varying vec3 vSoft;
+    varying vec3 vRim;
+    void main() {
+      gl_FragColor = vec4( vPaint * ( vSoft + vSun * getShadowMask() ) + vRim, 1.0 );
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }
+  `,
+});
 
 /**
  * Back faces pushed out along `inkNormal` (geo.js), or along the normal for a

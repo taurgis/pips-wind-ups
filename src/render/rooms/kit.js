@@ -9,7 +9,7 @@
 
 import { Group, Mesh, PlaneGeometry } from 'three';
 import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo.js';
-import { plainMaterial, sceneInk } from '../engine/materials.js';
+import { floorMaterial, plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
 
 export { FLOOR };
@@ -110,7 +110,7 @@ export function createRoom({ background, mat, base, ground, props }) {
     build(cols, rows, preset) {
       // Big flat boxes stay true boxes even on Battery saver.
       const d = { high: ROUND, balanced: DETAIL.balanced, saver: { ...DETAIL.saver, box: 1 } }[preset];
-      const floor = new Mesh(merge([...ground(cols, rows), ...matTiles(cols, rows, mat)]), plainMaterial);
+      const floor = new Mesh(merge([...ground(cols, rows), ...matTiles(cols, rows, mat)]), floorMaterial);
       floor.name = 'ground';
       floor.receiveShadow = true;
 
