@@ -191,6 +191,8 @@ Delete `ui/settings/play-today.js`; `platform/play-limits.js` keeps only what ch
 
 ### 11. A two-cell toy is recognised by its name
 
+**Fixed** in `1d9ab32` and `19a6387` (CS5): `lengthOf` is in `core/toys.js` and every place above asks it; the path of `blocked` and `doze` carries the way each cell is left, and `headingAfter` is gone. A third long toy now needs a line there and its shape. The text below is the state at 82073a9.
+
 **Seen.** `toy.kind === 'train'` decides the size in `core/rules.js:30`, `render/scene/grid.js:16`, `scene/cast.js:56`, `scene/acts.js:116`, `scene/portrait.js:37` and `tools/levels/find.mjs:65`. `render/toys/train.js:38` already says `length: 2`, but nobody asks it. A second long toy (a fire engine, a caterpillar) needs six edits, and a forgotten one gives a picture that disagrees with the rules.
 
 Close to it: `render/scene/acts.js:21-31` works out which way a blocked toy faces after a turning plate, because the path of `blocked` and `doze` has cells without directions (the path of `drive` has them). The picture repeats a rule there.
