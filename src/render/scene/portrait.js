@@ -1,6 +1,7 @@
 /** @file A picture of one toy, for the card after a level. */
 
 import { Color, PerspectiveCamera, Scene } from 'three';
+import { lengthOf } from '../../core/toys.js';
 import { addLights } from '../engine/lights.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 
@@ -47,7 +48,7 @@ export function createPortraits(engine) {
       const [toy] = batch.setToys([{ kind, color }]);
       toy.turn = 0.6;
       batch.update(0);
-      const tall = kind === 'train' ? 2.1 : 1.2;
+      const tall = lengthOf(kind) > 1 ? 2.1 : 1.2;
       const distance = tall / 2 / Math.tan((4 * Math.PI) / 180);
       camera.position.set(0, 0.45 + distance * 0.5, distance * 0.87);
       camera.lookAt(0, 0.45, 0);

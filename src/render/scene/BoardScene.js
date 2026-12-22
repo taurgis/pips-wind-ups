@@ -7,6 +7,7 @@
 
 import { Group, Raycaster, Vector2, Vector3 } from 'three';
 import { DIRS } from '../../core/rules.js';
+import { lengthOf } from '../../core/toys.js';
 import { TURN } from '../toys/palette.js';
 import { createActs } from './acts.js';
 import { createCast } from './cast.js';
@@ -88,7 +89,7 @@ export function createBoard(engine) {
       return;
     }
     const home = homeOf(level, marked);
-    lights.mark({ x: home.x, z: home.z, turn: TURN[level.toys[marked].dir], length: halfOf(level, marked) ? 2 : 1 });
+    lights.mark({ x: home.x, z: home.z, turn: TURN[level.toys[marked].dir], length: lengthOf(level.toys[marked].kind) });
   }
 
   /** Call off whatever is moving; the promise of `play` resolves. */
