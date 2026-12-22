@@ -28,14 +28,12 @@ import { createRoadLights } from './road-lights.js';
 import { createRoomKeeper } from './scenery.js';
 import { createTimeline } from './timeline.js';
 
-/** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
-const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', 1.2] };
 /** How many seconds every frame is drawn after the picture changed. */
 const SETTLE = 1;
 /** How long Pip waves a tidied room goodnight. */
 const WAVE_SECONDS = 7;
 /** One hop of Pip's cheering, for a room that the child has just come into. */
-const ONE_HOP = 0.52;
+const ONE_HOP = 1;
 
 const samePosition = (a, b) => Boolean(a && b)
   && ['gone', 'stirred', 'lulled', 'beat'].every((key) => (a[key] ?? 0) === (b[key] ?? 0));
@@ -199,8 +197,8 @@ export function createBoard(engine) {
       if (outcome.type === 'asleep') {
         await acts.snore(outcome.toy, outcome.tiles);
       } else if (outcome.type === 'blocked') {
-        pip.strike('oops', 1.2);
-        await acts.bump(outcome.toy, outcome.by, outcome.path, outcome.jack);
+        pip.rest(); // so that he sees it go; he starts at the bump
+        await acts.bump(outcome.toy, outcome.by, outcome.path, outcome.jack, () => pip.strike('oops', 1.2));
       } else {
         expected = outcome.after;
         chevrons.set([]);
@@ -331,6 +329,7 @@ export function createBoard(engine) {
       if (!level) return;
       pip.strike('wave', WAVE_SECONDS);
       surprises.wake(onCue);
+      props.boxes.hide();
       stir();
       await bedtime.play(toy, anchors.mouth, calm, onCue);
     },
@@ -341,10 +340,8 @@ export function createBoard(engine) {
       lights.light(cellsOf(level.toys[i]).map((cell) => spotOf(level, cell)), 1.4 * place);
     },
     /** The hint, a tap on Pip and the tired card; the board sees the other moods for itself. */
-    pipMood(mood) {
-      if (!(mood in MOODS)) return;
-      pip.strike(...MOODS[mood]);
-      stir();
+    pipMood(mood, toy) {
+      if (pip.mood(mood, cast.toys[toy])) stir();
     },
     /**
      * Keyboard: move the marker one toy that `way` ([x, z]), or hide it (null).
@@ -377,7 +374,7 @@ export function createBoard(engine) {
       chevrons.update(dt, calm);
       lights.update(dt);
       effects.update(dt);
-      pip.update(dt);
+      pip.update(dt, playing || cast.moving);
       props.boxes.update(dt);
       props.tie(cast.toys);
     },

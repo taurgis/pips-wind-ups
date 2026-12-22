@@ -4,8 +4,14 @@ import { createPip } from '../pip/Pip.js';
 
 /** The rugs lie this much above the floor; on it, his boots would stand inside them. */
 const RUG = 0.045;
-/** Seconds he cheers at full rate. He hops on, but by then the card covers him. */
-const CHEER_SECONDS = 4;
+/** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
+const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', 1.2] };
+/** How high above its wheels he looks at a toy. */
+const AT_TOY = 0.3;
+/** How long his eyes stay on a toy after nothing happens to it any more, in seconds. */
+const LINGER = 0.6;
+/** In these he looks at the child, not at a toy. */
+const AT_CHILD = ['jump', 'wave', 'tired'];
 
 /**
  * @param {any} parent the scene group he stands in
@@ -16,34 +22,63 @@ export function createCompanion(parent, preset) {
   let pip = createPip({ preset });
   let calm = false;
   let left = 0;
-  let cheering = 0;
+  /** The board's own object of the toy he looks at, so his eyes follow it; or null. */
+  let watched = null;
+  let linger = 0;
   parent.add(pip.group);
 
+  const see = () => pip.look({ x: watched.x, y: watched.y + AT_TOY, z: watched.z });
+  const unwatch = () => {
+    if (!watched) return;
+    watched = null;
+    pip.look(null);
+  };
   const rest = () => {
     left = 0;
-    cheering = 0;
+    unwatch();
     pip.setPose('idle');
+  };
+  /** A pose for a while; without `seconds` until the next one. */
+  const strike = (name, seconds = 0) => {
+    if (AT_CHILD.includes(name)) unwatch();
+    pip.setPose(name);
+    left = seconds;
+  };
+  /** Look at this toy, and point there if he is asked to point. */
+  const watch = (toy) => {
+    watched = toy;
+    linger = LINGER;
+    see();
   };
 
   return {
     get pose() { return pip.pose; },
+    /** The toy his eyes are on, or null. */
+    get watching() { return watched; },
     get group() { return pip.group; },
-    /** A pose that ends by itself, or the first cheering: both are more than breathing. */
-    get busy() { return left > 0 || (!calm && cheering > 0); },
+    /** More than breathing: see `busy` in Pip.js. */
+    get busy() { return left > 0 || pip.busy; },
     /** @param {{ x: number, y: number, z: number, turn?: number }} spot */
     place({ x, y, z, turn = 0 }) {
       pip.group.position.set(x, y + RUG, z);
       pip.group.rotation.y = turn;
       rest();
     },
-    /** A pose for a while; without `seconds` until the next one. */
-    strike(name, seconds = 0) {
-      pip.setPose(name);
-      left = seconds;
-      cheering = name === 'jump' ? CHEER_SECONDS : 0;
-    },
+    strike,
     rest,
+    watch,
     perk: () => pip.perk(),
+    /**
+     * A mood of the play screen; false for one that shows no pose. `toy` is the one a hint means.
+     * @returns {boolean}
+     */
+    mood(name, toy) {
+      if (!(name in MOODS)) return false;
+      if (toy) watch(toy);
+      else unwatch();
+      strike(...MOODS[name]);
+      return true;
+    },
     setCalm(next) {
       calm = next;
       pip.setCalm(calm);
@@ -61,12 +96,21 @@ export function createCompanion(parent, preset) {
       pip.dispose();
       pip = fresh;
       parent.add(pip.group);
+      if (watched) see();
     },
-    update(dt) {
-      cheering = Math.max(0, cheering - dt);
+    /** @param {number} dt @param {boolean} [moving] a toy is still on its way */
+    update(dt, moving = false) {
       if (left > 0) {
         left -= dt;
-        if (left <= 0) rest();
+        if (left <= 0) {
+          left = 0;
+          pip.setPose('idle');
+        }
+      }
+      if (watched) {
+        linger = moving || left > 0 ? LINGER : linger - dt;
+        if (linger <= 0) unwatch();
+        else see();
       }
       pip.update(dt);
     },

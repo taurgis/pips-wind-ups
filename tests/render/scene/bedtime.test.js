@@ -53,3 +53,14 @@ test('every frame is drawn while it happens and Pip waves, and then the board re
   await step(board, 8);
   assert.equal(board.lively, false);
 });
+
+test('no box stands in the sleeping toy: they are put away until the mat is shown again', async () => {
+  const boxed = { ...LEVEL, jacks: [{ at: [1, 1], up: true }] };
+  const session = { gone: 1, stirred: 0 };
+  const { engine, board } = makeBoard(boxed, session);
+  assert.equal(object(engine, 'jacks').visible, true);
+  await finish(board, board.goodNight(DUCK));
+  assert.equal(object(engine, 'jacks').visible, false);
+  board.show(session, []);
+  assert.equal(object(engine, 'jacks').visible, true);
+});

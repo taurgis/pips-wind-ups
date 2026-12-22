@@ -141,7 +141,9 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 - **Helps, in three steps.** He asks "Who can wake him up?" and lights a sleeper and the tiles around it. Then "Who is in the way?" and lights that sleeper's road and what stands in it. Only then "Try this one", with the hand on a tap that keeps the level solvable. The sleeper is the first one that a way out sends off. With nothing in its way the second question is left out, and with no sleeper left the hand comes at once. While a wish is open (section 6) he gives none of these.
 - **When the next step comes.** A tap on Pip, 25 seconds without a sign of life, or another dead end after the first one. A finger that rests on a toy holds the 25 seconds. A toy that drives off and leaves the mat solvable starts again at the first question. The hand never comes right after a tap: only after a dead end in this level, or 10 seconds without one. It waits longer each time it is ignored.
 - **Pip is a button.** A tap on him makes him jump and chirp. On a level with a lesson he first says its line again, and at a dead end "Step back?".
-- **Cheers.** He jumps when the chest is full, and his ears follow a chain.
+- **Cheers.** He leaps and claps when the chest is full, and his ears follow a chain.
+- **Looks.** His eyes go to the toy that is tapped and follow one that drives off, and a moment later his head. With a hint he looks at the toy and points there. At a bump he says "oops" with his whole body; to cheer, wave or nod off he turns to the child.
+- **Waits.** He breathes, blinks, shifts his weight and looks round, and now and then does something small: tilts his head, sniffs, shakes, washes a paw, wags. With calm motion he fades into a pose and holds it still: no looking round and no following, but a hint's point still goes to its toy.
 
 ## 6. Screens
 

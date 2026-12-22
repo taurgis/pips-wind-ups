@@ -59,7 +59,12 @@ export function createBoxes() {
     },
     /** As the rules have it. A change that is on its way there goes on. */
     show(next = 0) {
+      if (jacks) jacks.root.visible = true;
       if (next !== beat) snap(next);
+    },
+    /** Put away for the night: the toy sleeps in the middle of the mat, where one may stand. */
+    hide() {
+      if (jacks) jacks.root.visible = false;
     },
     /** Every box changes to `next`. */
     change(next, calm) {

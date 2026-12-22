@@ -22,7 +22,7 @@ installToonShading();
 
 const WIND_S = 0.55;
 const DANCE_S = 1.7;
-const JUMP_S = 1.3;
+const JUMP_S = 1;
 const RUG = '#f7b7a3';
 const RUG_EDGE = '#fff1d6';
 /** The width of the rug's edge, as a part of the rug. */

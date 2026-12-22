@@ -86,6 +86,8 @@ export function createGame({
   /** `{ session, before, visit, wished }` of the last unsolved level that was left, in memory only. */
   let kept = null;
   let busy = false;
+  /** The toy of the last hint: Pip looks at it before he points. */
+  let hinted;
   /** Toys tapped while the board plays, the first one next. */
   let waiting = [];
   let recorded = false;
@@ -118,6 +120,7 @@ export function createGame({
     // Pip asks for a toy only to point his hand at it.
     getHint() {
       const toy = session.hint();
+      hinted = toy ?? undefined;
       if (toy !== null) visit.feats.pointed();
       return toy;
     },
@@ -130,7 +133,7 @@ export function createGame({
     locate: (toy) => board.screenOf(toy),
     onPipSay(text, mood) {
       guard(() => audio.pipSay(text, mood));
-      if (BOARD_MOODS.includes(mood)) board.pipMood(mood);
+      if (BOARD_MOODS.includes(mood)) board.pipMood(mood, mood === 'point' ? hinted : undefined);
     },
   });
 

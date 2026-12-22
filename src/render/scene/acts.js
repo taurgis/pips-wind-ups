@@ -183,6 +183,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     };
     acting.add(i);
     leaving.add(i);
+    pip.watch(toy);
     toy.squash = 0;
     cue('wind', { toy: i });
     const crouch = calm ? 0 : CROUCH;
@@ -267,14 +268,18 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     });
   }
 
-  /** Drive up to the toy or the shut road in the way, bump, and roll back. A frog jumps into it. */
-  async function bump(i, by, path, jack) {
+  /**
+   * Drive up to the toy or the shut road in the way, bump, and roll back. A frog jumps into it.
+   * @param {() => void} [hit] at the moment of the bump
+   */
+  async function bump(i, by, path, jack, hit) {
     const toy = toys[i];
     const half = halfOf(level, i);
     const track = trackOf(level, i, path.map(({ cell }) => cell), path[path.length - 1]?.dir);
     const hop = jumps(level.toys[i].kind) ? hopBump(path.length) : null;
     const reach = hop ? hop.reach : path.length + 0.26;
     acting.add(i);
+    pip.watch(toy);
     toy.squash = 0;
     const crouched = await tween(0.1, (k) => {
       place(i, track, half - 0.09 * ease(k));
@@ -293,6 +298,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
       toy.squash = calm ? 0 : speedUp(k);
     });
     if (!there) return false;
+    hit?.();
     cue('bump', { toy: i, ...(by < 0 ? { kind: 'jack' } : {}) });
     const nose = track.at(half + reach + half + 0.4);
     effects.burst({ x: nose.x, y: 0.55, z: nose.z }, [CORAL, '#fffbf1'], 8, 0.8);
@@ -354,6 +360,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     snore(i, tiles) {
       cue('snore', { toy: i });
       lights.light(tiles.map((cell) => spotOf(level, cell)), 1.8);
+      pip.watch(toys[i]);
       pip.strike('point', 1.8);
       return wobble(i);
     },

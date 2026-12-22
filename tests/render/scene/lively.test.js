@@ -61,7 +61,7 @@ for (const calm of [false, true]) {
     board.pipMood('point');
     await step(board, 2);
     assert.equal(board.lively, true, 'still pointing');
-    await step(board, 0.6);
+    await step(board, 1); // with calm motion he fades back to rest first
     assert.equal(board.lively, false);
     board.pipMood('tired');
     await assertSettles(board, 'tired lasts, but it is a slow nod');
