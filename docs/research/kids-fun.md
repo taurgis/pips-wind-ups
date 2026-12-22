@@ -151,6 +151,7 @@ Texts are counted per key; each key means 16 languages. F1 to F6 are also the na
 ### F5. A calm end after each room
 **Why.** Coco's Videos, ICO. The card now always leads to the next level.
 **The child sees.** After the eighth toy the shelf dims, the toys yawn and Pip waves. Two buttons of the same size: "Done for now" and "Next room". "Done for now" goes to the start screen in evening light. It fits the rest card for parents (SET-P3) and counts nothing.
+**Built** on 2026-12-22, as F5 in [fun-plan.md](../fun-plan.md) and differently in two points: the card is no longer on a shelf that dims, but on the empty mat, and only the room's own toy comes out, yawns and sleeps (section 11).
 In the same moment, small surprises in the empty room: three things per room that do something funny when touched, such as a rubber duck that quacks. Only when the mat is empty, so they never distract from the puzzle.
 **Effort** S for the end, M with the surprises (inside L5). **Texts** 3. **Risk** none known.
 

@@ -43,7 +43,7 @@ A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 
 
 **Forts** worked this out in `Forts:docs/research/result-screen.md`: show the earned object, reveal it in steps of a few tenths of a second, keep the button working from the first frame. Its card pops in, its stars land one by one.
 
-**Fixed** in `0bea37d` (DS4): the card pops in, *Next* works from the first frame, it sits low and leaves Pip in view, and calm motion shows it at once. A toy that was earned hops in with the `wind` sound, and after a tidied room *Next* shows the next room's icon. The plank of eight and the hop into it are off: a toy comes only for a real achievement (DS4 below). The text of this finding is the state at 82073a9.
+**Fixed** in `0bea37d` (DS4): the card pops in, *Next* works from the first frame, it sits low and leaves Pip in view, and calm motion shows it at once. A toy that was earned hops in with the `wind` sound, and after a tidied room *Next* shows the next room's icon (since F5 a tidied room has a calm end of its own, with "Next room"). The plank of eight and the hop into it are off: a toy comes only for a real achievement (DS4 below). The text of this finding is the state at 82073a9.
 
 **Fix,** all without text:
 - The card pops in (about 0.26 s, the Forts curve). The button works at once.

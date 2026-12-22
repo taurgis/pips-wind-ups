@@ -151,6 +151,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Done when** levels 8, 16, 24, 32 and 40 show it once, and so does level 13 when it is the last of its set; both buttons have the same size in 16 languages at 320x568 and 667x375; nothing starts by itself, however long one waits; calm motion shows the sleeping toy at once.
 
+**Built** on 2026-12-22 ([progress/F5.md](progress/F5.md)). The card stands at the edge of the screen and the board makes room for it; "Next room" goes to the first level of the set after the tidied one. The evening is a flat layer until V-B brings light. F4 and F5b read the report first.
+
 ### F4 Choose your next mat
 **The child** always has two mats to choose from, as small pictures with one to three dots. One that does not appeal can wait.
 
