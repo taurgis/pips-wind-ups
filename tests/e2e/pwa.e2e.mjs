@@ -95,6 +95,7 @@ testInTurn('a new version waits for a dialog and a level, and the Update button 
     await page.click('.home [data-key="settings"]');
     await page.click('[data-key="grownups"]');
     await answerGate(page);
+    await page.click('[data-key="tab-saves"]');
     await page.click('[data-key="restore"]');
     await page.fill('.modal .settings-field', 'half a backup');
     await hide(page, true);

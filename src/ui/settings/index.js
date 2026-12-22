@@ -14,7 +14,7 @@ import { openGate } from '../base/gate.js';
 import { icon } from '../base/icons.js';
 import { openLayer } from '../base/layer.js';
 import { childView } from './child.js';
-import { grownupsView } from './grownups.js';
+import { grownupsView, PARTS } from './grownups.js';
 import { languageView } from './language.js';
 import messages from './messages.js';
 import { PAGES } from './pages.js';
@@ -43,6 +43,8 @@ export function createSettings(_root, callbacks) {
   let unlocked = false;
   /** Message key to show on the grown-ups page after something was done. */
   let note = '';
+  /** The part of the grown-ups corner that is open. */
+  let part = PARTS[0].id;
   /** Set while this dialog makes room for the sum, which is not a real close. */
   let stepping = false;
   /** The first page: the settings, or the picker alone for the start screen's globe. */
@@ -72,7 +74,18 @@ export function createSettings(_root, callbacks) {
     hasVoice: () => callbacks.hasVoice(),
     openVolume: () => enter('volume'),
     openLanguages: () => enter('language'),
-    openGrownups: () => throughGate('grownups'),
+    openGrownups: () => {
+      part = PARTS[0].id;
+      throughGate('grownups');
+    },
+    part: () => part,
+    showPart(id, focus = false) {
+      part = id;
+      note = '';
+      render();
+      if (focus) body.querySelector(`[data-key="tab-${id}"]`)?.focus();
+    },
+    note: () => note,
     openReset: () => throughGate('reset'),
     open: (view) => enter(view),
     up,
@@ -93,10 +106,7 @@ export function createSettings(_root, callbacks) {
         else up();
       });
     }
-    if (view === 'grownups') {
-      const said = note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : [];
-      return [...said, ...grownupsView(screen)];
-    }
+    if (view === 'grownups') return grownupsView(screen);
     return PAGES[view].view(screen);
   }
 
@@ -117,6 +127,8 @@ export function createSettings(_root, callbacks) {
       el('h2', { text: title }),
     ]);
     body.className = `settings settings--${view}`;
+    // The corner keeps one size, so that its parts do not move when another opens.
+    dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
   }
@@ -171,11 +183,16 @@ export function createSettings(_root, callbacks) {
     callbacks.onClose();
   }
 
-  /** Ask the sum, then open `view`; without the right answer, return to where we were. */
-  function throughGate(view) {
+  /**
+   * Ask the sum, then open `view`.
+   *
+   * @param {string} view
+   * @param {() => void} [orElse] without the right answer: by default, back to where we were
+   */
+  function throughGate(view, orElse = openShell) {
     // Two dialogs over each other would both listen to Escape and Tab.
     stepping = true;
-    dialog.close();
+    dialog?.close();
     stepping = false;
     dialog = null;
 
@@ -184,6 +201,7 @@ export function createSettings(_root, callbacks) {
       onPass() {
         passed = true;
         unlocked = true;
+        note = '';
         openShell();
         enter(view);
       },
@@ -193,7 +211,7 @@ export function createSettings(_root, callbacks) {
         gate = null;
         // `openGate` closes before it reports a pass.
         queueMicrotask(() => {
-          if (!passed) openShell();
+          if (!passed) orElse();
         });
       },
     }));
@@ -202,15 +220,17 @@ export function createSettings(_root, callbacks) {
 
   // Voices arrive late in some browsers: the switch for reading aloud follows.
   callbacks.onVoices(() => {
-    if (current() === 'main') render();
+    if (current() === 'main' || (current() === 'grownups' && part === 'access')) render();
   });
 
   return {
-    open(name) {
+    open(name, options = {}) {
       if (dialog || gate) return;
       first = name === 'language' ? 'language' : 'main';
-      openShell();
-      if (name === 'grownups') throughGate('grownups');
+      part = PARTS.some((other) => other.id === options.part) ? options.part : PARTS[0].id;
+      // Asked for the corner alone: without the answer nothing is left open.
+      if (name === 'grownups') throughGate('grownups', finish);
+      else openShell();
     },
     close() {
       if (gate) {

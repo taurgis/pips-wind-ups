@@ -104,10 +104,11 @@ export function setUp({
     answerRight() {
       ui.answer(solveSum(all().find((node) => node.className === 'gate-sum').textContent));
     },
-    /** From the first page, through the sum, into the grown-ups corner. */
-    enterCorner() {
+    /** From the first page, through the sum, into the grown-ups corner, at `part`. */
+    enterCorner(part) {
       ui.press('grownups');
       ui.answerRight();
+      if (part) ui.press(`tab-${part}`);
     },
   };
   return ui;

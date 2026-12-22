@@ -11,7 +11,7 @@ test('every setting survives a reload', () => {
   for (const key of ['sound', 'calm', 'readAloud', 'leftHanded', 'language']) ui.press(key);
   ui.press('lang-de');
   ui.enterCorner();
-  for (const key of ['limit-45', 'break-10', 'quality-balanced', 'crash']) ui.press(key);
+  for (const key of ['limit-45', 'break-10', 'tab-game', 'quality-balanced', 'tab-about', 'crash']) ui.press(key);
 
   const kept = new Map();
   window.localStorage = {

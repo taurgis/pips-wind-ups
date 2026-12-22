@@ -6,11 +6,11 @@
 
 import { getLocale, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
-import { deviceIsCalm } from '../base/calm.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { endonym } from './language.js';
 import { button, toggle } from './parts.js';
+import { childSwitches } from './switches.js';
 
 /**
  * A row that leads to another page.
@@ -43,45 +43,24 @@ const group = (name, title, children) => el('section', { class: `settings-group 
  * @returns {HTMLElement[]}
  */
 export function childView(screen) {
-  const save = screen.save();
   const current = LOCALES.find((locale) => locale.id === getLocale());
-  const state = (on) => t(on ? 'settings.on' : 'settings.off');
-  const onOff = (key, drawing, on, patch) => toggle({
-    key, drawing, on, state: state(on), label: t(`settings.${key}`), onToggle: () => screen.change(patch),
-  });
-  const device = deviceIsCalm();
-  const calm = device || Boolean(save.calm);
-
-  // Without a voice of its own for this language the device cannot read, whatever the switch says.
+  const switches = childSwitches(screen);
+  const tile = (name) => toggle(switches[name]);
+  const read = tile('readAloud');
   const voice = screen.hasVoice();
-  const read = onOff('readAloud', 'read', voice && save.readAloud, { readAloud: !save.readAloud });
-  if (!voice) {
-    read.disabled = true;
-    read.setAttribute('aria-describedby', 'settings-no-voice');
-  }
+  if (!voice) read.setAttribute('aria-describedby', 'settings-no-voice');
 
   return [
     group('sound', t('settings.soundGroup'), [
       el('div', { class: 'settings-grid' }, [
-        onOff('sound', save.muted ? 'soundOff' : 'soundOn', !save.muted, { muted: !save.muted, soundChosen: true }),
+        tile('sound'),
         read,
       ]),
       ...(voice ? [] : [el('p', { class: 'settings-help', id: 'settings-no-voice', text: t('settings.noVoice') })]),
       row({ key: 'volume', drawing: 'sliders', label: [el('span', { text: t('settings.volume') })], onClick: screen.openVolume }),
     ]),
     group('comfort', t('settings.comfortGroup'), [
-      el('div', { class: 'settings-grid' }, [
-        toggle({
-          key: 'calm',
-          drawing: 'calm',
-          label: t('settings.calm'),
-          on: calm,
-          state: device ? t('settings.device') : state(calm),
-          fixed: device,
-          onToggle: () => screen.change({ calm: !save.calm }),
-        }),
-        onOff('leftHanded', 'leftHand', save.leftHanded, { leftHanded: !save.leftHanded }),
-      ]),
+      el('div', { class: 'settings-grid' }, [tile('calm'), tile('leftHanded')]),
     ]),
     row({
       key: 'language',

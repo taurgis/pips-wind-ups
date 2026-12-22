@@ -28,7 +28,12 @@ const PATHS = {
   read: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
   leftHand: 'M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1c-2 0-3.5-1-4.5-2.5L4 14.5a1.6 1.6 0 0 1 2.5-2L9 15v-4',
   tick: 'M5 12.5l4.5 4.5L19 7.5',
-  // The volume page, drawn as in Pip's Pocket Forts.
+  // The parts of the grown-ups corner, drawn as in Pip's Pocket Forts.
+  clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
+  save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+  person: 'M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 9l7 1.5L19 9M12 10.5V15m0 0-3 6m3-6 3 6',
+  info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v6M12 7.5v.01',
+  // The volume page, drawn as there too.
   sliders: 'M6 4v16M12 4v16M18 4v16M3.8 15a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0M9.8 8a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0M15.8 13a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0',
   music: 'M9 18V6l10-2v12M4 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M14 16a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
   spark: 'M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',

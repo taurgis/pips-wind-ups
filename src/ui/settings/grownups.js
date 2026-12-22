@@ -1,109 +1,73 @@
 /**
- * @file The grown-ups corner: play time, breaks, picture, crash reports, the
- * save and what the game is. `index.js` shows it only after the sum in words.
+ * @file The grown-ups corner, in the five parts of Pip's Pocket Forts, one open
+ * at a time: play time, the game, saves, accessibility and about. On a wide
+ * screen the parts stand at the left, else above the open one. `index.js` shows
+ * the corner only after the sum in words.
  */
 
+import './corner.css';
 import { t } from '../../i18n/index.js';
-import { BREAK_CHOICES, EXTRA_MINUTES, LIMIT_CHOICES, limitReached, minutesToday } from '../../shared/play-time.js';
-import { QUALITY_CHOICES } from '../../shared/settings.js';
 import { el } from '../base/dom.js';
-import { button, choices, help, section, toggle } from './parts.js';
+import { icon } from '../base/icons.js';
+import { aboutPart } from './corner-about.js';
+import { accessPart } from './corner-access.js';
+import { gamePart } from './corner-game.js';
+import { savesPart } from './corner-saves.js';
+import { timePart } from './corner-time.js';
+import { button } from './parts.js';
 
-const QUALITY_TEXTS = { auto: 'qualityAuto', high: 'qualityHigh', balanced: 'qualityBalanced', saver: 'qualitySaver' };
+/** In the order of Pocket Forts. `about` has a name of its own: this game has no support link. */
+export const PARTS = [
+  { id: 'time', drawing: 'clock', title: 'settings.time', view: timePart },
+  { id: 'game', drawing: 'spark', title: 'settings.game', view: gamePart },
+  { id: 'saves', drawing: 'save', title: 'settings.saves', view: savesPart },
+  { id: 'access', drawing: 'person', title: 'settings.access', view: accessPart },
+  { id: 'about', drawing: 'info', title: 'settings.about', view: aboutPart },
+];
 
-/** Opened from the home screen, where Safari keeps the progress by its own count. */
-const installed = () => Boolean(window.navigator?.standalone
-  || window.matchMedia?.('(display-mode: standalone)').matches);
-
-const numbers = (values) => values.map((value) => ({ value, text: value ? String(value) : t('settings.off') }));
-
-function playTime(screen) {
-  const save = screen.save();
-  const minutes = minutesToday(save);
-  const usedUp = limitReached(save);
-  const setParental = (field) => (value) => screen.change({ parental: { ...screen.save().parental, [field]: value } });
-  return [
-    section(t('settings.playTime'), [
-      choices({
-        key: 'limit',
-        label: t('settings.playTime'),
-        value: save.parental.limitMin,
-        options: numbers(LIMIT_CHOICES),
-        onPick: setParental('limitMin'),
-      }),
-      help(t('settings.playTimeHelp')),
-      help(t('settings.played', { count: minutes })),
-      ...(usedUp ? [
-        help(t('settings.usedUp')),
-        button({ key: 'extra', text: t('settings.extra', { count: EXTRA_MINUTES }), onClick: screen.extraTime }),
-      ] : []),
-    ]),
-    section(t('settings.breaks'), [
-      choices({
-        key: 'break',
-        label: t('settings.breaks'),
-        value: save.parental.breakEvery,
-        options: numbers(BREAK_CHOICES),
-        onPick: setParental('breakEvery'),
-      }),
-      help(t('settings.breaksHelp')),
-    ]),
-  ];
+/** Arrow keys walk the parts and open the one they reach, mirrored from right to left. */
+function onKey(event, index, showPart) {
+  const forward = document.documentElement.getAttribute('dir') === 'rtl' ? -1 : 1;
+  const step = {
+    ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 1, ArrowUp: -1, Home: -index, End: PARTS.length - 1 - index,
+  }[event.key];
+  if (step === undefined) return;
+  event.preventDefault();
+  showPart(PARTS[(index + step + PARTS.length) % PARTS.length].id, true);
 }
 
-function crashReports(screen) {
-  const on = Boolean(screen.save().crashReports);
-  return section(t('settings.crash'), [
-    toggle({
-      key: 'crash',
-      drawing: 'send',
-      label: t('settings.crash'),
-      on,
-      state: t(on ? 'settings.on' : 'settings.off'),
-      // An adult has decided either way, so the question after a crash is not asked.
-      onToggle: () => screen.change({ crashReports: !on, crashPromptDismissed: true }),
-    }),
-    help(t('settings.crashHelp')),
-  ]);
+function tabs(open, showPart) {
+  return el('div', { class: 'settings-tabs', role: 'tablist', 'aria-label': t('settings.sections') }, PARTS.map((part, index) => {
+    const chosen = part.id === open;
+    const tab = button({
+      key: `tab-${part.id}`,
+      className: 'btn--small settings-tab',
+      role: 'tab',
+      id: `settings-tab-${part.id}`,
+      'aria-selected': String(chosen),
+      tabindex: chosen ? '0' : '-1',
+      onClick: () => showPart(part.id),
+      children: [icon(part.drawing, 'settings'), el('span', { text: t(part.title) })],
+    });
+    tab.addEventListener('keydown', (event) => onKey(event, index, showPart));
+    return tab;
+  }));
 }
 
 /**
- * @param {{ save(): Object, change(patch: Object): void, extraTime(): void,
- *           crashAvailable(): boolean, storageWorks(): boolean, open(view: string): void, openReset(): void }} screen
+ * @param {{ part(): string, showPart(id: string, focus?: boolean): void, note(): string }} screen
+ *   and what the open part asks for
  * @returns {HTMLElement[]}
  */
 export function grownupsView(screen) {
-  const sends = screen.crashAvailable();
-  return [
-    ...playTime(screen),
-    section(t('settings.quality'), [
-      choices({
-        key: 'quality',
-        label: t('settings.quality'),
-        value: screen.save().quality,
-        options: QUALITY_CHOICES.map((value) => ({ value, text: t(`settings.${QUALITY_TEXTS[value]}`) })),
-        onPick: (quality) => screen.change({ quality }),
-        pairs: true,
-      }),
-      help(t('settings.qualityHelp')),
+  const open = PARTS.find((part) => part.id === screen.part()) ?? PARTS[0];
+  const note = screen.note();
+  return [el('div', { class: 'settings-corner' }, [
+    tabs(open.id, screen.showPart),
+    el('section', { class: 'settings-part', role: 'tabpanel', 'aria-labelledby': `settings-tab-${open.id}` }, [
+      ...(note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : []),
+      el('h3', { text: t(open.title) }),
+      ...open.view(screen),
     ]),
-    ...(sends ? [crashReports(screen)] : []),
-    section(t('settings.saves'), [
-      ...(screen.storageWorks() ? [] : [
-        el('p', { class: 'settings-warning', role: 'status', text: t('settings.storageSessionOnly') }),
-      ]),
-      help(t('settings.savesHelp')),
-      el('div', { class: 'settings-pair' }, [
-        button({ key: 'backup', text: t('settings.backup'), onClick: () => screen.open('backup') }),
-        button({ key: 'restore', text: t('settings.restore'), onClick: () => screen.open('restore') }),
-      ]),
-      button({ key: 'reset', text: t('settings.reset'), className: 'settings-danger', onClick: screen.openReset }),
-    ]),
-    section(t('settings.about'), [
-      help(t('settings.privacy')),
-      ...(sends ? [help(t('settings.privacyCrash'))] : []),
-      ...(installed() ? [] : [help(t('settings.install'))]),
-      button({ key: 'licenses', text: t('settings.licenses'), onClick: () => screen.open('licenses') }),
-    ]),
-  ];
+  ])];
 }

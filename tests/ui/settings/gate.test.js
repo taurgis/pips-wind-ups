@@ -42,20 +42,50 @@ test('the crash switch cannot be reached without the sum', async () => {
   assert.equal(ui.find('crash'), null);
 });
 
-test('opening the grown-ups corner by name asks the sum too', async () => {
+test('opening the grown-ups corner by name asks the sum too', () => {
   const ui = setUp();
   ui.settings.open('grownups');
   assert.ok(ui.gateOpen());
-  assert.equal(ui.find('crash'), null);
-  await ui.back();
-  assert.ok(ui.find('language'));
-  assert.equal(ui.find('crash'), null);
+  assert.equal(ui.dialogs(), 1);
+  assert.deepEqual(reachable(ui).filter((key) => !key.startsWith('gate-')), []);
+});
+
+for (const [way, leave] of [['the back button', (ui) => ui.back()], ['Escape', (ui) => ui.escape()]]) {
+  test(`closing a sum that was asked for alone, by ${way}, leaves nothing open`, async () => {
+    const ui = setUp();
+    ui.settings.open('grownups');
+    await leave(ui);
+    assert.equal(ui.dialogs(), 0);
+    assert.equal(ui.app.closed, 1);
+    assert.equal(ui.app.layers.length, 0);
+  });
+}
+
+test('the sum can lead straight to one part', () => {
+  const ui = setUp();
+  ui.settings.open('grownups', { part: 'about' });
+  ui.answerRight();
+  assert.equal(ui.find('tab-about').getAttribute('aria-selected'), 'true');
+  assert.equal(ui.find('crash').getAttribute('aria-checked'), 'false');
+});
+
+test('not one of the five parts, nor the volume page, shows anything for grown-ups without the sum', () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.press('volume');
+  const grownUp = () => reachable(ui).filter((key) => /^(tab-|limit|break|quality|crash|backup|restore|reset|extra|licenses)/.test(key));
+  assert.deepEqual(grownUp(), []);
+  ui.press('back');
+  ui.press('grownups');
+  assert.deepEqual(grownUp(), []);
+  ui.answer('1');
+  assert.deepEqual(grownUp(), []);
 });
 
 test('after the sum the switch is there, off, and says what is sent', () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('about');
   assert.equal(ui.find('crash').getAttribute('aria-checked'), 'false');
   assert.match(ui.text(), /sends Sentry what went wrong/);
   ui.press('crash');
@@ -66,15 +96,15 @@ test('after the sum the switch is there, off, and says what is sent', () => {
 test('a build that cannot send has no switch', () => {
   const ui = setUp({ crash: false });
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('about');
   assert.equal(ui.find('crash'), null);
-  assert.ok(ui.find('backup'));
+  assert.ok(ui.find('licenses'));
 });
 
 test('the pass is not remembered: leaving the corner asks again', async () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('about');
   await ui.back();
   assert.equal(ui.find('crash'), null);
   ui.press('grownups');
@@ -89,7 +119,7 @@ test('the pass is not remembered: leaving the corner asks again', async () => {
 test('starting again needs the sum a second time and then a yes', async () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('saves');
 
   ui.press('reset');
   assert.ok(ui.gateOpen());

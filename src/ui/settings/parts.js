@@ -58,9 +58,39 @@ export function choices({ key, label, value, options, onPick, pairs = false }) {
   })));
 }
 
-/** A part of the grown-ups corner under its own heading. */
-export function section(title, children) {
-  return el('section', { class: 'settings-section' }, [el('h3', { text: title }), ...children]);
+let rows = 0;
+
+/**
+ * An on/off switch as a wide row: name, what it does, and On or Off.
+ *
+ * @param {Parameters<typeof toggle>[0] & { help?: string }} options without `help`, say what it
+ *   does next to it
+ */
+export function switchRow({ key, drawing, label, on, state, onToggle, fixed = false, help: does }) {
+  rows += 1;
+  const id = `settings-does-${rows}`;
+  const about = does ? [el('small', { id, text: does })] : [];
+  const node = button({
+    key,
+    className: 'settings-switch',
+    role: 'switch',
+    'aria-checked': String(on),
+    'aria-label': fixed ? `${label}: ${state}` : label,
+    ...(does ? { 'aria-describedby': id } : {}),
+    onClick: onToggle,
+    children: [
+      icon(drawing, 'settings'),
+      el('span', { class: 'settings-row-label' }, [
+        el('span', { text: label }),
+        ...about,
+      ]),
+      el('span', { class: 'settings-pill', text: state }),
+    ],
+  });
+  node.disabled = fixed;
+  return node;
 }
+
+export const subheading = (text) => el('h4', { text });
 
 export const help = (text) => el('p', { class: 'settings-help', text });

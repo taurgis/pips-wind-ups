@@ -80,6 +80,11 @@ testInTurn('keyboard only, with calm motion: play, the next level, rooms, shelf 
   await tabTo(page, '.home [data-key="settings"]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.modal');
+  await tabTo(page, '[data-key="volume"]');
+  await page.keyboard.press('Enter');
+  await tabTo(page, '[data-key="vol-music"]');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal((await storedSave(page)).mix.music, 0.9);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.modal', { state: 'detached' });
   assert.deepEqual((await storedSave(page)).solved, [1, 2]);
@@ -96,6 +101,7 @@ testInTurn('a grown-up saves the progress, starts again and puts it back', { tim
   await answerGate(page);
   await shot(page, 'grownups');
 
+  await page.click('[data-key="tab-saves"]');
   await page.click('[data-key="backup"]');
   const backup = await page.inputValue('.settings-field');
   await page.click('[data-key="back"]');

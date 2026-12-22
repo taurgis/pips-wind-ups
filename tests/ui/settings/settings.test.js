@@ -97,6 +97,7 @@ test('the grown-up choices change the save', () => {
   assert.deepEqual(ui.app.save.parental, { limitMin: 30, breakEvery: 0 });
   ui.press('break-5');
   assert.deepEqual(ui.app.save.parental, { limitMin: 30, breakEvery: 5 });
+  ui.press('tab-game');
   ui.press('quality-saver');
   assert.equal(ui.app.save.quality, 'saver');
   assert.equal(ui.find('quality-saver').getAttribute('aria-pressed'), 'true');
@@ -118,7 +119,7 @@ test('a used-up day can be given more time, a fresh day has no such button', () 
 test('a copy can be made and restored, and a wrong text changes nothing', async () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('saves');
   ui.press('backup');
   const field = () => ui.all().find((node) => node.className === 'settings-field');
   assert.equal(field().value, 'the copy');
@@ -135,7 +136,7 @@ test('a copy can be made and restored, and a wrong text changes nothing', async 
 test('a browser that keeps nothing says so, and does not say Restored', () => {
   const ui = setUp({ stores: false });
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('saves');
   assert.match(ui.text(), /cannot save progress right now/);
   ui.press('restore');
   ui.all().find((node) => node.className === 'settings-field').value = 'the copy';
@@ -147,14 +148,59 @@ test('a browser that keeps nothing says so, and does not say Restored', () => {
 test('a browser that stores has no warning', () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('saves');
   assert.doesNotMatch(ui.text(), /cannot save progress/);
+});
+
+test('the corner has five parts, one open at a time', async () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.enterCorner();
+  const tabs = () => ui.all().filter((node) => node.getAttribute('role') === 'tab');
+  const chosen = () => tabs().filter((node) => node.getAttribute('aria-selected') === 'true').map((node) => node.getAttribute('data-key'));
+  assert.deepEqual(tabs().map((node) => node.getAttribute('data-key')), ['tab-time', 'tab-game', 'tab-saves', 'tab-access', 'tab-about']);
+  assert.deepEqual(chosen(), ['tab-time']);
+  assert.ok(ui.find('limit-off') || ui.find('limit-0'));
+  ui.press('tab-saves');
+  assert.deepEqual(chosen(), ['tab-saves']);
+  assert.equal(ui.find('limit-30'), null);
+  assert.equal(ui.document.activeElement, ui.find('tab-saves'));
+
+  // Arrow keys open the part they reach, round from the last to the first.
+  ui.find('tab-saves').dispatch('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(chosen(), ['tab-access']);
+  assert.equal(ui.document.activeElement, ui.find('tab-access'));
+  ui.find('tab-access').dispatch('keydown', { key: 'End' });
+  ui.find('tab-about').dispatch('keydown', { key: 'ArrowDown' });
+  assert.deepEqual(chosen(), ['tab-time']);
+
+  // Leaving a page inside the corner comes back to the same part; a new visit starts at the first.
+  ui.press('tab-saves');
+  ui.press('backup');
+  await ui.back();
+  assert.deepEqual(chosen(), ['tab-saves']);
+  await ui.back();
+  ui.enterCorner();
+  assert.deepEqual(chosen(), ['tab-time']);
+});
+
+test('accessibility holds the same four switches, each with what it does', () => {
+  const ui = setUp({ voice: false });
+  ui.settings.open('settings');
+  ui.enterCorner('access');
+  const switches = ui.all().filter((node) => node.getAttribute('role') === 'switch');
+  assert.deepEqual(switches.map((node) => node.getAttribute('data-key')), ['sound', 'readAloud', 'calm', 'leftHanded']);
+  assert.match(ui.text(), /no voice for this language/);
+  assert.ok(ui.find('readAloud').disabled);
+  ui.press('leftHanded');
+  assert.deepEqual(ui.app.changes.at(-1), { leftHanded: true });
+  assert.equal(ui.find('leftHanded').getAttribute('aria-checked'), 'true');
 });
 
 test('the licences are read from the game itself', async () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('about');
   ui.press('licenses');
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(ui.text(), /The MIT License/);
@@ -163,7 +209,7 @@ test('the licences are read from the game itself', async () => {
 test('back goes one page at a time; closing takes every layer off', async () => {
   const ui = setUp();
   ui.settings.open('settings');
-  ui.enterCorner();
+  ui.enterCorner('saves');
   ui.press('backup');
   assert.deepEqual(ui.app.layers.map((layer) => layer.kind), ['settings-page', 'settings-page']);
   await ui.back();
@@ -172,7 +218,7 @@ test('back goes one page at a time; closing takes every layer off', async () => 
   assert.ok(ui.find('language'));
   assert.equal(ui.app.closed, 0);
 
-  ui.enterCorner();
+  ui.enterCorner('about');
   ui.press('licenses');
   await ui.escape();
   assert.equal(ui.app.closed, 1);

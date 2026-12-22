@@ -117,9 +117,9 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 | Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf. **Being built (DS4):** no toy after an ordinary level; a toy with a line that says what the child did after a tidied room or a clever moment |
 | Shelf | Five boards of eight toys, one per room; from the bathroom on, five of the eight are the room's own new shape. Tapping a toy winds it up, with its sound, and it does a little dance. Empty places show a soft outline, without counting what is missing. **Being built (DS4):** tidied rooms above, clever moments below, no empty places and no outlines; toys earned before stay on a page of their own |
 | Settings | As in Pocket Forts, in three groups: sound and voice (sound, read-aloud, volume), playing comfortably (calm motion, left-handed buttons), language. Read-aloud is greyed out, with the reason, on a device without a voice for the language. Volume is a page of its own: everything, music, effects, in steps of 10% |
-| Grown-ups | Behind a sum written in words: play-time limit, break reminder, crash reports, picture quality, backup, reset, licences |
+| Grown-ups | Behind a sum written in words. Five parts with the names and order of Pocket Forts, one open at a time: play time (limit, break reminder), the game (picture quality), saves (copy and restore, and apart from them starting again; a warning when the browser keeps nothing), accessibility (the child’s four switches, each with a line of explanation), about this game (crash reports, privacy, installing, licences). From 900 px wide the parts stand at the left |
 
-The sum has its own number keys, so no keyboard opens. Closing it keeps the same question, and three wrong answers make it wait 30 seconds.
+The sum has its own number keys, so no keyboard opens. Closing it keeps the same question, and three wrong answers make it wait 30 seconds. Closing a sum that was asked from the start screen leaves the child there.
 
 A play-time limit never stops a level. It shows "Pip is tired" once the level ends. The card that keeps Play closed has a small button to the grown-ups corner, behind the sum.
 
