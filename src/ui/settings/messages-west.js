@@ -2,7 +2,7 @@
 export default {
   de: {
     title: 'Einstellungen', back: 'Zurück', language: 'Sprache', chosen: 'Gewählt',
-    sound: 'Ton', calm: 'Ruhige Bewegung', readAloud: 'Vorlesen', leftHanded: 'Linkshänder',
+    sound: 'Ton & Musik', calm: 'Ruhige Bewegung', readAloud: 'Vorlese-Stimme', leftHanded: 'Linkshänder-Layout',
     on: 'An', off: 'Aus', device: 'Vom Gerät',
 
     playTime: 'Spielzeit pro Tag, in Minuten',
@@ -43,10 +43,14 @@ export default {
     licenses: 'Lizenzen', loading: 'Wird geladen…', licensesFailed: 'Die Lizenzen konnten nicht geladen werden.',
     storageSessionOnly: 'Dieser Browser kann den Fortschritt gerade nicht speichern. Kopiere den Sicherungstext unten, bevor du diesen Tab schließt.',
     importStorageFailed: 'Die Sicherung ist gültig, aber dieser Browser konnte sie gerade nicht speichern.',
+    soundGroup: 'Ton & Stimme', comfortGroup: 'Angenehm spielen', volume: 'Lautstärke', volumeTitle: 'Wie laut?',
+    vol_master: 'Alles', vol_music: 'Musik', vol_sfx: 'Effekte', volMuted: 'Der Ton ist gerade aus.',
+    volTurnOn: 'Ton einschalten', noVoice: 'Dieses Gerät hat keine Stimme für diese Sprache.',
+    cornerHint: 'Für Eltern: Spielzeit, Sicherung.',
   },
   fr: {
     title: 'Réglages', back: 'Retour', language: 'Langue', chosen: 'Choisie',
-    sound: 'Son', calm: 'Mouvements doux', readAloud: 'Lecture à voix haute', leftHanded: 'Gaucher',
+    sound: 'Son et musique', calm: 'Mouvement calme', readAloud: 'Voix de lecture', leftHanded: 'Disposition gaucher',
     on: 'Oui', off: 'Non', device: 'Selon l’appareil',
 
     playTime: 'Temps de jeu par jour, en minutes',
@@ -87,10 +91,14 @@ export default {
     licenses: 'Licences', loading: 'Chargement…', licensesFailed: 'Impossible de charger les licences.',
     storageSessionOnly: 'Ce navigateur ne peut pas enregistrer la progression pour le moment. Copie le texte de sauvegarde ci-dessous avant de fermer cet onglet.',
     importStorageFailed: 'La sauvegarde est valide, mais ce navigateur n’a pas pu l’enregistrer pour le moment.',
+    soundGroup: 'Son & voix', comfortGroup: 'Jouer confortablement', volume: 'Volume', volumeTitle: 'Quel volume ?',
+    vol_master: 'Tout', vol_music: 'Musique', vol_sfx: 'Effets', volMuted: 'Le son est coupé.',
+    volTurnOn: 'Activer le son', noVoice: 'Cet appareil n’a pas de voix pour cette langue.',
+    cornerHint: 'Pour les parents : temps de jeu, sauvegardes.',
   },
   es: {
     title: 'Ajustes', back: 'Atrás', language: 'Idioma', chosen: 'Elegido',
-    sound: 'Sonido', calm: 'Movimiento suave', readAloud: 'Leer en voz alta', leftHanded: 'Para zurdos',
+    sound: 'Sonido y música', calm: 'Movimiento suave', readAloud: 'Voz de lectura', leftHanded: 'Modo zurdo',
     on: 'Sí', off: 'No', device: 'Según el aparato',
 
     playTime: 'Tiempo de juego al día, en minutos',
@@ -131,10 +139,14 @@ export default {
     licenses: 'Licencias', loading: 'Cargando…', licensesFailed: 'No se han podido cargar las licencias.',
     storageSessionOnly: 'Este navegador no puede guardar el progreso ahora mismo. Copia el texto de respaldo de abajo antes de cerrar esta pestaña.',
     importStorageFailed: 'La copia de seguridad es válida, pero este navegador no pudo guardarla ahora mismo.',
+    soundGroup: 'Sonido y voz', comfortGroup: 'Jugar a gusto', volume: 'Volumen', volumeTitle: '¿Qué tan fuerte?',
+    vol_master: 'Todo', vol_music: 'Música', vol_sfx: 'Efectos', volMuted: 'El sonido está apagado.',
+    volTurnOn: 'Activar sonido', noVoice: 'Este dispositivo no tiene voz para este idioma.',
+    cornerHint: 'Para padres y madres: tiempo de juego, copias.',
   },
   pt: {
     title: 'Ajustes', back: 'Voltar', language: 'Idioma', chosen: 'Escolhido',
-    sound: 'Som', calm: 'Movimento calmo', readAloud: 'Ler em voz alta', leftHanded: 'Canhoto',
+    sound: 'Som e música', calm: 'Movimento calmo', readAloud: 'Voz de leitura', leftHanded: 'Modo canhoto',
     on: 'Sim', off: 'Não', device: 'Do aparelho',
 
     playTime: 'Tempo de jogo por dia, em minutos',
@@ -175,10 +187,14 @@ export default {
     licenses: 'Licenças', loading: 'Carregando…', licensesFailed: 'Não foi possível carregar as licenças.',
     storageSessionOnly: 'Este navegador não consegue salvar o progresso agora. Copie o texto de backup abaixo antes de fechar esta aba.',
     importStorageFailed: 'O backup é válido, mas este navegador não conseguiu salvá-lo agora.',
+    soundGroup: 'Som e voz', comfortGroup: 'Jogar com conforto', volume: 'Volume', volumeTitle: 'Que volume?',
+    vol_master: 'Tudo', vol_music: 'Música', vol_sfx: 'Efeitos', volMuted: 'O som está desligado.',
+    volTurnOn: 'Ligar o som', noVoice: 'Este aparelho não tem voz para este idioma.',
+    cornerHint: 'Para os pais: tempo de jogo, backups.',
   },
   it: {
     title: 'Impostazioni', back: 'Indietro', language: 'Lingua', chosen: 'Scelta',
-    sound: 'Audio', calm: 'Movimento calmo', readAloud: 'Lettura ad alta voce', leftHanded: 'Mancini',
+    sound: 'Audio e musica', calm: 'Movimento calmo', readAloud: 'Voce di lettura', leftHanded: 'Comandi per mancini',
     on: 'Sì', off: 'No', device: 'Dal dispositivo',
 
     playTime: 'Tempo di gioco al giorno, in minuti',
@@ -219,5 +235,9 @@ export default {
     licenses: 'Licenze', loading: 'Caricamento…', licensesFailed: 'Non è stato possibile caricare le licenze.',
     storageSessionOnly: 'Questo browser non riesce a salvare i progressi in questo momento. Copia il testo di backup qui sotto prima di chiudere questa scheda.',
     importStorageFailed: 'Il backup è valido, ma questo browser non è riuscito a salvarlo in questo momento.',
+    soundGroup: 'Audio e voce', comfortGroup: 'Gioca in comodità', volume: 'Volume', volumeTitle: 'Quanto forte?',
+    vol_master: 'Tutto', vol_music: 'Musica', vol_sfx: 'Effetti', volMuted: 'L’audio ora è spento.',
+    volTurnOn: 'Accendi l’audio', noVoice: 'Questo dispositivo non ha una voce per questa lingua.',
+    cornerHint: 'Per i genitori: tempo di gioco, salvataggi.',
   },
 };

@@ -116,7 +116,7 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 | Game | Top: level number and how many toys are in the chest. Bottom: Step back and Start over. Nothing else |
 | Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf. **Being built (DS4):** no toy after an ordinary level; a toy with a line that says what the child did after a tidied room or a clever moment |
 | Shelf | Five boards of eight toys, one per room; from the bathroom on, five of the eight are the room's own new shape. Tapping a toy winds it up, with its sound, and it does a little dance. Empty places show a soft outline, without counting what is missing. **Being built (DS4):** tidied rooms above, clever moments below, no empty places and no outlines; toys earned before stay on a page of their own |
-| Settings | Language, sound, calm motion, read-aloud, left-handed buttons |
+| Settings | As in Pocket Forts, in three groups: sound and voice (sound, read-aloud, volume), playing comfortably (calm motion, left-handed buttons), language. Read-aloud is greyed out, with the reason, on a device without a voice for the language. Volume is a page of its own: everything, music, effects, in steps of 10% |
 | Grown-ups | Behind a sum written in words: play-time limit, break reminder, crash reports, picture quality, backup, reset, licences |
 
 The sum has its own number keys, so no keyboard opens. Closing it keeps the same question, and three wrong answers make it wait 30 seconds.

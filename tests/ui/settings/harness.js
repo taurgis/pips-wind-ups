@@ -37,10 +37,13 @@ export function typeSum(document, typed) {
   key('ok').click();
 }
 
-export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true } = {}) {
+export function setUp({
+  save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true, voice = true,
+} = {}) {
   const document = installDom(dom);
   setLocale(locale);
-  const app = { save, changes: [], layers: [], closed: 0, resets: 0, extra: 0 };
+  const app = { save, voice, changes: [], layers: [], sounds: [], closed: 0, resets: 0, extra: 0 };
+  let voicesArrive = () => {};
   const settings = createSettings(document.body, {
     getSave: () => app.save,
     onChange(patch) {
@@ -55,6 +58,9 @@ export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {
       return stores ? 'ok' : 'storage_failed';
     },
     storageWorks: () => stores,
+    hasVoice: () => app.voice,
+    onVoices(listener) { voicesArrive = listener; },
+    onSfx(name) { app.sounds.push(name); },
     crashAvailable: () => crash,
     onExtraTime() {
       app.extra += 1;
@@ -74,6 +80,7 @@ export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {
 
   const ui = {
     app, settings, document, find, all, text,
+    voicesChanged: () => voicesArrive(),
     press(key) {
       const node = find(key);
       if (!node) throw new Error(`no button "${key}" on this screen`);

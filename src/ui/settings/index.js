@@ -19,12 +19,15 @@ import { languageView } from './language.js';
 import messages from './messages.js';
 import { PAGES } from './pages.js';
 import { button } from './parts.js';
+import { volumeView } from './volume.js';
 
 registerMessages('settings', messages);
 
 /** What a child can reach without the sum. */
-const OPEN_VIEWS = ['main', 'language'];
-const TITLES = { main: 'settings.title', language: 'settings.language', grownups: 'base.grownups' };
+const OPEN_VIEWS = ['main', 'language', 'volume'];
+const TITLES = {
+  main: 'settings.title', language: 'settings.language', volume: 'settings.volumeTitle', grownups: 'base.grownups',
+};
 
 /**
  * @param {HTMLElement} _root dialogs are mounted on the body
@@ -63,6 +66,11 @@ export function createSettings(_root, callbacks) {
       callbacks.onExtraTime();
       render();
     },
+    /** As `change`, for what the page shows by itself already. */
+    tune: (patch) => callbacks.onChange(patch),
+    sfx: (name) => callbacks.onSfx(name),
+    hasVoice: () => callbacks.hasVoice(),
+    openVolume: () => enter('volume'),
     openLanguages: () => enter('language'),
     openGrownups: () => throughGate('grownups'),
     openReset: () => throughGate('reset'),
@@ -76,6 +84,7 @@ export function createSettings(_root, callbacks) {
 
   function content(view) {
     if (view === 'main') return childView(screen);
+    if (view === 'volume') return volumeView(screen);
     if (view === 'language') {
       return languageView((id) => {
         callbacks.onChange({ locale: id, localeChosen: true });
@@ -107,6 +116,7 @@ export function createSettings(_root, callbacks) {
       })]),
       el('h2', { text: title }),
     ]);
+    body.className = `settings settings--${view}`;
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
   }
@@ -189,6 +199,11 @@ export function createSettings(_root, callbacks) {
     }));
     gate = opened;
   }
+
+  // Voices arrive late in some browsers: the switch for reading aloud follows.
+  callbacks.onVoices(() => {
+    if (current() === 'main') render();
+  });
 
   return {
     open(name) {

@@ -37,7 +37,7 @@ function setUp(context, changes = {}) {
   menus = createMenus({
     root: browser.document.body,
     back: createBackNavigation(history),
-    reader: { speak() {}, canSpeak: () => false },
+    reader: { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} },
     levels: LEVELS,
     state: () => state,
     loop: { cover() {} },

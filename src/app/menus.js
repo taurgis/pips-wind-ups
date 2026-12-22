@@ -103,6 +103,9 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
       return status;
     },
     storageWorks,
+    hasVoice: () => reader.hasVoice(),
+    onVoices: (listener) => reader.onVoices(listener),
+    onSfx: sfx,
     onExtraTime() {
       state().keep({ playToday: grantExtraTime(state().save) });
       state().store();

@@ -2,7 +2,7 @@
 export default {
   hi: {
     title: 'सेटिंग', back: 'वापस', language: 'भाषा', chosen: 'चुनी हुई',
-    sound: 'आवाज़', calm: 'धीमी हलचल', readAloud: 'पढ़कर सुनाना', leftHanded: 'बाएँ हाथ से',
+    sound: 'आवाज़ और संगीत', calm: 'कम हलचल', readAloud: 'पढ़कर सुनाने वाली आवाज़', leftHanded: 'बाएँ हाथ वाला लेआउट',
     on: 'चालू', off: 'बंद', device: 'डिवाइस से',
 
     playTime: 'रोज़ खेलने का समय, मिनटों में',
@@ -43,10 +43,14 @@ export default {
     licenses: 'लाइसेंस', loading: 'लोड हो रहा है…', licensesFailed: 'लाइसेंस लोड नहीं हो सके।',
     storageSessionOnly: 'यह ब्राउज़र अभी प्रगति नहीं सहेज पा रहा है। इस टैब को बंद करने से पहले नीचे दिया बैकअप टेक्स्ट कॉपी कर लें।',
     importStorageFailed: 'बैकअप सही है, लेकिन यह ब्राउज़र इसे अभी सहेज नहीं सका।',
+    soundGroup: 'आवाज़ और बोली', comfortGroup: 'आराम से खेलो', volume: 'आवाज़ का स्तर', volumeTitle: 'कितनी तेज़?',
+    vol_master: 'सब कुछ', vol_music: 'संगीत', vol_sfx: 'इफ़ेक्ट', volMuted: 'अभी आवाज़ बंद है।',
+    volTurnOn: 'आवाज़ चालू करें', noVoice: 'इस डिवाइस में इस भाषा की आवाज़ नहीं है।',
+    cornerHint: 'माता-पिता के लिए: खेल का समय, सेव।',
   },
   'zh-Hans': {
     title: '设置', back: '返回', language: '语言', chosen: '已选',
-    sound: '声音', calm: '轻柔动画', readAloud: '朗读', leftHanded: '左手模式',
+    sound: '声音和音乐', calm: '画面平稳', readAloud: '朗读声音', leftHanded: '左手模式',
     on: '开', off: '关', device: '跟随设备',
 
     playTime: '每天游戏时间（分钟）',
@@ -86,10 +90,12 @@ export default {
     install: '请把游戏添加到主屏幕。否则在Safari中，一周不玩进度可能会消失。',
     licenses: '开源许可', loading: '加载中…', licensesFailed: '无法加载开源许可。',
     storageSessionOnly: '当前浏览器暂时无法保存进度。关闭此标签页前，请先复制下方的备份文本。', importStorageFailed: '备份有效，但当前浏览器暂时无法保存。',
+    soundGroup: '声音和朗读', comfortGroup: '玩得舒服', volume: '音量', volumeTitle: '多大声？', vol_master: '全部', vol_music: '音乐',
+    vol_sfx: '音效', volMuted: '现在声音是关着的。', volTurnOn: '打开声音', noVoice: '这台设备没有这种语言的声音。', cornerHint: '给家长：时间限制、存档。',
   },
   ja: {
     title: 'せってい', back: 'もどる', language: 'ことば', chosen: 'えらんだ',
-    sound: 'おと', calm: 'ゆっくりうごく', readAloud: 'よみあげ', leftHanded: 'ひだりきき',
+    sound: '音と音楽', calm: 'おだやかなうごき', readAloud: '読み上げ音声', leftHanded: '左ききモード',
     on: 'オン', off: 'オフ', device: 'たんまつの設定',
 
     playTime: '1日のあそぶ時間（分）',
@@ -130,10 +136,13 @@ export default {
     licenses: 'ライセンス', loading: '読み込み中…', licensesFailed: 'ライセンスを読み込めませんでした。',
     storageSessionOnly: '現在このブラウザでは進行状況を保存できません。このタブを閉じる前に下のバックアップ文字列をコピーしてください。',
     importStorageFailed: 'バックアップは有効ですが、現在このブラウザに保存できませんでした。',
+    soundGroup: '音と声', comfortGroup: 'あそびやすく', volume: '音量', volumeTitle: 'どのくらいの大きさ？', vol_master: 'ぜんぶ',
+    vol_music: '音楽', vol_sfx: '効果音', volMuted: 'いまは音がオフです。', volTurnOn: '音をオンにする', noVoice: 'このきかいには、このことばの声がないよ。',
+    cornerHint: 'おうちの方へ：あそぶ時間、セーブ。',
   },
   ko: {
     title: '설정', back: '뒤로', language: '언어', chosen: '선택됨',
-    sound: '소리', calm: '차분한 움직임', readAloud: '읽어 주기', leftHanded: '왼손잡이',
+    sound: '소리와 음악', calm: '차분한 움직임', readAloud: '읽어 주기 목소리', leftHanded: '왼손잡이 배치',
     on: '켬', off: '끔', device: '기기 설정',
 
     playTime: '하루 놀이 시간(분)',
@@ -174,5 +183,8 @@ export default {
     licenses: '라이선스', loading: '불러오는 중…', licensesFailed: '라이선스를 불러오지 못했어요.',
     storageSessionOnly: '지금은 이 브라우저에 진행 상황을 저장할 수 없습니다. 탭을 닫기 전에 아래 백업 텍스트를 복사해 두세요.',
     importStorageFailed: '올바른 백업이지만 지금은 이 브라우저에 저장할 수 없습니다.',
+    soundGroup: '소리와 목소리', comfortGroup: '편하게 놀기', volume: '음량', volumeTitle: '얼마나 크게?', vol_master: '전체',
+    vol_music: '음악', vol_sfx: '효과음', volMuted: '지금은 소리가 꺼져 있어요.', volTurnOn: '소리 켜기',
+    noVoice: '이 기기에는 이 언어 목소리가 없어요.', cornerHint: '부모님용: 시간 제한, 저장.',
   },
 };

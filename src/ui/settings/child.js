@@ -1,6 +1,7 @@
 /**
- * @file The settings a child may change: language, sound, calm motion,
- * read-aloud and left-handed buttons. Nothing here changes a rule or sends data.
+ * @file The settings a child may change, in the order of Pip's Pocket Forts:
+ * sound and voice, playing comfortably, language, and the way to the grown-ups
+ * corner. Nothing here changes a rule or sends data.
  */
 
 import { getLocale, t } from '../../i18n/index.js';
@@ -12,8 +13,33 @@ import { endonym } from './language.js';
 import { button, toggle } from './parts.js';
 
 /**
- * @param {{ save(): Object, change(patch: Object): void,
- *           openLanguages(): void, openGrownups(): void }} screen
+ * A row that leads to another page.
+ *
+ * @param {{ key: string, drawing: import('../base/icons.js').IconName, label: Node[], onClick(): void,
+ *           className?: string, arrow?: boolean }} options
+ */
+function row({ key, drawing, label, onClick, className = '', arrow = true }) {
+  return button({
+    key,
+    className: `settings-row ${className}`.trim(),
+    'aria-haspopup': 'true',
+    onClick,
+    children: [
+      icon(drawing, 'settings'),
+      el('span', { class: 'settings-row-label' }, label),
+      ...(arrow ? [icon('chevronNext', 'settings', 'settings-arrow')] : []),
+    ],
+  });
+}
+
+const group = (name, title, children) => el('section', { class: `settings-group settings-group--${name}` }, [
+  el('h3', { text: title }),
+  ...children,
+]);
+
+/**
+ * @param {{ save(): Object, change(patch: Object): void, hasVoice(): boolean,
+ *           openVolume(): void, openLanguages(): void, openGrownups(): void }} screen
  * @returns {HTMLElement[]}
  */
 export function childView(screen) {
@@ -26,40 +52,50 @@ export function childView(screen) {
   const device = deviceIsCalm();
   const calm = device || Boolean(save.calm);
 
+  // Without a voice of its own for this language the device cannot read, whatever the switch says.
+  const voice = screen.hasVoice();
+  const read = onOff('readAloud', 'read', voice && save.readAloud, { readAloud: !save.readAloud });
+  if (!voice) {
+    read.disabled = true;
+    read.setAttribute('aria-describedby', 'settings-no-voice');
+  }
+
   return [
-    button({
-      key: 'language',
-      className: 'settings-row',
-      'aria-haspopup': 'true',
-      onClick: screen.openLanguages,
-      children: [
-        icon('globe', 'settings'),
-        el('span', { class: 'settings-row-label' }, [
-          el('small', { text: t('settings.language') }),
-          endonym(current, ''),
-        ]),
-        icon('chevronNext', 'settings', 'settings-arrow'),
-      ],
-    }),
-    el('div', { class: 'settings-grid' }, [
-      onOff('sound', save.muted ? 'soundOff' : 'soundOn', !save.muted, { muted: !save.muted, soundChosen: true }),
-      toggle({
-        key: 'calm',
-        drawing: 'calm',
-        label: t('settings.calm'),
-        on: calm,
-        state: device ? t('settings.device') : state(calm),
-        fixed: device,
-        onToggle: () => screen.change({ calm: !save.calm }),
-      }),
-      onOff('readAloud', 'read', save.readAloud, { readAloud: !save.readAloud }),
-      onOff('leftHanded', 'leftHand', save.leftHanded, { leftHanded: !save.leftHanded }),
+    group('sound', t('settings.soundGroup'), [
+      el('div', { class: 'settings-grid' }, [
+        onOff('sound', save.muted ? 'soundOff' : 'soundOn', !save.muted, { muted: !save.muted, soundChosen: true }),
+        read,
+      ]),
+      ...(voice ? [] : [el('p', { class: 'settings-help', id: 'settings-no-voice', text: t('settings.noVoice') })]),
+      row({ key: 'volume', drawing: 'sliders', label: [el('span', { text: t('settings.volume') })], onClick: screen.openVolume }),
     ]),
-    button({
+    group('comfort', t('settings.comfortGroup'), [
+      el('div', { class: 'settings-grid' }, [
+        toggle({
+          key: 'calm',
+          drawing: 'calm',
+          label: t('settings.calm'),
+          on: calm,
+          state: device ? t('settings.device') : state(calm),
+          fixed: device,
+          onToggle: () => screen.change({ calm: !save.calm }),
+        }),
+        onOff('leftHanded', 'leftHand', save.leftHanded, { leftHanded: !save.leftHanded }),
+      ]),
+    ]),
+    row({
+      key: 'language',
+      drawing: 'globe',
+      label: [el('small', { text: t('settings.language') }), endonym(current, '')],
+      onClick: screen.openLanguages,
+    }),
+    row({
       key: 'grownups',
-      className: 'settings-row settings-grownups',
+      drawing: 'lock',
+      className: 'settings-grownups',
+      arrow: false,
+      label: [el('span', { text: t('base.grownups') }), el('small', { text: t('settings.cornerHint') })],
       onClick: screen.openGrownups,
-      children: [icon('lock', 'settings'), el('span', { class: 'settings-row-label', text: t('base.grownups') })],
     }),
   ];
 }

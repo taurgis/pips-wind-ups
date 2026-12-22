@@ -5,7 +5,7 @@ import { LOCALE_IDS } from '../../../src/i18n/locale-list.js';
 import { setUp } from './harness.js';
 
 const reachable = (ui) => ui.all().map((node) => node.getAttribute('data-key')).filter(Boolean);
-const FIRST_PAGE = ['language', 'sound', 'calm', 'readAloud', 'leftHanded', 'grownups'];
+const FIRST_PAGE = ['sound', 'readAloud', 'volume', 'calm', 'leftHanded', 'language', 'grownups'];
 
 test('the crash switch cannot be reached without the sum', async () => {
   const ui = setUp();
@@ -13,8 +13,12 @@ test('the crash switch cannot be reached without the sum', async () => {
 
   // Everything a child can press is listed here; only `grownups` leads further.
   assert.deepEqual(reachable(ui), FIRST_PAGE);
-  for (const key of FIRST_PAGE.slice(1, -1)) ui.press(key);
+  for (const key of ['sound', 'readAloud', 'calm', 'leftHanded']) ui.press(key);
   assert.deepEqual(reachable(ui), FIRST_PAGE);
+  // The volume page leads nowhere further.
+  ui.press('volume');
+  assert.deepEqual(reachable(ui), ['back', 'vol-master', 'vol-music', 'vol-sfx']);
+  ui.press('back');
   for (const id of LOCALE_IDS) {
     ui.press('language');
     assert.deepEqual(reachable(ui), ['back', ...LOCALE_IDS.map((other) => `lang-${other}`)]);

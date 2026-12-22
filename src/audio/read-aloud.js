@@ -94,7 +94,11 @@ class LineReader {
     this._setTimer = setTimer;
     this._clearTimer = clearTimer;
     this._supportsVoiceEvents = false;
-    this._onVoicesChanged = () => this._flushPending();
+    this.voiceListeners = new Set();
+    this._onVoicesChanged = () => {
+      this._flushPending();
+      for (const listener of this.voiceListeners) listener();
+    };
 
     if (this.synth) {
       // Pre-warm Chrome/Safari's async voice list on startup.
@@ -277,6 +281,10 @@ export function createReader({ getLocale, isEnabled }, env = {}) {
 
   return {
     canSpeak: () => Boolean(isEnabled()) && lines.canSpeak(getLocale()),
+    hasVoice: () => lines.canSpeak(getLocale()),
+    onVoices(listener) {
+      lines.voiceListeners.add(listener);
+    },
     speak(text) {
       if (!isEnabled()) return;
       const started = lines.speak(text, getLocale(), { onEnd: quiet, onUnavailable: quiet });

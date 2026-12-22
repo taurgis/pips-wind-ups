@@ -2,7 +2,7 @@
 export default {
   pl: {
     title: 'Ustawienia', back: 'Wstecz', language: 'Język', chosen: 'Wybrany',
-    sound: 'Dźwięk', calm: 'Spokojny ruch', readAloud: 'Czytanie na głos', leftHanded: 'Dla leworęcznych',
+    sound: 'Dźwięk i muzyka', calm: 'Spokojny ruch', readAloud: 'Głos czytający', leftHanded: 'Układ dla leworęcznych',
     on: 'Wł.', off: 'Wył.', device: 'Z urządzenia',
 
     playTime: 'Czas gry dziennie, w minutach',
@@ -46,10 +46,14 @@ export default {
     licenses: 'Licencje', loading: 'Wczytywanie…', licensesFailed: 'Nie udało się wczytać licencji.',
     storageSessionOnly: 'Ta przeglądarka nie może teraz zapisać postępów. Skopiuj poniższy tekst kopii zapasowej przed zamknięciem tej karty.',
     importStorageFailed: 'Kopia zapasowa jest prawidłowa, ale ta przeglądarka nie mogła jej teraz zapisać.',
+    soundGroup: 'Dźwięk i głos', comfortGroup: 'Wygodna gra', volume: 'Głośność', volumeTitle: 'Jak głośno?',
+    vol_master: 'Wszystko', vol_music: 'Muzyka', vol_sfx: 'Efekty', volMuted: 'Dźwięk jest teraz wyłączony.',
+    volTurnOn: 'Włącz dźwięk', noVoice: 'To urządzenie nie ma głosu w tym języku.',
+    cornerHint: 'Dla rodziców: limity czasu, zapisy.',
   },
   tr: {
     title: 'Ayarlar', back: 'Geri', language: 'Dil', chosen: 'Seçili',
-    sound: 'Ses', calm: 'Sakin hareket', readAloud: 'Sesli okuma', leftHanded: 'Solak',
+    sound: 'Ses ve müzik', calm: 'Sakin hareket', readAloud: 'Sesli okuma', leftHanded: 'Solak düzeni',
     on: 'Açık', off: 'Kapalı', device: 'Cihazdan',
 
     playTime: 'Günlük oyun süresi (dakika)',
@@ -90,10 +94,14 @@ export default {
     licenses: 'Lisanslar', loading: 'Yükleniyor…', licensesFailed: 'Lisanslar yüklenemedi.',
     storageSessionOnly: 'Bu tarayıcı şu anda ilerlemeyi kaydedemiyor. Bu sekmeyi kapatmadan önce aşağıdaki yedek metnini kopyalayın.',
     importStorageFailed: 'Yedek geçerli, ancak bu tarayıcı şu anda kaydedemedi.',
+    soundGroup: 'Ses ve konuşma', comfortGroup: 'Rahat oyna', volume: 'Ses düzeyi', volumeTitle: 'Ne kadar yüksek?',
+    vol_master: 'Hepsi', vol_music: 'Müzik', vol_sfx: 'Efektler', volMuted: 'Ses şu an kapalı.',
+    volTurnOn: 'Sesi aç', noVoice: 'Bu cihazda bu dil için ses yok.',
+    cornerHint: 'Ebeveynler için: süre sınırı, kayıtlar.',
   },
   id: {
     title: 'Pengaturan', back: 'Kembali', language: 'Bahasa', chosen: 'Dipilih',
-    sound: 'Suara', calm: 'Gerak tenang', readAloud: 'Dibacakan', leftHanded: 'Tangan kiri',
+    sound: 'Suara & musik', calm: 'Gerakan tenang', readAloud: 'Suara pembaca', leftHanded: 'Tata letak kidal',
     on: 'Nyala', off: 'Mati', device: 'Dari perangkat',
 
     playTime: 'Waktu bermain per hari, dalam menit',
@@ -134,10 +142,15 @@ export default {
     licenses: 'Lisensi', loading: 'Memuat…', licensesFailed: 'Lisensi tidak bisa dimuat.',
     storageSessionOnly: 'Browser ini tidak bisa menyimpan progres saat ini. Salin teks cadangan di bawah sebelum menutup tab ini.',
     importStorageFailed: 'Cadangan valid, tetapi browser ini tidak bisa menyimpannya saat ini.',
+    soundGroup: 'Bunyi & suara', comfortGroup: 'Main dengan nyaman', volume: 'Volume',
+    volumeTitle: 'Seberapa keras?', vol_master: 'Semua', vol_music: 'Musik', vol_sfx: 'Efek',
+    volMuted: 'Suara sedang mati.', volTurnOn: 'Nyalakan suara',
+    noVoice: 'Perangkat ini tidak punya suara untuk bahasa ini.',
+    cornerHint: 'Untuk orang tua: batas waktu, simpanan.',
   },
   ru: {
     title: 'Настройки', back: 'Назад', language: 'Язык', chosen: 'Выбран',
-    sound: 'Звук', calm: 'Спокойные движения', readAloud: 'Чтение вслух', leftHanded: 'Для левшей',
+    sound: 'Звук и музыка', calm: 'Спокойное движение', readAloud: 'Чтение вслух', leftHanded: 'Для левшей',
     on: 'Вкл.', off: 'Выкл.', device: 'С устройства',
 
     playTime: 'Время игры в день, в минутах',
@@ -181,10 +194,14 @@ export default {
     licenses: 'Лицензии', loading: 'Загрузка…', licensesFailed: 'Не удалось загрузить лицензии.',
     storageSessionOnly: 'Этот браузер сейчас не может сохранять прогресс. Скопируйте текст резервной копии ниже, прежде чем закрыть вкладку.',
     importStorageFailed: 'Резервная копия верна, но этот браузер сейчас не смог её сохранить.',
+    soundGroup: 'Звук и голос', comfortGroup: 'Удобная игра', volume: 'Громкость', volumeTitle: 'Насколько громко?',
+    vol_master: 'Всё', vol_music: 'Музыка', vol_sfx: 'Эффекты', volMuted: 'Звук сейчас выключен.',
+    volTurnOn: 'Включить звук', noVoice: 'На этом устройстве нет голоса для этого языка.',
+    cornerHint: 'Для родителей: время игры, сохранения.',
   },
   ar: {
     title: 'الإعدادات', back: 'رجوع', language: 'اللغة', chosen: 'مختارة',
-    sound: 'الصوت', calm: 'حركة هادئة', readAloud: 'القراءة بصوت', leftHanded: 'لليد اليسرى',
+    sound: 'الصوت والموسيقى', calm: 'حركة هادئة', readAloud: 'صوت القراءة', leftHanded: 'وضع اليد اليسرى',
     on: 'يعمل', off: 'متوقف', device: 'من الجهاز',
 
     playTime: 'وقت اللعب في اليوم، بالدقائق',
@@ -228,5 +245,9 @@ export default {
     licenses: 'التراخيص', loading: 'جارٍ التحميل…', licensesFailed: 'تعذّر تحميل التراخيص.',
     storageSessionOnly: 'لا يمكن لهذا المتصفح حفظ التقدم الآن. انسخ نص النسخة الاحتياطية أدناه قبل إغلاق هذا التبويب.',
     importStorageFailed: 'النسخة الاحتياطية صالحة، لكن هذا المتصفح لم يتمكن من حفظها الآن.',
+    soundGroup: 'الصوت والقراءة', comfortGroup: 'لعب مريح', volume: 'مستوى الصوت', volumeTitle: 'ما مدى الارتفاع؟',
+    vol_master: 'الكل', vol_music: 'الموسيقى', vol_sfx: 'المؤثرات', volMuted: 'الصوت مغلق الآن.',
+    volTurnOn: 'تشغيل الصوت', noVoice: 'لا يوجد صوت لهذه اللغة على هذا الجهاز.',
+    cornerHint: 'للأهل: وقت اللعب، الحفظ.',
   },
 };

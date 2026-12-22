@@ -31,6 +31,51 @@ test('when the device asks for calm, the switch says so and stands still', () =>
   assert.match(ui.text(), /Set by this device/);
 });
 
+test('a device without a voice greys out reading aloud and says why', () => {
+  const ui = setUp({ voice: false });
+  ui.settings.open('settings');
+  assert.ok(ui.find('readAloud').disabled);
+  assert.equal(ui.find('readAloud').getAttribute('aria-checked'), 'false');
+  assert.match(ui.text(), /no voice for this language/);
+  ui.press('readAloud');
+  assert.deepEqual(ui.app.changes, []);
+
+  ui.app.voice = true;
+  ui.voicesChanged();
+  assert.ok(!ui.find('readAloud').disabled);
+  assert.equal(ui.find('readAloud').getAttribute('aria-checked'), 'true', 'the choice was kept');
+  assert.doesNotMatch(ui.text(), /no voice/);
+});
+
+test('the three volumes show the save and change it in tenths', () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.press('volume');
+  assert.match(ui.text(), /Sound is off right now/);
+  const slider = (name) => ui.find(`vol-${name}`);
+  assert.deepEqual(['master', 'music', 'sfx'].map((name) => slider(name).getAttribute('value')), ['10', '10', '8']);
+  assert.match(ui.text(), /80%/);
+
+  const move = (name, step) => {
+    slider(name).value = step;
+    slider(name).dispatch('input');
+  };
+  const before = slider('music');
+  move('music', '3');
+  assert.deepEqual(ui.app.save.mix, { master: 1, music: 0.3, sfx: 0.8 });
+  assert.equal(slider('music'), before, 'the slider stays under the finger');
+  assert.equal(before.getAttribute('aria-valuetext'), '30%');
+  assert.deepEqual(ui.app.sounds, [], 'the music is heard by itself');
+  move('sfx', '0');
+  move('master', '5');
+  assert.deepEqual(ui.app.save.mix, { master: 0.5, music: 0.3, sfx: 0 });
+  assert.deepEqual(ui.app.sounds, ['button', 'button']);
+
+  ui.press('unmute');
+  assert.deepEqual(ui.app.changes.at(-1), { muted: false, soundChosen: true });
+  assert.doesNotMatch(ui.text(), /Sound is off right now/);
+});
+
 test('the picker shows all sixteen languages and switches at once', () => {
   const ui = setUp();
   ui.settings.open('settings');
