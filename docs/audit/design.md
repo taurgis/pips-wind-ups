@@ -73,7 +73,7 @@ Two causes of the same problem: the child cannot see which toy is which.
 
 **Arrows. Ran and counted.** A toy that drives away from the child has its chevron on top of its own head, over the eyes (levels 2, 7, 9, 17, 25). Playing every level along its hints, that is 161 of the 707 chevrons shown, in 39 of the 40 levels. In 55 of them the toy is in the top row. The chevron is drawn through everything (`depthTest: false`), and `BoardScene.js` `showChevrons` moves it only 0.14 tile further.
 
-**Fix.** A chevron is shown only for a toy whose road is clear, so the next tile is always empty. Put the chevron of an `U` toy in the middle of that tile (about 1.1 tiles from the toy's centre). Exceptions: with a plate on that tile keep today's place, or it hides the plate's arrow; at the top edge there is no next tile, so move it as far as the space below allows. On levels 18, 24 and 40 two chevrons point into one tile, 0.54 apart; pull both back a little towards their own toy.
+**Fix.** The graphics audit found the same thing with the same counts and tried a fix (its G2): follow that one. Two points to add. On levels with plates, a chevron one tile ahead can hide the plate's arrow: keep today's place there. On levels 18, 24 and 40 two chevrons point into one tile, 0.54 apart: pull both back a little towards their own toy.
 
 **Top row. Ran.** At 768x1024 in level 40 the "Level 40" label covers the head and eyes of a robot. `framePoints` in `src/render/scene/fit.js` keeps room for things 0.6 high, but a robot is 0.91 and a train 0.93.
 
@@ -86,6 +86,8 @@ Two causes of the same problem: the child cannot see which toy is which.
 | 390x844 | 60.5 px | 60.5 px | 67 x 56 px |
 | 768x1024 | 97.6 px | 94.7 px | 105 x 89 px |
 | 1024x768 | 67.2 px | 65.2 px | 72 x 61 px |
+
+This goes together with the extra point of G2. On levels that have that point it already reaches higher than this one, so the two do not add up.
 
 **Files** `src/render/scene/BoardScene.js`, `fit.js`, `tests/render/scene/layout.test.js`. **Size** S. **Risk** medium: every level changes a little, so look at levels 2, 7, 17, 24, 25 and 40 at 375x667 and 768x1024.
 
@@ -118,7 +120,7 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 **Fix.** Show the number in a second place, by shape: two cushions stacked, or a cushion with a clear double border, going back to one when the first cap flies off. Give the second cap a strong colour of its own as well. Keep the letters away from the caps.
 
-**Files** `src/render/toys/ToyBatch.js`, `parts.js`, `src/render/scene/cast.js`, `tests/render/toys/`. **Size** S to M. **Risk** low; stay inside the triangle budget. **This belongs in the graphics thread**, because it owns those files. It is a playing problem all the same: do not let it drop.
+**Files** `src/render/toys/ToyBatch.js`, `parts.js`, `src/render/scene/cast.js`, `tests/render/toys/`. **Size** S to M. **Risk** low; stay inside the triangle budget. The graphics audit makes sleepers stand out (its G3, with a cushion of two layers), but does not mention the second cap. Do both in one go, so that the new cushion can carry the difference.
 
 ### 8. Pip's line covers the chest
 
@@ -226,10 +228,12 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file's findings named here, an
 - **Owns** `src/app/game.js`, `src/contracts.js`, `src/render/scene/BoardScene.js` (one method), `tests/app/`, `tests/e2e/`.
 - **Done when** a test taps three free toys 120 ms apart in level 1 and the chest reaches 3/4; Start over followed by Step back restores the position; Home followed by Play does too; from a dead end both give a solvable position; a solved level starts fresh.
 
-### DS3: read the mat at a glance (findings 4 and 6)
-**Size** S.
-- **Owns** `src/render/scene/{BoardScene,fit,chevrons}.js`, `tests/render/scene/`.
-- **Done when** a test over all 40 levels and the five sizes in the table of finding 4 finds no toy body above the bottom of the labels, and tiles inside the limits of `docs/architecture.md`; no chevron away from the top row lies over its own toy's eyes; no chevron hides a plate's arrow; at a dead end the remaining sleepers light up.
+### DS3: no thread of its own, goes into graphics GB (findings 4, 6 and 7)
+GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
+- the point at 1.0 for the top row, and the two notes on chevrons (finding 4);
+- light and wobble for the remaining sleepers at a dead end (finding 6); GB then owns `play` in `BoardScene.js` as well;
+- a deep sleeper that differs by shape (finding 7).
+- **Also done when** a test over all 40 levels and the five sizes in the table of finding 4 finds no toy body above the bottom of the labels; in level 40 at 375x667 someone who does not know the level can point out the two deep sleepers; no chevron hides a plate's arrow.
 
 ### DS4: a reward worth having (findings 2 and 10)
 **Size** M.
@@ -246,29 +250,34 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file's findings named here, an
 - **Owns** `src/render/scene/{cast,BoardScene}.js`, `src/main.js`, new `src/platform/buzz.js`, `src/ui/home/{rooms.js,home.css}`, `tests/render/scene/motion.test.js`.
 - **Done when** toys pop in within 0.45 s and a tap in that time counts; undo and Start over do not replay it; each button gives one sound, never two; muted stays silent.
 
-**For the graphics thread:** finding 7.
-
 ## Order and overlap
 
-1. The safety net and connections of the code-structure audit first (CS1, CS2). CS1 gives `src/app/game.js` its first tests, CS2 moves the icons.
-2. **DS1,** together with whatever the start-screen and settings audits want from `src/ui/base/`. One thread should own that folder at a time, and their screens should be checked after it.
-3. **DS2** and **DS5** can run side by side. **DS3** after performance P1, which works in `BoardScene.js`.
-4. **DS4** after DS1, DS2 and performance P1 (all touch `game.js`, `play.css` or `portrait`).
-5. **DS6** last. Performance P2 lets the board rest when nothing moves: new movement must tell it so.
+All other audits were on `develop` when this part was written.
+
+1. Code structure CS1 and CS2 first. CS1 gives `src/app/game.js` its first tests, CS2 moves the icons.
+2. **DS1** before the fixes to settings (P2 there), rooms and shelf, which use its styles. One thread at a time should own `src/ui/base/`.
+3. **DS2** after performance P1, **DS5** beside it.
+4. **DS4** after DS1, DS2 and performance P1 (all touch `game.js`, `play.css` or `portrait`), and not beside P3 of settings, which changes the same card.
+5. **DS6** last, after graphics GB and GC. Performance P2 lets the board rest when nothing moves: new movement must tell it so.
+
+Agreements with the start-screen audit:
+- Its S3 draws the name as an outline, so it needs no font. The font in DS1 is for the headings, numbers and large buttons on all other screens. DS1 can go ahead without the font if the owner prefers no download.
+- Its finding 9 hides the focus ring until the first key press, on the start screen only. Do that once, for the whole game, in `src/ui/base/`. That also takes the ring away from Next after a win.
+- Its S1 comes before DS4 and DS6 where they touch `src/ui/home/`.
 
 | File | Packages here | Also wanted by |
 | --- | --- | --- |
 | `src/app/game.js` | DS2, DS4 | code structure CS1, CS2; performance P1 |
-| `src/render/scene/BoardScene.js` | DS2, DS3, DS6 | performance P1, P2, P3; code structure CS3; graphics |
-| `src/render/toys/*`, `cast.js` | DS6, finding 7 | graphics |
+| `src/render/scene/BoardScene.js` | DS2, DS6 | performance P1, P2, P3; code structure CS3; graphics GA, GB |
+| `cast.js` | DS6 | code structure CS5 |
 | `src/ui/base/*.css` | DS1 | start screen, settings and parents, code structure CS2 |
-| `src/ui/play/*` | DS1, DS4, DS5 | code structure CS2 |
+| `src/ui/play/*` | DS1, DS4, DS5 | code structure CS2; settings P3 (`card.js`, `play.css`) |
 | `src/ui/home/*` | DS4, DS6 | start screen, code structure CS2, performance P2 |
 | `src/contracts.js` | DS2, DS4 | code structure, performance P3 |
 | `src/main.js` | DS6 | performance P2, P3; PWA |
 | `package.json`, offline files | DS1 (font) | PWA |
 
-If time is short: DS2 and DS3 are small and take away the two moments where the game seems not to listen. DS4 brings the most joy.
+If time is short: DS2 and graphics GB are small and take away the moments where the game seems not to listen or cannot be read. DS4 brings the most joy.
 
 ## Not checked
 
