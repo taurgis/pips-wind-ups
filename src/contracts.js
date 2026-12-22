@@ -16,9 +16,17 @@
 /** @typedef {{ kind: string, at: Cell, dir: Dir, color?: number, sleep?: 1|2, pair?: number }} ToyDef */
 /** A jack-in-the-box on a tile. It is no toy and never leaves. `up`: it closes the road at the start. */
 /** @typedef {{ at: Cell, up: boolean }} Jack */
-/** @typedef {{ id: number, room: 1|2|3|4|5, cols: number, rows: number, toys: ToyDef[],
+/** A second goal on the mat. `toy` home within `keys` taps that make something leave, or one tap
+ *  that sends `parade` toys; in both the mat can still be emptied afterwards. core/wish.js judges it. */
+/** @typedef {{ toy: number, keys: number } | { parade: number }} Wish */
+/** `keys`: how many are left, or null for a parade, which has none. */
+/** @typedef {{ keys: number|null, state: 'open'|'granted'|'missed' }} WishState */
+/** `room` is the scenery; which set of eight plays in which room is in shared/campaign.js.
+ *  `dots`: how far a child has to look ahead. 1: the level cannot go wrong; 2: looking one tap
+ *  ahead always wins; 3: that is not enough. Every level of the game has it. */
+/** @typedef {{ id: number, room: number, cols: number, rows: number, toys: ToyDef[],
  *              plates?: { at: Cell, dir: Dir }[], jacks?: Jack[], holes?: Cell[],
- *              teach?: string, hand?: number[] }} Level */
+ *              teach?: string, hand?: number[], dots?: 1|2|3, wish?: Wish }} Level */
 // kind: core/toys.js says what a kind does. A train covers two cells; a 'frog' jumps,
 //   a 'clock' wakes every sleeper as it leaves, a 'music' box puts toys to sleep.
 // jacks: a box that is up blocks the road. After every tap that makes something leave, all change.
