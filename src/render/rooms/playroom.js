@@ -110,7 +110,7 @@ function props(cols, rows, d) {
 
 export default createRoom({
   background: 0xf2d9a9,
-  mat: ['#a6e0c5', '#86d3b6'],
+  mat: ['#fbeed3', '#f4e0b9'],
   base: '#2ea79b',
   ground,
   props,
