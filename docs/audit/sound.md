@@ -163,13 +163,13 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 
 ## Leave as it is
 
-- **The music.** Six calm pieces in bright keys, 80 to 100 beats a minute, no drum, made anew each time. A room's music plays on between levels. It is the same engine as Forts, without the battle layers, and that is the right difference.
+- **The music.** Six calm pieces in bright keys, 80 to 100 beats a minute, no drum, made anew each time. A room's music plays on between levels. It is the same engine as Forts, without the battle layers, and that is the right difference. *Changed later on 2026-12-22 (MU-0): the owner asked for a richer sound. The six pieces keep their notes and now play on built instruments, which Forts does not have yet ([background-music.md](../research/background-music.md)).*
 - **No room ambience.** A dripping tap or birds would be one more layer under a child who is thinking, and one more thing to grow tired of. Ask again after the child test.
 - **Effects in the key of the music,** with small random changes. Forts does the same.
 - **Peaks.** No effect alone is above -7 dBFS, attacks are soft, and a limiter closes the chain.
 - **Nothing before the first tap, nothing while muted or hidden.** Confirmed in the running game.
 - **The iPhone's silent switch** also silences the game. That is the choice made for Forts: the parent's switch wins.
-- **Cost.** On one 2.1 GHz server core, music takes 6% of the time, 40% of it for the echo. Building the echo takes 3 ms and about 0.6 MB with the noise. An iPad Air 2 is several times slower (*inferred*), which is still fine. If it struggles, shorten the echo in `reverb.js` first.
+- **Cost.** On one 2.1 GHz server core, music takes 6% of the time, 40% of it for the echo. Building the echo takes 3 ms and about 0.6 MB with the noise. An iPad Air 2 is several times slower (*inferred*), which is still fine. If it struggles, shorten the echo in `reverb.js` first. *Since MU-0: the echo is 1.5 s and about 0.6 MB, the built notes of a theme add up to 5.6 MB, and 40 s of music takes about half the time it took.*
 
 ## The Pip series: what to share and what to keep
 

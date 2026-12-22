@@ -1,8 +1,8 @@
 # Background music: from eight generated tracks to new themes
 
-Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: chosen, not built. The game still plays the music it had.**
+Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: the new instruments are built (MU-0); the themes with a tune are not. The game plays the notes it had, on the new instruments.**
 
-**The sound, chosen the same day after listening: C+** for all themes, with new instruments, room and arrangement. See [A richer sound](#a-richer-sound). MU-0 can start.
+**The sound, chosen the same day after listening: C+** for all themes, with new instruments, room and arrangement. See [A richer sound](#a-richer-sound). MU-0 is done: [progress/MU-0.md](../progress/MU-0.md).
 
 **The tunes, second round, the same day:** the owner asked for melodies that flow, without awkward pauses. All eight were checked and rewritten. See [Melodies that flow](#melodies-that-flow). MU-1 uses the second round.
 
@@ -119,6 +119,8 @@ These figures say that C+ is closer to the tracks. They do not say it is nicer. 
 
 So C+ is about 28 to 42% lighter while playing, room included. The memory is the weak spot and has to come down (MU-0). An old iPad is several times slower than this server (inferred), so notes must be built one at a time between frames, never in one go.
 
+**As built** (MU-0, 2026-12-22, same machine and browser): 40 s of music of the six present themes takes 2.8 to 3.6 s to compute, against 5.2 to 7.9 s with the old voices. Building the notes of a theme takes 0.03 to 0.07 s in all, in steps of at most 7 ms. They take 3.9 to 5.6 MB. No older iPad was measured.
+
 ### Looked at and not chosen
 
 | Idea | Why not |
@@ -233,6 +235,8 @@ With C+ the themes with a tune use these instruments instead of the leads and ac
 Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [sound.md](../audit/sound.md). The tunes come with the brief, not from this file.
 
 ### MU-0: the new instruments
+**Done** 2026-12-22, apart from the owner's ear; see [progress/MU-0.md](../progress/MU-0.md). Built differently from the text below: a buffer every fourth semitone (shifted two at most), one echo amount per theme instead of one per instrument, and it also touches `src/audio/index.js`, the meter and the sounds page. The package as planned:
+
 **Size** M to L. **Risk** medium: a new way of making sound on old devices. It contains no tune, so it does not wait for the rights.
 - **Owns** `src/audio/music/{voices,reverb,engine}.js`, new `src/audio/music/{instruments,bank}.js`, the music part of `src/audio/mixer.js`, `tests/audio/`. Not beside SND-2 or L8.
 - `instruments.js` computes one note into a `Float32Array`, pure and testable in Node. `bank.js` builds, keeps and drops buffers.

@@ -8,7 +8,7 @@ What can make the picture better without costing frames on old iPads, tried out 
 
 What helps a child of 7 to think and enjoy it, how much thinking our levels ask, and six proposals: [research/kids-fun.md](research/kids-fun.md) (2026-12-22). All six were chosen; the packages are in [fun-plan.md](fun-plan.md). Section 11: when a reward is worth something, and the choice for far fewer of them (2026-12-22).
 
-Which music fits the rooms, eight generated tracks compared with our own engine, how the browser can make our instruments sound richer, what makes a looping tune flow, and the packages to build it: [research/background-music.md](research/background-music.md) (2026-12-22, chosen, not built).
+Which music fits the rooms, eight generated tracks compared with our own engine, how the browser can make our instruments sound richer, what makes a looping tune flow, and the packages to build it: [research/background-music.md](research/background-music.md) (2026-12-22; the new instruments are built, the themes with a tune are not).
 
 ## Similar games
 

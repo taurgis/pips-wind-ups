@@ -157,6 +157,8 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 
 These counts include the shadow and ink passes, for the fullest level. They are workload limits; frame rate on a real device is still unmeasured.
 
+**Music.** The notes of the instruments are computed by the game into buffers, at most 6 MB for a theme (`tests/audio/instruments.test.js`). They are built a few ms at a time, only when no `sfx` or `scene` call came for 2 s, and until then the live voice plays. A new movement that makes no sound does not hold the building back.
+
 The example level is far over budget: 242 draw calls and 243,000 triangles with 13 toys. Two causes: each toy is 9 to 16 separate meshes, and models are always at the highest detail. Use one merged body per kind, drawn as instances, with keys, eyes, caps, cushions and chevrons as shared instanced parts. A per-vertex tint mask keeps wheels and faces their own colour while the body takes the toy's colour.
 
 Stop drawing when the page is hidden or a dialog covers the board, and draw no more often than section 2 says under "Only what moves is drawn".
