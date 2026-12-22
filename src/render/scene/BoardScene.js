@@ -172,7 +172,7 @@ export function createBoard(engine) {
       marked = neighbour(spots, cast.standing(), marked, [0, 0]);
     }
     showMarker();
-    const solved = position.gone === 2 ** level.toys.length - 1;
+    const solved = level.toys.length > 0 && position.gone === 2 ** level.toys.length - 1;
     if (solved) pip.strike('jump');
     else if (!samePosition(position, expected) || pip.pose === 'jump') pip.rest();
     expected = null;
@@ -294,8 +294,8 @@ export function createBoard(engine) {
       if (what === 'chest') return screenPoint(anchors.mouth.x, anchors.mouth.y, anchors.mouth.z);
       if (what === 'bed') return screenPoint(BED.x, 0.4, BED.z);
       if (typeof what === 'string') return screenPoint(...surprises.middle(Number(what.at(-1))).toArray());
-      const home = homeOf(level, what);
-      return screenPoint(home.x, 0.4, home.z);
+      const home = Array.isArray(what) ? spotOf(level, what) : homeOf(level, what); // [col, row]: a tile of a mat being made
+      return screenPoint(home.x, Array.isArray(what) ? 0 : 0.4, home.z);
     },
     setCalm(next) {
       calm = Boolean(next);
