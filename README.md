@@ -40,7 +40,7 @@ The full [privacy page](https://taurgis.github.io/pips-wind-ups/privacy.html) sa
 
 ## Credits
 
-The 3D models, rooms, textures, icons, music and sound effects are made by the game's own code and tools. Headings and large buttons use the font [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License 1.1). Parts of the code come from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts), by the same author. The open-source software in the game is listed with its licences in [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), also linked from the grown-ups corner.
+The 3D models, rooms, textures, icons and sound effects are made by the game's own code and tools. The tunes of several music themes come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings. Headings and large buttons use the font [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License 1.1). Parts of the code come from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts), by the same author. The open-source software in the game is listed with its licences in [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), also linked from the grown-ups corner.
 
 ## Licence
 

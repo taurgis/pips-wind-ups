@@ -1,10 +1,10 @@
 # Background music: from eight generated tracks to new themes
 
-Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: the new instruments are built (MU-0); the themes with a tune are not. The game plays the notes it had, on the new instruments.**
+Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: built in this game (MU-0 and MU-1): six themes play a tune, on the new instruments. Pocket Forts (MU-2) is not done.**
 
 **The sound, chosen the same day after listening: C+** for all themes, with new instruments, room and arrangement. See [A richer sound](#a-richer-sound). MU-0 is done: [progress/MU-0.md](../progress/MU-0.md).
 
-**The tunes, second round, the same day:** the owner asked for melodies that flow, without awkward pauses. All eight were checked and rewritten. See [Melodies that flow](#melodies-that-flow). MU-1 uses the second round.
+**The tunes, second round, the same day:** the owner asked for melodies that flow, without awkward pauses. All eight were checked and rewritten. See [Melodies that flow](#melodies-that-flow). MU-1 built the second round: [progress/MU-1.md](../progress/MU-1.md).
 
 The owner made eight tracks with Google Flow Music, from prompts written for our rooms. The question was how to use them without making the download large. **Chosen on 2026-12-22: new themes for the music engine we have, with the tune, chords, key and tempo of a track. No recording goes into either game.**
 
@@ -173,8 +173,10 @@ Measured over 800 bars per theme (five seeds): no note is further than 0.61 s fr
 
 ### Theme changes and pauses
 
-- **Theme change.** The engine now fades the new theme in over 0.6 s and the old one out over 1.8 s. The first tune note is then almost lost, and two keys sound together. Rendered both ways for five changes: with the present fades the music is 6 to 23 dB below its normal level during the first 0.2 s of the new theme. Better: the new theme starts at full level with bar 1 on its own first beat, and the old one dies with a time constant of 0.14 s.
-- **After a pause** the sequencer goes on in the middle of the bar where it stopped (read in `sequencer.js` and `index.js`, not rendered). Better: after more than two seconds of silence, start a new question at bar 1, as written.
+Both changes below are built (MU-1).
+
+- **Theme change.** Before MU-1 the engine faded the new theme in over 0.6 s and the old one out over 1.8 s. The first tune note is then almost lost, and two keys sound together. Rendered both ways for five changes: with the present fades the music is 6 to 23 dB below its normal level during the first 0.2 s of the new theme. Better: the new theme starts at full level with bar 1 on its own first beat, and the old one dies with a time constant of 0.14 s.
+- **After a pause** the sequencer went on in the middle of the bar where it stopped (read in `sequencer.js` and `index.js`, not rendered). Better: after more than two seconds of silence, start a new question at bar 1, as written.
 
 Nobody has judged the second round by ear yet.
 
@@ -203,7 +205,7 @@ song: {
 
 - The first question and answer are always as written. The tune as written returns at least once in four phrases, so a child can recognise it. An earlier version of this design had phrases of eight bars and a silent break; both were dropped on 2026-12-22, see [Melodies that flow](#melodies-that-flow).
 - With C+, the arrangement goes per four bars as described above, and a second voice and thirds under the tune join. An accompanying note that would rub against the tune (a semitone) is left out.
-- Lead, accompaniment instrument, its pattern and the bass pattern are chosen per phrase, as now. No drum in this game.
+- As built (MU-1), the instruments are fixed per theme (table below) and the arrangement fixes who plays when; chance picks the broken-chord details, walks and ornaments. No drum in this game.
 - Chords and passing notes may use the whole major scale. The effects stay pentatonic, so `melody` stays `'pentatonic'` in the theme.
 - Each room keeps its own character: garden has no track and keeps its present theme.
 
@@ -247,6 +249,8 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [so
 - **Done when** the bed stays between -21 and -25 with `tools/sound-levels.mjs`; no buffer is built during a drive, in a test; a test bounds the memory per theme; 40 s of music costs no more to compute than before; the page `tools/sounds.html` plays each instrument low, middle and high; the owner has heard it on an iPad.
 
 ### MU-1: themes with a tune in Wind-Ups
+**Done** 2026-12-22, apart from the owner's ear; see [progress/MU-1.md](../progress/MU-1.md), which lists where it differs from this text.
+
 **Size** M. **Risk** low. **After** MU-0. Not beside SND-2 or L8, which also own parts of `src/audio/` and `tests/audio/`.
 - **Owns** `src/audio/music/`, `tests/audio/music.test.js`, the start after a pause in `src/audio/index.js`, `docs/audit/legal.md` (the row "Music"), the credits in `README.md`, the opening lines of `public/THIRD_PARTY_NOTICES.txt`, this file.
 - **Step 1** `song.js`, `stepsPerBar`, the theme change and the start after a pause from [Melodies that flow](#melodies-that-flow), and tests with a made-up tune in 4/4 and in 3/4. The six themes stay as they are. This can be pushed at once.

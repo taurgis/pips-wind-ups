@@ -163,7 +163,7 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 
 ## Leave as it is
 
-- **The music.** Six calm pieces in bright keys, 80 to 100 beats a minute, no drum, made anew each time. A room's music plays on between levels. It is the same engine as Forts, without the battle layers, and that is the right difference. *Changed later on 2026-12-22 (MU-0): the owner asked for a richer sound. The six pieces keep their notes and now play on built instruments, which Forts does not have yet ([background-music.md](../research/background-music.md)).*
+- **The music.** Six calm pieces in bright keys, 80 to 100 beats a minute, no drum, made anew each time. A room's music plays on between levels. It is the same engine as Forts, without the battle layers, and that is the right difference. *Changed later on 2026-12-22 (MU-0): the owner asked for a richer sound. The six pieces keep their notes and now play on built instruments, which Forts does not have yet ([background-music.md](../research/background-music.md)).* *And again (MU-1): six of them now play a written tune, a seventh waits for the fairground, and only the garden is still made anew ([progress/MU-1.md](../progress/MU-1.md)).*
 - **No room ambience.** A dripping tap or birds would be one more layer under a child who is thinking, and one more thing to grow tired of. Ask again after the child test.
 - **Effects in the key of the music,** with small random changes. Forts does the same.
 - **Peaks.** No effect alone is above -7 dBFS, attacks are soft, and a limiter closes the chain.

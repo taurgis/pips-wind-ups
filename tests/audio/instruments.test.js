@@ -78,7 +78,7 @@ test('one call builds at most one note, and an instrument is used only when it i
   const ctx = new FakeContext();
   const bank = createBank(ctx, { now: () => 0 });
   bank.use(THEMES.playroom);
-  const lead = INSTRUMENT_OF[THEMES.playroom.leads[0]];
+  const lead = INSTRUMENT_OF[THEMES.playroom.song.band.lead];
   const count = [...notesFor(THEMES.playroom).values()].filter((n) => n.group === `${lead}:hard`).length;
   for (let built = 1; built <= count; built++) {
     assert.equal(bank.get(lead, 72, true), null);

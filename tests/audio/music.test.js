@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEMES, themeForScene } from '../../src/audio/music/themes.js';
-import { composeBar, planPhrase, harmonyTonic, LAYERS, STEPS_PER_BAR } from '../../src/audio/music/composer.js';
+import { composeBar, planPhrase, harmonyTonic, stepsPerBar, LAYERS, STEPS_PER_BAR } from '../../src/audio/music/composer.js';
 import { SCALES, mulberry32, makeMotif } from '../../src/audio/music/theory.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
 import { generateImpulse } from '../../src/audio/music/reverb.js';
@@ -18,11 +18,12 @@ const ids = Object.keys(THEMES);
 const pc = (n) => ((n % 12) + 12) % 12;
 const notesOf = (theme, seed, bars) => Array.from({ length: bars }, (_, i) => composeBar(theme, seed, i));
 
-test('a start theme and five room themes', () => {
-  assert.deepEqual(ids, ['menu', 'playroom', 'bathroom', 'kitchen', 'garden', 'attic']);
-  assert.deepEqual(['menu', 1, 2, 3, 4, 5].map(themeForScene), ids);
+test('a start theme, five room themes and one for the fairground to come', () => {
+  assert.deepEqual(ids, ['menu', 'playroom', 'bathroom', 'kitchen', 'garden', 'attic', 'fairground']);
+  assert.deepEqual(['menu', 1, 2, 3, 4, 5].map(themeForScene), ids.slice(0, 6));
   assert.equal(themeForScene(9), 'menu');
-  assert.equal(new Set(ids.map((id) => `${THEMES[id].tonic}-${THEMES[id].bpm}`)).size, 6);
+  assert.equal(new Set(ids.map((id) => `${THEMES[id].tonic}-${THEMES[id].bpm}`)).size, 7);
+  assert.deepEqual(ids.filter((id) => !THEMES[id].song), ['garden']);
 });
 
 test('every theme is calm and holds the pentatonic notes of the effects', () => {
@@ -42,14 +43,17 @@ test('notes stay in key, in range and on the bar, and the same seed gives the sa
     const bars = notesOf(theme, 11, 24);
     for (const event of bars.flatMap((bar) => bar.byStep.flat())) {
       assert.ok(LAYERS.includes(event.layer));
-      assert.ok(event.step >= 0 && event.step < STEPS_PER_BAR);
+      assert.ok(event.step >= 0 && event.step < stepsPerBar(theme));
       assert.ok(event.vel > 0 && event.vel <= 1);
       for (const midi of event.tones ?? (event.midi ? [event.midi] : [])) {
-        assert.ok(inKey.has(pc(midi)) && midi >= 36 && midi <= 92, `${theme.id} ${event.layer}: ${midi}`);
+        // A written song has a deeper bass (with overtones a phone can play) and higher bells.
+        const [low, high] = theme.song ? [33, 96] : [36, 92];
+        assert.ok(inKey.has(pc(midi)) && midi >= low && midi <= high, `${theme.id} ${event.layer}: ${midi}`);
       }
     }
     assert.equal(JSON.stringify(notesOf(theme, 11, 8)), JSON.stringify(notesOf(theme, 11, 8)));
     assert.notEqual(JSON.stringify(notesOf(theme, 11, 8)), JSON.stringify(notesOf(theme, 12, 8)));
+    if (theme.song) continue; // tests/audio/song.test.js
     const plans = new Set(Array.from({ length: 8 }, (_, i) => JSON.stringify(planPhrase(theme, 5, i))));
     assert.ok(plans.size >= 7, `${theme.id} does not loop`);
   }

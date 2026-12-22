@@ -54,7 +54,7 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 | What | Where it comes from | Status |
 | --- | --- | --- |
 | Models, rooms, textures, icons | Drawn by the game's code, or simple drawings in the repository. No image was downloaded according to the code and the git history | No problem found |
-| Music | Composed by code from keys and chords. No melody is written out. Chosen on 2026-12-22, not built: tunes taken over from tracks generated with Google Flow Music | No problem found. The tracks were made on a paid plan that lists commercial use. The origin must be named openly from the push that adds the tunes: see [background-music.md](../research/background-music.md) |
+| Music | Played by code, no recordings. The tunes of six themes come from tracks generated with Google Flow Music (AI), arranged with software and by AI (`src/audio/music/tunes.js`, added 2026-12-22 by MU-1); the garden's is composed by code. Before that, no melody was written out | No problem found. The tracks were made on a paid plan that lists commercial use. The README and the notices name the AI origin and claim no rights in the tunes: see [background-music.md](../research/background-music.md) |
 | Effects and Pip's voice | Made by code | No problem found |
 | Reading aloud | The voice of the player's device, live. Nothing is recorded or shipped | No licence question; see section 3 for privacy |
 | Font in Wind-Ups today | The device's own for running text; since `f27a056`, Bricolage Grotesque (Latin and extended Latin files) for headings, numbers and large buttons | Named with its licence in the notices |

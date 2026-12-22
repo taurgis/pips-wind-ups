@@ -5,6 +5,7 @@
 // than two, which Safari's plain resampling would make dull).
 
 import { noteJob } from './instruments.js';
+import { songRanges } from './song.js';
 
 /** Semitones between two built notes. */
 const SPACING = 4;
@@ -15,6 +16,8 @@ const SLICE_MS = 5;
 export const INSTRUMENT_OF = Object.freeze({
   kalimba: 'kalimba', marimba: 'marimba', bell: 'celesta', pluck: 'pizz', flute: 'flute',
   bass: 'bass', pad: 'pad', shaker: 'brush', tick: 'wood',
+  // A theme with a song names the instrument itself.
+  celesta: 'celesta', felt: 'felt', pizz: 'pizz', clarinet: 'clarinet', organ: 'organ', brush: 'brush', wood: 'wood',
 });
 /** Instruments with a soft take for the accompaniment and a hard one for the tune. */
 const TWO_TAKES = new Set(['kalimba', 'marimba']);
@@ -40,6 +43,10 @@ export function notesFor(theme) {
       notes.set(`${group}:${base}`, { instrument, base, hard, group });
     }
   };
+  if (theme.song) {
+    for (const [voice, layer, low, high] of songRanges(theme)) add(voice, layer, [low, high]);
+    return notes;
+  }
   const [lead, ...otherLeads] = theme.leads;
   const [arp, ...otherArps] = theme.arps;
   add(lead, 'melody', RANGE.lead);

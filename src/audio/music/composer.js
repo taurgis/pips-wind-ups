@@ -1,4 +1,5 @@
-// Pure generative composer: (theme, seed, bar index) -> note events.
+// Pure generative composer: (theme, seed, bar index) -> note events. This file
+// makes up the tune too (the garden); themes with a written tune go to song.js.
 //
 // Structure: 8-bar phrases, 4 chords per phrase (played twice), a motif that is
 // developed over the phrase (statement, sequence, inversion, answer). A phrase
@@ -12,12 +13,15 @@ import {
   hashSeed, mulberry32, pick, chance, clamp,
   scaleNote, nearestScaleIndex, triad, snapToChord, makeMotif, transformMotif,
 } from './theory.js';
+import { composeSongBar } from './song.js';
 
 export const STEPS_PER_BAR = 16;
+/** A theme with a song may be in three quarter time: 12 steps a bar. */
+export const stepsPerBar = (theme) => (theme.song ? theme.song.beats * 4 : STEPS_PER_BAR);
 const BARS_PER_PHRASE = 8;
 
 // Layer names double as keys of every theme's `layers` weights.
-export const LAYERS = Object.freeze(['pad', 'arp', 'melody', 'bass', 'shaker', 'tick', 'bell', 'fill']);
+export const LAYERS = Object.freeze(['pad', 'keys', 'arp', 'melody', 'counter', 'bass', 'shaker', 'tick', 'bell', 'fill']);
 
 const MELODY_LOW = 57;
 const MELODY_HIGH = 88;
@@ -28,8 +32,12 @@ const foldInto = (note, low, high) => {
   return n;
 };
 
-/** Harmony tonic folded into 48..59 so chord roots, bass and pads sit in a warm range. */
-export const harmonyTonic = (theme) => 48 + (((theme.tonic % 12) + 12) % 12);
+/**
+ * Harmony tonic folded into 48..59 so chord roots, bass and pads sit in a warm
+ * range. The sound effects are pitched from it too; a theme may set `home` to
+ * move them.
+ */
+export const harmonyTonic = (theme) => theme.home ?? 48 + (((theme.tonic % 12) + 12) % 12);
 
 const ROLES = Object.freeze(['statement', 'develop', 'break', 'return']);
 
@@ -154,10 +162,12 @@ function bellEvents(theme, plan, chord, barInPhrase) {
 
 /**
  * Compose one bar. Returns { barIndex, phraseIndex, barInPhrase, chord, plan, byStep }
- * where byStep[s] lists the events starting on step s (0..15). Cheap enough to
- * call once per bar on the audio scheduler.
+ * where byStep[s] lists the events starting on step s. Cheap enough to call once
+ * per bar on the audio scheduler. A theme with a tune is arranged by song.js, in
+ * phrases of four bars.
  */
 export function composeBar(theme, seed, barIndex, planCache = null) {
+  if (theme.song) return composeSongBar(theme, seed, barIndex, planCache);
   const phraseIndex = Math.floor(barIndex / BARS_PER_PHRASE);
   const barInPhrase = barIndex % BARS_PER_PHRASE;
   let plan = planCache && planCache.get(phraseIndex);

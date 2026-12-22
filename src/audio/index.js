@@ -31,6 +31,8 @@ const SAME_SOUND_GAP_S = 0.05; // two friends drive at once: one rattle, not two
 const SLEEP_AFTER_MUTE_MS = 100;
 /** How long a line of Pip is worth keeping while the context wakes. */
 const PIP_WAIT_MS = 1000;
+/** After a silence this long the music starts its tune again instead of going on. */
+const PAUSE_MS = 2000;
 /** A running clock that has not moved for this long is stuck; after a try, wait before the next. */
 const STALL_MS = 1000;
 const STALL_RETRY_MS = 5000;
@@ -61,6 +63,8 @@ export function createAudio(env = {}) {
   let volumes = { ...DEFAULT_VOLUMES };
   let scene = 'menu';
   let waitingLine = null;
+  /** When the music last got a step, by the clock that also runs while audio does not. */
+  let playedAt = null;
   /** Until when something on screen may still be moving. */
   let movingUntil = 0;
   /** The audio clock as last seen, when it last moved, and when it was last shaken. */
@@ -120,8 +124,12 @@ export function createAudio(env = {}) {
     if (!ctx) return;
     watchClock();
     sayWaiting();
+    if (playedAt !== null && now() - playedAt > PAUSE_MS) engine.restart();
     advanceSequencer(sequencer, ctx.currentTime, {
-      onStep: (step, time) => engine.onStep(step, time),
+      onStep: (step, time) => {
+        playedAt = now();
+        engine.onStep(step, time);
+      },
       stepSeconds: () => engine.stepSeconds(),
       lookahead: LOOKAHEAD_S,
       running: ctx.state === 'running',

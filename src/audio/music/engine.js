@@ -1,5 +1,5 @@
 // MusicEngine: turns the pure composer output into scheduled Web Audio voices.
-// It owns the "song" state (current theme, bar counter, crossfade buses, voice
+// It owns the "song" state (current theme, bar counter, a bus per song, voice
 // budget, the built notes) but no timers: audio/index.js drives it by calling
 // onStep(step, time) from the lookahead sequencer, and build() when nothing on
 // screen moves. How loud each layer is comes from the theme.
@@ -8,15 +8,21 @@
 // the live voice of voices.js plays it, so the first tap never waits.
 
 import { THEMES } from './themes.js';
-import { composeBar, STEPS_PER_BAR } from './composer.js';
+import { composeBar, stepsPerBar } from './composer.js';
 import { stepSecondsFor, VoiceBudget } from './sequencer.js';
 import { playVoice, soundingLength } from './voices.js';
 import { createBank, INSTRUMENT_OF, isHard } from './bank.js';
 import { hashSeed, mulberry32, midiToFrequency } from './theory.js';
 
 const MUSIC_VOICE_CAP = 16;
-const CROSSFADE_IN_S = 0.6;
-const CROSSFADE_OUT_S = 1.8;
+/** A song has more layers, and built notes, which cost little, ring on under each other. */
+const SONG_VOICE_CAP = 24;
+/**
+ * A new song starts at full level on its own first beat, so its first note is
+ * heard; the old one dies with this time constant and is dropped after a while.
+ */
+const FADE_OUT_S = 0.14;
+const DROP_AFTER_S = 1.2;
 // Per-voice level trims so no instrument dominates the bed.
 const VOICE_TRIM = Object.freeze({ kalimba: 1, marimba: 1, bell: 0.9, pluck: 0.9, flute: 0.9, bass: 1, pad: 1, shaker: 1, tick: 1 });
 const PRIORITY_LAYERS = new Set(['melody', 'bass']);
@@ -53,6 +59,7 @@ export class MusicEngine {
     this.bank = createBank(ctx, now ? { now } : {});
     this.song = null;
     this.pendingTheme = null;
+    this.restarting = false;
     this.songCount = 0;
     this.retired = [];
     this.bar = null;
@@ -62,6 +69,14 @@ export class MusicEngine {
   setTheme(id) {
     if (!THEMES[id]) return;
     this.pendingTheme = this.song && this.song.theme.id === id ? null : id;
+  }
+
+  /**
+   * After a silence: a song with a tune starts again with its question at bar 1
+   * instead of going on in the middle of a bar. The garden just goes on.
+   */
+  restart() {
+    this.restarting = Boolean(this.song);
   }
 
   /** The theme that is sounding now, or will start next. */
@@ -92,13 +107,12 @@ export class MusicEngine {
     const ctx = this.ctx;
     const bus = ctx.createGain();
     bus.connect(this.graph.musicIn || this.graph.music);
-    bus.gain.setValueAtTime(0.0001, time);
-    bus.gain.linearRampToValueAtTime(1, time + (this.song ? CROSSFADE_IN_S : 0.15));
+    bus.gain.setValueAtTime(1, time);
     if (this.song) {
       const old = this.song.bus;
       old.gain.setValueAtTime(1, time);
-      old.gain.linearRampToValueAtTime(0, time + CROSSFADE_OUT_S);
-      this.retired.push({ bus: old, end: time + CROSSFADE_OUT_S + 0.5 });
+      old.gain.setTargetAtTime(0, time, FADE_OUT_S);
+      this.retired.push({ bus: old, end: time + DROP_AFTER_S });
     }
     if (this.graph.reverbSend) this.graph.reverbSend.gain.setTargetAtTime(THEMES[themeId].reverb, time, 0.4);
     this.songCount++;
@@ -107,6 +121,7 @@ export class MusicEngine {
     live.gain.value = LIVE_TRIM;
     live.connect(bus);
     this.song = { theme: THEMES[themeId], seed, startStep: step, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
+    this.budget.cap = THEMES[themeId].song ? SONG_VOICE_CAP : MUSIC_VOICE_CAP;
     this.bank.use(THEMES[themeId]);
     this.bar = null;
   }
@@ -129,21 +144,25 @@ export class MusicEngine {
       this.pendingTheme = null;
     }
     let songStep = step - this.song.startStep;
-    if (songStep % STEPS_PER_BAR === 0 && this.pendingTheme && this.pendingTheme !== this.song.theme.id) {
-      this._startSong(this.pendingTheme, step, time);
+    const wanted = this.pendingTheme || this.song.theme.id;
+    const barLine = songStep % stepsPerBar(this.song.theme) === 0;
+    // A change waits for the bar line; after a silence there is none to wait for.
+    if ((this.restarting && (this.pendingTheme || this.song.theme.song)) || (barLine && wanted !== this.song.theme.id)) {
+      this._startSong(wanted, step, time);
       this.pendingTheme = null;
       songStep = 0;
     }
+    this.restarting = false;
     const song = this.song;
     const theme = song.theme;
-    const stepInBar = songStep % STEPS_PER_BAR;
+    const stepInBar = songStep % stepsPerBar(theme);
     if (stepInBar === 0) {
-      this.bar = composeBar(theme, song.seed, songStep / STEPS_PER_BAR, song.planCache);
+      this.bar = composeBar(theme, song.seed, songStep / stepsPerBar(theme), song.planCache);
       if (this.retired.length) this._pruneRetired();
     }
     const events = this.bar.byStep[stepInBar];
     if (!events.length) return;
-    const along = (this.bar.barInPhrase % 4 + stepInBar / STEPS_PER_BAR) / 4;
+    const along = (this.bar.barInPhrase % 4 + stepInBar / stepsPerBar(theme)) / 4;
     const phrase = 0.9 + 0.14 * Math.sin(Math.PI * along ** 1.3);
     const stepSeconds = stepSecondsFor(theme.bpm);
     const swing = stepInBar % 4 === 2 ? theme.swing * stepSeconds : 0;
@@ -172,7 +191,7 @@ export class MusicEngine {
    * One built note of `dur` seconds: a blown or damped one is let go then, a
    * struck one rings on. Returns false when the instrument is not built yet.
    */
-  _sample({ voice, layer }, midi, start, dur, vel, cents, priority) {
+  _sample({ voice, layer, side }, midi, start, dur, vel, cents, priority) {
     const instrument = INSTRUMENT_OF[voice];
     const note = this.bank.get(instrument, midi || 60, isHard(instrument, layer));
     if (!note) return false;
@@ -206,7 +225,7 @@ export class MusicEngine {
       if (release && start + dur < end) gain.gain.setTargetAtTime(0, start + dur, release / 2.5);
     }
     source.connect(gain);
-    gain.connect(this._seat(instrument, (midi || this.song.sides++) % 2 ? 1 : -1));
+    gain.connect(this._seat(instrument, (side ?? (midi || this.song.sides++) % 2) ? 1 : -1));
     source.start(start);
     source.stop(end);
     return true;
@@ -216,14 +235,17 @@ export class MusicEngine {
     const weight = this.song.theme.layers[event.layer];
     if (!(weight > 0.03)) return;
     const rng = this.rng;
-    const melodic = event.layer === 'melody' || event.layer === 'arp';
+    // A song has written its swell, accents and balance into its notes already.
+    const written = Boolean(this.song.theme.song);
+    const melodic = !written && (event.layer === 'melody' || event.layer === 'arp');
     // A phrase swells to its third bar and breathes out; high notes of the tune sing a little more.
     const shape = melodic ? phrase : 1;
-    const lift = event.layer === 'melody' ? 1 + (event.midi - 74) * 0.004 : 1;
-    const vel = event.vel * weight * shape * lift * (VOICE_TRIM[event.voice] || 1) * (0.94 + rng() * 0.12);
-    const humanize = event.layer === 'bass' ? 0 : (rng() - 0.5) * 0.012;
+    const lift = !written && event.layer === 'melody' ? 1 + (event.midi - 74) * 0.004 : 1;
+    const trim = written ? 1 : VOICE_TRIM[event.voice] || 1;
+    const vel = event.vel * weight * shape * lift * trim * (0.94 + rng() * 0.12);
+    const humanize = event.layer === 'bass' ? 0 : (rng() - 0.5) * (written ? 0.006 : 0.012);
     const lead = event.layer === 'melody' ? LEAD_S : 0;
-    const start = Math.max(this.ctx.currentTime, at + humanize - lead);
+    const start = Math.max(this.ctx.currentTime, at + (event.off || 0) + humanize - lead);
     const variation = { detune: (rng() - 0.5) * 10, bright: 0.9 + rng() * 0.2 };
     const dest = this.song.live;
     const dur = event.dur * stepSeconds;
