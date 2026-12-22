@@ -147,6 +147,7 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .home { gap: var(--space-2); padding-top: max(var(--space-2), var(--safe-top)); padding-bottom: max(var(--space-2), var(--safe-bottom)); }
   .home h1 { font-size: 30px; }
+  .home--start { row-gap: var(--space-1); }
   .home--start .home-actions { gap: var(--space-2); }
   .home .btn--primary { min-height: 80px; }
   .home-places .btn { min-height: 68px; }
