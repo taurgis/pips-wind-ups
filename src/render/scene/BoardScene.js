@@ -10,6 +10,7 @@ import { cellsOf } from '../../core/rules.js';
 import { lengthOf } from '../../core/toys.js';
 import { TURN } from '../toys/palette.js';
 import { createActs } from './acts.js';
+import { createArrivals } from './arrive.js';
 import { BED, createBedtime } from './bedtime.js';
 import { createCast } from './cast.js';
 import { chevronSpots, createChevrons } from './chevrons.js';
@@ -33,6 +34,8 @@ const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', 1.2]
 const SETTLE = 1;
 /** How long Pip waves a tidied room goodnight. */
 const WAVE_SECONDS = 7;
+/** One hop of Pip's cheering, for a room that the child has just come into. */
+const ONE_HOP = 0.52;
 
 const samePosition = (a, b) => Boolean(a && b) && a.gone === b.gone && a.stirred === b.stirred;
 
@@ -119,11 +122,30 @@ export function createBoard(engine) {
     stir();
   }
 
-  /** Call off whatever is moving; the promise of `play` resolves. */
+  const arrivals = createArrivals(timeline, () => {
+    showChevrons();
+    ribbons?.update(cast.toys);
+  });
+
+  /** Call off whatever is moving; the promises of `play` and `arrive` resolve. */
   function halt() {
     token += 1;
     playing = false;
+    arrivals.finish();
     timeline.cancel();
+  }
+
+  /** See `Board` in contracts.js. */
+  function arrive(newRoom = false) {
+    arrivals.finish();
+    if (!level || calm) return Promise.resolve();
+    if (newRoom) pip.strike('jump', ONE_HOP);
+    const over = arrivals.start(cast.standing().map((i) => cast.toys[i]));
+    // No arrow, and no ribbon, for a toy that is not there yet.
+    chevrons.set([]);
+    ribbons?.update(cast.toys);
+    stir();
+    return over;
   }
 
   function clearScenery() {
@@ -257,6 +279,7 @@ export function createBoard(engine) {
 
   return {
     load,
+    arrive,
     play,
     show,
     prepare,

@@ -44,7 +44,7 @@ export function setUp({
   const browser = installBrowser();
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], resumed: [], solved: [],
-    moments: [], details: [],
+    moments: [], details: [], arrivals: [], held: false,
     busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null,
   };
   let callbacks = null;
@@ -68,6 +68,10 @@ export function setUp({
       screenOf: () => ({ x: 0, y: 0 }),
       portrait,
       nod: (toy, place) => seen.nods.push([toy, place]),
+      arrive(newRoom) {
+        seen.arrivals.push(newRoom);
+        return new Promise((resolve) => { seen.arrived = resolve; });
+      },
       look: (view) => seen.looks.push(view),
       show: (position) => seen.shown.push({ ...position }),
       play(outcome, onCue) {
@@ -98,6 +102,7 @@ export function setUp({
         sync: (state) => seen.synced.push(state),
         tapped: (toy) => seen.tapped.push(toy),
         busy: (next) => { seen.busy = next; },
+        hold: (next) => { seen.held = next; },
         solved: (card) => seen.cards.push(card),
         pipAt() {},
         covers: () => ({ bottom: 200 }),

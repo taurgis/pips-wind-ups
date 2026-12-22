@@ -170,6 +170,13 @@
   .home-level { flex-direction: row; gap: var(--space-1); min-height: 64px; }
 }
 
+/* An upright phone has room to spare under the levels: larger tiles and a larger name. */
+@media (orientation: portrait) and (max-width: 699px) {
+  .home--rooms h2 { font-size: 32px; }
+  .home-level { min-height: 96px; font-size: 34px; }
+  .home-level .home-icon { width: 24px; height: 24px; }
+}
+
 /* A tablet has room for larger pictures and buttons. */
 @media (min-width: 700px) and (min-height: 700px) {
   .home h1 { font-size: 52px; }

@@ -81,6 +81,8 @@ export function createPlayUi(root, callbacks) {
   let view = null;
   let pip = null;
   let moving = false;
+  /** The toys are still arriving: the hand and Pip's line come after them. */
+  let held = false;
 
   /** Pip's chirps. Optional until app/ passes `onPipSay` on to the sound. */
   const pipVoice = (text, mood) => callbacks.onPipSay?.(text, mood);
@@ -125,7 +127,7 @@ export function createPlayUi(root, callbacks) {
   /** Every frame, because a toy moves on the screen when the phone turns. */
   function followTarget() {
     // The hand stays away while toys move, so the child can watch them.
-    const target = moving ? null : coach.target;
+    const target = moving || held ? null : coach.target;
     if (!target) {
       view.hand.hidden = true;
     } else if (target.undo) {
@@ -160,7 +162,7 @@ export function createPlayUi(root, callbacks) {
   }
 
   function render() {
-    const line = coach.line;
+    const line = held ? null : coach.line;
     const text = line ? t(line.key) : '';
     if (view.line.textContent !== text) {
       view.line.textContent = text;
@@ -244,6 +246,10 @@ export function createPlayUi(root, callbacks) {
       moving = next;
       if (view) followTarget();
     },
+    hold(next) {
+      held = next;
+      if (view) render();
+    },
     solved(result) {
       if (!view) return;
       removeCard();
@@ -291,6 +297,7 @@ export function createPlayUi(root, callbacks) {
     close() {
       view?.node.remove();
       view = null;
+      held = false;
       coach.stop();
     },
   };

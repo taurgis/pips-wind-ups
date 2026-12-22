@@ -199,3 +199,117 @@ test('at a dead end the sleepers that are left light up and stir', async () => {
   board.show(session.position, session.canGo());
   assert.equal(object(engine, 'tile lights').visible, false, 'Step back takes the light away');
 });
+
+/** A full mat: sixteen toys, so the wave has to close its ranks. */
+const FULL = {
+  id: 4, room: 1, cols: 4, rows: 4,
+  toys: Array.from({ length: 16 }, (_, i) => ({ kind: 'robot', at: [i % 4, Math.floor(i / 4)], dir: 'U' })),
+};
+
+const allStand = (engine) => toysOf(engine).every((toy) => toy.visible && toy.scale === 1);
+
+/** A board that just loaded `level`, with the session that goes with it. */
+function opened(level) {
+  const session = createSession(level);
+  const { engine, board } = makeBoard(level);
+  board.show(session.position, session.canGo());
+  return { session, engine, board };
+}
+
+test('the toys of a new level pop up one after another, and all stand within 0.45 s', async () => {
+  for (const level of [CHAIN, FULL]) {
+    const { engine, board } = opened(level);
+    let over = false;
+    board.arrive().then(() => { over = true; });
+    assert.ok(toysOf(engine).every((toy) => !toy.visible), 'the mat is empty at first');
+    assert.equal(object(engine, 'chevrons').visible, false, 'no arrow for a toy that is not there');
+    assert.equal(board.lively, true);
+    let past = 0;
+    let time = 0;
+    const firstSeen = level.toys.map(() => 0);
+    while (!over) {
+      await new Promise((resolve) => setImmediate(resolve));
+      board.update(1 / 60);
+      time += 1 / 60;
+      assert.ok(time < 0.5, 'still arriving');
+      toysOf(engine).forEach((toy, i) => {
+        past = Math.max(past, toy.scale);
+        if (toy.visible && !firstSeen[i]) firstSeen[i] = time;
+      });
+    }
+    assert.ok(past > 1.04 && past < 1.15, `a slight overshoot, not ${past}`);
+    assert.ok(new Set(firstSeen).size > 2, 'a wave, not all at once');
+    assert.ok(firstSeen[0] < firstSeen[level.toys.length - 1], 'the far left corner first');
+    assert.ok(allStand(engine));
+    assert.equal(object(engine, 'chevrons').visible, true);
+    board.dispose();
+  }
+});
+
+test('a tap while the toys arrive counts, and they stand at once', async () => {
+  const { session, engine, board } = opened(CHAIN);
+  let over = false;
+  board.arrive().then(() => { over = true; });
+  await step(board, 0.05);
+  const playing = board.play(session.tap(0));
+  assert.ok(allStand(engine));
+  await finish(board, playing);
+  assert.ok(over, 'and the arrival is over');
+});
+
+test('Step back and Start over end the wave and never start one', async () => {
+  const { session, engine, board } = opened(CHAIN);
+  let over = false;
+  board.arrive().then(() => { over = true; });
+  await step(board, 0.05);
+  board.show(session.position, session.canGo());
+  assert.ok(allStand(engine));
+  assert.equal(object(engine, 'chevrons').count, session.canGo().length);
+  await step(board, 0.05);
+  assert.ok(over);
+  board.show(session.position, session.canGo());
+  assert.ok(allStand(engine));
+});
+
+test('a toy that is in the chest already does not arrive again', () => {
+  const session = createSession(CHAIN);
+  session.tap(0);
+  const { engine, board } = makeBoard(CHAIN);
+  board.show(session.position, session.canGo());
+  const boxed = toysOf(engine).map((toy, i) => ((session.position.gone >> i) & 1 ? toy.scale : null));
+  board.arrive();
+  toysOf(engine).forEach((toy, i) => {
+    if (boxed[i] !== null) assert.equal(toy.scale, boxed[i]);
+  });
+});
+
+test('with calm motion the toys are simply there', async () => {
+  const { engine, board } = opened(CHAIN);
+  const pip = object(engine, 'pip').parent;
+  const floor = pip.position.y;
+  board.setCalm(true);
+  const over = board.arrive(true);
+  assert.ok(allStand(engine));
+  await finish(board, over);
+  await step(board, 0.3);
+  assert.equal(pip.position.y, floor);
+});
+
+test('in a new room Pip hops once', async () => {
+  for (const newRoom of [true, false]) {
+    const { engine, board } = opened(CHAIN);
+    board.update(0);
+    const pip = object(engine, 'pip');
+    const height = () => pip.getWorldPosition(new Vector3()).y + pip.children[0].position.y;
+    const before = height();
+    board.arrive(newRoom);
+    let high = before;
+    for (let n = 0; n < 40; n++) {
+      await step(board, 1 / 60);
+      engine.scene.updateMatrixWorld(true);
+      high = Math.max(high, height());
+    }
+    assert.equal(high - before > 0.15, newRoom, `new room ${newRoom}: rose ${high - before}`);
+    board.dispose();
+  }
+});

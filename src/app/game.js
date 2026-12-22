@@ -24,12 +24,15 @@
 
 import { createVisit } from '../core/feats.js';
 import { createSession } from '../core/session.js';
+import { buzz } from '../platform/buzz.js';
 import { levelAt } from '../shared/campaign.js';
 import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
+import { createArrival } from './arrival.js';
 import { dusk } from './evening.js';
 import { bedCues, cuesFor } from './cues.js';
+import { guard, report } from './guard.js';
 import { createMatLights } from './mat-lights.js';
 import { prizeOf } from './shelf.js';
 
@@ -47,24 +50,6 @@ const WAITING = 3;
 
 /** Moods of Pip that the board cannot see for itself. */
 const BOARD_MOODS = ['point', 'tired'];
-
-/**
- * A broken animation or sound must not end the level. The error is thrown again
- * on its own, so that the crash reports still see it.
- */
-function report(error) {
-  window.setTimeout(() => {
-    throw error;
-  });
-}
-
-function guard(action) {
-  try {
-    action();
-  } catch (error) {
-    report(error);
-  }
-}
 
 /**
  * @param {Object} deps
@@ -111,6 +96,9 @@ export function createGame({
   const following = () => levels[levels.indexOf(level) + 1] ?? null;
 
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
+  const feel = (ms) => {
+    if (!isCalm()) buzz(ms);
+  };
   const lights = createMatLights({ board, guard, still: () => (session && !busy && !session.solved ? session : null) });
 
   const ui = createUi(root, {
@@ -143,6 +131,8 @@ export function createGame({
       if (BOARD_MOODS.includes(mood)) board.pipMood(mood);
     },
   });
+
+  const arrival = createArrival(board, ui, report);
 
   function setBusy(next) {
     busy = next;
@@ -209,11 +199,14 @@ export function createGame({
     board.setInsets(readInsets());
     board.load(level, session.position, roomFor(level.room));
     guard(() => audio.scene(level.room));
+    // Before the play screen is built, so that Pip says nothing yet.
+    ui.hold(true);
     // In the middle of a level Pip does not introduce it again.
     ui.start(level, session.taps > 0);
     ui.pipAt(board.screenOf('pip'));
     catchUp();
     refresh();
+    arrival.begin(level.room);
   }
 
   /** A visit earns once: solved again after Step back, it shows the same. */
@@ -304,7 +297,7 @@ export function createGame({
     setBusy(true);
     let failed = false;
     try {
-      await board.play(outcome, cuesFor(level, outcome, inChest, sfx));
+      await board.play(outcome, cuesFor(level, outcome, inChest, sfx, feel));
     } catch (error) {
       failed = true;
       report(error);
