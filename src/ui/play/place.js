@@ -8,6 +8,8 @@ const EDGE = 8;
 /** Above Pip's centre, little enough to stay below the mat. */
 const ABOVE = 22;
 const NARROWEST = 150;
+/** From the chest's centre to its far side, on a phone on its side. */
+const CHEST_HALF = 56;
 const WIDEST = 300;
 
 /**
@@ -26,6 +28,20 @@ export function bubbleSide(pip, width, prefer = null, half = PIP_HALF) {
   if (room < NARROWEST) return null;
   const near = (toRight ? pip.x : width - pip.x) + half;
   return { left: toRight ? near : null, right: toRight ? null : near, maxWidth: Math.min(room, half > PIP_HALF ? WIDEST * 1.4 : WIDEST) };
+}
+
+/**
+ * Beyond the chest, at its right: for buttons at the left of a phone on its side,
+ * where Pip has no room at his left and his right is where the chest is.
+ *
+ * @param {{ x: number }} chest
+ * @param {number} width of the screen
+ * @returns {{ left: number, right: null, maxWidth: number } | null} null when there is no room
+ */
+export function pastChest(chest, width) {
+  const left = chest.x + CHEST_HALF;
+  const room = width - left - EDGE;
+  return room < NARROWEST ? null : { left, right: null, maxWidth: Math.min(room, WIDEST) };
 }
 
 /**

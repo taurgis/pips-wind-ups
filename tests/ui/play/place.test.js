@@ -1,7 +1,7 @@
 /** Where Pip's bubble goes. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bubbleSide, bubbleTop } from '../../../src/ui/play/place.js';
+import { bubbleSide, bubbleTop, pastChest } from '../../../src/ui/play/place.js';
 
 test('the bubble takes the side of Pip with the most room and stays on the screen', () => {
   const right = bubbleSide({ x: 100 }, 375);
@@ -30,4 +30,10 @@ test('a preferred left side is taken when it has room, and only then', () => {
   assert.notEqual(bubbleSide({ x: 270 }, 667, 'left').right, null);
   assert.equal(bubbleSide({ x: 270 }, 667).right, null);
   assert.equal(bubbleSide({ x: 100 }, 667, 'left').right, null);
+});
+
+test('past the chest, when it has room there', () => {
+  const side = pastChest({ x: 375 }, 667);
+  assert.ok(side.left >= 375 + 56 && side.left + side.maxWidth <= 667);
+  assert.equal(pastChest({ x: 375 }, 568), null);
 });

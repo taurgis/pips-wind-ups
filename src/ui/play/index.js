@@ -14,7 +14,7 @@ import { cardTop } from './card-place.js';
 import { createCoach } from './coach.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
-import { bubbleSide, bubbleTop } from './place.js';
+import { bubbleSide, bubbleTop, pastChest } from './place.js';
 
 registerMessages('play', messages);
 
@@ -92,9 +92,12 @@ export function createPlayUi(root, callbacks) {
     const sideButtons = bar.offsetHeight > bar.offsetWidth;
     const leftHanded = callbacks.leftHanded();
     // On a wide screen nothing is at Pip's left, and the chest is on his right.
-    const preferLeft = clientWidth > clientHeight && !(sideButtons && leftHanded);
+    // With the buttons at the left of a phone on its side, it goes past the chest.
+    const buttonsAtLeft = sideButtons && leftHanded;
+    const preferLeft = clientWidth > clientHeight && !buttonsAtLeft;
     const tablet = clientWidth >= 700 && clientHeight >= 700;
-    const side = pip && bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 66 : undefined);
+    const side = pip && ((buttonsAtLeft && pastChest(callbacks.locate('chest'), clientWidth))
+      || bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 66 : undefined));
     bubble.classList.toggle('is-beside', Boolean(side));
     if (!side) {
       bubble.removeAttribute('style');
