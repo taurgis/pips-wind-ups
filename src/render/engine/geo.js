@@ -4,7 +4,9 @@
  * same author), with the inside-out tube of pull request 92 fixed.
  *
  * Every shape has the attributes position, normal, color and tint, so any of
- * them can be merged. `tint` is explained in materials.js.
+ * them can be merged. `tint` is explained in materials.js. `merge` adds
+ * `inkNormal`, the way the ink line grows: every shape that gets an ink line
+ * has to come out of `merge`, and must not be turned afterwards.
  */
 
 import {
@@ -226,9 +228,60 @@ export function surfaceZ({ c, r }, x, y, inset = 0) {
   return c[2] + r[2] * Math.sqrt(Math.max(0, k)) - inset;
 }
 
+/** Half a millimetre of the mat, so that the sines of one corner land together. */
+const GRID = 2000;
+/** A very sharp point would grow a long spike; this is the most a line is stretched. */
+const MITRE = 1.75;
+/** A whole number per place, for shapes within 32 units of their origin. */
+const place3 = (x, y, z) => ((Math.round(x * GRID) + 65536) * 131072 + Math.round(y * GRID) + 65536) * 131072
+  + Math.round(z * GRID) + 65536;
+
+/**
+ * Where faces meet at a hard edge, each has its own normal, and a hull pushed out
+ * along those tears open. So all corners in one place get one direction, the
+ * average, as long as the line stays as wide on each of those faces.
+ */
+function addInkNormal(geometry) {
+  const at = geometry.attributes.position.array;
+  const normal = geometry.attributes.normal.array;
+  const places = new Map();
+  const found = [];
+  for (let i = 0; i < at.length; i += 3) {
+    const key = place3(at[i], at[i + 1], at[i + 2]);
+    let here = places.get(key);
+    if (!here) places.set(key, here = { sum: [0, 0, 0], corners: [] });
+    here.sum[0] += normal[i];
+    here.sum[1] += normal[i + 1];
+    here.sum[2] += normal[i + 2];
+    here.corners.push(i);
+    found.push(here);
+  }
+  for (const { sum, corners } of places.values()) {
+    const length = Math.hypot(sum[0], sum[1], sum[2]);
+    if (length < 1e-3) continue; // Back to back: each keeps its own.
+    let along = 1;
+    for (const i of corners) {
+      along = Math.min(along, (sum[0] * normal[i] + sum[1] * normal[i + 1] + sum[2] * normal[i + 2]) / length);
+    }
+    const stretch = 1 / (length * Math.max(along, 1 / MITRE));
+    sum[0] *= stretch;
+    sum[1] *= stretch;
+    sum[2] *= stretch;
+    corners.done = true;
+  }
+  const out = new Float32Array(at.length);
+  for (let i = 0; i < at.length; i += 3) {
+    const { sum, corners } = found[i / 3];
+    out.set(corners.done ? sum : normal.subarray(i, i + 3), i);
+  }
+  geometry.setAttribute('inkNormal', new BufferAttribute(out, 3));
+  return geometry;
+}
+
 /** Glue shapes into one. */
 export function merge(parts) {
   const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
+  list.forEach(addInkNormal);
   const merged = mergeGeometries(list, false);
   for (const part of list) part.dispose();
   return merged;

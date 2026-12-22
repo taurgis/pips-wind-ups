@@ -38,7 +38,7 @@ test('shapes of different kinds merge, with their tint', () => {
     box({ c: [0, 0, 0], size: [1, 1, 1], radius: 0.1, detail: DETAIL.high }, '#ff0000', 1),
     cyl({ c: [0, 0, 0], r: 0.2, len: 1, sides: 8 }, '#00ff00'),
   ]);
-  assert.deepEqual(Object.keys(merged.attributes).sort(), ['color', 'normal', 'position', 'tint']);
+  assert.deepEqual(Object.keys(merged.attributes).sort(), ['color', 'inkNormal', 'normal', 'position', 'tint']);
   assert.ok(merged.attributes.tint.array.includes(1) && merged.attributes.tint.array.includes(0));
 });
 

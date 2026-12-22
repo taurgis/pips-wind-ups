@@ -2,6 +2,8 @@
 
 import { createPip } from '../pip/Pip.js';
 
+/** The rugs lie this much above the floor; on it, his boots would stand inside them. */
+const RUG = 0.045;
 /** Seconds he cheers at full rate. He hops on, but by then the card covers him. */
 const CHEER_SECONDS = 4;
 
@@ -30,7 +32,7 @@ export function createCompanion(parent, preset) {
     get busy() { return left > 0 || (!calm && cheering > 0); },
     /** @param {{ x: number, y: number, z: number, turn?: number }} spot */
     place({ x, y, z, turn = 0 }) {
-      pip.group.position.set(x, y, z);
+      pip.group.position.set(x, y + RUG, z);
       pip.group.rotation.y = turn;
       rest();
     },
