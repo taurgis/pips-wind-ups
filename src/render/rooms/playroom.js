@@ -4,7 +4,7 @@
  */
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
-import { atChest, createRoom, FLOOR, walls } from './kit.js';
+import { atChest, createRoom, FLOOR, plank, walls } from './kit.js';
 
 const PLANKS = ['#f2d9a9', '#eccf9b', '#f5e0b4'];
 const WOOD = soft('#c28d5d');
@@ -18,7 +18,7 @@ const TEAL = soft('#2ec4b6');
 function ground(cols, rows) {
   const parts = [];
   for (let i = -12; i <= 12; i++) {
-    parts.push(slab({ c: [i * 1.3, FLOOR - 0.1, 0], size: [1.27, 0.2, 40] }, PLANKS[(i + 12) % PLANKS.length]));
+    parts.push(plank(i * 1.3, 1.27, PLANKS[(i + 12) % PLANKS.length]));
   }
   parts.push(slab({ c: [0, FLOOR - 0.12, 0], size: [32, 0.2, 40] }, '#d9b98a'));
   parts.push(box({ c: [0, FLOOR, 0.5], size: [cols + 2.6, 0.06, rows + 3.6], radius: 0.03, detail: { box: 1 } }, '#f7b7a3'));

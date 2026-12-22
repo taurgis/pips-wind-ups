@@ -16,15 +16,25 @@ export { FLOOR };
 /** Height of a flat layer above the floor: higher numbers lie on top. */
 const layer = (n) => FLOOR + 0.004 + n * 0.008;
 
-/** A flat rectangle on the floor, centred on (x, z). Only its top: two triangles. */
-export function flat(x, z, w, d, colour, level = 0, turn = 0) {
+/** A rectangle lying at height y. Only its top: two triangles. */
+function rect(x, y, z, w, d, colour, turn = 0) {
   const geometry = new PlaneGeometry(w, d);
   geometry.deleteAttribute('uv');
   geometry.rotateX(-Math.PI / 2);
   geometry.rotateY(turn);
-  geometry.translate(x, layer(level), z);
+  geometry.translate(x, y, z);
   return paint(geometry, colour);
 }
+
+/** A flat rectangle on the floor, centred on (x, z). */
+export const flat = (x, z, w, d, colour, level = 0, turn = 0) => rect(x, layer(level), z, w, d, colour, turn);
+
+/**
+ * A plank or strip of floor running away from the camera. A box would have side
+ * walls seen edge-on over its whole length, which leave stray lines on what lies
+ * in front.
+ */
+export const plank = (x, width, colour) => rect(x, FLOOR, 0, width, 40, colour);
 
 /** A flat round spot on the floor. */
 export const spot = (x, z, radius, colour, level = 0, sides = 10) => cyl({
@@ -51,8 +61,7 @@ export function strips(width, gap, under, colours) {
   const parts = [slab({ c: [0, FLOOR - 0.13, 0], size: [32, 0.2, 40] }, under)];
   const count = Math.ceil(14 / width);
   for (let i = -count; i <= count; i++) {
-    parts.push(slab({ c: [i * width, FLOOR - 0.1, 0], size: [width - gap, 0.2, 40] },
-      colours[Math.abs(i * 7) % colours.length]));
+    parts.push(plank(i * width, width - gap, colours[Math.abs(i * 7) % colours.length]));
   }
   return parts;
 }

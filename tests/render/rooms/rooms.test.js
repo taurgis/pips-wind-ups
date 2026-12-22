@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { actorInk, sceneInk } from '../../../src/render/engine/materials.js';
 import { QUALITY } from '../../../src/render/engine/quality.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
@@ -145,4 +145,23 @@ test('a ribbon and its heart go with the friends, and are put away with them', (
   ribbons.update(toys);
   assert.equal(ribbons.mesh.visible, false);
   assert.equal(createRibbons({ toys: [{}, {}] }), null);
+});
+
+/** A wall along the floor, seen edge-on, leaves stray pixels on what lies in front. */
+test('no long side wall stands in view on the floor', () => {
+  const corner = new Vector3();
+  for (const number of ROOMS) {
+    const ground = roomFor(number).build(5, 7, 'high').children[0].geometry;
+    const at = ground.attributes.position;
+    const normal = ground.attributes.normal;
+    for (let i = 0; i < ground.index.count; i += 3) {
+      const ids = [0, 1, 2].map((k) => ground.index.getX(i + k));
+      if (Math.abs(normal.getX(ids[0])) < 0.9) continue;
+      const corners = ids.map((id) => corner.fromBufferAttribute(at, id).toArray());
+      const length = Math.max(...corners.map((c) => c[2])) - Math.min(...corners.map((c) => c[2]));
+      // A wall that faces away from the middle of the screen is not drawn.
+      const faces = normal.getX(ids[0]) * corners[0][0] < 0;
+      assert.ok(!faces || length < 20, `room ${number}: a wall of ${length} at x ${corners[0][0]}`);
+    }
+  }
 });
