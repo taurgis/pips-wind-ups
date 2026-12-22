@@ -25,6 +25,7 @@ export default [
     teach: 'play.teach.plate',
     hand: [0],
     dots: 1,
+    wish: { toy: 3, keys: 3 },
   },
   {
     id: 18,
@@ -46,6 +47,7 @@ export default [
     plates: [{ at: [2, 1], dir: 'D' }],
     teach: 'play.teach.careful',
     dots: 2,
+    wish: { toy: 2, keys: 4 },
   },
   {
     id: 19,
@@ -67,6 +69,7 @@ export default [
     ],
     plates: [{ at: [3, 1], dir: 'U' }, { at: [4, 6], dir: 'U' }],
     dots: 2,
+    wish: { toy: 5, keys: 3 },
   },
   {
     id: 20,
@@ -87,6 +90,7 @@ export default [
     ],
     plates: [{ at: [3, 2], dir: 'U' }, { at: [4, 6], dir: 'U' }, { at: [4, 2], dir: 'L' }],
     dots: 2,
+    wish: { toy: 8, keys: 3 },
   },
   {
     id: 21,
@@ -109,6 +113,7 @@ export default [
     ],
     plates: [{ at: [2, 3], dir: 'R' }],
     dots: 2,
+    wish: { toy: 5, keys: 3 },
   },
   {
     id: 22,
@@ -130,6 +135,7 @@ export default [
     ],
     plates: [{ at: [4, 4], dir: 'L' }, { at: [4, 6], dir: 'U' }],
     dots: 3,
+    wish: { toy: 6, keys: 3 },
   },
   {
     id: 23,
@@ -153,6 +159,7 @@ export default [
     ],
     plates: [{ at: [0, 3], dir: 'U' }, { at: [4, 5], dir: 'R' }, { at: [1, 5], dir: 'L' }],
     dots: 2,
+    wish: { toy: 2, keys: 3 },
   },
   {
     id: 24,
@@ -175,5 +182,6 @@ export default [
     ],
     plates: [{ at: [0, 0], dir: 'D' }, { at: [4, 3], dir: 'U' }, { at: [4, 2], dir: 'R' }],
     dots: 2,
+    wish: { toy: 7, keys: 3 },
   },
 ];

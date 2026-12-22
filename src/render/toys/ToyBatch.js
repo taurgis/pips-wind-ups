@@ -14,6 +14,8 @@
  *   zzz        true shows the three letters
  *   caps       nightcaps on the head, 0 to 2
  *   loose      0..1 while the cap just taken off (number `caps`) flies away
+ *   hat        true puts a party hat on its head
+ *   toss       0..1 while that hat flies into the air; it is off the head then
  *   keyTurn    angle of the key on its stem
  *   cushion    null, or { x, z, turn } on the mat; it does not move with the toy
  *
@@ -29,11 +31,13 @@ import { actorInk, brassMaterial, plainMaterial, tinMaterial, tintedMaterial } f
 import { contactDisc, contactMaterial } from './contact.js';
 import { KINDS } from './kinds.js';
 import { SECOND, TOY_COLOURS } from './palette.js';
-import { cushion, EYE, eyeOpen, eyeShut, frame, key, letterZ, nightcap } from './parts.js';
+import { cushion, EYE, eyeOpen, eyeShut, frame, key, letterZ, nightcap, partyHat } from './parts.js';
 
 /** The second cap of a deep sleeper is a strong colour, and a little larger than its shape says. */
 const CAP_COLOURS = ['#8f6fe0', SECOND].map((hex) => new Color(hex));
 const SECOND_CAP = 1.25;
+/** The party hat is large, so that it reads on a phone. */
+const HAT = 1.15;
 /** The dusk a sleeping toy is mixed with, and how far. */
 const DUSK = new Color('#6f6fa8');
 const DIM = 0.4;
@@ -66,6 +70,17 @@ function compose(out, [x, y, z], [rx, ry, rz], size) {
 function drift(turn) {
   if (Math.sin(turn) < -0.5) return [-0.3, -1];
   return [Math.cos(turn) < -0.5 ? 0.16 : 0.04, 1];
+}
+
+/**
+ * Where the party hat sits: on the head, or beside the nightcap that a sleeper
+ * still wears, and behind the two of a deep sleeper.
+ */
+function hatSpot({ caps: [first, second] }, worn) {
+  if (!worn) return first;
+  if (worn === 1) return second;
+  const [x, y, z] = first.at;
+  return { ...first, at: [x + 0.1, y + 0.14, z - 0.22] };
 }
 
 /**
@@ -123,6 +138,7 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     shut: pool('eyes-shut', eyeShut, { max: capacity * 2, material: plainMaterial, shadow: false, ink: false }),
     key: pool('keys', key, { max: capacity, material: brassMaterial }),
     cap: pool('caps', nightcap, { max: capacity * 2, material: tintedMaterial }),
+    hat: pool('hats', partyHat, { max: capacity, material: plainMaterial, shadow: false }),
     cushion: pool('cushions', cushion, { max: capacity, material: plainMaterial, shadow: false }),
     frame: pool('frames', frame, { max: capacity, material: plainMaterial, shadow: false }),
     contact: contact && pool('contacts', contactDisc, { max: capacity, material: contactMaterial, shadow: false, ink: false }),
@@ -138,6 +154,23 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     const at = [x + k * 0.55, y + Math.sin(k * Math.PI) * 0.7 - k * 0.2, z - k * 0.25];
     compose(local, at, [spec.tilt, 0, spec.lean - k * 5], spec.scale * (index ? SECOND_CAP : 1) * (1 - 0.7 * k * k));
     add(cap, local.premultiply(matrix), CAP_COLOURS[index]);
+  }
+
+  /** On the head, or up in the air: it spins, grows and at the end shrinks to nothing. */
+  function addHat(hats, toy, shape) {
+    const spot = hatSpot(shape, toy.caps);
+    const [x, y, z] = spot.at;
+    const k = toy.toss;
+    if (!k) {
+      compose(local, [x, y - 0.02, z], [spot.tilt * 0.5, 0, spot.lean * 0.6], HAT);
+      add(hats, local.premultiply(matrix));
+      return;
+    }
+    const from = position.set(x, y, z).applyMatrix4(matrix);
+    const size = (toy.scale + (1.5 - toy.scale) * Math.min(1, k * 4)) * (1 - k ** 4);
+    if (!size) return;
+    const at = [from.x + k * 0.5, from.y + 2.6 * k * (1 - 0.45 * k), from.z - k * 0.3];
+    add(hats, compose(local, at, [0, 0, -k * Math.PI * 4], size));
   }
 
   /** Shrinks away as the toy hops up or gets small for the chest; lies on the cushion while the toy does. */
@@ -182,6 +215,8 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     shape.caps.forEach((spec, n) => {
       if (n < toy.caps || (n === toy.caps && toy.loose > 0)) addCap(part.cap, toy, n, spec);
     });
+
+    if (toy.hat || toy.toss) addHat(part.hat, toy, shape);
 
     if (!toy.zzz) return;
     const head = position.set(shape.zzz[0], shape.zzz[1], shape.zzz[2]).applyMatrix4(matrix);
@@ -242,7 +277,7 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
           tintColour,
           dimColour: tintColour.clone().lerp(DUSK, DIM),
           x: 0, y: 0, z: 0, turn: 0, roll: 0, squash: 0, scale: 1,
-          visible: true, eyesOpen: !sleep, zzz: Boolean(sleep), caps: sleep, loose: 0, keyTurn: 0, cushion: null,
+          visible: true, eyesOpen: !sleep, zzz: Boolean(sleep), caps: sleep, loose: 0, hat: false, toss: 0, keyTurn: 0, cushion: null,
         };
       });
       return toys;

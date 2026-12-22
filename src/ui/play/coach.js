@@ -7,7 +7,13 @@
  * then who is in the way and lights its road, and only then points at a toy. The
  * next step comes with a tap on Pip, after quiet seconds or after another dead
  * end. A toy that drives off and leaves the mat solvable starts again at the first.
+ *
+ * While a wish is open (docs/fun-plan.md, F3) he says that instead, and offers
+ * no help of his own: his hand knows the way off the mat, not the way to the
+ * wish. A tap on him says the wish once more.
  */
+
+import { wishLine } from './wish.js';
 
 /** Seconds without a sign of life before the next step. Each ignored hand adds this much again. */
 export const QUIET = 25;
@@ -33,6 +39,8 @@ export function createCoach({ getHint, getHelp = () => null }) {
   /** Levels whose lesson the child has followed: no hand on a replay. */
   const learned = new Set();
   let level = null;
+  /** The wish that is on, as the game sees it. */
+  let wished = null;
   let done = false;
   let stuck = false;
   let inChest = 0;
@@ -55,9 +63,15 @@ export function createCoach({ getHint, getHelp = () => null }) {
   let deadEnds = 0;
   let helpAt = DEAD_ENDS;
 
-  const say = (key, mood = 'talk', left = PASSING) => {
-    passing = { key, mood, left };
+  const say = (key, mood = 'talk', left = PASSING, vars = null) => {
+    passing = { key, mood, left, vars };
   };
+
+  /** Pip says what the wish is, for as long as any passing line. */
+  function sayWish() {
+    const { key, vars } = wishLine(wished);
+    say(key, 'talk', PASSING, vars);
+  }
 
   /** Back to the start of the three steps. */
   function forget() {
@@ -106,6 +120,8 @@ export function createCoach({ getHint, getHelp = () => null }) {
   }
 
   function leftDeadEnd() {
+    // While a wish is open, he only says the wish.
+    if (wished?.state === 'open') return;
     // The first dead end brings nothing, unless Pip had asked something already.
     if (hands.length || (!step && deadEnds < DEAD_ENDS)) return;
     const next = upcoming();
@@ -116,11 +132,15 @@ export function createCoach({ getHint, getHelp = () => null }) {
   return {
     get stuck() { return stuck; },
 
-    /** @returns {{ key: string, mood: string } | null} */
+    /** The last drive missed the wish: Step back brings it back. */
+    get missed() { return Boolean(level && !done && wished?.fresh); },
+
+    /** @returns {{ key: string, mood: string, vars?: Object } | null} */
     get line() {
       if (!level || done) return null;
       if (stuck) return { key: 'play.stuck', mood: 'oops' };
-      if (passing) return { key: passing.key, mood: passing.mood };
+      if (wished?.fresh) return { key: wished.kind === 'first' ? 'play.wish.gone' : 'play.wish.few', mood: 'oops' };
+      if (passing) return { key: passing.key, mood: passing.mood, ...(passing.vars && { vars: passing.vars }) };
       if (asked && !driving) return { key: QUESTIONS[step - 1], mood: 'talk' };
       return teach && !unsaid ? { key: teach, mood: 'talk' } : null;
     },
@@ -157,6 +177,7 @@ export function createCoach({ getHint, getHelp = () => null }) {
       if (!fromDeadEnd) forget();
       else asked = null;
       level = next;
+      wished = null;
       done = false;
       stuck = false;
       inChest = 0;
@@ -173,6 +194,34 @@ export function createCoach({ getHint, getHelp = () => null }) {
       shy = tryFirst ? TRY_FIRST : 0;
       unsaid = tryFirst;
       if (fromDeadEnd) leftDeadEnd();
+    },
+
+    /**
+     * The wish that is on, or null. It follows `sync`, after every change of the mat.
+     * @param {import('../../contracts.js').WishView | null} next
+     */
+    wish(next) {
+      if (!level) return;
+      const before = wished;
+      wished = next;
+      if (!next) return;
+      // The first time: Pip says the wish where a lesson would be, without a lesson's hand.
+      if (!before) {
+        if (next.state === 'open') sayWish();
+        teach = null;
+        unsaid = false;
+        shy = 0;
+        hands = [];
+      }
+      if (next.state === 'open') {
+        forget();
+        if (help?.toy !== null) help = null;
+      }
+      if (next.fresh && !before?.fresh) {
+        passing = null;
+        quiet = 0;
+      } else if (!next.fresh && help?.toy === null && !stuck) help = null;
+      if (before?.state === 'open' && next.state === 'granted') say('play.wish.done', 'cheer');
     },
 
     /** @param {{ inChest: number, stuck: boolean }} state */
@@ -231,8 +280,12 @@ export function createCoach({ getHint, getHelp = () => null }) {
       if (!level || done || driving) return;
       quiet = 0;
       unsaid = false;
-      // At a dead end he says "Step back?" again.
-      if (stuck) return;
+      // At a dead end or after a missed wish he says "Step back?" again.
+      if (stuck || wished?.fresh) return;
+      if (wished?.state === 'open') {
+        sayWish();
+        return;
+      }
       if (help) {
         help.time = 0;
         say('play.try', 'point', SHOWN);
@@ -318,8 +371,10 @@ export function createCoach({ getHint, getHelp = () => null }) {
       quiet += dt;
       if (quiet < QUIET * (1 + Math.min(ignored, 3))) return changed;
       quiet = 0;
-      if (stuck) {
+      if (stuck || wished?.fresh) {
         help = { toy: null, time: 0, afterDeadEnd: false };
+      } else if (wished?.state === 'open') {
+        return changed;
       } else if (!hands.length) {
         const next = upcoming();
         if (next.to < 3) ask(next);

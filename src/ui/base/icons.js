@@ -46,6 +46,8 @@ const PATHS = {
   chest: 'M3 11h18v9H3zM3 11c0-4 2.5-6 5-6h8c2.5 0 5 2 5 6M10 11v3h4v-3',
   // A wind-up key: the card's picture when the board has none.
   key: 'M12 13v8M9 18h6M12 13c-2-3-8-6-8-1s6 3 8 1zm0 0c2-3 8-6 8-1s-6 3-8 1z',
+  // A key of a wish: two wide wings and a stem, filled, so that it reads when small.
+  windkey: 'M11 9.5C11 5 8.6 3 6.2 3S2 5.2 2 8s1.8 5 4.2 5S11 12 11 9.5zM13 9.5C13 5 15.4 3 17.8 3S22 5.2 22 8s-1.8 5-4.2 5S13 12 13 9.5zM10.4 9h3.2v12h-3.2zM13.6 16.5h3.6V19h-3.6z',
   // Its fingertip is at (11, 2) of a 32 by 40 box; play.css counts on that.
   hand: 'M8 21V5a3 3 0 0 1 6 0v12a3 3 0 0 1 5.5 0 3 3 0 0 1 5.5 1 3 3 0 0 1 5 2v7c0 7-4 11-10 11h-2c-4 0-6-2-8-5l-7-10c-1.5-2.5 2-5 4.5-2.5z',
   // What a clever moment was, beside the tick (signs.js).
@@ -53,6 +55,8 @@ const PATHS = {
   dots3: 'M4 12h.01M12 12h.01M20 12h.01',
   flag: 'M6 21V4M6 4h12l-3 4 3 4H6',
   hat: 'M12 4 6 19h12zM12 4V2M9 15h6',
+  // A wished parade: three party hats in a row.
+  parade: 'M4.5 9 2 18h5zM12 6 9 18h6zM19.5 9 17 18h5zM4.5 9V7M12 6V4M19.5 9V7M2 21h20',
   jack: 'M5 14h14v7H5zM9 14l6-2-6-2 6-2M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   mat: 'M4 4h16v16H4zM4 12h16M12 4v16',
   // One per room: a block, a duck, a teapot, a flower, a roof with a window.

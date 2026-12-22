@@ -44,6 +44,7 @@ export default [
     ],
     teach: 'play.teach.careful',
     dots: 3,
+    wish: { toy: 1, keys: 3 },
   },
   {
     id: 27,
@@ -64,6 +65,7 @@ export default [
       { kind: 'mouse', at: [1, 0], dir: 'D', color: 1, sleep: 1 },
     ],
     dots: 2,
+    wish: { toy: 7, keys: 3 },
   },
   {
     id: 28,
@@ -84,6 +86,7 @@ export default [
       { kind: 'ladybird', at: [1, 0], dir: 'D', color: 0 },
     ],
     dots: 2,
+    wish: { toy: 4, keys: 4 },
   },
   {
     id: 29,
@@ -105,6 +108,7 @@ export default [
       { kind: 'duck', at: [4, 0], dir: 'L', color: 5, sleep: 1 },
     ],
     dots: 2,
+    wish: { toy: 3, keys: 3 },
   },
   {
     id: 30,
@@ -126,6 +130,7 @@ export default [
       { kind: 'train', at: [4, 4], dir: 'D', color: 1 },
     ],
     dots: 2,
+    wish: { toy: 8, keys: 3 },
   },
   {
     id: 31,
@@ -148,6 +153,7 @@ export default [
       { kind: 'duck', at: [4, 3], dir: 'L', color: 3 },
     ],
     dots: 2,
+    wish: { toy: 7, keys: 3 },
   },
   {
     id: 32,
@@ -170,5 +176,6 @@ export default [
       { kind: 'ladybird', at: [2, 3], dir: 'U', color: 2, sleep: 1 },
     ],
     dots: 1,
+    wish: { toy: 6, keys: 3 },
   },
 ];

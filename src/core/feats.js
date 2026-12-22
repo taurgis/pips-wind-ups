@@ -9,7 +9,7 @@ import { lulls } from './toys.js';
 /**
  * Every clever moment, the rarest first: of the moments of one visit, the first
  * that is new to the child is the one that counts. Only these names are saved.
- * `parade` and `wish` come with the wishes of F3.
+ * `parade` and `wish` are a wish that was granted (docs/fun-plan.md, F3).
  */
 export const FEATS = Object.freeze(['own', 'jack', 'hush', 'parade', 'wish', 'plan', 'think', 'again']);
 
@@ -27,6 +27,8 @@ export function createVisit(level, { own = false } = {}) {
   let slept = false;
   // A lesson that shows the way with a hand is not solved without help.
   let pointed = Boolean(level.hand?.length);
+  /** The kinds of wish that came true: they stay, also after Start over or Step back. */
+  const wished = new Set();
 
   return {
     /** Every tap of the visit, also one that is taken back right after. */
@@ -41,6 +43,11 @@ export function createVisit(level, { own = false } = {}) {
       pointed = true;
     },
 
+    /** Pip's wish came true: `parade`, or `wish` for a toy that was home in time. */
+    granted(name) {
+      wished.add(name);
+    },
+
     /** The mat is empty. @returns {string[]} the moments of this visit, in the order of `FEATS` */
     moments() {
       const alone = !stuck && !pointed;
@@ -49,6 +56,8 @@ export function createVisit(level, { own = false } = {}) {
         own: own && level.toys.some((toy) => toy.sleep),
         jack: alone && thought && Boolean(level.jacks?.length),
         hush: thought && !slept && level.toys.some((toy) => lulls(toy.kind)),
+        parade: wished.has('parade'),
+        wish: wished.has('wish'),
         plan: alone && level.dots === 3,
         think: alone && level.dots === 2,
         again: stuck,

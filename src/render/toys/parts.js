@@ -1,11 +1,11 @@
 /**
  * @file The parts every toy shares: eyes, the wind-up key, the nightcap, the
- * cushion and the letter z. Each is drawn as instances of one geometry.
+ * party hat of a wish, the cushion and the letter z. Each is drawn as instances of one geometry.
  */
 
 import { ConeGeometry } from 'three';
 import { blob, box, cyl, merge, paint, ring, slab, soft } from '../engine/geo.js';
-import { CREAM, INK, SECOND } from './palette.js';
+import { CREAM, GOLD, INK, PINK, SECOND } from './palette.js';
 
 /** Radius an eye is built at; each toy scales it. */
 export const EYE = 0.07;
@@ -59,6 +59,20 @@ export function nightcap(detail) {
     paint(cone, { dark: '#c4c4c4', light: '#ffffff' }, 1),
     ring({ c: [0, 0.02, 0], radius: 0.18, tube: 0.048, rot: [Math.PI / 2, 0, 0], seg: detail.level ? [3, detail.ring[1]] : [3, 5] }, CREAM),
     blob({ c: [0.31, 0.25, 0], r: [0.08, 0.08, 0.08], seg: detail.tiny }, CREAM),
+  ]);
+}
+
+/**
+ * The hat of the toy that Pip wishes home first: straight and striped, with a
+ * pompom on its point, where the nightcap flops over.
+ */
+export function partyHat(detail) {
+  const band = (y, radius) => ring({ c: [0, y, 0], radius, tube: 0.034, rot: [Math.PI / 2, 0, 0], seg: detail.level ? [4, detail.ring[1]] : [3, 6] }, soft(GOLD));
+  return merge([
+    cyl({ c: [0, 0.17, 0], r: 0.17, top: 0.015, len: 0.34, sides: detail.sides }, soft(PINK)),
+    band(0.025, 0.165),
+    band(0.165, 0.092),
+    blob({ c: [0, 0.37, 0], r: [0.07, 0.07, 0.07], seg: detail.tiny }, soft('#2ec4b6')),
   ]);
 }
 

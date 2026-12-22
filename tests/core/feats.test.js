@@ -99,3 +99,14 @@ test('one thing after a level: the set, else the first moment that is new', () =
   assert.equal(earn({ set: null, moments, feats: ['again', 'plan'] }), null);
   assert.equal(earn({ set: null, moments: [], feats: [] }), null);
 });
+
+test('a granted wish is a moment of its visit, before the thinking ones, and each counts once', () => {
+  const level = LEVELS[6];
+  const visit = createVisit(level);
+  visit.granted('wish');
+  assert.deepEqual(visit.moments(), ['wish', 'think']);
+  visit.granted('parade');
+  assert.deepEqual(visit.moments(), ['parade', 'wish', 'think']);
+  assert.deepEqual(earn({ set: null, moments: visit.moments(), feats: ['parade'] }), { feat: 'wish' });
+  assert.deepEqual(earn({ set: null, moments: ['wish'], feats: ['wish'] }), null);
+});

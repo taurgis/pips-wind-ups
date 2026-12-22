@@ -19,6 +19,8 @@ const HOP_HIGH = 0.1;
 const LANDING = 0.12;
 /** and this much. */
 const FLAT = 0.2;
+/** A party hat is in the air for this long. */
+const TOSS_SECONDS = 1.1;
 
 /** Where toy `i` lies in the chest: two loose rows, so the heap grows as the child plays. */
 export function heapSpot(mouth, i, long = false) {
@@ -66,6 +68,10 @@ export function createCast(preset) {
     spot: (i) => heapSpot(mouth, i, lengthOf(level.toys[i].kind) > 1),
     boxed: BOXED,
   });
+  /** The toy that wears the party hat (-1: none), and the one whose hat is in the air. */
+  let crowned = -1;
+  let tossing = -1;
+  let tossed = 0;
 
   /** Put the hopping toy down, and count anew. A toy that an act moves is left to the act. */
   function settle() {
@@ -104,6 +110,17 @@ export function createCast(preset) {
     }
   }
 
+  /** The hat goes up, and is gone when it comes to the end. */
+  function fly(dt) {
+    if (tossing < 0) return;
+    tossed += dt;
+    const k = tossed / TOSS_SECONDS;
+    const toy = batch.toys[tossing];
+    toy.toss = k < 1 ? Math.max(0.001, k) : 0;
+    toy.hat = false;
+    if (k >= 1) tossing = -1;
+  }
+
   /** Put toy `i` where `position` says it is, at rest. */
   function rest(i, position) {
     const toy = batch.toys[i];
@@ -115,6 +132,7 @@ export function createCast(preset) {
       x: home.x, y: 0, z: home.z, turn: TURN[def.dir], roll: 0, squash: 0, scale: 1, visible: true,
       eyesOpen: !sleeper, zzz: sleeper,
       caps: boxed ? 0 : capsOf(def, (position.stirred >> i) & 1), loose: 0,
+      hat: i === crowned, toss: 0,
       cushion: sleeper ? { x: home.x, z: home.z, turn: TURN[def.dir] } : null,
       ...(boxed ? { ...heapSpot(mouth, i, lengthOf(def.kind) > 1), scale: BOXED } : {}),
     });
@@ -135,6 +153,8 @@ export function createCast(preset) {
       landing.clear();
       inChest = 0;
       trips.load(level);
+      crowned = -1;
+      tossing = -1;
     },
     /** Snap every toy to `position`. @param {number[]} canGo the toys that can drive */
     show(position, canGo) {
@@ -153,6 +173,9 @@ export function createCast(preset) {
       batch.toys.forEach((_, i) => {
         if (!trips.has(i)) rest(i, position);
       });
+      // A hat that Step back brings back is on a head again.
+      if (tossing >= 0 && !((gone >> tossing) & 1)) tossing = -1;
+      fly(0);
     },
     /** Indices of the toys that stand on the mat and can be tapped. */
     standing: () => batch.toys.map((_, i) => i).filter((i) => !((gone >> i) & 1) && !leaving.has(i)),
@@ -171,13 +194,26 @@ export function createCast(preset) {
     depart: (i, arrived) => trips.start(i, mouth.x, arrived),
     /** Those on their way hurry. @returns {Promise<void>} when they all lie in the chest */
     hurry: () => trips.hurry(),
+    /** The party hat goes on toy `i`, or with -1 comes off. */
+    crown(i) {
+      if (crowned >= 0 && batch.toys[crowned]) batch.toys[crowned].hat = false;
+      crowned = i;
+      if (batch.toys[i]) batch.toys[i].hat = true;
+    },
+    /** Throw a party hat up from toy `i`. */
+    toss(i) {
+      if (!batch.toys[i]) return;
+      tossing = i;
+      tossed = 0;
+      fly(0);
+    },
     /** No hop while the mat is lit. @param {boolean} next */
     hold(next) {
       held = next;
       if (held) settle();
     },
-    /** A toy hops, lands or drives to the chest: every frame is drawn meanwhile. */
-    get moving() { return hopper >= 0 || landing.size > 0 || trips.size > 0; },
+    /** A toy hops, lands or drives to the chest, or a hat flies: every frame is drawn meanwhile. */
+    get moving() { return hopper >= 0 || landing.size > 0 || trips.size > 0 || tossing >= 0; },
     /**
      * Sleepers breathe, the keys of free toys turn, and after a while one hops.
      * Toys on the edge drive on.
@@ -199,6 +235,7 @@ export function createCast(preset) {
       if (calm || held || acting.size || leaving.size) settle();
       else hopAtRest(dt);
       flatten(dt);
+      fly(dt);
       // Without a time the letters z stand still.
       batch.update(calm ? 0 : time);
     },

@@ -87,6 +87,42 @@
 :root:lang(ja) .play-bubble span { word-break: keep-all; overflow-wrap: break-word; }
 .play-bubble .play-icon { width: 22px; height: 22px; }
 
+/* A wish from Pip (wish.js): the strip under his bubble, in the same place. */
+.play-wish {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-bottom) + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  min-height: var(--button-small);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.play-wish.is-beside { bottom: auto; transform: none; }
+/* No room under the bubble: it speaks in the strip's place for a moment. */
+.play-wish.is-tucked { visibility: hidden; }
+.play-wish > .play-icon--check { width: 30px; height: 30px; stroke-width: 3.4; }
+.play-wish-art { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+.play-wish-toy { display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; }
+/* portrait.js sets 96 px on the picture itself. */
+.play-wish-toy canvas { width: 52px !important; height: 52px !important; border-radius: var(--space-1); }
+.play-wish-toy .play-icon { width: 40px; height: 40px; }
+.play-wish-keys { display: flex; flex: none; gap: 2px; }
+.play-wish-keys .play-icon { width: 22px; height: 26px; fill: var(--sun); stroke-width: 1.8; }
+/* A used key is an outline only, and faint: shape as well as colour. */
+.play-wish-keys .play-icon.is-used { fill: none; stroke-dasharray: 2.6 2.6; opacity: 0.6; }
+.play-wish-art .play-icon--parade { width: 44px; height: 44px; }
+.play-wish-count { font-family: var(--display); font-size: 26px; }
+
 .play-hand {
   position: fixed;
   z-index: 2;
@@ -138,6 +174,20 @@
 /* The drawing of Next comes after its word, on either side: an arrow, or the room that comes. */
 .play-card [data-key="next"] .play-icon { order: 1; }
 .play-card .play-again { min-height: 56px; }
+/* With a wish, Again holds its pictures above its drawing and word. */
+.play-card .play-again--wish { flex-direction: column; justify-content: center; gap: 0; align-self: stretch; min-width: 0; padding: var(--space-1); }
+/* The drawing stands in the line of its word, so that a long word wraps around it. */
+.play-again-word { display: block; min-width: 0; text-align: center; }
+.play-again--wish .play-again-word .play-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 4px; vertical-align: -0.16em; }
+:root[dir="rtl"] .play-again--wish .play-again-word .play-icon { margin-right: 0; margin-left: 4px; }
+.play-again--wish .play-wish-toy { width: 44px; height: 44px; }
+.play-again--wish .play-wish-toy canvas { width: 44px !important; height: 44px !important; }
+.play-again--wish .play-wish-art .play-icon--parade { width: 40px; height: 40px; }
+/* Two mats: Again is half as wide, so the keys stand close and may go below the toy. */
+.play-others .play-again--wish .play-wish-art { column-gap: 2px; row-gap: 0; }
+.play-others .play-again--wish .play-wish-keys { gap: 0; }
+.play-others .play-again--wish .play-wish-keys .play-icon { width: 17px; height: 21px; }
+.play-card .play-others .play-again--wish { padding-left: 2px; padding-right: 2px; font-size: 17px; }
 /* Two mats to choose from: the other one beside Again, both the same size. */
 .play-others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-self: stretch; }
 .play-card .play-others .btn { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: var(--space-1); }
@@ -238,6 +288,11 @@
 
 /* A low screen: a smaller toy and less room between. */
 @media (max-height: 600px) {
+  /* Under the bubble there is little room: a low strip keeps both off the mat. */
+  .play-wish { min-height: 0; padding-top: 2px; padding-bottom: 2px; }
+  .play-wish .play-wish-toy, .play-wish .play-wish-toy canvas { width: 38px !important; height: 38px !important; }
+  .play-wish .play-wish-keys .play-icon { width: 19px; height: 23px; }
+  .play-wish .play-wish-art .play-icon--parade { width: 36px; height: 36px; }
   .play-card { gap: var(--space-1); padding: var(--space-2); }
   .play-toy { height: 72px; }
   .play-toy > * { max-height: 72px; }
@@ -310,6 +365,12 @@
   .play-bottom .play-icon { width: 34px; height: 34px; }
   .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
   .play-bubble .play-icon { width: 30px; height: 30px; }
+  .play-wish .play-wish-toy, .play-wish .play-wish-toy canvas { width: 76px !important; height: 76px !important; }
+  .play-wish .play-wish-keys .play-icon { width: 34px; height: 40px; }
+  .play-wish .play-wish-art .play-icon--parade { width: 64px; height: 64px; }
+  .play-wish-count { font-size: 38px; }
+  .play-card .play-again--wish .play-wish-toy, .play-card .play-again--wish .play-wish-toy canvas { width: 66px !important; height: 66px !important; }
+  .play-card .play-again--wish .play-wish-keys .play-icon { width: 24px; height: 29px; }
   .play-card { max-width: 440px; gap: var(--space-3); padding: var(--space-4); font-size: 24px; }
   .play-card h2 { font-size: 46px; }
   .play-card .btn { font-size: 26px; }

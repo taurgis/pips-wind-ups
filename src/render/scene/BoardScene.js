@@ -322,6 +322,9 @@ export function createBoard(engine) {
       stir();
     },
     portrait: portraits.take,
+    /** The party hat of a wish (`Board` in contracts.js). With calm it stays on, in the chest. */
+    hat: (i) => { cast.crown(i); stir(); },
+    tossHat: (i) => { cast[calm ? 'crown' : 'toss'](i); stir(); },
     /** The large confetti, on top of the handful of a solved level. */
     party() {
       if (level) effects.confetti(level.cols, level.rows);

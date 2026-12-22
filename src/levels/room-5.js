@@ -24,6 +24,7 @@ export default [
     teach: 'play.teach.deep',
     hand: [1, 2],
     dots: 1,
+    wish: { toy: 7, keys: 3 },
   },
   {
     id: 34,
@@ -45,6 +46,7 @@ export default [
     ],
     teach: 'play.teach.careful',
     dots: 2,
+    wish: { toy: 1, keys: 3 },
   },
   {
     id: 35,
@@ -65,6 +67,7 @@ export default [
       { kind: 'mouse', at: [2, 3], dir: 'R', color: 3 },
     ],
     dots: 2,
+    wish: { parade: 5 },
   },
   {
     id: 36,
@@ -86,6 +89,7 @@ export default [
       { kind: 'horse', at: [3, 3], dir: 'U', color: 2, sleep: 2 },
     ],
     dots: 3,
+    wish: { toy: 9, keys: 4 },
   },
   {
     id: 37,
@@ -108,6 +112,7 @@ export default [
     ],
     plates: [{ at: [2, 5], dir: 'R' }, { at: [2, 1], dir: 'D' }],
     dots: 2,
+    wish: { parade: 4 },
   },
   {
     id: 38,
@@ -129,6 +134,7 @@ export default [
       { kind: 'horse', at: [0, 5], dir: 'U', color: 0, sleep: 1 },
     ],
     dots: 2,
+    wish: { toy: 5, keys: 3 },
   },
   {
     id: 39,
@@ -153,6 +159,7 @@ export default [
     ],
     plates: [{ at: [3, 2], dir: 'U' }],
     dots: 2,
+    wish: { toy: 13, keys: 3 },
   },
   {
     id: 40,
@@ -177,5 +184,6 @@ export default [
     ],
     plates: [{ at: [4, 4], dir: 'D' }, { at: [0, 5], dir: 'U' }],
     dots: 2,
+    wish: { toy: 3, keys: 3 },
   },
 ];

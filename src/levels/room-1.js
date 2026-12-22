@@ -55,6 +55,7 @@ export default [
     ],
     teach: 'play.teach.look',
     dots: 1,
+    wish: { toy: 1, keys: 3 },
   },
   {
     id: 4,
@@ -126,6 +127,7 @@ export default [
     ],
     teach: 'play.teach.careful',
     dots: 2,
+    wish: { toy: 4, keys: 3 },
   },
   {
     id: 8,
@@ -145,5 +147,6 @@ export default [
     ],
     teach: 'play.teach.careful',
     dots: 2,
+    wish: { toy: 1, keys: 3 },
   },
 ];

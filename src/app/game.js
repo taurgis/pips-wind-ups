@@ -22,7 +22,8 @@
  * makes room for. Nothing starts by itself from there.
  *
  * After any other level the card leads on, and with two mats open it offers
- * both (`onward.js`).
+ * both (`onward.js`). Again offers Pip's wish where the level has one
+ * (`wish-play.js`): a second goal that costs nothing to miss.
  */
 
 import { createVisit } from '../core/feats.js';
@@ -33,11 +34,13 @@ import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { createArrival } from './arrival.js';
 import { dusk } from './evening.js';
-import { bedCues, cuesFor } from './cues.js';
+import { cuesFor } from './cues.js';
+import { createFinale } from './finale.js';
 import { guard, report } from './guard.js';
 import { createMatLights } from './mat-lights.js';
 import { onwardFrom } from './onward.js';
 import { prizeOf } from './shelf.js';
+import { createWishPlay } from './wish-play.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
@@ -45,9 +48,6 @@ const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 const CHEER_MS = 900;
 /** How long after the card appears its toy has hopped in and winds up. */
 const HOP_MS = 250;
-/** Space between a card at the edge and what must stay in view, in CSS pixels: Pip's feet reach below his spot. */
-const EDGE = 24;
-
 /** How many taps wait while the board plays: as many as a child's quick run over the arrows. */
 const WAITING = 3;
 
@@ -83,7 +83,7 @@ export function createGame({
   let before = null;
   /** `{ level, feats, result }`: the visit to a level; `result` is what solving it brought. */
   let visit = null;
-  /** `{ session, before, visit }` of the last unsolved level that was left, in memory only. */
+  /** `{ session, before, visit, wished }` of the last unsolved level that was left, in memory only. */
   let kept = null;
   let busy = false;
   /** Toys tapped while the board plays, the first one next. */
@@ -93,8 +93,6 @@ export function createGame({
   /** The levels that Next and the other mat open from the card. */
   let onward = null;
   let aside = null;
-  /** The card of a tidied room is up: it is evening. */
-  let night = false;
 
   const newVisit = () => ({ level, feats: createVisit(level), result: null });
 
@@ -109,7 +107,7 @@ export function createGame({
     onRestart: restart,
     onNext: () => start(onward.id),
     onOther: () => start(aside.id),
-    onAgain: () => start(level.id),
+    onAgain: () => start(level.id, true),
     onHome: () => onHome(),
     onShelf: () => onShelf(),
     onMoreTime,
@@ -137,6 +135,8 @@ export function createGame({
   });
 
   const arrival = createArrival(board, ui, report);
+  const finale = createFinale({ board, ui, sfx, guard });
+  const wishes = createWishPlay({ board, guard });
 
   function setBusy(next) {
     busy = next;
@@ -152,7 +152,7 @@ export function createGame({
   /** Forget the animation that is running, the taps that wait for it and the fingers that are down. */
   function cancel() {
     run += 1;
-    night = false;
+    finale.end();
     setBusy(false);
     waiting = [];
     releaseFingers();
@@ -161,15 +161,25 @@ export function createGame({
     reader.stop();
   }
 
+  /** A wish that has come true stays so for this visit, whatever is taken back. */
+  function noteWish(wished = wishes.view(session.trail)) {
+    if (wished?.state === 'granted') visit.feats.granted(wishes.moment);
+  }
+
+  /** @returns {import('../contracts.js').WishView | null} how the wish stands now */
   function refresh() {
     board.show(session.position, session.canGo());
+    const wished = wishes.show(session.trail);
+    noteWish(wished);
     ui.sync({
       inChest: countBits(session.position.gone),
       total: level.toys.length,
       canUndo: session.taps > 0 || before !== null,
       stuck: session.stuck,
     });
+    ui.wish?.(wished);
     lights.show();
+    return wished;
   }
 
   /**
@@ -188,7 +198,8 @@ export function createGame({
     if (session.stuck) session.undo();
   }
 
-  function start(levelId) {
+  /** @param {number} levelId @param {boolean} [wished] with Pip's wish, from Again */
+  function start(levelId, wished = false) {
     cancel();
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
     const resumed = kept?.session.level === level ? kept : null;
@@ -203,6 +214,7 @@ export function createGame({
     aside = null;
     board.setInsets(readInsets());
     board.load(level, session.position, roomFor(level.room));
+    wishes.open(level, wished || Boolean(resumed?.wished));
     guard(() => audio.scene(level.room));
     // Before the play screen is built, so that Pip says nothing yet.
     ui.hold(true);
@@ -217,45 +229,10 @@ export function createGame({
   /** A visit earns once: solved again after Step back, it shows the same. */
   function record() {
     recorded = true;
+    noteWish();
     const first = !visit.result;
     const result = onSolved(level.id, first ? visit.feats.moments() : []);
     if (first) visit.result = result;
-  }
-
-  /**
-   * The toy of an achievement with its picture, and the large confetti; null for
-   * an ordinary level. A tidied room gets neither: its toy goes to sleep on the
-   * mat (`bedtime`), and the card shows the room that Next opens, if any.
-   */
-  function celebrate(earned) {
-    if (!earned) return null;
-    const toy = prizeOf(earned);
-    if ('set' in earned) return { picture: null, line: toy.line, nextRoom: onward?.room ?? null };
-    let picture = null;
-    // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
-    guard(() => {
-      board.party();
-      picture = board.portrait(toy.kind, toy.color, toy.tone);
-    });
-    return { picture, line: toy.line, nextRoom: null };
-  }
-
-  /** The board keeps clear of the card at the edge, and the dusk lights the sleeping toy. */
-  function frame() {
-    const insets = readInsets();
-    const covered = night ? ui.covers() : null;
-    for (const [side, size] of Object.entries(covered ?? {})) insets[side] = Math.max(insets[side], size + EDGE);
-    board.setInsets(insets);
-    if (night) ui.evening(board.screenOf('bed'));
-  }
-
-  function bedtime(earned) {
-    night = true;
-    frame();
-    const toy = prizeOf(earned);
-    guard(() => {
-      board.goodNight(toy, bedCues(toy, sfx)).catch(report);
-    });
   }
 
   function finish() {
@@ -265,7 +242,9 @@ export function createGame({
     sfx('solved');
     ({ next: onward, other: aside } = onwardFrom(levels, level, visit.result));
     const choice = aside && { next: onward, other: aside };
-    const prize = celebrate(earned);
+    const prize = finale.prize(earned, onward?.room ?? null);
+    // Not on the calm card of a tidied room, nor when the day is used up: no Again there.
+    const wish = rest === 'limit' || (earned && 'set' in earned) ? null : wishes.offer(level);
     const mine = run;
     // Step back, Start over or Home in the meantime: the card is no longer wanted.
     const later = (ms, action) => window.setTimeout(() => {
@@ -273,8 +252,8 @@ export function createGame({
     }, ms);
     const calm = isCalm();
     later(calm ? 0 : CHEER_MS, () => {
-      ui.solved({ isNew, earned, prize, last: !onward, rest, choice });
-      if (earned && 'set' in earned) bedtime(earned);
+      ui.solved({ isNew, earned, prize, last: !onward, rest, choice, wish });
+      if (earned && 'set' in earned) finale.bedtime(earned);
       else if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind', { kind: prizeOf(earned).kind }));
     });
   }
@@ -286,6 +265,7 @@ export function createGame({
       return;
     }
     const inChest = countBits(session.position.gone);
+    const asked = wishes.view(session.trail)?.state;
     const outcome = session.tap(i);
     visit.feats.tapped(outcome);
     ui.tapped(i, outcome.type);
@@ -308,9 +288,11 @@ export function createGame({
     if (mine !== run) return;
     setBusy(false);
     // The session has the tap already: after a failed animation, refresh() snaps the toys right.
-    if (failed || outcome.type === 'drive') refresh();
-    else lights.show();
+    const wished = failed || outcome.type === 'drive' ? refresh() : (lights.show(), null);
     if (outcome.type === 'drive') {
+      if (asked === 'open' && wished?.state === 'granted') guard(() => wishes.cheer(outcome));
+      // Pip asks to step back: the taps that wait would answer for the child.
+      if (wished?.fresh) waiting = [];
       if (outcome.stuck) sfx('stuck');
       if (outcome.solved) finish();
     }
@@ -331,12 +313,15 @@ export function createGame({
 
   function undo() {
     cancel();
+    // Right after a miss, back to where the wish can still come true.
+    const missed = wishes.view(session.trail)?.fresh;
     if (before) {
       session = before;
       before = null;
       leaveDeadEnd();
       catchUp();
     } else if (!session.undo()) return;
+    else if (missed) while (!wishes.canGrant(session.trail) && session.undo());
     sfx('undo');
     refresh();
   }
@@ -368,12 +353,12 @@ export function createGame({
     look,
     close() {
       // The room's end is left: the evening stays until Play.
-      if (night) dusk();
+      if (finale.night) dusk();
       cancel();
       // Left while the last toy was still on its way: the level is solved all the same.
       if (session?.solved && !recorded) record();
       // A solved level starts fresh; one that was only looked at leaves the kept one alone.
-      else if (session && !session.solved && (session.taps || before)) kept = { session, before, visit };
+      else if (session && !session.solved && (session.taps || before)) kept = { session, before, visit, wished: wishes.on };
       session = null;
       before = null;
       level = null;
@@ -387,7 +372,7 @@ export function createGame({
     /** After a resize or a rotation. */
     relayout() {
       if (!level) return;
-      frame();
+      finale.frame();
       ui.pipAt(board.screenOf('pip'));
     },
   };

@@ -25,6 +25,8 @@ export function createSession(level) {
     level,
     get position() { return position; },
     get taps() { return history.length; },
+    /** The positions from the start to now: what a wish is judged by (core/wish.js). */
+    get trail() { return [...history, position]; },
     get solved() { return position.gone === compiled.all; },
     get stuck() { return !solver.isSolvable(position); },
 

@@ -50,6 +50,7 @@ export function setUp({
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], resumed: [], solved: [],
     moments: [], details: [], arrivals: [], held: false,
     busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null,
+    moods: [], hats: [], tosses: [], wishes: [],
   };
   let callbacks = null;
   const sound = (name, detail) => {
@@ -67,7 +68,9 @@ export function setUp({
         seen.nightCue = onCue;
         return Promise.resolve();
       },
-      pipMood() {},
+      pipMood: (mood) => seen.moods.push(mood),
+      hat: (toy) => seen.hats.push(toy),
+      tossHat: (toy) => seen.tosses.push(toy),
       party: () => { seen.parties += 1; },
       screenOf: () => ({ x: 0, y: 0 }),
       portrait,
@@ -108,6 +111,7 @@ export function setUp({
         tapped: (toy) => seen.tapped.push(toy),
         busy: (next) => { seen.busy = next; },
         hold: (next) => { seen.held = next; },
+        wish: (view) => seen.wishes.push(view),
         solved: (card) => seen.cards.push(card),
         pipAt() {},
         covers: () => ({ bottom: 200 }),
