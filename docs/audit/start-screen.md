@@ -23,6 +23,8 @@ The route is good and must stay: one large button, one tap to the first level, n
 | Buttons | Dark edge, round corners, solid shadow that presses in | The same | Already right |
 | Sound | Off at first, one friendly invitation | The same | Already right |
 
+Since ST-S1 (`4465066`) the top row, the gear and the level on Play are as in the rule, and DS1 (`f27a056`) gave headings the series' font. The "Wind-Ups now" column is the state at 82073a9.
+
 ## What stays Wind-Ups' own
 
 - The warm playroom, navy ink and yellow Play button. Pocket Forts keeps teal ink and its turquoise button. The yellow is also what Pocket Forts' own `docs/visual-direction.md` prescribes for primary buttons.
@@ -35,6 +37,8 @@ The route is good and must stay: one large button, one tap to the first level, n
 Size: S is under an hour of work for a thread, M a few hours. Everything is measured or seen unless marked *inferred*.
 
 ### 1. The sound question covers buttons and shrinks Pip
+**Fixed** in `4465066` (ST-S1): the card is gone and the question stands in the speaker button. Pip's area on a first visit is 214 px at 320x568 and 293 px at 375x667, and nothing overlaps in 16 languages. The text is `home.askSound`, because a feature may not use another's texts. The text below is the state at 82073a9.
+
 **Evidence.** The card is laid over the page with a fixed 118 px reserved for it.
 
 | Size | Languages with a fault | What happens |
@@ -50,6 +54,8 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `ui/home/start.js`, `home.css`, `index.js` (`makeRoom` and the observer go), `ui/prompts/index.js`, `prompts.css`, `app/menus.js`, `tests/e2e/play.e2e.mjs`. **Size** M. **Risk** medium: the browser test clicks the card.
 
 ### 2. A tablet on its side wastes most of the screen
+**Fixed** in `4465066` (ST-S1): every landscape screen has the two columns; Pip's area is 736 px at 1024x768 and 768 px at 1280x800. The text below is the state at 82073a9.
+
 **Evidence.** At 1024x768 everything stands in one narrow column with empty sides; Pip gets 229 or 331 px of 768. The two-column layout exists, but only below 500 px high (`home.css` line 112). Pocket Forts uses the width. An iPad is a target device.
 **Fix.** Use the two columns for every landscape screen: Pip left over the full height, name and buttons right. In the mock-up Pip's area becomes 736 px. Keep the name on one line.
 **Files.** `ui/home/home.css`. **Size** S. **Risk** low. Check 1280x800 too.
@@ -68,22 +74,30 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `index.html`, new `ui/home/wordmark.js`, `ui/home/start.js`, `home.css`, one line in `main.js`. **Size** M. **Risk** low. Keep the ids `loading` and `unsupported`: `tools/compat-lint.mjs` checks them. The font is under the OFL; check whether a line in the notices is wanted.
 
 ### 5. Play does not say where you are
+**Fixed** in `4465066` (ST-S1): a second line with the room's drawing and `home.level`; with everything solved the door and no line. Rooms 6 to 10 have no drawing yet (`level-plan.md` L5 and L6). The text below is the state at 82073a9.
+
 **Evidence.** "Play" reads the same at level 1, at level 13 and with everything solved, where it opens the rooms instead. Pocket Forts has a second line on the button.
 **Fix.** A second line with the existing key `home.level` ("Level 13"), present in all 16 languages, and the small icon of the room (`room1` to `room5` in `icons.js`, since CS2 `ui/base/icons.js`). With everything solved: no line, and the door icon instead of the triangle.
 **Files.** `ui/home/start.js`, `home.css`. **Size** S. **Risk** low.
 
 ### 6. No way to the languages from the start screen
+**Fixed** in `4465066` (ST-S1): a globe at the start of the top row, with the language's own name on tablets. It opens the picker alone (`open('language')`) and a choice returns to the start screen. Its name is `home.language`. The text below is the state at 82073a9.
+
 **Evidence.** The language follows the device, and an unsupported one (Swedish tested) gives English. Changing it takes Settings, Language, tile. Someone who cannot read the current language has to guess the sliders icon first. Pocket Forts has a globe with the language's own name on tablets and hides it on phones.
 **Fix.** A globe button at the start of the top row at every size, with the language's own name beside it on tablets. It opens the picker directly, and a choice returns to the start screen. Accessible name: the existing `settings.language`.
 **Files.** `ui/home/start.js`, `home.css`, `app/menus.js`, `contracts.js`, `ui/settings/index.js` (`open('language')`; today `open` only knows `grownups`, and `up()` after a choice leads to the settings page). **Size** S to M. **Risk** low, but it touches a file of the settings topic.
 
 ### 7. Settings and sound look different from Pocket Forts
+**Fixed** in `4465066` (ST-S1): globe at the start, speaker and Pocket Forts' gear at the end, 56 px and 64 px on tablets. The speaker has `aria-pressed`. Update has its own button under Rooms and Shelf. The text below is the state at 82073a9.
+
 **Evidence.** Sliders instead of a gear, text buttons at the bottom instead of icons at the top. They are 44 px high on every size, also on a tablet where all other buttons grow; `docs/architecture.md` says buttons are at least 64 px and nothing is under 44.
 **Fix.** Top row: globe at the start, speaker and gear at the end, 56 px, on tablets 64 px. The speaker shows the state, with `aria-pressed`. The words stay as accessible names. Copy the gear from Pocket Forts (`icon-settings`). Update keeps its own labelled button under Rooms and Shelf, only when there is one.
 **Files.** `ui/home/start.js`, `icons.js` (since CS2 `ui/base/icons.js`), `home.css`. **Size** S, part of finding 1. **Risk** low.
 
 ### 8. The rug under Pip is cut off
 **Evidence.** Its lower edge is a straight line wherever height is the limit, clearest on a phone on its side. `placePip` keeps 0.2 under his feet, but the rug reaches 0.8 x sin(0.33) = 0.26.
+**Since ST-S1** Pip's area is higher than wide less often, so the cut edge now also shows at 667x375 and, slightly, at 375x667.
+
 **Fix.** Keep 0.28 under his feet and raise `PIP_SIZE.height` by 0.08, so the room for his jump stays.
 **Files.** `render/shelf/shelfScene.js`. **Size** S. **Risk** low. Add a test that the rug lies inside the canvas.
 

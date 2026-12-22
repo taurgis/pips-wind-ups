@@ -114,7 +114,7 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 | Name "Pip's X", short name "X", on Android and iOS | Mint and brass icon, cream launch screen and theme colour |
 | Icon rule from finding 6 | The key as its object |
 | Install only through the grown-ups; the same words and steps | No shortcuts |
-| A new version waits, never interrupts play, and offers one Update button outside a level | A small button in the start screen's row, where Forts has a banner |
+| A new version waits, never interrupts play, and offers one Update button outside a level | A small button under Rooms and Shelf (since ST-S1), where Forts has a banner |
 | `standalone`, `any`, sound off at first | |
 | Own `id: '/<repo>/'`, relative scope, storage key `pip-<game>.v1` | |
 
