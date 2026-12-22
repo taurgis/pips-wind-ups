@@ -1,7 +1,8 @@
 /**
  * @file Read-aloud through the device's own `speechSynthesis` voices, taken from
- * Pip's Pocket Forts. No recordings and it works offline when the device has a
- * local voice. Without a voice for the language nothing is offered.
+ * Pip's Pocket Forts. No recordings, and only voices that run on the device: an
+ * online voice would send the line to a server. Without such a voice for the
+ * language nothing is offered.
  */
 
 import { speechBus } from './speech-bus.js';
@@ -44,19 +45,20 @@ export function watchdogDelayMs(text, rate = READ_RATE) {
 const normTag = (lang) => String(lang || '').replace('_', '-').toLowerCase();
 
 /**
- * Best voice for a locale or null. Skips nameless voices (iOS 14 bug), other
- * languages, and prefers on-device (`localService`) voices, then region order.
+ * Best voice for a locale or null, by region order. Skips nameless voices (iOS 14
+ * bug), other languages, and online voices (`localService: false`).
  */
 export function pickVoice(voices, locale) {
   const prefix = String(locale || '').toLowerCase().slice(0, 2);
   const order = (REGION_ORDER[prefix] || [prefix]).map((tag) => tag.toLowerCase());
   const candidates = Array.from(voices || []).filter((voice) => voice && voice.name
+    && voice.localService !== false
     && (normTag(voice.lang) === prefix || normTag(voice.lang).startsWith(`${prefix}-`)));
   let best = null;
   let bestScore = -1;
   for (const voice of candidates) {
     const rank = order.indexOf(normTag(voice.lang));
-    const score = (voice.localService ? 100 : 0) + (rank < 0 ? 0 : 50 - rank * 10);
+    const score = rank < 0 ? 0 : 50 - rank * 10;
     if (score > bestScore) { best = voice; bestScore = score; }
   }
   return best;
@@ -119,7 +121,7 @@ class LineReader {
 
   /**
    * Can a line in `locale` be spoken? False without speechSynthesis or when the
-   * device lists voices but none for this language. An empty voice list means
+   * device lists voices but none of its own for this language. An empty voice list means
    * "not loaded yet" (Chrome/Safari fill it asynchronously), so we stay hopeful
    * and re-check on `voiceschanged`.
    *

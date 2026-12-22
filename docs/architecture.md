@@ -134,6 +134,6 @@ Stop drawing when the page is hidden or a dialog covers the board.
 - **Manifest id.** A relative `id` is resolved against the origin, not the folder. Pocket Forts uses `./`, which by that rule means the bare origin. Use `id: '/pips-wind-ups/'` here, or a browser may take both games for the same app.
 - **Updates.** A new version is applied only while the app is hidden and no level is open, or when someone taps Update on the start screen.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. The home-screen app has its own counter. Keep the backup function, and mention installing in the grown-ups corner.
-- **Speech on iOS.** Speech must start inside the tap itself. Some devices have no voice for a language; then the button is hidden.
+- **Speech on iOS.** Speech must start inside the tap itself. Some devices have no voice of their own for a language, only none or an online one (`localService: false`, never used: it would send the line to a server); then the button is hidden.
 - **Model faces.** `tube()` in Pocket Forts' `animal-geo.js` was built inside out, which makes tails look like ink blots. The fix is [pull request 92](https://github.com/taurgis/pips-pocket-forts/pull/92) there; take that version.
 - **CI.** Runs on Node 22. Time limits in tests run only on a local machine, because shared runners are several times slower and vary a lot.

@@ -43,7 +43,7 @@ test('the chirps are soft and Pip never talks over itself', () => {
   assert.equal(gate.request('', 'talk', 99), null);
 });
 
-test('voices: the right language, on the device first', () => {
+test('voices: the right language, only on the device', () => {
   const voices = [
     { name: 'Daniel', lang: 'en-GB', localService: true },
     { name: 'Online', lang: 'nl-BE', localService: false },
@@ -54,6 +54,7 @@ test('voices: the right language, on the device first', () => {
   assert.equal(pickVoice(voices, 'nl').name, 'Xander');
   assert.equal(pickVoice(voices, 'zh-Hans').name, 'Tingting');
   assert.equal(pickVoice(voices, 'ko'), null);
+  assert.equal(pickVoice([{ name: 'Online', lang: 'nl-BE', localService: false }], 'nl'), null);
   assert.ok(watchdogDelayMs('abc', READ_RATE) > 5000);
   assert.ok(watchdogDelayMs('abc', 0) > 5000);
 });
@@ -105,6 +106,35 @@ test('the reader: hidden without a voice, off when turned off, one line at a tim
   assert.equal(reader.canSpeak(), false);
   reader.speak('Nee.');
   assert.equal(synth.spoken.length, 2);
+  unsubscribe();
+});
+
+const online = { name: 'Online', lang: 'nl-NL', localService: false };
+
+test('an online voice is never used: no button, no speech, the music stays', () => {
+  const { synth, env } = fakeSpeech([online]);
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, env);
+  const heard = [];
+  const unsubscribe = speechBus.onChange((speaking) => heard.push(speaking));
+  assert.equal(reader.canSpeak(), false);
+  reader.speak('Hallo.');
+  assert.equal(synth.spoken.length, 0);
+  assert.ok(!heard.includes(true));
+  unsubscribe();
+});
+
+test('only online voices that load late: the line is never sent, and the music comes back', () => {
+  const { synth, timers, env } = fakeSpeech([]);
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, env);
+  const heard = [];
+  const unsubscribe = speechBus.onChange((speaking) => heard.push(speaking));
+  reader.speak('Hallo.');
+  synth.voices = [online];
+  synth.changed();
+  timers[0]();
+  assert.deepEqual(synth.spoken.map((u) => u.text), [' ']);
+  assert.deepEqual(heard, [true, false]);
+  assert.equal(reader.canSpeak(), false);
   unsubscribe();
 });
 
