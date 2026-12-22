@@ -107,10 +107,12 @@ test('voices are capped, the reverb is deterministic and the graph ends in the s
 });
 
 test('volumes are fractions; a bad value keeps the old one; muting silences the master', () => {
-  assert.deepEqual(mergeVolumes(DEFAULT_VOLUMES, { music: 2, sfx: 'x' }), { master: 1, music: 1, sfx: 0.8 });
+  assert.deepEqual(mergeVolumes(DEFAULT_VOLUMES, { master: 2, music: -1, sfx: 'x' }), { master: 1, music: 0, sfx: 0.8 });
   assert.deepEqual(mergeVolumes(DEFAULT_VOLUMES), DEFAULT_VOLUMES);
   assert.equal(busGains(DEFAULT_VOLUMES, true).master, 0);
   assert.equal(busGains({ master: 0, music: 1, sfx: 1 }).master, 0);
+  // A cube, as in Pip's Pocket Forts: half a slider is an eighth of the gain.
+  assert.equal(busGains({ master: 0.5, music: 1, sfx: 1 }).master, busGains({ master: 1, music: 1, sfx: 1 }).master / 8);
 });
 
 test('the sound uses no Math.random() and no recordings', () => {

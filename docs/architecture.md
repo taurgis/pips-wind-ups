@@ -75,6 +75,8 @@ flowchart LR
 
 **The save has one writer.** Only `app/state.js` calls `saveStore` (a reset and an import are written by `store.js` itself), and a test says so. `change` stores and shows a choice at once; `keep` holds what changes often, such as play time, until `store()`.
 
+**Volumes.** `save.mix` is `{ master, music, sfx }`: everything, music, and effects with Pip's chirps. Each is a slider position from 0 to 1, as in Pip's Pocket Forts (a screen that shows 0 to 10 converts). It starts at `DEFAULT_VOLUMES` (`shared/settings.js`). A screen reads `save.mix` and writes it whole with `change({ mix })`; `app/preferences.js` hands it to `audio.setVolumes`, and `audio/mixer.js` cubes each position and multiplies it by the level of its bus. The field `volumes` of older saves is not read.
+
 **Sets and rooms.** A set is eight level numbers in a row with one shelf board; a room is the scenery. `SET_ROOMS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set.
 
 `play()` reports cues (`wind`, `drive`, `bump`, `wake`, `cap`, `doze`, `chest` with `step`) as they happen, and `app/` turns them into sounds. `stuck` is true when the new position cannot be solved. `play()` resolves when the board is still again. While it runs, `main.js` remembers at most one next tap.

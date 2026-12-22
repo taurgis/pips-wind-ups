@@ -22,7 +22,9 @@ const HIGHEST_LEVEL = 999;
  * @property {number[]} solved solved level numbers; the next level and the shelf follow from it
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
- * @property {{ master: number, music: number, sfx: number }} volumes each from 0 to 1
+ * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
+ *   (`DEFAULT_VOLUMES` in `shared/settings.js`). Saves of before 2026-12-22 held `volumes`, on
+ *   another curve; no screen ever changed it, so it is not read.
  * @property {string} locale only used when `localeChosen`
  * @property {boolean} localeChosen someone picked a language
  * @property {'auto'|'high'|'balanced'|'saver'} quality graphics
@@ -42,7 +44,7 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 
 const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : 0);
 
-function volumes(input) {
+function mix(input) {
   const raw = isObject(input) ? input : {};
   const out = {};
   for (const [name, fallback] of Object.entries(DEFAULT_VOLUMES)) {
@@ -80,7 +82,7 @@ function sanitize(input) {
       .sort((a, b) => a - b),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
-    volumes: volumes(raw.volumes),
+    mix: mix(raw.mix),
     locale: chosen ? raw.locale : 'en',
     localeChosen: chosen,
     quality: QUALITY_CHOICES.includes(raw.quality) ? raw.quality : 'auto',

@@ -5,7 +5,7 @@ import { createSettings } from '../../../src/ui/settings/index.js';
 import { installDom } from './fake-dom.js';
 
 export const freshSave = () => ({
-  solved: [1, 2], muted: true, soundChosen: false, volumes: { master: 1, music: 0.6, sfx: 0.8 },
+  solved: [1, 2], muted: true, soundChosen: false, mix: { master: 1, music: 1, sfx: 0.8 },
   locale: 'en', localeChosen: false, quality: 'auto', calm: false, readAloud: true, leftHanded: false,
   parental: { limitMin: 0, breakEvery: 0 }, playToday: { day: '', seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 },
   crashReports: false, crashPromptDismissed: false,

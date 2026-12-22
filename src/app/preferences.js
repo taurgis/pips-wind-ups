@@ -12,7 +12,7 @@ export function applyPreferences(save, previous, { audio, board }) {
   setLocale(save.localeChosen ? save.locale : detectLocale());
   board.setCalm(applyCalm(save.calm));
   document.documentElement.classList.toggle('left-handed', Boolean(save.leftHanded));
-  audio.setVolumes(save.volumes);
+  audio.setVolumes(save.mix);
   audio.setMuted(save.muted);
   // Only a change is passed on: setting 'auto' again would undo a step down. At
   // the start the engine has picked a quality itself, which is what 'auto' means.

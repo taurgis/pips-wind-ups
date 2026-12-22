@@ -47,7 +47,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     solved: [],
     muted: true,
     soundChosen: false,
-    volumes: { master: 1, music: 0.6, sfx: 0.8 },
+    mix: { master: 1, music: 1, sfx: 0.8 },
     locale: 'en',
     localeChosen: false,
     quality: 'auto',
@@ -68,7 +68,7 @@ test('every field survives saving and loading', () => {
     solved: [1, 2, 5],
     muted: false,
     soundChosen: true,
-    volumes: { master: 0.5, music: 0, sfx: 1 },
+    mix: { master: 0.5, music: 0, sfx: 1 },
     locale: 'ar',
     localeChosen: true,
     quality: 'saver',
@@ -132,7 +132,7 @@ test('a bad field falls back on its own and the progress stays', () => {
     [KEY]: JSON.stringify({
       solved: [3, 1, 1, 2.5, -1, 0, '4', null, 1000],
       muted: false,
-      volumes: { master: 9, music: -1, sfx: 'loud' },
+      mix: { master: 9, music: -1, sfx: 'loud' },
       locale: 'xx',
       localeChosen: true,
       quality: 'ultra',
@@ -145,7 +145,7 @@ test('a bad field falls back on its own and the progress stays', () => {
   const save = loadStore();
   assert.deepEqual(save.solved, [1, 3]);
   assert.equal(save.muted, true, 'sound only plays when someone switched it on');
-  assert.deepEqual(save.volumes, { master: 1, music: 0, sfx: 0.8 });
+  assert.deepEqual(save.mix, { master: 1, music: 0, sfx: 0.8 });
   assert.equal(save.localeChosen, false);
   assert.equal(save.quality, 'auto');
   assert.equal(save.calm, false);
@@ -233,5 +233,8 @@ test('a save written before the shared facts still loads, with its progress and 
   assert.deepEqual(save.solved, [1, 2, 3, 9]);
   assert.deepEqual(save.parental, { limitMin: 30, breakEvery: 5 });
   assert.deepEqual(save.playToday, { day: '2026-12-21', seconds: 125, bonus: 15, levels: 2, sinceBreak: 2 });
-  assert.equal(exportSave(save), before, 'and is written the same way');
+  assert.deepEqual(save.mix, { master: 1, music: 1, sfx: 0.8 }, 'the old volumes are not read');
+  // The same save, with the sliders of today in place of the old `volumes`.
+  const after = '{"version":1,"checksum":"1db020ca","data":{"solved":[1,2,3,9],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
+  assert.equal(exportSave(save), after);
 });

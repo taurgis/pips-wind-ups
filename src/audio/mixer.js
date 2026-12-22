@@ -7,16 +7,18 @@
 import { createReverb } from './music/reverb.js';
 
 // Levels of the buses at full volume. The player's volumes are fractions 0..1
-// and are squared, so that a step sounds like a similar change. With the default
-// volumes (shared/settings.js) the music bed lies well under the effects.
-const MUSIC_BUS_GAIN = 0.45;
-export const SFX_BUS_GAIN = 1.25;
+// and are cubed, as in Pip's Pocket Forts, so that a step sounds like a similar
+// change and a slider position means the same in both games. With the default
+// volumes (shared/settings.js) the music bed lies between -21 and -25 LUFS and a
+// reward sound a few above it: `node tools/sound-levels.mjs` measures it.
+const MUSIC_BUS_GAIN = 0.23;
+export const SFX_BUS_GAIN = 1.17;
 export const MASTER_GAIN = 0.8;
 export const DUCK_UNDER_SPEECH = 0.15; // -16 dB while a line is read aloud
 
 export function volumeGain(volume) {
   const v = Math.min(1, Math.max(0, Number(volume) || 0));
-  return v * v;
+  return v * v * v;
 }
 
 /** Keep the old value for a field that is missing or not a number. */

@@ -109,7 +109,7 @@ What a child may change is the same in both games: language, sound, calm motion,
 - The save holds `volumes` for all, music and effects, and the sound uses them (`src/platform/store.js:19`, `src/audio/mixer.js`), but no screen changes them. C2 left it out because `design.md` asks for on or off. Since `c76702d` (CS4) the default volumes are in `src/shared/settings.js`.
 - Forts has the page (`ui.js:916-938`), added on 2026-12-21 because the effects drowned the music. `docs/research/sound-settings.md` there also gives the accessibility reason: a child who has trouble with overlapping sounds needs to turn one down.
 
-**Fix.** Copy the page: three sliders in steps of 10%, "Sound is off right now" with a button, and a short sound when all or effects change. The save here uses 0 to 1 and not 0 to 10, so convert only in the screen. Keep Wind-Ups' own mix (100, 60 and 80). Do not copy `subgrid` from Forts' `styles.css:689`: Safari 15 does not have it. All texts exist in Forts (`settings.volume*`, `settings.vol_*`, `settings.volMuted`, `settings.volTurnOn`).
+**Fix.** Copy the page: three sliders in steps of 10%, "Sound is off right now" with a button, and a short sound when all or effects change. The save here uses 0 to 1 and not 0 to 10, so convert only in the screen. ~~Keep Wind-Ups' own mix (100, 60 and 80).~~ The page shows `save.mix` and its defaults, 100, 100 and 80 as in Forts: the sound audit measured why (`sound.md` finding 1, fixed by SND-1). Do not copy `subgrid` from Forts' `styles.css:689`: Safari 15 does not have it. All texts exist in Forts (`settings.volume*`, `settings.vol_*`, `settings.volMuted`, `settings.volTurnOn`).
 
 ### S6. Read-aloud says "On" when the device cannot speak
 **Medium. Size S. Low risk.**
