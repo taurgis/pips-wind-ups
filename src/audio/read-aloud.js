@@ -2,7 +2,7 @@
  * @file Read-aloud through the device's own `speechSynthesis` voices, taken from
  * Pip's Pocket Forts. No recordings, and only voices that run on the device: an
  * online voice would send the line to a server. Without such a voice for the
- * language nothing is offered.
+ * language nothing is offered. With the game's sound off nothing is read either.
  */
 
 import { speechBus } from './speech-bus.js';
@@ -265,11 +265,12 @@ class LineReader {
  * The game's reader. `speak` must be called inside the tap (iOS). While a line
  * is read, the music steps back (audio/index.js listens on the speech bus).
  *
- * @param {{ getLocale(): string, isEnabled(): boolean }} options
+ * @param {{ getLocale(): string, isEnabled(): boolean, isMuted?(): boolean }} options `isEnabled` is the
+ *   switch for reading aloud, `isMuted` the one for all sound
  * @param {ConstructorParameters<typeof LineReader>[0]} [env] injectable for tests
  * @returns {import('../contracts.js').Reader}
  */
-export function createReader({ getLocale, isEnabled }, env = {}) {
+export function createReader({ getLocale, isEnabled, isMuted = () => false }, env = {}) {
   const lines = new LineReader(env);
   const quiet = () => speechBus.set(false);
 
@@ -279,14 +280,18 @@ export function createReader({ getLocale, isEnabled }, env = {}) {
   };
   speechBus.onStop(stop);
 
+  /** A line could be read: the switch is on and the device has a voice. */
+  const offered = () => Boolean(isEnabled()) && lines.canSpeak(getLocale());
+
   return {
-    canSpeak: () => Boolean(isEnabled()) && lines.canSpeak(getLocale()),
+    canSpeak: () => !isMuted() && offered(),
+    silenced: () => Boolean(isMuted()) && offered(),
     hasVoice: () => lines.canSpeak(getLocale()),
     onVoices(listener) {
       lines.voiceListeners.add(listener);
     },
     speak(text) {
-      if (!isEnabled()) return;
+      if (!isEnabled() || isMuted()) return;
       const started = lines.speak(text, getLocale(), { onEnd: quiet, onUnavailable: quiet });
       speechBus.set(started);
     },

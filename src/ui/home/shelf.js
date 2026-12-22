@@ -108,14 +108,14 @@ export function createShelf({ callbacks, back, stage }) {
     canvas.onclick = null;
   }
 
-  /** The shelf itself. The toy that was earned last dances. */
+  /** The shelf itself. The toy that was earned last dances, without its sound: the button that led here has one. */
   function showShelf() {
     older = null;
     title.textContent = t('home.shelf');
     spots.clear();
     show(shelfBody());
     const last = [...rooms, ...moments].find((toy) => toy.key === newest);
-    if (last) wind(last);
+    if (last) stage.dance(last.key);
   }
 
   function openBefore() {

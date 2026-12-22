@@ -140,3 +140,37 @@ test('music at volume 0 is not composed, and comes back when turned up', () => {
   tick();
   assert.ok(sources() > 0);
 });
+
+test('the answer to a tap is kept while the context wakes: once, the last one, one second long', async () => {
+  const one = setup();
+  one.audio.sfx('button');
+  const button = one.sources();
+
+  const { audio, sources, tick, tap, clock } = setup({ state: 'suspended' });
+  audio.sfx('solved', { keep: true });
+  audio.sfx('button', { keep: true });
+  assert.equal(sources(), 0);
+  clock.ms = 900;
+  await tap();
+  assert.equal(sources(), button);
+  tick();
+  assert.equal(sources(), button, 'not again');
+
+  const late = setup({ state: 'suspended' });
+  late.audio.sfx('button', { keep: true });
+  late.clock.ms = 1001;
+  await late.tap();
+  assert.equal(late.sources(), 0);
+});
+
+test('muting and hiding each drop the kept answer', async () => {
+  for (const drop of [(audio) => audio.setMuted(true), (audio) => audio.suspend()]) {
+    const { audio, sources, tap } = setup({ state: 'suspended' });
+    audio.sfx('button', { keep: true });
+    drop(audio);
+    audio.setMuted(false);
+    audio.resume();
+    await tap();
+    assert.equal(sources(), 0);
+  }
+});

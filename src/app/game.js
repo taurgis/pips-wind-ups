@@ -100,6 +100,7 @@ export function createGame({
     onShelf: () => onShelf(),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
+    readingSilenced: () => reader.silenced(),
     leftHanded,
     // Pip asks for a toy only to point his hand at it.
     getHint() {

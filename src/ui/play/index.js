@@ -16,7 +16,7 @@ import { bubbleSide, bubbleTop } from './place.js';
 
 registerMessages('play', messages);
 
-function buildView(level, callbacks) {
+function buildView(level, callbacks, mood) {
   const count = el('span', { dir: 'ltr' });
   const counter = el('output', { class: 'card play-label play-count' }, [icon('chest', 'play'), count]);
   const undo = el('button', { class: 'btn', 'data-key': 'undo', onClick: callbacks.onUndo }, [
@@ -27,14 +27,17 @@ function buildView(level, callbacks) {
   ]);
   const line = el('span', { 'aria-live': 'polite' });
   const speaker = icon('soundOn', 'play');
+  const speakerOff = icon('soundOff', 'play');
   // The whole bubble reads aloud: a large target that takes no extra room.
   const bubble = el('button', {
     class: 'card play-bubble', 'data-key': 'bubble', title: t('play.readAloud'),
     // Speech on iOS must start inside the tap itself.
     onClick: () => {
       if (callbacks.canReadAloud()) callbacks.onReadAloud(line.textContent);
+      // Without a voice Pip chirps the line again; with sound off that is silent too.
+      else callbacks.onPipSay?.(line.textContent, mood());
     },
-  }, [speaker, line]);
+  }, [speaker, speakerOff, line]);
   bubble.hidden = true;
   const hand = el('div', { class: 'play-hand', 'aria-hidden': 'true' }, []);
   hand.append(icon('hand', 'play'));
@@ -52,7 +55,7 @@ function buildView(level, callbacks) {
     bar,
     hand,
   ]);
-  return { node, counter, count, undo, bar, bubble, line, speaker, hand, card: null };
+  return { node, counter, count, undo, bar, bubble, line, speaker, speakerOff, hand, card: null };
 }
 
 /**
@@ -122,7 +125,10 @@ export function createPlayUi(root, callbacks) {
       if (text) pipVoice(text, line.mood);
     }
     view.bubble.hidden = !text;
-    view.speaker.style.display = callbacks.canReadAloud() ? '' : 'none';
+    const readable = callbacks.canReadAloud();
+    view.speaker.style.display = readable ? '' : 'none';
+    // Sound off: the speaker stays, struck through, to say why nothing is read.
+    view.speakerOff.style.display = !readable && callbacks.readingSilenced?.() ? '' : 'none';
     view.undo.classList.toggle('is-glowing', coach.stuck);
     placeBubble();
     followTarget();
@@ -144,7 +150,7 @@ export function createPlayUi(root, callbacks) {
     start(level) {
       view?.node.remove();
       moving = false;
-      view = buildView(level, callbacks);
+      view = buildView(level, callbacks, () => coach.line?.mood);
       root.append(view.node);
       coach.start(level);
       render();

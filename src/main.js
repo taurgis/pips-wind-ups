@@ -17,6 +17,7 @@ import { roomFor } from './render/rooms/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
@@ -44,7 +45,11 @@ function boot() {
   /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createTapInput> } | null} */
   let stage = null;
   const audio = createAudio();
-  const reader = createReader({ getLocale, isEnabled: () => state.save.readAloud });
+  const reader = createReader({
+    getLocale,
+    isEnabled: () => state.save.readAloud,
+    isMuted: () => state.save.muted,
+  });
   const parts = { audio, board: null };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
@@ -86,8 +91,10 @@ function boot() {
     },
     onUpdate: () => pwa?.applyUpdate(),
     onSettingsClosed: () => showHome(),
-    sfx: (name) => audio.sfx(name),
+    sfx: (name, detail) => audio.sfx(name, detail),
   });
+  // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
+  watchButtons(document, () => audio.sfx('button', { keep: true }));
 
   const openEngine = () => (engine ??= createEngine(canvas, {}));
 

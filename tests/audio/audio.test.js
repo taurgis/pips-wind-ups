@@ -143,3 +143,32 @@ test('hiding the game stops a line that is being read', () => {
   audio.suspend();
   assert.deepEqual(spoken, ['cancel']);
 });
+
+test('an effect can be answered by Pip, who waits until it is done', () => {
+  const { win, audio } = setup();
+  audio.setVolumes({ music: 0 });
+  audio.unlock();
+  const ctx = win.contexts[0];
+  const sources = () => ctx.nodes.filter((node) => node.kind === 'osc' || node.kind === 'noise');
+  audio.sfx('wake');
+  const effect = sources().length;
+  ctx.currentTime = 2;
+  audio.sfx('wake', { then: { text: 'Geluid aan', mood: 'cheer' } });
+  const chirps = sources().slice(2 * effect);
+  assert.ok(chirps.length > 0, 'Pip is heard');
+  assert.ok(chirps.every((node) => node.startTime > 2.4), `after the effect: ${chirps[0].startTime}`);
+});
+
+test('muting stops a line that is being read', () => {
+  let cancelled = 0;
+  const synth = { getVoices: () => [{ name: 'Xander', lang: 'nl-NL', localService: true }], speak() {}, cancel: () => { cancelled += 1; } };
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, {
+    synth, Utterance: class { constructor(text) { this.text = text; } }, setTimer: () => 1, clearTimer() {},
+  });
+  const { audio } = setup();
+  audio.unlock();
+  reader.speak('Tik op een speeltje.');
+  cancelled = 0;
+  audio.setMuted(true);
+  assert.ok(cancelled > 0);
+});

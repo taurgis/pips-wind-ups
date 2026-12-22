@@ -25,7 +25,7 @@ const LIMITS = {
   stuck: [1.3, 0.12, 0.22],
   undo: [0.65, 0.2, 0.36],
   solved: [1.8, 0.24, 0.46],
-  button: [0.3, 0.2, 0.36],
+  button: [0.4, 0.14, 0.23],
 };
 
 const themes = Object.values(THEMES);

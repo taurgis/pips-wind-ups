@@ -207,6 +207,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onShelf(): void,
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
+ *   readingSilenced?(): boolean,
  *   leftHanded(): boolean,
  *   getHint(): number | null,
  *   onMoreTime(granted: () => void): void,
@@ -305,16 +306,18 @@ export const TEACH_KEYS = Object.freeze([
  *   unlock(): void, setMuted(muted: boolean): void,
  *   setVolumes(volumes: { master: number, music: number, sfx: number }): void,
  *   scene(name: 'menu'|1|2|3|4|5): void,
- *   sfx(name: SoundName, detail?: { step?: number }): void,
+ *   sfx(name: SoundName, detail?: { step?: number, keep?: boolean,
+ *       then?: { text: string, mood?: PipMood } }): void,
  *   pipSay(text: string, mood?: PipMood): void,
  *   suspend(): void, resume(): void
  * }} Audio */
 
 /**
- * Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled })`.
- * `hasVoice` is `canSpeak` without the switch: the device has a voice for the language.
+ * Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled, isMuted })`.
+ * `hasVoice` is `canSpeak` without the switches: the device has a voice for the language.
+ * `silenced`: a line would be read, but the game's sound is off.
  */
 /** @typedef {{
- *   canSpeak(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
+ *   canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
  *   speak(text: string): void, stop(): void
  * }} Reader */

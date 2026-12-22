@@ -6,7 +6,8 @@
  * - Muted, hidden or suspended: the context sleeps and no sound is scheduled.
  * - While the context is not running, effects are dropped: planned on a clock
  *   that stands still, they would all sound together when it wakes. One line of
- *   Pip is kept for a moment instead.
+ *   Pip is kept for a moment instead, and one effect that answers a tap
+ *   (`keep`), since that tap is often what wakes it.
  * - `main.js` calls `unlock` on `pointerdown`, which iOS does not accept for a
  *   finger. So while the context is not running, a finished tap or a key press
  *   wakes it here.
@@ -18,7 +19,7 @@ import { THEMES, themeForScene } from './music/themes.js';
 import { MusicEngine } from './music/engine.js';
 import { createSequencer, advanceSequencer, VoiceBudget, SCHEDULER_INTERVAL_MS, LOOKAHEAD_S } from './music/sequencer.js';
 import { hashSeed, mulberry32 } from './music/theory.js';
-import { SOUND_NAMES, effectPlan, playEffect } from './effects.js';
+import { SOUND_NAMES, effectPlan, planLength, playEffect } from './effects.js';
 import { PipVoiceGate, playPipPlan } from './pip-voice.js';
 import { DEFAULT_VOLUMES } from '../shared/settings.js';
 import { buildGraph, busGains, mergeVolumes, DUCK_UNDER_SPEECH, MUSIC_CUTOFF_HZ, SPEECH_CUTOFF_HZ } from './mixer.js';
@@ -29,8 +30,10 @@ const SFX_VOICE_CAP = 12;
 const STILL_AFTER_MS = 2000;
 const SAME_SOUND_GAP_S = 0.05; // two friends drive at once: one rattle, not two
 const SLEEP_AFTER_MUTE_MS = 100;
-/** How long a line of Pip is worth keeping while the context wakes. */
-const PIP_WAIT_MS = 1000;
+/** How long a line of Pip, or the answer to a tap, is worth keeping while the context wakes. */
+const WAIT_MS = 1000;
+/** A kept effect starts this much later, so that the mix has faded in again. */
+const WAKE_LEAD_S = 0.12;
 /** After a silence this long the music starts its tune again instead of going on. */
 const PAUSE_MS = 2000;
 /** A running clock that has not moved for this long is stuck; after a try, wait before the next. */
@@ -63,6 +66,7 @@ export function createAudio(env = {}) {
   let volumes = { ...DEFAULT_VOLUMES };
   let scene = 'menu';
   let waitingLine = null;
+  let waitingSound = null;
   /** When the music last got a step, by the clock that also runs while audio does not. */
   let playedAt = null;
   /** Until when something on screen may still be moving. */
@@ -87,7 +91,7 @@ export function createAudio(env = {}) {
     ctx.resume?.()?.then(() => {
       if (!ctx || !audible()) return;
       sequencer.nextTime = 0;
-      sayWaiting();
+      playWaiting();
     })?.catch?.(() => {});
   }
 
@@ -105,25 +109,48 @@ export function createAudio(env = {}) {
     })?.catch?.(() => {});
   }
 
-  function say(text, mood) {
-    const plan = pip.request(text, mood, ctx.currentTime);
+  /** Pip's line, `after` seconds from now. */
+  function say(text, mood, after = 0) {
+    const at = ctx.currentTime + after;
+    const plan = pip.request(text, mood, at);
     if (!plan) return;
-    playPipPlan(ctx, graph.sfx, plan, ctx.currentTime + 0.02);
-    dip([0.75, plan.duration]);
+    playPipPlan(ctx, graph.sfx, plan, at + 0.02);
+    dip([0.75, after + plan.duration]);
   }
 
-  /** The line that came while the context slept, once, and only if it is still fresh. */
-  function sayWaiting() {
-    if (!waitingLine || ctx.state !== 'running') return;
-    const { text, mood, until } = waitingLine;
-    waitingLine = null;
-    if (now() <= until && audible() && !speaking) say(text, mood);
+  /** One effect, and after it Pip's line if it has one (`detail.then`). */
+  function play(name, detail, lead = 0.005) {
+    const at = ctx.currentTime;
+    const key = name === 'chest' ? `chest-${detail.step ?? 0}` : name;
+    if (at - (lastPlayed.get(key) ?? -1) < SAME_SOUND_GAP_S) return;
+    lastPlayed.set(key, at);
+    const plan = effectPlan(name, theme(), rng, detail);
+    playEffect(ctx, graph.sfx, plan, at + lead, budget);
+    if (DIPS[name]) dip(DIPS[name]);
+    if (detail.then && !speaking) say(detail.then.text, detail.then.mood ?? 'talk', lead + planLength(plan));
   }
+
+  /** What came while the context slept, once, and only if it is still fresh. */
+  function playWaiting() {
+    if (ctx.state !== 'running') return;
+    const sound = waitingSound;
+    const line = waitingLine;
+    waitingSound = null;
+    waitingLine = null;
+    const fresh = (kept) => kept && now() <= kept.until && audible();
+    if (fresh(sound)) play(sound.name, sound.detail, WAKE_LEAD_S);
+    if (fresh(line) && !speaking) say(line.text, line.mood);
+  }
+
+  const forget = () => {
+    waitingSound = null;
+    waitingLine = null;
+  };
 
   function tick() {
     if (!ctx) return;
     watchClock();
-    sayWaiting();
+    playWaiting();
     if (playedAt !== null && now() - playedAt > PAUSE_MS) engine.restart();
     advanceSequencer(sequencer, ctx.currentTime, {
       onStep: (step, time) => {
@@ -233,7 +260,9 @@ export function createAudio(env = {}) {
       muted = Boolean(next);
       applyGains();
       if (!muted) return update();
-      waitingLine = null;
+      // Off means off: also for a line the device voice is reading.
+      speechBus.stop();
+      forget();
       stopMusic();
       clearSleep();
       // A moment for the fade, so muting does not click.
@@ -252,19 +281,18 @@ export function createAudio(env = {}) {
     },
     sfx(name, detail = {}) {
       moving(); // every drive, bump and wake says so
-      if (!ctx || !audible() || ctx.state !== 'running' || !SOUND_NAMES.includes(name)) return;
-      const at = ctx.currentTime;
-      const key = name === 'chest' ? `chest-${detail.step ?? 0}` : name;
-      if (at - (lastPlayed.get(key) ?? -1) < SAME_SOUND_GAP_S) return;
-      lastPlayed.set(key, at);
-      playEffect(ctx, graph.sfx, effectPlan(name, theme(), rng, detail), at + 0.005, budget);
-      if (DIPS[name]) dip(DIPS[name]);
+      if (!ctx || !audible() || !SOUND_NAMES.includes(name)) return;
+      if (ctx.state !== 'running') {
+        if (detail.keep) waitingSound = { name, detail, until: now() + WAIT_MS };
+        return;
+      }
+      play(name, detail);
     },
     /** Pip's chirps for a line. Silent while the device voice reads. */
     pipSay(text, mood = 'talk') {
       if (!ctx || !audible() || speaking) return;
       if (ctx.state !== 'running') {
-        waitingLine = { text, mood, until: now() + PIP_WAIT_MS };
+        waitingLine = { text, mood, until: now() + WAIT_MS };
         return;
       }
       waitingLine = null;
@@ -272,7 +300,7 @@ export function createAudio(env = {}) {
     },
     suspend() {
       suspended = true;
-      waitingLine = null;
+      forget();
       stopMusic();
       speechBus.stop();
       sleep();

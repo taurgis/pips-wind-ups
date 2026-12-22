@@ -65,6 +65,7 @@ test('tidied rooms above, clever moments below with their small picture, and no 
   assert.equal(withClass('sign--think').length, 1);
   assert.equal(withClass('sign--again').length, 1);
   assert.deepEqual(seen.dances, ['again'], 'the toy earned last dances');
+  assert.deepEqual(seen.sounds, [], 'quietly: the button that led here has its sound');
 });
 
 test('a full shelf has five planks of rooms and two of moments', () => {

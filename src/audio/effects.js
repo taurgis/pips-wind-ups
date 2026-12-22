@@ -88,7 +88,10 @@ const RECIPES = {
     note('bell', k(2, -1), 0.6, 0.9, 0.24, rng),
     note('marimba', k(0, -1), 0.6, 0.6, 0.36, rng),
   ],
-  button: (k, rng) => [note('marimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.08, 0.52, rng)],
+  // Any other button: one soft wooden note, on either of two bars, as in Pocket Forts.
+  button: (k, rng) => [
+    note(rng() < 0.5 ? 'marimba' : 'kalimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.1, 0.34, rng),
+  ],
 };
 
 /**
@@ -98,7 +101,7 @@ const RECIPES = {
  */
 const TRIM = Object.freeze({
   solved: 1.07, chest: 0.94, bump: 1.24, stuck: 0.81, doze: 0.82, undo: 0.68,
-  wake: 1.03, button: 0.8, cap: 1.12, wind: 1.95, drive: 0.94,
+  wake: 1.03, button: 0.87, cap: 1.12, wind: 1.95, drive: 0.94,
 });
 
 const atLevel = (step, factor) => (step.type === 'note'

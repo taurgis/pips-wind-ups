@@ -15,7 +15,7 @@ function setUp(context, changes = {}) {
   context.mock.method(console, 'warn', () => {});
   context.mock.method(console, 'error', () => {});
   const browser = installBrowser();
-  const seen = { played: [], changes: [], kept: [], stored: 0, playing: false };
+  const seen = { played: [], changes: [], kept: [], sounds: [], stored: 0, playing: false };
   const history = lateHistory();
   let menus = null;
   const state = {
@@ -46,7 +46,7 @@ function setUp(context, changes = {}) {
     playing: () => seen.playing,
     onUpdate() {},
     onSettingsClosed: () => menus.showHome(),
-    sfx() {},
+    sfx: (name, detail) => seen.sounds.push([name, detail]),
   });
   /** The sum, answered right. */
   const answerSum = () => typeSum(browser.document, solveSum(browser.byClass('gate-sum').textContent));
@@ -182,4 +182,37 @@ test('yes to crash reports asks the sum at once, and back closes it', async (con
   await history.settle();
   assert.equal(browser.byClass('modal'), null);
   assert.equal(history.depth, 0);
+});
+
+test('switching the sound on is answered once, switching it off or a no is not', (context) => {
+  const { browser, menus, seen } = setUp(context, { soundChosen: false, localeChosen: true });
+  menus.showHome();
+  sound(browser).click();
+  assert.equal(seen.sounds.length, 1);
+  const [name, detail] = seen.sounds[0];
+  assert.equal(name, 'wake');
+  assert.equal(detail.keep, true);
+  assert.equal(detail.then.mood, 'cheer');
+  assert.ok(detail.then.text.length > 1, 'words for the rhythm of the line');
+  sound(browser).click();
+  assert.equal(seen.sounds.length, 1, 'off is silent');
+  sound(browser).click();
+  assert.equal(seen.sounds.length, 2);
+});
+
+test('Play without an answer about sound says nothing', (context) => {
+  const { browser, menus, seen } = setUp(context, { soundChosen: false });
+  menus.showHome();
+  browser.find('play').click();
+  assert.deepEqual(seen.sounds, []);
+});
+
+test('the switch in the settings is answered too', async (context) => {
+  const { browser, menus, seen, history } = setUp(context);
+  menus.showHome();
+  browser.find('settings').click();
+  await history.settle();
+  browser.find('sound').click();
+  assert.equal(seen.sounds.length, 1);
+  assert.equal(seen.sounds[0][0], 'wake');
 });

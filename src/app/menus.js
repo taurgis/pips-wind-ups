@@ -2,10 +2,10 @@
  * @file The screens around a level: start, settings and the cards over them.
  */
 
+import { t } from '../i18n/index.js';
 import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
-import { t } from '../i18n/index.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
@@ -27,7 +27,7 @@ import { shelfPage } from './shelf.js';
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettingsClosed
- * @param {(name: import('../contracts.js').SoundName) => void} deps.sfx
+ * @param {import('../contracts.js').Audio['sfx']} deps.sfx
  */
 export function createMenus({ root, back, reader, install, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed, sfx }) {
   let updateReady = false;
@@ -40,7 +40,17 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     canReadAloud: () => reader.canSpeak(),
   });
 
-  const answerSound = (muted) => state().change({ muted, soundChosen: true });
+  /** A choice from a screen. Switching the sound on is answered at once: Pip says hello. */
+  function choose(patch) {
+    const wasMuted = state().save.muted;
+    state().change(patch);
+    if (wasMuted && patch.muted === false) {
+      // Chirps only: the words give Pip's line its rhythm and are not shown.
+      sfx('wake', { keep: true, then: { text: t('home.soundOn'), mood: 'cheer' } });
+    }
+  }
+
+  const answerSound = (muted) => choose({ muted, soundChosen: true });
 
   /** @param {'settings'|'grownups'|'language'} name the grown-ups' corner asks the sum first */
   function openSettings(name) {
@@ -105,7 +115,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
 
   const settings = createSettings(root, {
     getSave: () => state().save,
-    onChange: (patch) => state().change(patch),
+    onChange: choose,
     onReset: () => state().replace(resetProgress(state().save)),
     onExport: exportSave,
     onImport(text) {

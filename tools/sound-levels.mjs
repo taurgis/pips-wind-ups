@@ -12,7 +12,7 @@
  *   phone speaker.
  * - Figures say what is loud. Whether it sounds good, only an ear can tell.
  *
- * The targets come from `docs/audit/sound.md`, finding 1.
+ * The targets come from `docs/audit/sound.md`, finding 1; the button is as loud as in Pocket Forts (finding 7).
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -30,7 +30,7 @@ const TOLERANCE = 1.5;
 /** Punch in the playroom. */
 const EFFECT_TARGETS = {
   solved: -17.5, chest: -18.5, bump: -19, stuck: -20, doze: -20, undo: -20, wake: -20,
-  button: -22, cap: -23, wind: -24, drive: -27,
+  button: -23, cap: -23, wind: -24, drive: -27,
 };
 const PIP_LINES = [
   { name: 'pip line', text: 'Tik op speelgoed met een pijl.', mood: 'talk', target: -27 },

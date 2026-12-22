@@ -149,3 +149,28 @@ test('voices that load late: speech is unlocked inside the tap, then read', () =
   assert.equal(synth.spoken[1].text, 'Hallo.');
   reader.stop();
 });
+
+test('with the sound off nothing is read, and the reader says that this is why', () => {
+  const { synth, env } = fakeSpeech([xander]);
+  let muted = true;
+  let enabled = true;
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => enabled, isMuted: () => muted }, env);
+  assert.equal(reader.canSpeak(), false);
+  assert.equal(reader.silenced(), true);
+  assert.equal(reader.hasVoice(), true);
+  reader.speak('Hallo.');
+  assert.equal(synth.spoken.length, 0);
+  enabled = false;
+  assert.equal(reader.silenced(), false, 'the switch for reading is off anyway');
+  enabled = true;
+  muted = false;
+  assert.equal(reader.canSpeak(), true);
+  assert.equal(reader.silenced(), false);
+});
+
+test('with the sound off, voices that load late are not even woken', () => {
+  const { synth, env } = fakeSpeech([]);
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true, isMuted: () => true }, env);
+  reader.speak('Hallo.');
+  assert.equal(synth.spoken.length, 0, 'not the silent line either');
+});
