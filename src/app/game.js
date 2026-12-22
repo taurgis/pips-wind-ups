@@ -28,6 +28,7 @@ import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { dusk } from './evening.js';
+import { bedCues, cuesFor } from './cues.js';
 import { prizeOf } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
@@ -256,8 +257,9 @@ export function createGame({
   function bedtime(earned) {
     night = true;
     frame();
+    const toy = prizeOf(earned);
     guard(() => {
-      board.goodNight(prizeOf(earned), sfx).catch(report);
+      board.goodNight(toy, bedCues(toy, sfx)).catch(report);
     });
   }
 
@@ -276,7 +278,7 @@ export function createGame({
     later(calm ? 0 : CHEER_MS, () => {
       ui.solved({ isNew, earned, prize, last: !following(), rest });
       if (earned && 'set' in earned) bedtime(earned);
-      else if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind'));
+      else if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind', { kind: prizeOf(earned).kind }));
     });
   }
 
@@ -286,6 +288,7 @@ export function createGame({
       wait(i);
       return;
     }
+    const inChest = countBits(session.position.gone);
     const outcome = session.tap(i);
     visit.feats.tapped(outcome);
     ui.tapped(i, outcome.type);
@@ -300,7 +303,7 @@ export function createGame({
     setBusy(true);
     let failed = false;
     try {
-      await board.play(outcome, sfx);
+      await board.play(outcome, cuesFor(level, outcome, inChest, sfx));
     } catch (error) {
       failed = true;
       report(error);

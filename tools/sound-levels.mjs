@@ -5,6 +5,8 @@
  *
  * Run: node tools/sound-levels.mjs   (ends with status 1 when a target is missed)
  *
+ * - A toy's voice is measured on its own, without the rattle it comes with.
+ * - The chest is also measured for every note of its tune in every room.
  * - Loudness is K-weighted as in ITU-R BS.1770, in LUFS; 10 lower sounds about
  *   half as loud. The bed is the gated loudness of 24 s of music over 4 seeds,
  *   the punch is the loudest 0.1 s of an effect or a line of Pip.
@@ -30,8 +32,17 @@ const TOLERANCE = 1.5;
 /** Punch in the playroom. */
 const EFFECT_TARGETS = {
   solved: -17.5, chest: -18.5, bump: -19, stuck: -20, doze: -20, undo: -20, wake: -20,
-  button: -23, cap: -23, wind: -24, drive: -27,
+  snore: -21, button: -23, cap: -23, wind: -24, drive: -27,
 };
+/** The frog, the clock, the music box and the box are quieter than the other toys. */
+const VOICE_TARGETS = {
+  robot: -21, mouse: -21, train: -21, duck: -21, teapot: -21, ladybird: -21, horse: -21,
+  frog: -22, clock: -23, music: -22, jack: -22,
+};
+/** Notes of the chest's tune may differ this much in punch within a room. */
+const CHEST_SPREAD = 2;
+/** A bump is at least this loud on a phone's small speaker. */
+const SMALL_BUMP = -25;
 const PIP_LINES = [
   { name: 'pip line', text: 'Tik op speelgoed met een pijl.', mood: 'talk', target: -27 },
   { name: 'pip dead end', text: 'Oeps, die blijft slapen. Stapje terug?', mood: 'oops', target: -19 },
@@ -60,7 +71,7 @@ async function serve() {
 }
 
 /** Runs in the page: one take on the real graph, as base64 of interleaved floats. */
-async function renderTake({ rate, seconds, theme, seed, music, effect, pip }) {
+async function renderTake({ rate, seconds, theme, seed, music, effect, detail, kind, pip }) {
   const [mixer, effects, engine, sequencer, themes, theory, voice] = await Promise.all([
     'mixer', 'effects', 'music/engine', 'music/sequencer', 'music/themes', 'music/theory', 'pip-voice',
   ].map((name) => import(`/src/audio/${name}.js`)));
@@ -87,7 +98,13 @@ async function renderTake({ rate, seconds, theme, seed, music, effect, pip }) {
   }
   if (effect) {
     const rng = theory.mulberry32(theory.hashSeed(seed, 'sfx'));
-    effects.playEffect(ctx, graph.sfx, effects.effectPlan(effect, current, rng), 0.1);
+    effects.playEffect(ctx, graph.sfx, effects.effectPlan(effect, current, rng, detail), 0.1);
+  }
+  if (kind) {
+    const { voicePlan } = await import('/src/audio/toy-voices.js');
+    const rng = theory.mulberry32(theory.hashSeed(seed, 'sfx'));
+    const key = (index, octave) => effects.keyNote(current, index, octave);
+    effects.playEffect(ctx, graph.sfx, voicePlan(kind, key, rng), 0.1);
   }
   if (pip) voice.playPipPlan(ctx, graph.sfx, voice.planPipLine(pip.text, pip.mood), 0.1);
   const buffer = await ctx.startRendering();
@@ -190,6 +207,7 @@ async function main() {
 
     const sounds = [
       ...Object.entries(EFFECT_TARGETS).map(([name, target]) => ({ name, target, options: { effect: name } })),
+      ...Object.entries(VOICE_TARGETS).map(([kind, target]) => ({ name: `voice ${kind}`, target, options: { kind } })),
       ...PIP_LINES.map(({ name, target, ...pip }) => ({ name, target, options: { pip } })),
     ];
     console.log('');
@@ -203,7 +221,25 @@ async function main() {
         small.push(punch(smallSpeaker(heard)));
       }
       const level = mean(punches);
-      row(name, level.toFixed(1), target, verdict(Math.abs(level - target) <= TOLERANCE), mean(small).toFixed(1));
+      const phone = mean(small);
+      const heardOnPhone = name !== 'bump' || phone > SMALL_BUMP;
+      row(name, level.toFixed(1), target, verdict(Math.abs(level - target) <= TOLERANCE && heardOnPhone), phone.toFixed(1));
+    }
+
+    // Every step of the tune, read back from the last toy, in every room.
+    console.log('');
+    row('chest', 'quietest', 'loudest', '');
+    for (const theme of Object.keys(THEMES)) {
+      const punches = [];
+      for (let count = 0; count < 8; count++) {
+        const takes = [];
+        for (const seed of SEEDS) {
+          takes.push(punch(weigh(await take({ seconds: 1.2, seed, theme, effect: 'chest', detail: { count, total: 8 } }))));
+        }
+        punches.push(mean(takes));
+      }
+      const [low, high] = [Math.min(...punches), Math.max(...punches)];
+      row(theme, low.toFixed(1), high.toFixed(1), verdict(high - low <= CHEST_SPREAD));
     }
   } finally {
     await browser.close();

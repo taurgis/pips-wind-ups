@@ -233,6 +233,12 @@ export function fakeWindow({ state = 'running' } = {}) {
     clearTimeout(fn) {
       win.timeouts = win.timeouts.filter((other) => other !== fn);
     },
+    /** Let every timeout that is waiting run once, as if its time had come. */
+    runTimeouts() {
+      const due = win.timeouts;
+      win.timeouts = [];
+      for (const fn of due) fn();
+    },
     addEventListener(type, fn) {
       win.listeners.set(type, fn);
     },

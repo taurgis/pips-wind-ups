@@ -1,7 +1,8 @@
 /** Every sound name: how long it lasts, how loud it gets, and that it stays in key. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_CHEST_STEP, SOUND_NAMES, effectPlan, keyNote, planLength, playEffect } from '../../src/audio/effects.js';
+import { SOUND_NAMES, effectPlan, hasVoice, keyNote, planLength, playEffect, tuneNote } from '../../src/audio/effects.js';
+import { VOICE_KINDS, voicePlan } from '../../src/audio/toy-voices.js';
 import { THEMES } from '../../src/audio/music/themes.js';
 import { SCALES, mulberry32 } from '../../src/audio/music/theory.js';
 import { harmonyTonic } from '../../src/audio/music/composer.js';
@@ -17,28 +18,31 @@ import { FakeContext } from './fake-audio.js';
 const LIMITS = {
   wind: [0.25, 0.28, 0.44],
   drive: [0.5, 0.1, 0.22],
-  chest: [0.7, 0.2, 0.5],
-  bump: [0.35, 0.27, 0.6],
+  chest: [1.0, 0.2, 0.5],
+  bump: [0.35, 0.27, 0.7],
   wake: [0.8, 0.18, 0.35],
   cap: [0.45, 0.15, 0.26],
-  doze: [0.85, 0.12, 0.23],
-  stuck: [1.3, 0.12, 0.22],
+  doze: [1.0, 0.08, 0.23],
+  snore: [1.0, 0.08, 0.23],
+  stuck: [1.1, 0.12, 0.26],
   undo: [0.65, 0.2, 0.36],
   solved: [1.8, 0.24, 0.46],
   button: [0.4, 0.14, 0.23],
 };
 
 const themes = Object.values(THEMES);
-const stepsFor = (name) => (name === 'chest' ? [0, 4, 9, MAX_CHEST_STEP] : [0]);
+/** The chest of a level of eight, from the first toy to the last. */
+const stepsFor = (name) => (name === 'chest' ? [0, 3, 5, 7] : [0]);
+const detailFor = (name, count) => (name === 'chest' ? { count, total: 8 } : {});
 
-function measure(name, theme, step = 0) {
+function measure(name, theme, detail = {}) {
   const ctx = new FakeContext();
-  playEffect(ctx, ctx.destination, effectPlan(name, theme, mulberry32(7), { step }), 0);
+  playEffect(ctx, ctx.destination, effectPlan(name, theme, mulberry32(7), detail), 0);
   return ctx.measure();
 }
 
 test('the sound names are those of the contract, and each has limits here', () => {
-  assert.deepEqual([...SOUND_NAMES], ['wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'stuck', 'undo', 'solved', 'button']);
+  assert.deepEqual([...SOUND_NAMES], ['wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button']);
   assert.deepEqual(Object.keys(LIMITS).sort(), [...SOUND_NAMES].sort());
 });
 
@@ -46,10 +50,11 @@ for (const [name, [seconds, low, high]] of Object.entries(LIMITS)) {
   test(`${name}: at most ${seconds} s, peak between ${low} and ${high}, in every room`, () => {
     for (const theme of themes) {
       for (const step of stepsFor(name)) {
-        const heard = measure(name, theme, step);
+        const detail = detailFor(name, step);
+        const heard = measure(name, theme, detail);
         assert.ok(heard.seconds > 0.03 && heard.seconds <= seconds, `${theme.id} ${step}: ${heard.seconds.toFixed(2)} s`);
         assert.ok(heard.peak >= low && heard.peak <= high, `${theme.id} ${step}: peak ${heard.peak.toFixed(3)}`);
-        assert.ok(planLength(effectPlan(name, theme, mulberry32(7), { step })) <= 2);
+        assert.ok(planLength(effectPlan(name, theme, mulberry32(7), detail)) <= 2);
       }
     }
   });
@@ -69,7 +74,7 @@ test('every note of every effect is in the key of the music', () => {
   for (const theme of themes) {
     const allowed = new Set(SCALES.pentatonic.map((s) => (harmonyTonic(theme) + s) % 12));
     for (const name of SOUND_NAMES) {
-      const plan = effectPlan(name, theme, mulberry32(3), { step: 6 });
+      const plan = effectPlan(name, theme, mulberry32(3), { count: 1, total: 6 });
       for (const step of plan.filter((s) => s.type === 'note' && s.midi)) {
         assert.ok(allowed.has(step.midi % 12), `${theme.id} ${name}: ${step.midi}`);
       }
@@ -77,15 +82,64 @@ test('every note of every effect is in the key of the music', () => {
   }
 });
 
-test('the chest climbs one step of the scale for every toy', () => {
+test('the chest counts down to the octave: the last toy of a level of any size lands there', () => {
   for (const theme of themes) {
-    const tune = Array.from({ length: MAX_CHEST_STEP + 1 }, (_, step) => effectPlan('chest', theme, mulberry32(1), { step })[0].midi);
-    tune.slice(1).forEach((midi, i) => assert.ok(midi > tune[i], `${theme.id}: ${tune}`));
-    assert.equal(tune[0], keyNote(theme, 0, -1));
-    assert.ok(tune.at(-1) <= 108, 'never shrill');
-    assert.equal(effectPlan('chest', theme, mulberry32(1), { step: 99 })[0].midi, tune.at(-1));
-    assert.equal(effectPlan('chest', theme, mulberry32(1))[0].midi, tune[0]);
+    for (let total = 1; total <= 16; total++) {
+      const tune = Array.from({ length: total }, (_, count) => effectPlan('chest', theme, mulberry32(1), { count, total }));
+      for (const [marimba, bell] of tune) assert.equal(bell.midi, marimba.midi + 12, 'the bell is an octave up, so the two never cancel');
+      const notes = tune.map(([marimba]) => marimba.midi);
+      assert.equal(notes.at(-1), keyNote(theme, 5, -1), `${theme.id} ${total}: ${notes}`);
+      assert.ok(Math.max(...notes) === notes.at(-1), `${theme.id} ${total}: nothing above the octave`);
+      assert.ok(Math.min(...notes) >= keyNote(theme, 0, -1), `${theme.id} ${total}: nothing below the tune`);
+    }
+    const eight = Array.from({ length: 8 }, (_, count) => tuneNote(count, 8));
+    assert.deepEqual(eight, [2, 3, 2, 3, 4, 3, 4, 5]);
   }
+});
+
+const TOYS = ['robot', 'mouse', 'train', 'duck', 'teapot', 'ladybird', 'horse', 'frog', 'clock', 'music'];
+/** Longest voice in seconds; the train's second toot rings on a little. */
+const VOICE_S = 0.75;
+
+test('every kind of toy, and the box, has a short voice of its own, in every room', () => {
+  assert.deepEqual([...VOICE_KINDS].sort(), [...TOYS, 'jack'].sort());
+  for (const theme of themes) {
+    const k = (index, octave) => keyNote(theme, index, octave);
+    const shapes = new Set();
+    const allowed = new Set(SCALES.pentatonic.map((s) => (harmonyTonic(theme) + s) % 12));
+    for (const kind of VOICE_KINDS) {
+      const plan = voicePlan(kind, k, mulberry32(5));
+      shapes.add(JSON.stringify(plan.map((step) => [step.type, step.at, step.dur])));
+      const ctx = new FakeContext();
+      playEffect(ctx, ctx.destination, plan, 0);
+      const heard = ctx.measure();
+      assert.ok(heard.seconds >= 0.19 && heard.seconds <= VOICE_S, `${theme.id} ${kind}: ${heard.seconds.toFixed(2)} s`);
+      assert.ok(heard.peak > 0.03 && heard.peak < 0.65, `${theme.id} ${kind}: peak ${heard.peak.toFixed(3)}`);
+      for (const step of plan.filter((s) => s.midi)) assert.ok(allowed.has(step.midi % 12), `${theme.id} ${kind}`);
+    }
+    assert.equal(shapes.size, VOICE_KINDS.length, 'no two sound alike');
+  }
+});
+
+test('a toy calls as it drives or winds up, and only the box calls on a bump', () => {
+  const length = (name, kind) => effectPlan(name, THEMES.playroom, mulberry32(1), { kind }).length;
+  for (const kind of TOYS) {
+    assert.ok(length('drive', kind) > length('drive'), kind);
+    assert.ok(length('wind', kind) > length('wind'), kind);
+    assert.equal(length('bump', kind), length('bump'), kind);
+    assert.equal(length('chest', kind), length('chest'), kind);
+    assert.ok(hasVoice('drive', { kind }));
+  }
+  assert.ok(length('bump', 'jack') > length('bump'));
+  assert.equal(length('drive', 'jack'), length('drive'));
+  assert.equal(length('drive', 'nothing'), length('drive'));
+  assert.ok(!hasVoice('drive') && !hasVoice('snore', { kind: 'robot' }));
+});
+
+test('a voice is pitched a little differently every time', () => {
+  const rng = mulberry32(9);
+  const k = (index, octave) => keyNote(THEMES.playroom, index, octave);
+  assert.notEqual(voicePlan('mouse', k, rng)[0].from, voicePlan('mouse', k, rng)[0].from);
 });
 
 test('an unknown name makes no sound, and a flurry of effects stays bounded', () => {

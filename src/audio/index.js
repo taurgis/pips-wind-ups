@@ -8,6 +8,9 @@
  *   that stands still, they would all sound together when it wakes. One line of
  *   Pip is kept for a moment instead, and one effect that answers a tap
  *   (`keep`), since that tap is often what wakes it.
+ * - Pip takes turns with the effects that tell something: his line is held for
+ *   a moment and starts when that effect has ended. Stepping back, a button, a
+ *   new screen, muting, hiding and reading aloud drop a line that still waits.
  * - `main.js` calls `unlock` on `pointerdown`, which iOS does not accept for a
  *   finger. So while the context is not running, a finished tap or a key press
  *   wakes it here.
@@ -19,7 +22,7 @@ import { THEMES, themeForScene } from './music/themes.js';
 import { MusicEngine } from './music/engine.js';
 import { createSequencer, advanceSequencer, VoiceBudget, SCHEDULER_INTERVAL_MS, LOOKAHEAD_S } from './music/sequencer.js';
 import { hashSeed, mulberry32 } from './music/theory.js';
-import { SOUND_NAMES, effectPlan, planLength, playEffect } from './effects.js';
+import { SOUND_NAMES, effectPlan, hasVoice, planLength, playEffect } from './effects.js';
 import { PipVoiceGate, playPipPlan } from './pip-voice.js';
 import { DEFAULT_VOLUMES } from '../shared/settings.js';
 import { buildGraph, busGains, mergeVolumes, DUCK_UNDER_SPEECH, MUSIC_CUTOFF_HZ, SPEECH_CUTOFF_HZ } from './mixer.js';
@@ -42,6 +45,20 @@ const STALL_RETRY_MS = 5000;
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
 /** How far the music steps back under an effect, and for how long. */
 const DIPS = Object.freeze({ stuck: [0.55, 0.9], solved: [0.4, 1.4], chest: [0.75, 0.3] });
+/** Effects that tell the child what happened: Pip does not talk through them. */
+const TELLING = new Set(['doze', 'snore', 'stuck', 'solved']);
+/** Pip's line often comes first in the code, so it is held before its start is chosen. */
+const PIP_HOLD_MS = 60;
+/** And it waits no longer than this for an effect to end. */
+const MAX_TURN_WAIT_S = 1;
+/** An effect that starts later than asked: the win after the last toy has landed. */
+const LEAD_S = Object.freeze({ solved: 0.2 });
+/** Two toys that land together play two notes, one after the other. */
+const CHEST_GAP_S = 0.07;
+/** A toy's voice that would come this soon after another is left out. */
+const VOICE_GAP_S = 0.25;
+/** A button, or Step back, ends what Pip was about to say. */
+const HUSHES = new Set(['button', 'undo']);
 
 /**
  * @param {{ window?: any, document?: any, seed?: number, now?: () => number }} [env] injectable for
@@ -67,6 +84,12 @@ export function createAudio(env = {}) {
   let scene = 'menu';
   let waitingLine = null;
   let waitingSound = null;
+  /** `{ text, mood, latest, timer }`: Pip's line, waiting for its turn. */
+  let heldLine = null;
+  /** The audio clock at which the last effect that tells something ends. */
+  let tellingUntil = 0;
+  let chestAt = -Infinity;
+  let voiceAt = -Infinity;
   /** When the music last got a step, by the clock that also runs while audio does not. */
   let playedAt = null;
   /** Until when something on screen may still be moving. */
@@ -118,16 +141,45 @@ export function createAudio(env = {}) {
     dip([0.75, after + plan.duration]);
   }
 
+  /** Drop a line that has not started yet. */
+  function hush() {
+    if (heldLine) win.clearTimeout(heldLine.timer);
+    heldLine = null;
+    waitingLine = null;
+  }
+
+  /** Nothing is scheduled before its turn, so that a line can still be dropped. */
+  function takeTurn() {
+    const { text, mood, latest } = heldLine;
+    const wait = ctx ? Math.min(tellingUntil, latest) - ctx.currentTime : 0;
+    if (ctx?.state === 'running' && wait > 0.02) {
+      heldLine.timer = win.setTimeout(takeTurn, wait * 1000);
+      return;
+    }
+    heldLine = null;
+    if (!ctx || !audible() || speaking) return;
+    if (ctx.state === 'running') say(text, mood);
+    else waitingLine = { text, mood, until: now() + WAIT_MS };
+  }
+
   /** One effect, and after it Pip's line if it has one (`detail.then`). */
   function play(name, detail, lead = 0.005) {
     const at = ctx.currentTime;
-    const key = name === 'chest' ? `chest-${detail.step ?? 0}` : name;
+    const key = name === 'chest' ? `chest-${detail.count ?? 0}` : name;
     if (at - (lastPlayed.get(key) ?? -1) < SAME_SOUND_GAP_S) return;
     lastPlayed.set(key, at);
-    const plan = effectPlan(name, theme(), rng, detail);
-    playEffect(ctx, graph.sfx, plan, at + lead, budget);
+    let start = at + lead + (LEAD_S[name] ?? 0);
+    if (name === 'chest') chestAt = start = Math.max(start, chestAt + CHEST_GAP_S);
+    let told = detail;
+    if (hasVoice(name, detail)) {
+      if (at - voiceAt < VOICE_GAP_S) told = { ...detail, kind: undefined };
+      else voiceAt = at;
+    }
+    const plan = effectPlan(name, theme(), rng, told);
+    playEffect(ctx, graph.sfx, plan, start, budget);
+    if (TELLING.has(name)) tellingUntil = Math.max(tellingUntil, start + planLength(plan));
     if (DIPS[name]) dip(DIPS[name]);
-    if (detail.then && !speaking) say(detail.then.text, detail.then.mood ?? 'talk', lead + planLength(plan));
+    if (detail.then && !speaking) say(detail.then.text, detail.then.mood ?? 'talk', start - at + planLength(plan));
   }
 
   /** What came while the context slept, once, and only if it is still fresh. */
@@ -144,7 +196,7 @@ export function createAudio(env = {}) {
 
   const forget = () => {
     waitingSound = null;
-    waitingLine = null;
+    hush();
   };
 
   function tick() {
@@ -246,7 +298,7 @@ export function createAudio(env = {}) {
 
   speechBus.onChange((next) => {
     speaking = next;
-    if (speaking) waitingLine = null;
+    if (speaking) hush();
     applyGains();
   });
 
@@ -274,6 +326,7 @@ export function createAudio(env = {}) {
     },
     /** The music changes at the next bar line, with a crossfade. */
     scene(name) {
+      hush(); // what Pip was about to say belongs to the screen before
       scene = name;
       moving(); // a screen or a level comes in
       engine?.setTheme(themeForScene(name));
@@ -281,6 +334,7 @@ export function createAudio(env = {}) {
     },
     sfx(name, detail = {}) {
       moving(); // every drive, bump and wake says so
+      if (HUSHES.has(name)) hush();
       if (!ctx || !audible() || !SOUND_NAMES.includes(name)) return;
       if (ctx.state !== 'running') {
         if (detail.keep) waitingSound = { name, detail, until: now() + WAIT_MS };
@@ -292,11 +346,13 @@ export function createAudio(env = {}) {
     pipSay(text, mood = 'talk') {
       if (!ctx || !audible() || speaking) return;
       if (ctx.state !== 'running') {
+        hush();
         waitingLine = { text, mood, until: now() + WAIT_MS };
         return;
       }
-      waitingLine = null;
-      say(text, mood);
+      hush(); // the last line wins
+      heldLine = { text, mood, latest: ctx.currentTime + PIP_HOLD_MS / 1000 + MAX_TURN_WAIT_S };
+      heldLine.timer = win.setTimeout(takeTurn, PIP_HOLD_MS);
     },
     suspend() {
       suspended = true;

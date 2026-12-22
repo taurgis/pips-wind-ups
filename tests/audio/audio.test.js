@@ -96,9 +96,9 @@ test('effects play; the same one twice at once plays once, each chest step plays
   audio.sfx('drive');
   assert.equal(added(), one);
   added = count();
-  audio.sfx('chest', { step: 0 });
+  audio.sfx('chest', { count: 0, total: 3 });
   const chest = added();
-  audio.sfx('chest', { step: 1 });
+  audio.sfx('chest', { count: 1, total: 3 });
   assert.equal(added(), 2 * chest);
   added = count();
   audio.sfx('nope');
@@ -127,6 +127,7 @@ test('Pip chirps, but not while the device voice reads; the music steps back the
   assert.equal(sources(), before);
   speechBus.set(false);
   audio.pipSay('Kijk goed wie eerst gaat.');
+  win.runTimeouts();
   assert.ok(sources() > before);
 });
 

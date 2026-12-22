@@ -44,11 +44,12 @@ export function setUp({
   const browser = installBrowser();
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
-    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null,
+    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null, details: [],
   };
   let callbacks = null;
-  const sound = (name) => {
+  const sound = (name, detail) => {
     seen.sounds.push(name);
+    seen.details.push([name, detail]);
     if (broken) throw new Error(`no sound ${name}`);
   };
   const game = createGame({
@@ -56,8 +57,9 @@ export function setUp({
     board: {
       load() {},
       setInsets: (insets) => { seen.insets = insets; },
-      goodNight: (toy) => {
+      goodNight: (toy, onCue) => {
         seen.nights.push([toy.kind, toy.color]);
+        seen.nightCue = onCue;
         return Promise.resolve();
       },
       pipMood() {},

@@ -8,14 +8,22 @@
 import { scaleNote, midiToFrequency } from './music/theory.js';
 import { harmonyTonic } from './music/composer.js';
 import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } from './music/voices.js';
+import { VOICE_KINDS, voicePlan } from './toy-voices.js';
 
 /** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
-  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'stuck', 'undo', 'solved', 'button',
+  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button',
 ]);
 
-/** A level holds at most 16 toys, so one tap fills the chest at most 16 times. */
-export const MAX_CHEST_STEP = 15;
+/**
+ * The chest's tune, as steps of the scale counted back from the last toy: that
+ * one lands on the octave, whatever the size of the level. A bigger level starts
+ * lower, and nothing goes above the octave, so it is never shrill.
+ */
+const TUNE = Object.freeze([5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0, 1, 0]);
+
+/** The note of the next toy into the chest: `count` toys are in it already, of `total`. */
+export const tuneNote = (count, total) => TUNE[Math.min(TUNE.length - 1, Math.max(0, total - 1 - count))];
 
 /** Note `index` of the major pentatonic scale in the theme's key; index 0 lies around C5. */
 export function keyNote(theme, index, octaveShift = 0) {
@@ -38,20 +46,25 @@ const RECIPES = {
     ...Array.from({ length: 8 }, (_, i) => noise(i * 0.052, 0.028, i % 2 ? 2600 : 2100, 0.2 * (1 - i * 0.07))),
     note('marimba', k(0, -1), 0, 0.1, 0.22, rng),
   ],
-  // The toy lands in the chest: each one in a chain sits a step higher.
-  chest: (k, rng, { step = 0 }) => {
-    const i = Math.min(MAX_CHEST_STEP, Math.max(0, Math.floor(step) || 0));
-    const soften = 1 - i * 0.02;
+  // The toy lands in the chest: a marimba, and a bell an octave above it, so that
+  // the two never cancel each other.
+  chest: (k, rng, { count = 0, total = count + 1 }) => {
+    const i = tuneNote(count, total);
     return [
-      note('marimba', k(i, -1), 0, 0.2, 0.64 * soften, rng),
-      note('bell', k(i, -1), 0.012, 0.25, 0.54 * soften, rng),
+      note('marimba', k(i, -1), 0, 0.2, 0.5, rng),
+      note('bell', k(i, 0), 0.004, 0.25, 0.34, rng),
     ];
   },
-  // A soft wooden bonk and the little roll back.
+  // A soft wooden bonk and the little roll back. The knock and the click sit high
+  // enough for a phone, which loses the thud.
   bump: (k, rng) => [
     { type: 'pop', at: 0, freq: 240, peak: 0.18 },
-    note('marimba', k(0, -2), 0, 0.12, 0.46, rng),
-    note('tick', 0, 0.13, 0.04, 0.3, rng),
+    note('marimba', k(0, -2), 0, 0.12, 0.4, rng),
+    { type: 'pop', at: 0.006, freq: 760, peak: 0.27 },
+    { type: 'pop', at: 0.012, freq: 1150, peak: 0.14 },
+    noise(0.002, 0.03, 1200, 0.5),
+    note('tick', 0, 0.13, 0.04, 0.6, rng),
+    noise(0.13, 0.02, 1500, 0.16),
   ],
   // "Hm? Oh!"
   wake: (k, rng) => [
@@ -65,16 +78,22 @@ const RECIPES = {
     { type: 'whoosh', at: 0.02, dur: 0.3, from: 600, to: 2400, peak: 0.16 },
     note('pluck', k(3, -1), 0.04, 0.2, 0.35, rng),
   ],
-  // Falling asleep again: two slow, low flute notes.
+  // Falling asleep again: a yawn, one falling glide and one low note.
   doze: (k, rng) => [
-    note('flute', k(2, -1), 0, 0.22, 0.45, rng),
-    note('flute', k(0, -1), 0.24, 0.4, 0.38, rng),
+    { type: 'glide', at: 0, dur: 0.5, from: 620 * (1 + (rng() - 0.5) * 0.05), to: 370, peak: 0.12 },
+    note('flute', k(0, -1), 0.42, 0.3, 0.3, rng),
+  ],
+  // A tap on a sleeper: a breath in, then a whistle that falls.
+  snore: (k, rng) => [
+    { type: 'whoosh', at: 0, dur: 0.46, from: 260, to: 620, peak: 0.6, q: 2.2 },
+    { type: 'glide', at: 0, dur: 0.42, from: 150, to: 190, peak: 0.05, wave: 'triangle' },
+    { type: 'glide', at: 0.5, dur: 0.46, from: 880 * (1 + (rng() - 0.5) * 0.05), to: 520, peak: 0.14 },
   ],
   // "Oh-oh": gentle, and it ends on the warm home note.
   stuck: (k, rng) => [
     note('flute', k(3, -1), 0, 0.2, 0.42, rng),
     note('flute', k(1, -1), 0.24, 0.25, 0.4, rng),
-    note('kalimba', k(0, -1), 0.56, 0.5, 0.36, rng),
+    note('kalimba', k(0, -1), 0.44, 0.1, 0.36, rng),
   ],
   // Rewinding: three quick notes down and a soft sweep.
   undo: (k, rng) => [
@@ -100,19 +119,30 @@ const RECIPES = {
  * rewards come first, then what tells something, then the clockwork.
  */
 const TRIM = Object.freeze({
-  solved: 1.07, chest: 0.94, bump: 1.24, stuck: 0.81, doze: 0.82, undo: 0.68,
+  solved: 1.07, chest: 0.94, bump: 1.24, stuck: 0.81, doze: 1.25, snore: 1, undo: 0.68,
   wake: 1.03, button: 0.87, cap: 1.12, wind: 1.95, drive: 0.94,
 });
+
+/** When the toy's own voice comes in, for the effects that carry one. */
+const VOICE_AT = Object.freeze({ drive: 0.06, wind: 0.2, bump: 0.1 });
+
+/** A toy calls as it winds up or drives; a bump is only heard twice when it is against the box. */
+const speaks = (name, kind) => name in VOICE_AT && (name === 'bump') === (kind === 'jack');
 
 const atLevel = (step, factor) => (step.type === 'note'
   ? { ...step, vel: step.vel * factor }
   : { ...step, peak: step.peak * factor });
 
+/** Whether this effect has a toy's voice in it. */
+export const hasVoice = (name, detail = {}) => speaks(name, detail.kind) && VOICE_KINDS.includes(detail.kind);
+
 /** The plan for one effect; empty for a name that does not exist. */
 export function effectPlan(name, theme, rng, detail = {}) {
   const recipe = RECIPES[name];
   if (!recipe) return [];
-  return recipe((index, octave) => keyNote(theme, index, octave), rng, detail).map((step) => atLevel(step, TRIM[name]));
+  const k = (index, octave) => keyNote(theme, index, octave);
+  const plan = recipe(k, rng, detail).map((step) => atLevel(step, TRIM[name]));
+  return speaks(name, detail.kind) ? plan.concat(voicePlan(detail.kind, k, rng, VOICE_AT[name])) : plan;
 }
 
 /** Seconds from the start of a plan until its last step has faded. */

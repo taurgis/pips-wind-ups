@@ -149,7 +149,9 @@ After a crash, in a build that can send reports, a question over the start scree
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
 - Sleeping shows in closed eyes, a dimmer colour, a nightcap, a cushion and "zzz". Deep sleepers have two caps and a second border around the cushion.
 - A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.
-- Each toy in a chain plays the next note of a rising tune.
+- Every toy that lands in the chest plays the next note of one tune that runs through the whole level. It is counted back from the end, so the last toy lands on the octave and the winning sound takes over. Step back takes the tune back.
+- Each kind of toy has its own short voice on top of the clockwork as it drives off and when it winds up on the card or the shelf. In a chain only the tapped toy calls.
+- Pip takes turns with the sounds that tell something (a snore, falling asleep, a dead end, winning): he starts when they end, at most a second later.
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.
 - Off means off, for music, effects, Pip and reading aloud.
 - Every button answers with one soft wooden note. Step back, Start over and the sound switches have their own answer; the read-aloud buttons and the sum for grown-ups add none.

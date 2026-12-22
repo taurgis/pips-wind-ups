@@ -55,6 +55,7 @@ test('no effect is planned while the context sleeps, so none sounds late', async
 test('a line Pip says while the context wakes plays once, and only the last one', async () => {
   const one = setup();
   one.audio.pipSay('Kijk goed wie eerst gaat.');
+  one.win.runTimeouts();
   const line = one.sources();
 
   const { audio, sources, tick, tap, clock } = setup({ state: 'suspended' });

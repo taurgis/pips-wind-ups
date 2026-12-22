@@ -266,7 +266,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 
 ### L8 Texts, sound, and page 2 live
 **Owns** `messages*.js` in `ui/play/` and `ui/home/`, `src/audio/`, `ui/play/coach.js` for the choice of line, `tests/e2e/`.
-- The twelve keys in all languages. Four sounds: hop, ring, lullaby, box; they fit the rising tune. The new rooms use the music themes of [research/background-music.md](research/background-music.md) (MU-3); if MU-1 is not in yet, the five that exist.
+- The twelve keys in all languages. The four sounds (hop, ring, lullaby, box) exist since SND-2: the voices `frog`, `clock`, `music` and `jack` in `src/audio/toy-voices.js`. The first three play by the toy's kind; the box's needs `kind: 'jack'` in the detail of the board's `bump` cue. The new rooms use the music themes of [research/background-music.md](research/background-music.md) (MU-3); if MU-1 is not in yet, the five that exist.
 - The lullaby and the bell are quiet and short. Nothing startles.
 - Page 2 into `index.js`; full browser run.
 

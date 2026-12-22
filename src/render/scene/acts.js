@@ -223,7 +223,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
 
     /** A tap on a sleeper: it snores, and the tiles to drive over light up. */
     snore(i, tiles) {
-      cue('doze', { toy: i });
+      cue('snore', { toy: i });
       lights.light(tiles.map((cell) => spotOf(level, cell)), 1.8);
       pip.strike('point', 1.8);
       return wobble(i);

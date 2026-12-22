@@ -41,7 +41,7 @@ export function createShelf({ callbacks, back, stage }) {
 
   function wind(toy, place) {
     stage.dance(toy.key);
-    callbacks.onSfx('wind');
+    callbacks.onSfx('wind', { kind: toy.kind });
     if (place && toy.line) line.show(toy.line, place);
   }
 
