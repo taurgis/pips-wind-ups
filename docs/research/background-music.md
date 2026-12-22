@@ -2,7 +2,7 @@
 
 Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: chosen, not built. The game still plays the music it had.**
 
-**Still open:** which sound the themes get. C uses the instruments the game has. C+ has new ones and is described under [A richer sound](#a-richer-sound). MU-1 can start; MU-0 only if the owner chooses C+.
+**The sound, chosen the same day after listening: C+** for all themes, with new instruments, room and arrangement. See [A richer sound](#a-richer-sound). MU-0 can start.
 
 The owner made eight tracks with Google Flow Music, from prompts written for our rooms. The question was how to use them without making the download large. **Chosen on 2026-12-22: new themes for the music engine we have, with the tune, chords, key and tempo of a track. No recording goes into either game.**
 
@@ -162,11 +162,24 @@ song: {
 | Fairground | `fairground`, new | 6 | flute, bell | pluck | 104 |
 | Garden | `garden` | none | as now | as now | 92 |
 
+With C+ the themes with a tune use these instruments instead of the leads and accompaniment above. Tracks 1, 5 and 6 were heard and chosen this way. The other five are a proposal by the same rules and have not been rendered.
+
+| Track | First lead | Second lead | Chords | Broken chords | Second voice | Extra |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | kalimba | marimba | felt piano | marimba | clarinet | celesta, shaker |
+| 5 | felt piano | celesta | felt piano | kalimba | clarinet | celesta, soft pad |
+| 6 | toy organ | clarinet | plucked strings | plucked strings | marimba | celesta, wood block |
+| 2 | marimba | kalimba | felt piano | plucked strings | clarinet | celesta, wood block |
+| 3 | marimba | celesta | soft pad | kalimba | clarinet | celesta |
+| 4 | clarinet | marimba | plucked strings | plucked strings | felt piano | shaker |
+| 7 (Forts) | marimba | clarinet | plucked strings | kalimba | felt piano | shaker |
+| 8 (Forts) | celesta | felt piano | soft pad | kalimba | clarinet | celesta |
+
 ## Packages
 
 Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [sound.md](../audit/sound.md). The tunes come with the brief, not from this file.
 
-### MU-0: the new instruments (only if C+ is chosen)
+### MU-0: the new instruments
 **Size** M to L. **Risk** medium: a new way of making sound on old devices. It contains no tune, so it does not wait for the rights.
 - **Owns** `src/audio/music/{voices,reverb,engine}.js`, new `src/audio/music/{instruments,bank}.js`, the music part of `src/audio/mixer.js`, `tests/audio/`. Not beside SND-2 or L8.
 - `instruments.js` computes one note into a `Float32Array`, pure and testable in Node. `bank.js` builds, keeps and drops buffers.
@@ -177,7 +190,7 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [so
 - **Done when** the bed stays between -21 and -25 with `tools/sound-levels.mjs`; no buffer is built during a drive, in a test; a test bounds the memory per theme; 40 s of music costs no more to compute than before; the page `tools/sounds.html` plays each instrument low, middle and high; the owner has heard it on an iPad.
 
 ### MU-1: themes with a tune in Wind-Ups
-**Size** M. **Risk** low. **After** the owner's answer on the plan, for step 2. Not beside SND-2 or L8, which also own parts of `src/audio/` and `tests/audio/`.
+**Size** M. **Risk** low. **After** MU-0, and for step 2 after the owner's answer on the plan. Not beside SND-2 or L8, which also own parts of `src/audio/` and `tests/audio/`.
 - **Owns** `src/audio/music/`, `tests/audio/music.test.js`, `docs/audit/legal.md` (the row "Music"), this file.
 - **Step 1** `song.js`, `stepsPerBar`, and tests with a made-up tune in 4/4 and in 3/4. The six themes stay as they are. This can be pushed at once.
 - **Step 2** `tunes.js` with the tunes of tracks 1 to 6, the new values of `menu`, `playroom`, `bathroom`, `kitchen` and `attic`, and `fairground` as a theme that no scene asks for yet. A comment in `tunes.js` says: tunes taken from music generated with Google Flow Music, cleaned up with software and by hand.
@@ -188,7 +201,7 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [so
 ### MU-2: the same in Pocket Forts
 **Size** M. **Risk** low. **After** MU-1 step 2, by pull request. A merge there goes live.
 - **Owns** `src/audio/music/`, `tests/audio-music.test.js`, `docs/research/audio-music-glowup.md` (section 5 says there are no transcriptions, which stops being true) and `docs/research/copyright-licensing.md`.
-- Take over `song.js`. Add what this game has more: `kick` and `tension`, and `sus` on the chord. The tune is in `melody`, so it always plays. The other layers come and go with the battle as they do now.
+- Take over `song.js` and the instruments of MU-0. Add what this game has more: `kick` and `tension`, and `sus` on the chord. The tune is in `melody`, so it always plays. The other layers come and go with the battle as they do now.
 - `menu` gets track 1, the same tune as the start screen here, so the two games sound like family. `meadow` gets track 7 and `snow` track 8. The other islands, forest and night among them, keep their music, so every island still sounds different. Both keep `perc` as it is.
 - **Done when** the rules of MU-1 hold there; beds in a calm and a full battle stay between -15 and -20; at full tension nothing in the tune clashes with the tension layer; the other eight themes are note for note what they were.
 
