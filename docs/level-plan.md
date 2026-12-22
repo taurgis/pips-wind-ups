@@ -148,15 +148,15 @@ flowchart LR
   L8 & L7b & L7c & L7d --> L9[L9 everything live]
 ```
 
-The names CS, P, G, DS, SET-P and ST-S are the fix packages of `docs/audit/`. **"After" means: its report says done on `develop`.** Do not start L-packages beside a fix package that owns the same files.
+The names CS, P, G, DS, SET-P and ST-S are the fix packages of `docs/audit/`; V-A, V-B and V-C are in `docs/research/visual-upgrade.md`. **"After" means: its report says done on `develop`.** Do not start L-packages beside a fix package that owns the same files.
 
 | Package | Size | After these fixes | And after |
 | --- | --- | --- | --- |
 | L1 | L | CS4, CS5 | |
 | L2 | M | CS4 | L1 |
-| L3 | L | CS3, GA, GB with DS3, GC | |
-| L4 | L | CS5, GB with DS3, P1, P2, DS2, DS6 | L1, L3 |
-| L5 | L, may be two threads | CS3, GA, GC, P1 | |
+| L3 | L | CS3, GA, GB with DS3, GC, V-A | |
+| L4 | L | CS5, GB with DS3, P1, P2, DS2, DS6, V-C | L1, L3 |
+| L5 | L, may be two threads | CS3, GA, GC, P1, V-B | |
 | L6 | M | CS2, CS4, DS1, DS4, DS6, ST-S1 | |
 | L7a-d | M each | | L2 |
 | L8 | M | DS5, SET-P3, SND-1, SND-2, SND-3 (`docs/audit/sound.md`) | L4, L5, L6, L7a |
@@ -210,7 +210,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 ### L5 Five rooms and evening light
 **Owns** new files in `src/render/rooms/`, `rooms/index.js`, `tests/render/rooms/`.
 - Pond, clockmaker, toy shop, bedroom, fairground, made with the kit of CS3. Each has its own chest, colour and one thing to smile at.
-- A second and third visit: other light and two or three other props, as values and not as a copied file.
+- A second and third visit: other light and two or three other props, as values and not as a copied file. The evening light itself comes from V-B.
 - The board keeps the room it built last (`render/scene/scenery.js`). Its key is the room object and every argument of `build`, so give each light and each set of missing tiles its own room object, the same one every time, or pass them to `build`.
 
 **Done when** every room and light stays in budget with 16 toys; screenshots at 375x667 and 1024x768; toys and chevrons stand out in evening light, also in greyscale.

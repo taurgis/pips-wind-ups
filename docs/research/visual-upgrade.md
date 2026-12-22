@@ -1,6 +1,6 @@
 # Better pictures without losing frames
 
-Researched and tried out on 2026-12-22. **State: proposals, not chosen yet. Nothing here is in the game.**
+Researched and tried out on 2026-12-22. **State: V1 to V5 were chosen on 2026-12-22, V6 was not. Nothing is built yet; see [Build packages](#build-packages).**
 
 The question: what can make the game look better without costing frame rate on older iPads and iPhones? The repairs of [the graphics audit](../audit/graphics.md) (GA, GB, GC) were already decided. They are the starting point here, called "now" below, and not a proposal.
 
@@ -65,7 +65,7 @@ V3 with other values: blue dusk far from the mat, a warm pool on it. Toys are no
 Tried on level 6: the toy crouches before it leaves, stretches while it speeds up and leaves a few dust puffs. At rest, one toy that can go gives a small hop, never two at once. A study with adults found that small effects like these made reading on screen more fun. [Text effects, 2025](https://arxiv.org/html/2512.13695) We found nothing that tested it with children.
 
 - **Cost** 1 draw call for the puffs, while something drives.
-- **Watch** calm motion turns it all off. Awake toys must not blink: closed eyes mean sleep. The hop has to report itself to the rule that lowers the frame rate at rest (P2), and the hop must not make the game draw at full speed all the time.
+- **Watch** calm motion must turn it all off. Awake toys must not blink: closed eyes mean sleep. The hop has to report itself to the rule that lowers the frame rate at rest (P2), and the hop must not make the game draw at full speed all the time.
 
 ### V6 Rounder toys: leave it
 Tried: finer shapes for the toys and Pip, with the coarse shape for the shadow taken from a second range in the same buffer, so no extra calls. On High the wheels, keys and heads are smoother. On Balanced, where iPads and iPhones start, the difference is hardly visible. With 16 toys High reaches 172,112 of 200,000 triangles (now 149,438), and the new toys of L3 need that room.
@@ -105,6 +105,61 @@ Repeated runs differ by about 5%, and evening cannot really be cheaper than day,
 | Blinking toys | Closed eyes mean sleep. |
 | Shiny eyes | Turned grey and lost their look. |
 
+## Build packages
+
+Three packages, one thread each, by the rules in `CLAUDE.md`. "After" means that the report of that package says done on `develop`. The names GA, GB, GC, P, DS, SND and L are the packages of `docs/audit/` and [the level plan](../level-plan.md). The report goes in `docs/progress/visual-V-A.md`, `-V-B.md` and `-V-C.md`.
+
+| Package | Size | After | Before |
+| --- | --- | --- | --- |
+| V-A Colour and shine (V1, V2) | M | GA, GB with DS3, GC | V-B, L3, ST-S2, the screenshots of PWA-4 |
+| V-B Light on the floor and evening (V3, V4) | L | V-A, P1, P2 | L5 |
+| V-C Livelier driving (V5) | M | GB with DS3, P2, DS2, SND-2, DS6 | L4 |
+
+V-C shares no files with V-A and V-B and may run beside them. L3 draws missing tiles in `rooms/kit.js`, so V-B and L3 must not run at the same time.
+
+### V-A Colour and shine
+**Owns** `src/render/engine/{Engine,materials,lights}.js`, `src/render/toys/{ToyBatch,parts}.js`, the tone mapping line in `src/render/shelf/ShelfView.js`, `tests/render/engine/`, `tests/render/toys/`.
+- One tone mapping function for board, shelf and start screen. It replaces what G11 filled in and keeps its cool tint in the shadows. Pale colours take the neutral curve, rich colours the film curve, mixed by the saturation of the pixel.
+- The highlight on toys only: a hard edge, stronger on brass. No texture. None on eyes, and none on Pip, floor or props.
+- Two pushes, colour first, so that each can be reverted alone.
+
+**Done when**
+- calls and triangles of all 40 levels are the same as before in the three qualities;
+- screenshots at 375x667 and 1024x768 of one level per room, the shelf and the start screen are shown before and after, and yellow toys, keys and chevrons are still yellow, red still red, Pip still orange;
+- chevrons and sleepers are as readable in greyscale as before;
+- time per frame in the software renderer is reported against the version before, several rounds in turn, and is not more than 10% higher.
+
+### V-B Light on the floor and evening
+**Owns** `src/render/rooms/`, a new `src/render/rooms/light.js`, the floor shader in `src/render/engine/materials.js`, the two light values in `src/render/engine/lights.js`, the key of the kept room, `tests/render/rooms/`.
+- A shader for flat ground: one constant light, a lookup for the shadow, a lookup for the painted light. Not the toon shader with a texture added, which cost 54% here. First push this shader alone and show that the picture stays the same.
+- One texture of 128 x 128, painted from the mat size and the feet of the props, kept with the room of P1 and thrown away with it. Props take the light in their vertex colours.
+- Light is a set of values per room: day, evening, window or not. The garden, and any other outdoor room, has no window. The key of the kept room holds the light.
+- No detail tile (wood grain, weave, grass) in this package.
+- Evening is built and tested, but levels 1 to 40 stay in daylight. L5 uses it for later visits.
+
+**Done when**
+- calls and triangles stay the same, and one small texture is added and freed again on a room change, with a test;
+- all five rooms are shown by day and in the evening at both sizes, and toys, chevrons and sleepers stand out in greyscale;
+- time to paint is reported, and painting never happens during play;
+- time per frame is reported as in V-A, together with V-A not more than 10% above the version before both;
+- `docs/architecture.md` says how a room gets its light, for L5.
+
+### V-C Livelier driving
+**Owns** `src/render/scene/{acts,cast,effects}.js`, `tests/render/scene/`.
+- Crouch before leaving, stretch while speeding up, a small squash in the hop. Builds on the landing of DS6 and does not do it twice.
+- Dust from one instanced mesh that is hidden when it is empty, so it costs a call only while something drives. No buffer is made during play.
+- At rest one toy that can go gives a small hop now and then, never two at once and never a sleeper. It reports itself to the rule of P2, and the board goes back to rest after it.
+- With calm motion: no crouch, stretch, dust or hop.
+- A tap is answered as fast as now. The whole drive takes at most 0.1 seconds longer, and the waiting taps of DS2 keep working.
+
+**Done when**
+- tests show that the hop picks one free toy, that calm motion holds everything back, and that the board rests again between hops;
+- the budget test covers 16 toys with dust;
+- undo, Start over and Home in the middle of a drive leave no dust and no crooked toy;
+- frames of a drive that wakes a sleeper are shown, before and after.
+
+After V-B someone has to try the game on an old iPad or iPhone, see below. If it falls short, V3 goes off on Balanced first.
+
 ## Checking on a real iPad or iPhone
 
 1. Open the same full level (40) without and with the change on the oldest device at hand, on Balanced.
@@ -126,4 +181,4 @@ Not tried there.
 - Any real device: frame rate, heat, and how the colours look on a real screen.
 - `npm run verify` and the browser tests with these changes. The tried-out code is a proof, not something to merge.
 - The shelf and the start screen with V1.
-- V5 with a child who dislikes movement on screen; only the setting for calm motion was looked at.
+- V5 with calm motion on. The proof does not yet hold back everything there, the first puff for one. Package V-C must.
