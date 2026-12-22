@@ -146,6 +146,7 @@ Texts are counted per key; each key means 16 languages. F1 to F6 are also the na
 **Why.** Patall, Maimaran, the study with 5 to 7-year-olds; Thinkrolls lets the child pick. Today only one level is open, so one level a child dislikes closes the whole game.
 **The child sees and does.** After a level there are two mats as small pictures, with one to three dots for easy to hard. The large button stays the ordinary next one. In the rooms screen both are open.
 **Rule.** A level is open when at most one level before it is unsolved, and the Show level of its set is solved. No change to the save.
+**Built** on 2026-12-22, as F4 in [fun-plan.md](../fun-plan.md).
 **Effort** S to M, with DS4 and L6. **Texts** 3. **Risk** low. The dots come from the number in F1, not from guesswork.
 
 ### F5. A calm end after each room

@@ -169,6 +169,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Done when** saves with 0, 12, 40, and 12 plus 14 solved give the right Next and other, in tests; a child can play the whole game without ever solving level 13; the card fits without scrolling at 320x568 and 667x375 in German and Arabic; the rooms screen is readable in greyscale.
 
+- **Built** on 2026-12-22 ([progress/F4.md](progress/F4.md)). The two buttons are in `ui/play/card-actions.js`; when there is a choice, the large button shows its own mat too. The other one carries the word for its dots.
+
 ### F3 A wish from Pip
 **The child** has solved a level. On Again stands a toy with a party hat and three keys: can it go home first? Each drive uses up a key. In time: Pip cheers and the hat flies into the air. Not in time: Step back gives the key back, as often as wanted.
 
