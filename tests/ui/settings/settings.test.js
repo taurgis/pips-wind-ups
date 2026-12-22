@@ -206,6 +206,18 @@ test('the licences are read from the game itself', async () => {
   assert.match(ui.text(), /The MIT License/);
 });
 
+test('About links to the privacy page in the language on screen', () => {
+  for (const crash of [true, false]) {
+    const ui = setUp({ crash, locale: 'nl' });
+    ui.settings.open('settings');
+    ui.enterCorner('about');
+    const link = ui.find('privacy');
+    assert.equal(link.getAttribute('href'), './privacy.html#nl');
+    assert.equal(link.getAttribute('target'), '_blank');
+    assert.equal(link.getAttribute('rel'), 'noopener');
+  }
+});
+
 test('back goes one page at a time; closing takes every layer off', async () => {
   const ui = setUp();
   ui.settings.open('settings');

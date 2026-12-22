@@ -31,6 +31,8 @@ npm run e2e      # play the whole game in a browser; once: npx playwright instal
 
 No ads, tracking, analytics, accounts or purchases.
 
+The full [privacy page](https://taurgis.github.io/pips-wind-ups/privacy.html) says who is responsible and what leaves the device, in all 16 languages. It is put together from [`tools/privacy/`](tools/privacy/) when the game is built, and says only what that build does. It is also linked from the grown-ups corner.
+
 - **On your device.** Progress, language and settings stay in the browser's `localStorage`. Clearing the site's data erases them.
 - **The website.** The game is served by GitHub Pages, and GitHub [logs the visitor's IP address](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) as it does for every site it hosts.
 - **Reading aloud** only uses a voice that runs on the device itself, never an online one. A device without such a voice for the language shows no read-aloud button; Pip's sounds and the pointing hand still work.
@@ -42,4 +44,4 @@ The 3D models, rooms, textures, icons, music and sound effects are made by the g
 
 ## Licence
 
-The code of Pip's Wind-Ups is released under the [MIT License](LICENSE). The name "Pip's Wind-Ups" is not covered by that licence; please give a fork its own name. Third-party software keeps its own licences (see Credits).
+The code of Pip's Wind-Ups is released under the [MIT License](LICENSE). The name "Pip's Wind-Ups" is not covered by that licence; please give a fork its own name, and its own privacy page: the one here names the person responsible for this site. Third-party software keeps its own licences (see Credits).

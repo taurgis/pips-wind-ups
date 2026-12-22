@@ -1,6 +1,7 @@
-/** @file About: crash reports, what is kept private, installing and the licences. */
+/** @file About: crash reports, what is kept private, the privacy page, installing and the licences. */
 
-import { t } from '../../i18n/index.js';
+import { getLocale, t } from '../../i18n/index.js';
+import { el } from '../base/dom.js';
 import { button, help, switchRow } from './parts.js';
 
 /** Opened from the home screen, where Safari keeps the progress by its own count. */
@@ -22,6 +23,19 @@ function crashReports(screen) {
 }
 
 /**
+ * The whole privacy page, in the language on screen. A new tab, so that the game
+ * stays as it was. The language is a hash, not a query: the offline copy of the
+ * page must still match.
+ */
+const privacyLink = () => el('a', {
+  class: 'btn settings-link',
+  'data-key': 'privacy',
+  href: `./privacy.html#${getLocale()}`,
+  target: '_blank',
+  rel: 'noopener',
+}, [el('span', { text: t('settings.privacyLink') })]);
+
+/**
  * @param {{ save(): Object, change(patch: Object): void, crashAvailable(): boolean,
  *           open(view: string): void }} screen
  */
@@ -31,6 +45,7 @@ export function aboutPart(screen) {
     ...(sends ? crashReports(screen) : []),
     help(t('settings.privacy')),
     ...(sends ? [help(t('settings.privacyCrash'))] : []),
+    privacyLink(),
     ...(installed() ? [] : [help(t('settings.install'))]),
     button({ key: 'licenses', text: t('settings.licenses'), onClick: () => screen.open('licenses') }),
   ];

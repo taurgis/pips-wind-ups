@@ -24,6 +24,8 @@
 .settings-switch .settings-pill { flex: none; max-width: 40%; }
 .settings-switch[aria-checked="true"] .settings-pill { background: var(--ink); color: var(--paper); }
 
+.settings-link { text-align: center; text-decoration: none; }
+
 .settings-danger-zone {
   display: flex;
   flex-direction: column;
