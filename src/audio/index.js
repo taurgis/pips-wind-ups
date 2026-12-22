@@ -4,9 +4,14 @@
  *
  * - Nothing is created before the first tap (`unlock`), and nothing while muted.
  * - Muted, hidden or suspended: the context sleeps and no sound is scheduled.
+ * - While the context is not running, effects are dropped: planned on a clock
+ *   that stands still, they would all sound together when it wakes. One line of
+ *   Pip is kept for a moment instead.
  * - `main.js` calls `unlock` on `pointerdown`, which iOS does not accept for a
  *   finger. So while the context is not running, a finished tap or a key press
  *   wakes it here.
+ * - iOS can come back from another app saying "running" while the clock stands
+ *   still (WebKit 263627). Suspending and resuming wakes it.
  */
 
 import { THEMES, themeForScene } from './music/themes.js';
@@ -22,18 +27,25 @@ import { speechBus } from './speech-bus.js';
 const SFX_VOICE_CAP = 12;
 const SAME_SOUND_GAP_S = 0.05; // two friends drive at once: one rattle, not two
 const SLEEP_AFTER_MUTE_MS = 100;
+/** How long a line of Pip is worth keeping while the context wakes. */
+const PIP_WAIT_MS = 1000;
+/** A running clock that has not moved for this long is stuck; after a try, wait before the next. */
+const STALL_MS = 1000;
+const STALL_RETRY_MS = 5000;
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
 /** How far the music steps back under an effect, and for how long. */
 const DIPS = Object.freeze({ stuck: [0.55, 0.9], solved: [0.4, 1.4], chest: [0.75, 0.3] });
 
 /**
- * @param {{ window?: any, document?: any, seed?: number }} [env] injectable for tests
+ * @param {{ window?: any, document?: any, seed?: number, now?: () => number }} [env] injectable for
+ *   tests; `now` is a clock in milliseconds that runs while the audio clock does not
  * @returns {import('../contracts.js').Audio}
  */
 export function createAudio(env = {}) {
   const win = env.window ?? (typeof window !== 'undefined' ? window : null);
   const doc = env.document ?? (typeof document !== 'undefined' ? document : null);
   const seed = env.seed ?? (Date.now() >>> 0);
+  const now = env.now ?? (() => win?.performance?.now() ?? Date.now());
 
   let ctx = null;
   let graph = null;
@@ -46,6 +58,11 @@ export function createAudio(env = {}) {
   let speaking = false;
   let volumes = { ...DEFAULT_VOLUMES };
   let scene = 'menu';
+  let waitingLine = null;
+  /** The audio clock as last seen, when it last moved, and when it was last shaken. */
+  let clockTime = 0;
+  let clockMovedAt = 0;
+  let shakenAt = -Infinity;
 
   const sequencer = createSequencer(0);
   const budget = new VoiceBudget(SFX_VOICE_CAP, 2);
@@ -56,14 +73,56 @@ export function createAudio(env = {}) {
   const audible = () => !muted && !suspended && !doc?.hidden;
   const theme = () => THEMES[engine?.themeId ?? themeForScene(scene)];
 
+  /** Wake the context. On iOS only a call from a gesture is sure to work. */
+  function wake() {
+    ctx.resume?.()?.then(() => {
+      if (!ctx || !audible()) return;
+      sequencer.nextTime = 0;
+      sayWaiting();
+    })?.catch?.(() => {});
+  }
+
+  function watchClock() {
+    const time = now();
+    if (ctx.state !== 'running' || !audible() || ctx.currentTime !== clockTime) {
+      clockTime = ctx.currentTime;
+      clockMovedAt = time;
+      return;
+    }
+    if (time - clockMovedAt < STALL_MS || time - shakenAt < STALL_RETRY_MS) return;
+    shakenAt = time;
+    ctx.suspend?.()?.then(() => {
+      if (ctx && audible()) wake();
+    })?.catch?.(() => {});
+  }
+
+  function say(text, mood) {
+    const plan = pip.request(text, mood, ctx.currentTime);
+    if (!plan) return;
+    playPipPlan(ctx, graph.sfx, plan, ctx.currentTime + 0.02);
+    dip([0.75, plan.duration]);
+  }
+
+  /** The line that came while the context slept, once, and only if it is still fresh. */
+  function sayWaiting() {
+    if (!waitingLine || ctx.state !== 'running') return;
+    const { text, mood, until } = waitingLine;
+    waitingLine = null;
+    if (now() <= until && audible() && !speaking) say(text, mood);
+  }
+
   function tick() {
     if (!ctx) return;
+    watchClock();
+    sayWaiting();
     advanceSequencer(sequencer, ctx.currentTime, {
       onStep: (step, time) => engine.onStep(step, time),
       stepSeconds: () => engine.stepSeconds(),
       lookahead: LOOKAHEAD_S,
       running: ctx.state === 'running',
       hidden: !audible(),
+      // Music nobody can hear is not composed either.
+      muted: !(volumes.master > 0 && volumes.music > 0),
     });
   }
 
@@ -103,12 +162,9 @@ export function createAudio(env = {}) {
     if (!unlocked || !audible()) return;
     clearSleep();
     if (!ctx && !create()) return;
-    if (ctx.state !== 'running') {
-      ctx.resume?.()?.then(() => {
-        if (ctx && audible()) sequencer.nextTime = 0;
-      })?.catch?.(() => {});
-    }
+    if (ctx.state !== 'running') wake();
     if (timer === null) {
+      clockMovedAt = now();
       timer = win.setInterval(tick, SCHEDULER_INTERVAL_MS);
       tick();
     }
@@ -144,6 +200,7 @@ export function createAudio(env = {}) {
 
   speechBus.onChange((next) => {
     speaking = next;
+    if (speaking) waitingLine = null;
     applyGains();
   });
 
@@ -156,6 +213,7 @@ export function createAudio(env = {}) {
       muted = Boolean(next);
       applyGains();
       if (!muted) return update();
+      waitingLine = null;
       stopMusic();
       clearSleep();
       // A moment for the fade, so muting does not click.
@@ -172,24 +230,27 @@ export function createAudio(env = {}) {
       applyGains();
     },
     sfx(name, detail = {}) {
-      if (!ctx || !audible() || !SOUND_NAMES.includes(name)) return;
-      const now = ctx.currentTime;
+      if (!ctx || !audible() || ctx.state !== 'running' || !SOUND_NAMES.includes(name)) return;
+      const at = ctx.currentTime;
       const key = name === 'chest' ? `chest-${detail.step ?? 0}` : name;
-      if (now - (lastPlayed.get(key) ?? -1) < SAME_SOUND_GAP_S) return;
-      lastPlayed.set(key, now);
-      playEffect(ctx, graph.sfx, effectPlan(name, theme(), rng, detail), now + 0.005, budget);
+      if (at - (lastPlayed.get(key) ?? -1) < SAME_SOUND_GAP_S) return;
+      lastPlayed.set(key, at);
+      playEffect(ctx, graph.sfx, effectPlan(name, theme(), rng, detail), at + 0.005, budget);
       if (DIPS[name]) dip(DIPS[name]);
     },
     /** Pip's chirps for a line. Silent while the device voice reads. */
     pipSay(text, mood = 'talk') {
-      if (!ctx || !audible() || speaking || ctx.state !== 'running') return;
-      const plan = pip.request(text, mood, ctx.currentTime);
-      if (!plan) return;
-      playPipPlan(ctx, graph.sfx, plan, ctx.currentTime + 0.02);
-      dip([0.75, plan.duration]);
+      if (!ctx || !audible() || speaking) return;
+      if (ctx.state !== 'running') {
+        waitingLine = { text, mood, until: now() + PIP_WAIT_MS };
+        return;
+      }
+      waitingLine = null;
+      say(text, mood);
     },
     suspend() {
       suspended = true;
+      waitingLine = null;
       stopMusic();
       speechBus.stop();
       sleep();
