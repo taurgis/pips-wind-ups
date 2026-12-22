@@ -24,7 +24,8 @@ installToonShading();
 /** How often the shadows follow a toy that breathes. */
 const SHADOW_FPS = 10;
 
-function describeDevice(renderer) {
+/** What `quality.js` wants to know about this device. */
+export function describeDevice(renderer) {
   const nav = window.navigator;
   return {
     userAgent: nav.userAgent,

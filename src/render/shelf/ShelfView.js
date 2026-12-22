@@ -3,8 +3,10 @@
  * shows is in shelfScene.js. It draws only when the picture changed.
  */
 
-import { ACESFilmicToneMapping, WebGLRenderer } from 'three';
-import { pixelRatioFor } from '../engine/quality.js';
+import { WebGLRenderer } from 'three';
+import { describeDevice } from '../engine/Engine.js';
+import { isOld, pixelRatioFor } from '../engine/quality.js';
+import { GRADE } from '../engine/tone.js';
 import { createShelfScene } from './shelfScene.js';
 
 /**
@@ -13,8 +15,10 @@ import { createShelfScene } from './shelfScene.js';
  */
 export function createShelfView(canvas) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.toneMapping = ACESFilmicToneMapping;
+  // The same colours as the board.
+  renderer.toneMapping = GRADE;
   const content = createShelfScene();
+  const old = isOld(describeDevice(renderer));
   let lost = false;
 
   function draw() {
@@ -25,7 +29,7 @@ export function createShelfView(canvas) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(pixelRatioFor('balanced', window.devicePixelRatio, width, height));
+    renderer.setPixelRatio(pixelRatioFor('balanced', window.devicePixelRatio, width, height, old));
     renderer.setSize(width, height, false);
     content.resize(width, height);
     content.update(0);
