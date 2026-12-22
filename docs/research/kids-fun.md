@@ -1,6 +1,6 @@
 # Fun and thinking: what helps a child of 7, and what Wind-Ups can do with it
 
-Researched and measured on 2026-12-22. **The owner chose all six proposals of section 6 on 2026-12-22**, making a mat last, after level 80. The build packages are in [fun-plan.md](../fun-plan.md); where the two differ, that one counts. Nothing is built yet.
+Researched and measured on 2026-12-22. **The owner chose all six proposals of section 6 on 2026-12-22**, making a mat last, after level 80. The build packages are in [fun-plan.md](../fun-plan.md); where the two differ, that one counts, and it says what has been built since.
 
 **How to read this.** *Measured with children* is a study with the age it names. *Advice* comes from makers and organisations. *Measured here* was run with the tools in [`docs/reference/kids-fun/`](../reference/kids-fun/). *Inferred* is our own conclusion. Most sources were read as a machine summary of the page or paper, so check a figure at its source before quoting it elsewhere. No study tested this game. No child has played it either.
 
