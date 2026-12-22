@@ -44,7 +44,9 @@ A finger that rests on a toy shows what a tap would do: its road, the toys that 
 
 ## Not checked
 
-- Any real device, Safari, iOS: in particular whether a resting finger there is ever taken over by the system, and how quick a tap feels.
+After the push the owner tried the live game (2026-12-22, device not named) and said it still plays smoothly.
+
+- Any other real device, Safari, iOS: in particular whether a resting finger there is ever taken over by the system, and how quick a tap feels.
 - A child (questions added to `docs/playtest.md`).
 - A mouse and a pen by hand.
 - The signs of the frog, clock, music box and jack-in-the-box by eye: no screen has those toys yet. Their data is tested, and that something is drawn. L4 and L5 should look at them.
