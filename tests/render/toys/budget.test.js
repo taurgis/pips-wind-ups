@@ -49,7 +49,7 @@ function workload(roots, preset) {
 
 /** A batch with every toy a deep sleeper on its cushion: the most it can cost. */
 function fullBatch(preset, kinds) {
-  const batch = createToyBatch({ preset });
+  const batch = createToyBatch({ preset, contact: true });
   batch.setToys(kinds.map((kind) => ({ kind, sleep: 2 }))).forEach((toy, i) => {
     toy.x = (i % 5) - 2;
     toy.z = Math.floor(i / 5) - 3;

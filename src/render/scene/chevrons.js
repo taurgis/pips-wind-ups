@@ -1,17 +1,70 @@
 /**
- * @file The yellow chevron in front of every toy that can drive. Dark rim, so it
- * also reads without colour. All of them are one instanced mesh.
+ * @file The yellow chevron in front of every toy that can drive: where each one
+ * lies and how it is drawn. Dark rim, so it also reads without colour. All of
+ * them are one instanced mesh.
  */
 
 import {
   DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Shape, ShapeGeometry, Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { DIRS } from '../../core/rules.js';
 import { paintAll } from '../engine/geo.js';
-import { INK } from '../toys/palette.js';
+import { INK, TURN } from '../toys/palette.js';
+import { halfOf, homeOf, spotOf } from './grid.js';
 
 const OUTLINE = [[-0.24, -0.07], [0, 0.17], [0.24, -0.07], [0.15, -0.17], [0, -0.02], [-0.15, -0.17]];
 const UP = new Vector3(0, 1, 0);
+
+/** How far ahead of a one-tile toy its chevron lies; a long toy adds its half. */
+const AHEAD = 0.62;
+/**
+ * A toy that drives away from the child is seen from behind: a near chevron
+ * would lie over its head, so this one lies much further on, past the face.
+ */
+const AWAY = { 0: 1.06, 0.5: 1.52 };
+/** On the top row it lies off the mat, and comes this much closer to stay on screen. */
+const AT_EDGE = 0.14;
+/** Before a plate a chevron stays close and small, so the plate's arrow shows. */
+const BY_PLATE = 0.5;
+const SMALL = 0.75;
+/** Chevrons of two toys closer than this would cover each other, */
+const CROWDED = 0.66;
+/** so both are small too, and move this far back towards their own toy. */
+const BACK = 0.12;
+
+/**
+ * Where the chevrons of the toys `shown` lie.
+ * @param {import('../../contracts.js').Level} level
+ * @param {number[]} shown
+ * @returns {{ x: number, z: number, turn: number, size: number }[]} one per toy, in the same order
+ */
+export function chevronSpots(level, shown) {
+  const plates = (level.plates ?? []).map((plate) => spotOf(level, plate.at));
+  const spots = shown.map((i) => {
+    const home = homeOf(level, i);
+    const { dir } = level.toys[i];
+    const [dx, dz] = DIRS[dir];
+    const half = halfOf(level, i);
+    const at = (ahead) => ({ x: home.x + dx * ahead, z: home.z + dz * ahead });
+    const onPlate = (spot) => plates.some((plate) => Math.hypot(plate.x - spot.x, plate.z - spot.z) < 0.5);
+    const front = home.z + dz * half;
+    const edge = dir === 'U' && front < -(level.rows - 1) / 2 + 0.5;
+    let ahead = dir === 'U' ? AWAY[half] - (edge ? AT_EDGE : 0) : half + AHEAD;
+    let size = 1;
+    if (onPlate(at(ahead)) || onPlate(at(half + AHEAD))) {
+      ahead = half + BY_PLATE;
+      size = SMALL;
+    }
+    return { ...at(ahead), dx, dz, turn: TURN[dir], size };
+  });
+  // Both of a crowded pair step back, decided before either has moved.
+  const crowded = spots.map((spot) => spots.some((other) => other !== spot && Math.hypot(other.x - spot.x, other.z - spot.z) < CROWDED));
+  return spots.map(({ x, z, dx, dz, turn, size }, n) => ({
+    x: x - (crowded[n] ? dx * BACK : 0), z: z - (crowded[n] ? dz * BACK : 0), turn,
+    size: crowded[n] ? SMALL : size,
+  }));
+}
 
 /** One layer of the chevron, flat on the mat, its tip towards +z. */
 function layer(scale, y, colour) {
@@ -29,8 +82,9 @@ export function createChevrons(capacity = 16) {
   rim.dispose();
   fill.dispose();
   // Drawn over the toys: at the far edge a toy would otherwise hide its own chevron.
+  // `transparent` although it is solid: it has to come after the shades and tile lights.
   const material = new MeshBasicMaterial({
-    vertexColors: true, side: DoubleSide, toneMapped: false, depthTest: false, depthWrite: false,
+    vertexColors: true, side: DoubleSide, toneMapped: false, depthTest: false, depthWrite: false, transparent: true,
   });
   const mesh = new InstancedMesh(geometry, material, capacity);
   mesh.name = 'chevrons';
@@ -42,15 +96,15 @@ export function createChevrons(capacity = 16) {
   const matrix = new Matrix4();
   const turn = new Quaternion();
   const at = new Vector3();
-  const size = new Vector3(1, 1, 1);
+  const scale = new Vector3();
   let list = [];
   let time = 0;
 
   function place(calm) {
     const push = calm ? 0 : Math.max(0, Math.sin(time * 4)) * 0.07;
-    list.forEach(({ x, z, turn: angle }, i) => {
+    list.forEach(({ x, z, turn: angle, size = 1 }, i) => {
       at.set(x + Math.sin(angle) * push, 0.045, z + Math.cos(angle) * push);
-      mesh.setMatrixAt(i, matrix.compose(at, turn.setFromAxisAngle(UP, angle), size));
+      mesh.setMatrixAt(i, matrix.compose(at, turn.setFromAxisAngle(UP, angle), scale.setScalar(size)));
     });
     mesh.instanceMatrix.needsUpdate = true;
   }
@@ -58,7 +112,7 @@ export function createChevrons(capacity = 16) {
   return {
     mesh,
     get list() { return list; },
-    /** @param {{ x: number, z: number, turn: number }[]} next */
+    /** @param {{ x: number, z: number, turn: number, size?: number }[]} next */
     set(next) {
       list = next.slice(0, capacity);
       mesh.count = list.length;

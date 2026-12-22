@@ -16,6 +16,9 @@
  *   loose      0..1 while the cap just taken off (number `caps`) flies away
  *   keyTurn    angle of the key on its stem
  *   cushion    null, or { x, z, turn } on the mat; it does not move with the toy
+ *
+ * A toy with closed eyes is drawn in a dimmer colour. With two caps its cushion
+ * gets a second border.
  */
 
 import {
@@ -23,11 +26,22 @@ import {
 } from 'three';
 import { DETAIL } from '../engine/geo.js';
 import { actorInk, plainMaterial, tintedMaterial } from '../engine/materials.js';
+import { contactDisc, contactMaterial } from './contact.js';
 import { KINDS } from './kinds.js';
-import { TOY_COLOURS } from './palette.js';
-import { cushion, EYE, eyeOpen, eyeShut, key, letterZ, nightcap } from './parts.js';
+import { SECOND, TOY_COLOURS } from './palette.js';
+import { cushion, EYE, eyeOpen, eyeShut, frame, key, letterZ, nightcap } from './parts.js';
 
-const CAP_COLOURS = ['#8f6fe0', '#ffc2d1'].map((hex) => new Color(hex));
+/** The second cap of a deep sleeper is a strong colour, and a little larger than its shape says. */
+const CAP_COLOURS = ['#8f6fe0', SECOND].map((hex) => new Color(hex));
+const SECOND_CAP = 1.25;
+/** The dusk a sleeping toy is mixed with, and how far. */
+const DUSK = new Color('#6f6fa8');
+const DIM = 0.4;
+/** The smaller cushion inside the second border of a deep sleeper. */
+const INSIDE = 0.68;
+/** A toy this high or this small is off the mat, and has no shade under it. */
+const LIFTED = 0.6;
+const SMALL = 0.5;
 
 const matrix = new Matrix4();
 const local = new Matrix4();
@@ -46,11 +60,21 @@ function compose(out, [x, y, z], [rx, ry, rz], size) {
 }
 
 /**
+ * Where the first letter z is, from the head, and which way the letters drift:
+ * away from the key of a toy that faces left, and from the head of one that faces up.
+ */
+function drift(turn) {
+  if (Math.sin(turn) < -0.5) return [-0.3, -1];
+  return [Math.cos(turn) < -0.5 ? 0.16 : 0.04, 1];
+}
+
+/**
  * @param {Object} [options]
  * @param {import('../../contracts.js').QualityPreset} [options.preset]
  * @param {number} [options.capacity] most toys it can show
+ * @param {boolean} [options.contact] a soft shade under each toy, for toys on a mat at y = 0
  */
-export function createToyBatch({ preset = 'balanced', capacity = 16 } = {}) {
+export function createToyBatch({ preset = 'balanced', capacity = 16, contact = false } = {}) {
   const root = new Group();
   const meshes = new Map(); // name -> { mesh, hull, tint }
   let detail = DETAIL[preset];
@@ -100,6 +124,8 @@ export function createToyBatch({ preset = 'balanced', capacity = 16 } = {}) {
     key: pool('keys', key, { max: capacity, material: plainMaterial }),
     cap: pool('caps', nightcap, { max: capacity * 2, material: tintedMaterial }),
     cushion: pool('cushions', cushion, { max: capacity, material: plainMaterial, shadow: false }),
+    frame: pool('frames', frame, { max: capacity, material: plainMaterial, shadow: false }),
+    contact: contact && pool('contacts', contactDisc, { max: capacity, material: contactMaterial, shadow: false, ink: false }),
     z: pool('zzz', letterZ, { max: capacity * 3, material: plainMaterial, shadow: false, ink: false }),
   });
 
@@ -110,21 +136,36 @@ export function createToyBatch({ preset = 'balanced', capacity = 16 } = {}) {
     // On the head, or in an arc away from it, spinning and shrinking.
     const [x, y, z] = spec.at;
     const at = [x + k * 0.55, y + Math.sin(k * Math.PI) * 0.7 - k * 0.2, z - k * 0.25];
-    compose(local, at, [spec.tilt, 0, spec.lean - k * 5], spec.scale * (1 - 0.7 * k * k));
+    compose(local, at, [spec.tilt, 0, spec.lean - k * 5], spec.scale * (index ? SECOND_CAP : 1) * (1 - 0.7 * k * k));
     add(cap, local.premultiply(matrix), CAP_COLOURS[index]);
+  }
+
+  /** Shrinks away as the toy hops up or gets small for the chest; lies on the cushion while the toy does. */
+  function addShade(shades, toy, long) {
+    const near = Math.min(1, Math.max(0, (toy.scale - SMALL) / (1 - SMALL)));
+    const size = near * Math.max(0, 1 - toy.y / LIFTED);
+    if (!size) return;
+    const on = toy.cushion && Math.hypot(toy.x - toy.cushion.x, toy.z - toy.cushion.z) < 0.45;
+    const wide = on ? 0.82 : 0.98;
+    add(shades, compose(local, [toy.x, on ? 0.07 : 0.006, toy.z], [0, toy.turn, 0], [wide * size, 1, (long === 1 ? wide + 0.07 : 1.95) * size]));
   }
 
   function addToy(part, toy, time, index) {
     const shape = KINDS[toy.kind];
+    const long = shape.length ?? 1;
+    const stretch = long === 1 ? 1 : long * 1.04;
     if (toy.cushion) {
-      const long = shape.length ?? 1;
       const { x, z, turn = 0 } = toy.cushion;
-      compose(local, [x, 0, z], [0, turn, 0], [1, 1, long === 1 ? 1 : long * 1.04]);
+      const deep = toy.caps >= 2;
+      const size = deep ? INSIDE : 1;
+      compose(local, [x, 0, z], [0, turn, 0], [size, 1, stretch * size]);
       add(part.cushion, local);
+      if (deep) add(part.frame, compose(local, [x, 0, z], [0, turn, 0], [1, 1, stretch]));
     }
+    if (part.contact) addShade(part.contact, toy, long);
     const wide = toy.scale * (1 + toy.squash / 2);
     compose(matrix, [toy.x, toy.y, toy.z], [0, toy.turn, toy.roll], [wide, toy.scale * (1 - toy.squash), wide]);
-    add(bodies(toy.kind), matrix, toy.tintColour);
+    add(bodies(toy.kind), matrix, toy.eyesOpen ? toy.tintColour : toy.dimColour);
 
     const { eyes } = shape;
     const lids = toy.eyesOpen ? part.open : part.shut;
@@ -146,12 +187,13 @@ export function createToyBatch({ preset = 'balanced', capacity = 16 } = {}) {
     const head = position.set(shape.zzz[0], shape.zzz[1], shape.zzz[2]).applyMatrix4(matrix);
     const [hx, hy, hz] = [head.x, head.y, head.z];
     const letters = detail.level ? 3 : 1;
+    const [from, way] = drift(toy.turn);
     for (let n = 0; n < letters; n++) {
       // Without time (calm motion) the three letters stand still in a row.
       const k = time ? (time * 0.4 + n / 3 + index * 0.17) % 1 : (n + 0.5) / 3;
       const size = (0.1 + k * 0.08) * Math.min(1, (1 - k) * 5);
       // Sideways more than up: the toy in the row behind keeps its face.
-      compose(local, [hx + 0.04 + k * 0.34, hy + k * 0.32, hz - k * 0.05], [-0.75, 0, 0.12], size);
+      compose(local, [hx + from + way * k * 0.34, hy + k * 0.32, hz - k * 0.05], [-0.75, 0, 0.12], size);
       add(part.z, local);
     }
   }
@@ -194,9 +236,11 @@ export function createToyBatch({ preset = 'balanced', capacity = 16 } = {}) {
       toys = defs.slice(0, capacity).map((def) => {
         const kind = KINDS[def.kind] ? def.kind : 'robot';
         const sleep = def.sleep ?? 0;
+        const tintColour = new Color(TOY_COLOURS[def.color] ?? KINDS[kind].colour);
         return {
           kind,
-          tintColour: new Color(TOY_COLOURS[def.color] ?? KINDS[kind].colour),
+          tintColour,
+          dimColour: tintColour.clone().lerp(DUSK, DIM),
           x: 0, y: 0, z: 0, turn: 0, roll: 0, squash: 0, scale: 1,
           visible: true, eyesOpen: !sleep, zzz: Boolean(sleep), caps: sleep, loose: 0, keyTurn: 0, cushion: null,
         };

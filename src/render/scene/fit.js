@@ -4,6 +4,7 @@
  */
 
 import { Vector3 } from 'three';
+import { lengthOf } from '../../core/toys.js';
 
 const ELEVATION = (57 * Math.PI) / 180;
 /** A very long lens: tiles at the far end are as large as the near ones. */
@@ -19,23 +20,42 @@ export function defaultAnchors(cols, rows) {
   };
 }
 
+/** Room above the far row for the heads that stand there. */
+const HEAD = 0.95;
+/**
+ * How far past the far edge the frame reaches for the chevron of a toy that
+ * drives away there, by the width of the screen. A narrow phone has no room to
+ * spare: the tiles stay large enough to tap and the tip may touch a button.
+ */
+const beyond = (width) => {
+  if (width < 360) return 0.3;
+  return width < 700 ? 0.45 : 0.55;
+};
+/** How high up the front of the chest and Pip must be in view: the rest may slip behind the buttons' margin. */
+const FOOT = 0.45;
+
 /**
  * The points that must stay in view.
+ * @param {{ cols: number, rows: number, toys?: import('../../contracts.js').ToyDef[] }} level
+ * @param {{ chest: { x: number, y: number, z: number }, pip: { x: number, y: number, z: number } }} anchors
+ * @param {number} [width] of the screen, in CSS pixels
  * @returns {number[][]}
  */
-export function framePoints({ cols, rows }, { chest, pip }) {
+export function framePoints({ cols, rows, toys = [] }, { chest, pip }, width = 375) {
   const w = cols / 2;
   const h = rows / 2;
   const points = [];
   for (const side of [-1, 1]) {
     points.push(
       [side * (w + 0.38), 0, -h + 0.5], [side * (w + 0.38), 0, h - 0.5], // chevrons at the sides
-      [side * (w - 0.3), 0.6, -h + 0.35], [side * w, 0, -h], // the far row
-      // The front of the chest; its very bottom may slip behind the buttons' margin.
-      [chest.x + side, chest.y + 0.2, chest.z + 0.52],
+      [side * (w - 0.3), HEAD, -h + 0.35], [side * w, 0, -h], // the far row and the heads on it
+      // The front of the chest.
+      [chest.x + side, chest.y + FOOT, chest.z + 0.52],
     );
   }
-  points.push([pip.x, pip.y + 0.2, pip.z + 0.35], [pip.x, pip.y + 1.75, pip.z], [pip.x - 0.65, pip.y + 0.5, pip.z]);
+  // Only a toy that is awake can have a chevron. `at` is its rear cell.
+  if (toys.some(({ kind, at, dir, sleep }) => !sleep && dir === 'U' && at[1] === lengthOf(kind) - 1)) points.push([0, 0, -h - beyond(width)]);
+  points.push([pip.x, pip.y + FOOT, pip.z + 0.35], [pip.x, pip.y + 1.75, pip.z], [pip.x - 0.65, pip.y + 0.5, pip.z]);
   return points;
 }
 

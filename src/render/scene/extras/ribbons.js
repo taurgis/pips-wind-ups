@@ -15,6 +15,9 @@ const LINKS = 10;
 /** Friends that drive apart let go of the ribbon. */
 const SNAP = 2.6;
 
+/** How far the band of friends that stand one behind the other swings out to the side. */
+const BOW = 0.46;
+
 const SATIN = '#ff4f8b';
 /** Dark enough to show the band on a pale mat, also without colour. */
 const EDGE = '#a8215c';
@@ -61,8 +64,12 @@ const heartOnRim = () => join([heart(0.42, 0.05, EDGE), heart(0.3, 0.075, SATIN)
 /** @param {import('../../../contracts.js').Level} level */
 export function createRibbons(level) {
   const pairs = [];
+  const taken = new Set(level.toys.map(({ at }) => String(at)));
   level.toys.forEach((toy, i) => {
-    if (toy.pair > i) pairs.push([i, toy.pair]);
+    if (!(toy.pair > i)) return;
+    // To the left, unless more toys stand there than on the right.
+    const busy = (side) => [toy, level.toys[toy.pair]].filter(({ at }) => at && taken.has(String([at[0] + side, at[1]]))).length;
+    pairs.push([i, toy.pair, busy(-1) > busy(1) ? 1 : -1]);
   });
   if (!pairs.length) return null;
 
@@ -86,13 +93,17 @@ export function createRibbons(level) {
   const size = new Vector3();
   const FORWARD = new Vector3(0, 0, 1);
 
+  /** One behind the other: the band then runs over faces and keys, unless it swings aside. */
+  const inLine = (a, b) => Math.abs(b.z - a.z) > Math.abs(b.x - a.x);
+
   /** The band at `k` between two toys: tied on top, sagging, with a loose wave in it. */
-  function point(out, a, b, k) {
+  function point(out, a, b, k, side) {
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const wave = (Math.sin(k * Math.PI * 2) * 0.11) / (Math.hypot(dx, dz) || 1);
+    const bow = inLine(a, b) ? side * BOW * Math.sin(k * Math.PI) : 0;
     return out.set(
-      a.x + dx * k - dz * wave,
+      a.x + dx * k - dz * wave + bow,
       0.68 + a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 0.17,
       a.z + dz * k + dx * wave,
     );
@@ -104,14 +115,14 @@ export function createRibbons(level) {
     update(toys) {
       let count = 0;
       let tied = 0;
-      for (const [i, j] of pairs) {
+      for (const [i, j, side] of pairs) {
         const a = toys[i];
         const b = toys[j];
         // In the chest they are small and need no ribbon.
         if (a.scale < 0.6 || b.scale < 0.6 || Math.hypot(a.x - b.x, a.z - b.z) > SNAP) continue;
         for (let n = 0; n < LINKS; n++) {
-          point(from, a, b, n / LINKS);
-          point(to, a, b, (n + 1) / LINKS);
+          point(from, a, b, n / LINKS, side);
+          point(to, a, b, (n + 1) / LINKS, side);
           const length = along.subVectors(to, from).length();
           turn.setFromUnitVectors(FORWARD, along.normalize());
           const knot = n === 0 || n === LINKS - 1;
@@ -119,8 +130,8 @@ export function createRibbons(level) {
           mesh.setMatrixAt(count++, matrix.compose(middle.addVectors(from, to).multiplyScalar(0.5), turn, size));
         }
         // The heart stays upright, whichever way the friends stand, and above their keys.
-        point(middle, a, b, 0.5);
-        middle.y += 0.24;
+        point(middle, a, b, 0.5, side);
+        middle.y += inLine(a, b) ? 0.12 : 0.24;
         hearts.setMatrixAt(tied++, matrix.makeTranslation(middle));
       }
       mesh.count = count;

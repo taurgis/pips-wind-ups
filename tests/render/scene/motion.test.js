@@ -151,3 +151,47 @@ test('friends carry their ribbon off together and a plate turns a toy', async ()
   });
   assert.ok(turned);
 });
+
+test('a key spins as far on a screen of 120 pictures a second as on one of 60', async () => {
+  const turned = [];
+  for (const rate of [60, 120]) {
+    const session = createSession(CHAIN);
+    const { engine, board } = makeBoard(CHAIN);
+    board.show(session.position, session.canGo());
+    const playing = board.play(session.tap(0));
+    for (let frame = 0; frame < rate * 0.25; frame++) {
+      await new Promise((resolve) => setImmediate(resolve));
+      board.update(1 / rate);
+    }
+    turned.push(toysOf(engine)[0].keyTurn);
+    board.show(session.position, session.canGo());
+    await playing;
+  }
+  assert.ok(Math.abs(turned[0] - turned[1]) < 1, `${turned[0]} and ${turned[1]}`);
+});
+
+test('at a dead end the sleepers that are left light up and stir', async () => {
+  const level = {
+    id: 3, room: 1, cols: 4, rows: 4,
+    toys: [
+      { kind: 'mouse', at: [0, 0], dir: 'R' },
+      { kind: 'robot', at: [1, 3], dir: 'L', sleep: 1 },
+    ],
+  };
+  const session = createSession(level);
+  const { engine, board } = makeBoard(level);
+  board.show(session.position, session.canGo());
+  const outcome = session.tap(0);
+  assert.equal(outcome.stuck, true);
+  let leaned = 0;
+  await finish(board, board.play(outcome), () => {
+    leaned = Math.max(leaned, Math.abs(toysOf(engine)[1].roll));
+  });
+  assert.ok(leaned > 0.05, 'it wobbles');
+  board.show(session.position, session.canGo());
+  assert.equal(toysOf(engine)[1].roll, 0);
+  assert.equal(object(engine, 'tile lights').visible, true, 'and its tile stays lit for a moment');
+  session.undo();
+  board.show(session.position, session.canGo());
+  assert.equal(object(engine, 'tile lights').visible, false, 'Step back takes the light away');
+});

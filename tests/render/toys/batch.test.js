@@ -72,3 +72,51 @@ test('setPreset rebuilds the models and keeps the toys', () => {
   batch.dispose();
   assert.equal(batch.root.children.length, 0);
 });
+
+test('a sleeper is dimmer until its eyes open', () => {
+  const batch = createToyBatch();
+  const [toy] = batch.setToys([{ kind: 'mouse', color: 2, sleep: 1 }]);
+  const green = () => mesh(batch, 'mouse').geometry.attributes.instanceTint.array[1];
+  batch.update(1);
+  assert.ok(green() < toy.tintColour.g * 0.8);
+  toy.eyesOpen = true;
+  batch.update(1);
+  assert.ok(Math.abs(green() - toy.tintColour.g) < 1e-6);
+});
+
+test('two caps show in the cushion too: a second border, until the first cap flies off', () => {
+  const batch = createToyBatch();
+  const [one, two] = batch.setToys([{ kind: 'robot', sleep: 1 }, { kind: 'robot', sleep: 2 }]);
+  one.cushion = { x: 0, z: 0 };
+  two.cushion = { x: 1, z: 0 };
+  batch.update(1);
+  assert.equal(count(batch, 'cushions'), 2);
+  assert.equal(count(batch, 'frames'), 1);
+  two.caps = 1;
+  batch.update(1);
+  assert.equal(count(batch, 'frames'), 0);
+});
+
+test('a toy on the board has a shade under it, which goes when it leaves the mat', () => {
+  const plain = createToyBatch();
+  plain.setToys([{ kind: 'robot' }]);
+  plain.update();
+  assert.equal(count(plain, 'contacts'), 0, 'not on the card and the shelf');
+
+  const batch = createToyBatch({ contact: true });
+  const [toy] = batch.setToys([{ kind: 'train' }]);
+  const size = () => {
+    const matrix = new Matrix4();
+    mesh(batch, 'contacts').getMatrixAt(0, matrix);
+    return new Vector3().setFromMatrixScale(matrix);
+  };
+  batch.update();
+  assert.ok(size().z > size().x * 1.5, 'long under a long toy');
+  const wide = size().x;
+  toy.y = 0.3;
+  batch.update();
+  assert.ok(size().x < wide, 'smaller under a toy that hops');
+  Object.assign(toy, { y: 0.1, scale: 0.42 });
+  batch.update();
+  assert.equal(count(batch, 'contacts'), 0, 'none in the chest');
+});

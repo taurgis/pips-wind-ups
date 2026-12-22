@@ -15,6 +15,9 @@ import { arc, ease } from './timeline.js';
 
 const WIND = 0.14;
 const HOP = 0.42;
+/** How fast a key spins, in radians a second, while its toy winds up and drives. */
+const WINDING = 30;
+const SPINNING = 36;
 /** A child sees a toy wake up before it drives off. */
 const SEE = 0.3;
 
@@ -145,18 +148,20 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     toy.squash = 0;
     cue('wind', { toy: i });
     while (waiting.length && waiting[0].at < 0) later.push(wake(waiting.shift(), i));
+    const rested = toy.keyTurn;
     const wound = await tween(WIND * pace, (k) => {
       place(i, track, half - 0.14 * ease(k));
-      toy.keyTurn += 0.5;
+      toy.keyTurn = rested + k * WIND * pace * WINDING;
     });
     if (!wound) return false;
     cue('drive', { toy: i });
     pip.perk();
     const seconds = Math.min(0.55, 0.24 + 0.07 * (end - half)) * pace;
+    const wind = toy.keyTurn;
     const done = await tween(seconds, (k) => {
       const s = half - 0.14 + (end - half + 0.14) * k * k;
       place(i, track, s);
-      toy.keyTurn += 0.6;
+      toy.keyTurn = wind + k * seconds * SPINNING;
       toy.y = calm ? 0 : Math.abs(Math.sin(s * 8)) * 0.035;
       fire(s);
     });
@@ -208,6 +213,12 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
 
   return {
     bump,
+
+    /** At a dead end: the tiles of the sleepers that are left light up, and they stir once. */
+    restless(sleepers) {
+      lights.light(sleepers.flatMap((i) => cellsOf(level.toys[i]).map((cell) => spotOf(level, cell))), 2);
+      return Promise.all(sleepers.map((i) => wobble(i, 0.6)));
+    },
 
     /** A tap on a sleeper: it snores, and the tiles to drive over light up. */
     snore(i, tiles) {

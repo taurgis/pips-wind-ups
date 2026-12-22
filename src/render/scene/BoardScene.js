@@ -6,18 +6,18 @@
  */
 
 import { Group, Raycaster, Vector2, Vector3 } from 'three';
-import { cellsOf, DIRS } from '../../core/rules.js';
+import { cellsOf } from '../../core/rules.js';
 import { lengthOf } from '../../core/toys.js';
 import { TURN } from '../toys/palette.js';
 import { createActs } from './acts.js';
 import { createCast } from './cast.js';
-import { createChevrons } from './chevrons.js';
+import { chevronSpots, createChevrons } from './chevrons.js';
 import { createCompanion } from './companion.js';
 import { createEffects, HANDFUL } from './effects.js';
 import { buildPlates } from './extras/plates.js';
 import { createRibbons } from './extras/ribbons.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
-import { halfOf, homeOf, spotOf } from './grid.js';
+import { homeOf, spotOf } from './grid.js';
 import { createHighlights } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
@@ -80,22 +80,13 @@ export function createBoard(engine) {
     const key = `${engine.width}x${engine.height}:${Object.values(insets)}`;
     if (key === fitted) return;
     fitted = key;
-    fitCamera(engine, framePoints(level, anchors), insets);
+    fitCamera(engine, framePoints(level, anchors, engine.width), insets);
     stir();
   }
 
   function showChevrons() {
     const standing = cast.standing();
-    chevrons.set(canGo.filter((i) => standing.includes(i)).map((i) => {
-      const home = homeOf(level, i);
-      const [dx, dz] = DIRS[level.toys[i].dir];
-      // A toy that drives away from the child stands in front of its own chevron,
-      // so that one lies further on, unless the edge of the mat is right there.
-      const half = halfOf(level, i);
-      const room = dz < 0 && home.z - half > -(level.rows - 1) / 2 + 0.5;
-      const ahead = half + 0.62 + (room ? (half ? 0.26 : 0.14) : 0);
-      return { x: home.x + dx * ahead, z: home.z + dz * ahead, turn: TURN[level.toys[i].dir] };
-    }));
+    chevrons.set(chevronSpots(level, canGo.filter((i) => standing.includes(i))));
   }
 
   function showMarker() {
@@ -129,10 +120,9 @@ export function createBoard(engine) {
     stir();
     const interrupted = playing;
     halt();
-    if (interrupted) {
-      effects.clear();
-      lights.clear();
-    }
+    if (interrupted) effects.clear();
+    // Lights belong to the position that was reached: Step back takes them away.
+    if (interrupted || !samePosition(position, expected)) lights.clear();
     canGo = can;
     cast.show(position, can);
     showChevrons();
@@ -178,6 +168,8 @@ export function createBoard(engine) {
             pip.strike('jump');
           } else if (outcome.stuck) {
             pip.strike('oops', 4);
+            const { lulled = 0 } = outcome.after;
+            await acts.restless(cast.standing().filter((i) => level.toys[i].sleep || (lulled >> i) & 1));
           }
         }
       }

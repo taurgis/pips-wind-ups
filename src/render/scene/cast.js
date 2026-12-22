@@ -31,7 +31,7 @@ export const capsOf = (def, stirred) => Math.max(0, (def.sleep ?? 0) - (stirred 
 
 /** @param {import('../../contracts.js').QualityPreset} preset */
 export function createCast(preset) {
-  const batch = createToyBatch({ preset });
+  const batch = createToyBatch({ preset, contact: true });
   let level = null;
   let mouth = null;
   let gone = 0;

@@ -5,7 +5,7 @@
 
 import { ConeGeometry } from 'three';
 import { blob, box, cyl, merge, paint, ring, slab, soft } from '../engine/geo.js';
-import { CREAM, INK } from './palette.js';
+import { CREAM, INK, SECOND } from './palette.js';
 
 /** Radius an eye is built at; each toy scales it. */
 export const EYE = 0.07;
@@ -62,12 +62,46 @@ export function nightcap(detail) {
   ]);
 }
 
-/** Lies under a sleeper; flat on the mat. */
+/** The faces of a box, in the order of its index: six numbers each. */
+const [EAST, WEST, TOP, SOUTH, NORTH] = [0, 1, 2, 4, 5];
+
+/** Keep only these faces of a box: the rest lies on the mat or out of sight. */
+function faces(geometry, ...keep) {
+  geometry.setIndex(keep.flatMap((face) => [...geometry.index.array.slice(face * 6, face * 6 + 6)]));
+  return geometry;
+}
+
+/**
+ * Lies under a sleeper, flat on the mat: a dark rim around a paler middle, so
+ * that it stands out on pale mats too. Below High the middle is one flat face,
+ * and Battery saver, which draws no ink line, has flat faces only.
+ */
 export function cushion(detail) {
-  const c = [0, 0.012, 0];
-  const size = [0.92, 0.07, 0.92];
-  if (detail.level < 2) return slab({ c, size }, soft('#c3b1ee'));
-  return box({ c, size, radius: 0.034, detail }, soft('#c3b1ee'));
+  const rim = { c: [0, 0.012, 0], size: [0.96, 0.09, 0.96] };
+  const middle = { c: [0, 0.03, 0], size: [0.78, 0.07, 0.78] };
+  if (detail.level > 1) {
+    const round = { ...detail, box: 1 };
+    return merge([box({ ...rim, radius: 0.044, detail: round }, soft('#8f7fd6')), box({ ...middle, radius: 0.034, detail: round }, soft('#b8a9ee'))]);
+  }
+  const edge = slab(rim, soft('#8f7fd6'));
+  return merge([detail.level ? edge : faces(edge, TOP), faces(slab(middle, soft('#b8a9ee')), TOP)]);
+}
+
+/**
+ * A second border around the cushion of a sleeper that wears two caps: the
+ * number can be read from the shape. Its cushion is drawn smaller inside it.
+ */
+export function frame(detail) {
+  const [at, wide, long] = [0.44, 0.11, 0.99];
+  const bars = [
+    [0, -at, long, wide, NORTH], [0, at, long, wide, SOUTH],
+    [-at, 0, wide, long - 2 * wide, WEST], [at, 0, wide, long - 2 * wide, EAST],
+  ];
+  return merge(bars.map(([x, z, w, d, outer]) => {
+    const bar = slab({ c: [x, 0.02, z], size: [w, 0.08, d] }, soft(SECOND));
+    if (detail.level > 1) return bar;
+    return detail.level ? faces(bar, TOP, outer) : faces(bar, TOP);
+  }));
 }
 
 /** The letter z, one unit wide, facing +z. Dark, so it stands out on the pale mat. */

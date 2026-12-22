@@ -5,6 +5,8 @@ export const CREAM = '#fff1d6';
 export const GOLD = '#ffc53d';
 export const PINK = '#ff8595';
 export const STEEL = '#3f5c70';
+/** What a deep sleeper has twice: its second cap and the second border of its cushion. */
+export const SECOND = '#e8265f';
 
 /** The toy palette of `ToyDef.color` and `ShelfEntry.color`. */
 export const TOY_COLOURS = Object.freeze([
