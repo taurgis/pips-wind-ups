@@ -21,9 +21,9 @@ function solution(level) {
 
 /**
  * The game on a board whose animations end when the test says so.
- * @param {{ broken?: boolean }} [options] `broken`: every sound throws
+ * @param {{ broken?: boolean, portrait?: () => any }} [options] `broken`: every sound throws
  */
-function setUp({ broken = false } = {}) {
+function setUp({ broken = false, portrait = () => null } = {}) {
   const browser = installBrowser();
   const seen = { plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], busy: false };
   let callbacks = null;
@@ -38,7 +38,7 @@ function setUp({ broken = false } = {}) {
       setInsets() {},
       pipMood() {},
       screenOf: () => ({ x: 0, y: 0 }),
-      portrait: () => null,
+      portrait,
       show: (position) => seen.shown.push({ ...position }),
       play(outcome, onCue) {
         return new Promise((resolve, reject) => seen.plays.push({ outcome, onCue, resolve, reject }));
@@ -162,6 +162,34 @@ test('the level stops running with the last toy, and the card waits for the chee
   assert.equal(seen.cards.length, 0);
   browser.advance(900);
   assert.equal(seen.cards.length, 1);
+});
+
+test('the picture of the toy is drawn with the last toy, not when the card comes', async () => {
+  let drawn = 0;
+  const picture = {};
+  const { browser, game, seen, finish } = setUp({ portrait: () => { drawn += 1; return picture; } });
+  for (const toy of solution(LEVEL)) {
+    assert.equal(drawn, 0);
+    game.tap(toy);
+    await finish();
+  }
+  assert.equal(drawn, 1);
+  assert.equal(seen.cards.length, 0);
+  browser.advance(900);
+  assert.equal(seen.cards[0].picture, picture);
+  assert.equal(drawn, 1);
+});
+
+test('a picture that cannot be drawn still leaves a card', async () => {
+  const { browser, game, seen, finish } = setUp({ portrait: () => { throw new Error('no picture'); } });
+  for (const toy of solution(LEVEL)) {
+    game.tap(toy);
+    await finish();
+  }
+  browser.advance(900);
+  assert.equal(seen.cards.length, 1);
+  assert.equal(seen.cards[0].picture, null);
+  assert.deepEqual(browser.errors, ['no picture']);
 });
 
 test('the card does not come after Home', async () => {

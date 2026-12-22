@@ -124,11 +124,16 @@ export function createGame({
     const isNew = onSolved(level.id);
     const rest = restNow();
     sfx('solved');
+    // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
+    let picture = null;
+    guard(() => {
+      picture = board.portrait(toy.kind, toy.color);
+    });
     const mine = run;
     const card = () => {
       // Step back, Start over or Home in the meantime: the card is no longer wanted.
       if (mine !== run) return;
-      ui.solved({ toy, picture: board.portrait(toy.kind, toy.color), isNew, last: !following(), rest });
+      ui.solved({ toy, picture, isNew, last: !following(), rest });
     };
     window.setTimeout(card, isCalm() ? 0 : CHEER_MS);
   }

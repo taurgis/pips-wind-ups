@@ -19,7 +19,8 @@ import { defaultAnchors, fitCamera, framePoints } from './fit.js';
 import { halfOf, homeOf } from './grid.js';
 import { createHighlights } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
-import { takePortrait } from './portrait.js';
+import { createPortraits } from './portrait.js';
+import { createRoomKeeper, discard } from './scenery.js';
 import { createTimeline } from './timeline.js';
 
 /** How long a mood lasts that the play screen asks for; 0 = until the next one. */
@@ -43,10 +44,12 @@ export function createBoard(engine) {
   const pip = createCompanion(root, engine.preset);
   root.add(cast.root, chevrons.mesh, lights.root, effects.root);
   engine.scene.add(root);
+  const rooms = createRoomKeeper(root);
+  const portraits = createPortraits(engine);
 
   let level = null;
   let anchors = null;
-  let scenery = []; // room, plates and ribbons of this level
+  let scenery = []; // plates and ribbons of this level
   let ribbons = null;
   let canGo = [];
   let insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -98,7 +101,7 @@ export function createBoard(engine) {
   function clearScenery() {
     for (const object of scenery) {
       root.remove(object);
-      object.traverse((child) => child.geometry?.dispose());
+      discard(object);
     }
     scenery = [];
     ribbons?.dispose();
@@ -187,9 +190,10 @@ export function createBoard(engine) {
       cast.setPreset(engine.preset);
       pip.setPreset(engine.preset);
       cast.load(level, anchors.mouth);
+      rooms.show(room, level.cols, level.rows, engine.preset);
       ribbons = createRibbons(level);
-      scenery = [room.build(level.cols, level.rows, engine.preset), buildPlates(level), ribbons?.mesh].filter(Boolean);
-      root.add(...scenery);
+      scenery = [buildPlates(level), ribbons?.mesh].filter(Boolean);
+      for (const object of scenery) root.add(object);
       pip.place(anchors.pip);
       show(position, []);
       cast.update(0, calm);
@@ -227,7 +231,7 @@ export function createBoard(engine) {
       insets = next;
       refit();
     },
-    portrait: (kind, color) => takePortrait(engine, kind, color),
+    portrait: portraits.take,
     /** The hint and the tired card; the board sees the other moods for itself. */
     pipMood(mood) {
       if (mood in MOODS) pip.strike(mood, MOODS[mood]);
@@ -259,6 +263,8 @@ export function createBoard(engine) {
     dispose() {
       halt();
       clearScenery();
+      rooms.dispose();
+      portraits.dispose();
       cast.dispose();
       chevrons.dispose();
       lights.dispose();
