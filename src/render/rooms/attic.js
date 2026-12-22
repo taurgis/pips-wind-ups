@@ -4,7 +4,7 @@
  */
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
-import { atChest, createRoom, cube, FLOOR, flat, spot, strips } from './kit.js';
+import { atChest, createRoom, cube, FLOOR, flat, spot, strips, walls } from './kit.js';
 
 const BOARD = soft('#d8a76a');
 const TAPE = soft('#f4dfae');
@@ -82,14 +82,10 @@ function ground(cols, rows) {
 
 /** The travel trunk, open, around its own origin on the floor. */
 function trunk(d) {
-  const wall = (c, size) => box({ c, size, radius: 0.055, detail: d }, LEATHER);
   const trim = (c, size) => box({ c, size, radius: 0.035, detail: d }, STRAP);
   return [
     box({ c: [0, 0.05, 0], size: [1.84, 0.1, 0.94], radius: 0.045, detail: d }, soft('#e6c79a')),
-    wall([0, 0.31, 0.46], [1.9, 0.56, 0.13]),
-    wall([0, 0.31, -0.46], [1.9, 0.56, 0.13]),
-    wall([-0.9, 0.31, 0], [0.13, 0.56, 0.96]),
-    wall([0.9, 0.31, 0], [0.13, 0.56, 0.96]),
+    ...walls(d, LEATHER),
     trim([0, 0.6, 0.46], [2, 0.08, 0.16]),
     trim([0, 0.6, -0.46], [2, 0.08, 0.16]),
     trim([-0.91, 0.6, 0], [0.16, 0.08, 0.8]),

@@ -5,10 +5,11 @@
  */
 
 import {
-  BoxGeometry, BufferAttribute, Color, ExtrudeGeometry, InstancedMesh, Matrix4, MeshBasicMaterial,
+  BoxGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, MeshBasicMaterial,
   Quaternion, Shape, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paintAll } from '../../engine/geo.js';
 
 const LINKS = 10;
 /** Friends that drive apart let go of the ribbon. */
@@ -24,11 +25,7 @@ function coloured(geometry, hex) {
   geometry.deleteAttribute('normal');
   const flat = geometry.index ? geometry.toNonIndexed() : geometry;
   if (flat !== geometry) geometry.dispose();
-  const rgb = new Color(hex);
-  const colours = new Float32Array(flat.attributes.position.count * 3);
-  for (let i = 0; i < colours.length; i += 3) rgb.toArray(colours, i);
-  flat.setAttribute('color', new BufferAttribute(colours, 3));
-  return flat;
+  return paintAll(flat, hex);
 }
 
 function join(parts) {

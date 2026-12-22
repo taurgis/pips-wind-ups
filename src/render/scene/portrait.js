@@ -1,6 +1,7 @@
 /** @file A picture of one toy, for the card after a level. */
 
-import { Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene } from 'three';
+import { Color, PerspectiveCamera, Scene } from 'three';
+import { addLights } from '../engine/lights.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 
 const SIZE = 192;
@@ -30,9 +31,8 @@ export function takePortrait(engine, kind, color) {
   batch.update(0);
   const scene = new Scene();
   scene.background = new Color(PAPER);
-  const sun = new DirectionalLight('#fff0d2', 2.35);
-  sun.position.set(-4, 8, 7);
-  scene.add(batch.root, new HemisphereLight('#fff7df', '#7d70a8', 1.55), sun);
+  addLights(scene);
+  scene.add(batch.root);
   // Far away with a narrow lens, like the board.
   const tall = kind === 'train' ? 2.1 : 1.2;
   const camera = new PerspectiveCamera(8, 1, 1, 100);

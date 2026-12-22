@@ -82,6 +82,18 @@ export function paint(geometry, spec, tint = 0) {
   return geometry;
 }
 
+/**
+ * One flat colour on every vertex, and nothing else: for shapes with a material
+ * of their own, which needs no shading and no tint.
+ */
+export function paintAll(geometry, colour) {
+  const { r, g, b } = new Color(colour);
+  const colors = new Float32Array(geometry.attributes.position.count * 3);
+  for (let i = 0; i < colors.length; i += 3) colors.set([r, g, b], i);
+  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  return geometry;
+}
+
 /** A colour with its shaded side, for `paint`. */
 export function soft(hex) {
   return { dark: new Color(hex).multiplyScalar(0.72), light: new Color(hex).lerp(new Color(1, 1, 1), 0.08) };

@@ -1,18 +1,18 @@
 /**
- * @file What every room after the playroom shares: the mat, the rug under it,
- * the two meshes and the places for the chest and Pip.
+ * @file How every room is built: the play mat, the two meshes and the places for
+ * the chest and Pip.
  *
- * A room hands over what lies flat (`ground`: no shadow of its own, no ink) and
- * what stands on the floor (`props`). The playroom is built the same way and its
- * anchors are used as they are, so the camera frames every room alike.
+ * A room hands `createRoom` what lies flat (`ground`: no shadow of its own, no
+ * ink), what stands on the floor (`props`) and the colours of its mat. The rest
+ * of this file is shapes that several rooms use.
  */
 
 import { Group, Mesh, PlaneGeometry } from 'three';
 import { box, cyl, DETAIL, merge, paint, slab, soft } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
-import playroom from './playroom.js';
+import { anchors, FLOOR } from './anchors.js';
 
-export const FLOOR = -0.3;
+export { FLOOR };
 /** Height of a flat layer above the floor: higher numbers lie on top. */
 const layer = (n) => FLOOR + 0.004 + n * 0.008;
 
@@ -75,6 +75,16 @@ export function cube(d, x, z, size, colour, turn = 0, y = FLOOR) {
   return box({ c: [x, y + size / 2, z], size: [size, size, size], radius: size * 0.16, rot: [0, turn, 0], detail: d }, colour);
 }
 
+/** The four sides of an open chest, around its own origin on the floor. */
+export function walls(d, colour) {
+  return [
+    [[0, 0.31, 0.46], [1.9, 0.56, 0.13]],
+    [[0, 0.31, -0.46], [1.9, 0.56, 0.13]],
+    [[-0.9, 0.31, 0], [0.13, 0.56, 0.96]],
+    [[0.9, 0.31, 0], [0.13, 0.56, 0.96]],
+  ].map(([c, size]) => box({ c, size, radius: 0.055, detail: d }, colour));
+}
+
 /**
  * @param {Object} room
  * @param {number} room.background the colour of the floor, for beyond its edge
@@ -89,7 +99,8 @@ export function createRoom({ background, mat, base, ground, props }) {
     background,
 
     build(cols, rows, preset) {
-      // As in the playroom: High needs no finer room, and flat boxes stay boxes.
+      // The room stands still behind the toys, so High needs no finer room.
+      // Its big flat boxes stay true boxes even on Battery saver.
       const d = preset === 'saver' ? { ...DETAIL.saver, box: 1 } : DETAIL.balanced;
       const floor = new Mesh(merge([...ground(cols, rows), ...matTiles(cols, rows, mat)]), plainMaterial);
       floor.name = 'ground';
@@ -110,12 +121,12 @@ export function createRoom({ background, mat, base, ground, props }) {
       return group;
     },
 
-    anchors: playroom.anchors,
+    anchors,
   };
 }
 
 /** Move a container built around its own origin to the place of the chest. */
 export function atChest(cols, rows, parts) {
-  const { chest } = playroom.anchors(cols, rows);
+  const { chest } = anchors(cols, rows);
   return parts.map((geometry) => geometry.translate(chest.x, chest.y, chest.z));
 }

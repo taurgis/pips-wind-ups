@@ -1,8 +1,8 @@
 /** Faces must point outwards: an inside-out shape looks like an ink blot. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Color, Vector3 } from 'three';
-import { blob, box, cyl, DETAIL, merge, tube } from '../../../src/render/engine/geo.js';
+import { BoxGeometry, Color, Vector3 } from 'three';
+import { blob, box, cyl, DETAIL, merge, paintAll, tube } from '../../../src/render/engine/geo.js';
 
 /** Six times the enclosed volume; negative when the triangles wind inwards. */
 function volume(geometry) {
@@ -40,4 +40,15 @@ test('shapes of different kinds merge, with their tint', () => {
   ]);
   assert.deepEqual(Object.keys(merged.attributes).sort(), ['color', 'normal', 'position', 'tint']);
   assert.ok(merged.attributes.tint.array.includes(1) && merged.attributes.tint.array.includes(0));
+});
+
+test('one flat colour goes on every vertex, and nothing else is added', () => {
+  const geometry = paintAll(new BoxGeometry(1, 1, 1), '#ffc53d');
+  const { color, tint, position } = geometry.attributes;
+  assert.equal(color.count, position.count);
+  const wanted = new Color('#ffc53d');
+  for (let i = 0; i < color.count; i++) {
+    assert.ok(Math.abs(color.getX(i) - wanted.r) < 1e-6 && Math.abs(color.getZ(i) - wanted.b) < 1e-6);
+  }
+  assert.equal(tint, undefined);
 });

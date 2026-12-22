@@ -4,10 +4,11 @@
  */
 
 import {
-  BufferAttribute, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry,
+  Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry,
   Quaternion, BoxGeometry, Vector3, Euler,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paintAll } from '../engine/geo.js';
 import { INK } from '../toys/palette.js';
 
 export const CONFETTI = ['#ffc53d', '#2ec4b6', '#ff6f61', '#a98ae8', '#3a86ff'];
@@ -19,11 +20,7 @@ function bar(width, height, y, z, colour) {
   const geometry = new BoxGeometry(width, height, 0.04);
   geometry.deleteAttribute('uv');
   geometry.translate(0, y, z);
-  const rgb = new Color(colour);
-  const colours = new Float32Array(geometry.attributes.position.count * 3);
-  for (let i = 0; i < colours.length; i += 3) rgb.toArray(colours, i);
-  geometry.setAttribute('color', new BufferAttribute(colours, 3));
-  return geometry;
+  return paintAll(geometry, colour);
 }
 
 /** An exclamation mark with a dark rim, standing on y = 0. */

@@ -4,10 +4,10 @@
  */
 
 import {
-  BufferAttribute, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Shape,
-  ShapeGeometry, Vector2, Vector3,
+  DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Shape, ShapeGeometry, Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paintAll } from '../engine/geo.js';
 import { INK } from '../toys/palette.js';
 
 const OUTLINE = [[-0.24, -0.07], [0, 0.17], [0.24, -0.07], [0.15, -0.17], [0, -0.02], [-0.15, -0.17]];
@@ -19,11 +19,7 @@ function layer(scale, y, colour) {
   geometry.deleteAttribute('uv');
   geometry.rotateX(Math.PI / 2);
   geometry.translate(0, y, 0);
-  const rgb = new Color(colour);
-  const colours = new Float32Array(geometry.attributes.position.count * 3);
-  for (let i = 0; i < colours.length; i += 3) rgb.toArray(colours, i);
-  geometry.setAttribute('color', new BufferAttribute(colours, 3));
-  return geometry;
+  return paintAll(geometry, colour);
 }
 
 export function createChevrons(capacity = 16) {

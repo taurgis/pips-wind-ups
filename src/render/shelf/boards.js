@@ -4,10 +4,10 @@
  */
 
 import {
-  BufferAttribute, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry,
+  Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DETAIL } from '../engine/geo.js';
+import { DETAIL, paintAll } from '../engine/geo.js';
 import { KINDS } from '../toys/kinds.js';
 
 /** One colour per room, the same as on the rooms screen. */
@@ -26,11 +26,7 @@ export const plankHeight = (cellHeight) => Math.max(5, Math.min(14, cellHeight *
 function rect(view, box, colour, z) {
   const geometry = new PlaneGeometry(box.width, box.height / view.cos);
   geometry.translate(...view.place(box.x + box.width / 2, box.y + box.height / 2, z));
-  const { r, g, b } = new Color(colour);
-  const colors = new Float32Array(geometry.attributes.position.count * 3);
-  for (let i = 0; i < colors.length; i += 3) colors.set([r, g, b], i);
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
-  return geometry;
+  return paintAll(geometry, colour);
 }
 
 /**

@@ -4,10 +4,11 @@
  */
 
 import {
-  BufferAttribute, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Path,
+  Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Path,
   Shape, ShapeGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paintAll } from '../engine/geo.js';
 import { INK } from '../toys/palette.js';
 
 const SUN = '#ffc53d';
@@ -33,13 +34,7 @@ function flat(shape, y, colour) {
   geometry.deleteAttribute('uv');
   geometry.rotateX(Math.PI / 2);
   geometry.translate(0, y, 0);
-  if (colour) {
-    const rgb = new Color(colour);
-    const colours = new Float32Array(geometry.attributes.position.count * 3);
-    for (let i = 0; i < colours.length; i += 3) rgb.toArray(colours, i);
-    geometry.setAttribute('color', new BufferAttribute(colours, 3));
-  }
-  return geometry;
+  return colour ? paintAll(geometry, colour) : geometry;
 }
 
 function frame(size, hole, y, colour) {

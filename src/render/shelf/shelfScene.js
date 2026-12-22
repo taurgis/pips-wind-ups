@@ -8,9 +8,9 @@
  */
 
 import {
-  CircleGeometry, DirectionalLight, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial,
-  OrthographicCamera, Quaternion, Scene, Vector3,
+  CircleGeometry, Matrix4, Mesh, MeshBasicMaterial, OrthographicCamera, Quaternion, Scene, Vector3,
 } from 'three';
+import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { KINDS } from '../toys/kinds.js';
@@ -36,9 +36,7 @@ export function createShelfScene() {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 4000);
   camera.position.set(0, Math.sin(TILT) * 2000, Math.cos(TILT) * 2000);
   camera.lookAt(0, 0, 0);
-  const sun = new DirectionalLight('#fff0d2', 2.35);
-  sun.position.set(-4, 8, 7);
-  scene.add(sun, new HemisphereLight('#fff7df', '#7d70a8', 1.55));
+  addLights(scene);
 
   let width = 300;
   let height = 300;
