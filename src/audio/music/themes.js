@@ -1,5 +1,5 @@
-// The pieces of the game: one for the start screens, one per room, and one for
-// the fairground to come. Pure, frozen data.
+// The pieces of the game: one for the start screens and one per room. Pure,
+// frozen data.
 //
 // Every theme fixes a key, a harmony scale (major, which holds the major
 // pentatonic, so no melody or effect note ever clashes), a calm tempo, the
@@ -50,7 +50,7 @@ const song = (id, { band, level = 1, reverb, home }) => {
   return make({ id, tonic, bpm, harmony: 'major', reverb, home, swing: (band.swing ?? 0) * 2, layers, song: { beats, chords, tune, band } });
 };
 
-export const THEMES = deepFreeze({
+const BASE_THEMES = {
   // The start screens.
   menu: song('menu', {
     reverb: 0.38,
@@ -80,14 +80,38 @@ export const THEMES = deepFreeze({
     reverb: 0.5,
     band: { lead: 'felt', lead2: 'celesta', keys: 'felt', arp: 'kalimba', counter: 'clarinet', top: 'celesta', pad: true, low: 0.5 },
   }),
-  // No room asks for it yet; the fairground levels will (docs/level-plan.md, L8).
   fairground: song('fairground', {
     reverb: 0.34, level: 0.8,
     band: { lead: 'organ', lead2: 'clarinet', keys: 'pizz', arp: 'pizz', counter: 'marimba', top: 'celesta', wood: true, low: 0.62 },
   }),
+};
+
+/**
+ * A new room that is the sibling of an old one: the same tune and band, but the
+ * second lead starts, so that the two rooms sound different (MU-3).
+ */
+const sibling = (id, of, level = 1) => {
+  const { song: { band } } = of;
+  const layers = Object.fromEntries(Object.entries(of.layers).map(([name, weight]) => [name, weight * level]));
+  return { ...of, id, layers, song: { ...of.song, band: { ...band, lead: band.lead2, lead2: band.lead } } };
+};
+
+export const THEMES = deepFreeze({
+  ...BASE_THEMES,
+  pond: sibling('pond', BASE_THEMES.bathroom),
+  clockmaker: sibling('clockmaker', BASE_THEMES.playroom),
+  // With the marimba in front it measures a little softer than the kitchen.
+  toyshop: sibling('toyshop', BASE_THEMES.kitchen, 1.08),
+  bedroom: sibling('bedroom', BASE_THEMES.attic),
 });
 
-/** The theme for a scene: 'menu' or a room number 1-5. Anything else is the menu. */
+/** The theme of each room, room 1 first. */
+const ROOM_THEMES = [
+  'playroom', 'bathroom', 'kitchen', 'garden', 'attic',
+  'pond', 'clockmaker', 'toyshop', 'bedroom', 'fairground',
+];
+
+/** The theme for a scene: 'menu' or a room number 1-10. Anything else is the menu. */
 export function themeForScene(scene) {
-  return ['playroom', 'bathroom', 'kitchen', 'garden', 'attic'][scene - 1] ?? 'menu';
+  return ROOM_THEMES[scene - 1] ?? 'menu';
 }

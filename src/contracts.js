@@ -384,7 +384,7 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{
  *   unlock(): void, setMuted(muted: boolean): void,
  *   setVolumes(volumes: { master: number, music: number, sfx: number }): void,
- *   scene(name: 'menu'|1|2|3|4|5): void,
+ *   scene(name: 'menu'|number): void,
  *   sfx(name: SoundName, detail?: { kind?: string, count?: number, total?: number, keep?: boolean,
  *       then?: { text: string, mood?: PipMood } }): void,
  *   pipSay(text: string, mood?: PipMood): void,

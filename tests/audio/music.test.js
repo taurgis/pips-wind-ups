@@ -18,10 +18,22 @@ const ids = Object.keys(THEMES);
 const pc = (n) => ((n % 12) + 12) % 12;
 const notesOf = (theme, seed, bars) => Array.from({ length: bars }, (_, i) => composeBar(theme, seed, i));
 
-test('a start theme, five room themes and one for the fairground to come', () => {
-  assert.deepEqual(ids, ['menu', 'playroom', 'bathroom', 'kitchen', 'garden', 'attic', 'fairground']);
-  assert.deepEqual(['menu', 1, 2, 3, 4, 5].map(themeForScene), ids.slice(0, 6));
-  assert.equal(themeForScene(9), 'menu');
+test('a start theme and ten room themes, the new rooms siblings of old ones', () => {
+  assert.deepEqual(ids, [
+    'menu', 'playroom', 'bathroom', 'kitchen', 'garden', 'attic', 'fairground',
+    'pond', 'clockmaker', 'toyshop', 'bedroom',
+  ]);
+  assert.deepEqual(['menu', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(themeForScene), [
+    'menu', 'playroom', 'bathroom', 'kitchen', 'garden', 'attic', 'pond', 'clockmaker', 'toyshop', 'bedroom', 'fairground',
+  ]);
+  assert.equal(themeForScene(11), 'menu');
+  // A sibling keeps the tune of its old room and lets the other instrument start.
+  for (const [id, old] of [['pond', 'bathroom'], ['clockmaker', 'playroom'], ['toyshop', 'kitchen'], ['bedroom', 'attic']]) {
+    const { band } = THEMES[id].song;
+    assert.equal(THEMES[id].song.tune, THEMES[old].song.tune, id);
+    assert.equal(band.lead, THEMES[old].song.band.lead2, id);
+    assert.equal(band.lead2, THEMES[old].song.band.lead, id);
+  }
   assert.equal(new Set(ids.map((id) => `${THEMES[id].tonic}-${THEMES[id].bpm}`)).size, 7);
   assert.deepEqual(ids.filter((id) => !THEMES[id].song), ['garden']);
 });
