@@ -1,0 +1,128 @@
+/** Every setting works at once, and the dialog keeps the device's back button right. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LOCALE_IDS } from '../../../src/i18n/locale-list.js';
+import { localDay } from '../../../src/platform/play-limits.js';
+import { freshSave, setUp } from './harness.js';
+
+test('the four switches change the save at once and show it in a word', () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  const expected = {
+    sound: { muted: false, soundChosen: true },
+    calm: { calm: true },
+    readAloud: { readAloud: false },
+    leftHanded: { leftHanded: true },
+  };
+  for (const [key, patch] of Object.entries(expected)) {
+    const before = ui.find(key).getAttribute('aria-checked');
+    ui.press(key);
+    assert.deepEqual(ui.app.changes.at(-1), patch);
+    assert.notEqual(ui.find(key).getAttribute('aria-checked'), before, key);
+    assert.equal(ui.document.activeElement, ui.find(key), 'the focus stays on the switch');
+  }
+});
+
+test('when the device asks for calm, the switch says so and stands still', () => {
+  const ui = setUp({ dom: { reducedMotion: true } });
+  ui.settings.open('settings');
+  assert.equal(ui.find('calm').getAttribute('aria-checked'), 'true');
+  assert.ok(ui.find('calm').disabled);
+  assert.match(ui.text(), /Set by this device/);
+});
+
+test('the picker shows all sixteen languages and switches at once', () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.press('language');
+  const tiles = ui.all().filter((node) => node.getAttribute('data-lang'));
+  assert.deepEqual(tiles.map((node) => node.getAttribute('data-lang')), LOCALE_IDS);
+  assert.equal(ui.find('lang-en').getAttribute('aria-current'), 'true');
+  ui.press('lang-nl');
+  assert.deepEqual(ui.app.changes.at(-1), { locale: 'nl', localeChosen: true });
+  assert.match(ui.text(), /Instellingen/);
+  assert.equal(ui.app.layers.length, 0, 'the picker is closed again');
+});
+
+test('the grown-up choices change the save', () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.enterCorner();
+  ui.press('limit-30');
+  assert.deepEqual(ui.app.save.parental, { limitMin: 30, breakEvery: 0 });
+  ui.press('break-5');
+  assert.deepEqual(ui.app.save.parental, { limitMin: 30, breakEvery: 5 });
+  ui.press('quality-saver');
+  assert.equal(ui.app.save.quality, 'saver');
+  assert.equal(ui.find('quality-saver').getAttribute('aria-pressed'), 'true');
+});
+
+test('a used-up day can be given more time, a fresh day has no such button', () => {
+  const save = freshSave();
+  save.parental = { limitMin: 15, breakEvery: 0 };
+  save.playToday = { day: localDay(), seconds: 900, bonus: 0, levels: 3, sinceBreak: 3 };
+  const ui = setUp({ save });
+  ui.settings.open('settings');
+  ui.enterCorner();
+  assert.match(ui.text(), /Played today: 15 minutes/);
+  ui.press('extra');
+  assert.equal(ui.app.extra, 1);
+  assert.equal(ui.find('extra'), null);
+});
+
+test('a copy can be made and restored, and a wrong text changes nothing', async () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.enterCorner();
+  ui.press('backup');
+  const field = () => ui.all().find((node) => node.className === 'settings-field');
+  assert.equal(field().value, 'the copy');
+  await ui.back();
+  ui.press('restore');
+  field().value = 'nonsense';
+  ui.press('restore-now');
+  assert.match(ui.text(), /Nothing changed/);
+  field().value = '  the copy\n';
+  ui.press('restore-now');
+  assert.match(ui.text(), /Restored/);
+});
+
+test('the licences are read from the game itself', async () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.enterCorner();
+  ui.press('licenses');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(ui.text(), /The MIT License/);
+});
+
+test('back goes one page at a time; closing takes every layer off', async () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.enterCorner();
+  ui.press('backup');
+  assert.deepEqual(ui.app.layers.map((layer) => layer.kind), ['settings-page', 'settings-page']);
+  await ui.back();
+  assert.ok(ui.find('backup'));
+  await ui.back();
+  assert.ok(ui.find('language'));
+  assert.equal(ui.app.closed, 0);
+
+  ui.enterCorner();
+  ui.press('licenses');
+  await ui.escape();
+  assert.equal(ui.app.closed, 1);
+  assert.equal(ui.app.layers.length, 0);
+  assert.equal(ui.dialogs(), 0);
+});
+
+test('closing while the sum is open closes everything once', async () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.press('grownups');
+  ui.settings.close();
+  await Promise.resolve();
+  assert.equal(ui.app.closed, 1);
+  assert.equal(ui.app.layers.length, 0);
+  assert.equal(ui.dialogs(), 0);
+});

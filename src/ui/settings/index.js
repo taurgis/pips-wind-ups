@@ -1,14 +1,28 @@
 /**
- * @file STUB for package C2: a dialog with one setting.
+ * @file Settings, the language picker and the grown-ups corner, in one dialog.
+ *
+ * The grown-ups corner and its pages are behind the sum in words
+ * (`ui/base/gate.js`). The pass lasts only while the corner is open and is never
+ * stored. Each page inside the dialog is a layer on the device's back button.
  */
 
 import './settings.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { openDialog } from '../base/dialog.js';
 import { el } from '../base/dom.js';
+import { openGate } from '../base/gate.js';
+import { childView } from './child.js';
+import { grownupsView } from './grownups.js';
+import { languageView } from './language.js';
 import messages from './messages.js';
+import { PAGES } from './pages.js';
+import { button, drawing } from './parts.js';
 
 registerMessages('settings', messages);
+
+/** What a child can reach without the sum. */
+const OPEN_VIEWS = ['main', 'language'];
+const TITLES = { main: 'settings.title', language: 'settings.language', grownups: 'settings.grownups' };
 
 /**
  * @param {HTMLElement} _root dialogs are mounted on the body
@@ -17,31 +31,174 @@ registerMessages('settings', messages);
  */
 export function createSettings(_root, callbacks) {
   let dialog = null;
+  let body = null;
+  let gate = null;
+  /** The pages above the first one, each with the function that takes it off the back button. */
+  let layers = [];
+  let unlocked = false;
+  /** Message key to show on the grown-ups page after something was done. */
+  let note = '';
+  /** Set while this dialog makes room for the sum, which is not a real close. */
+  let stepping = false;
+
+  const current = () => (layers.length ? layers[layers.length - 1].view : 'main');
+
+  const screen = {
+    save: () => callbacks.getSave(),
+    change(patch) {
+      callbacks.onChange(patch);
+      note = '';
+      render();
+    },
+    crashAvailable: () => callbacks.crashAvailable(),
+    exportSave: () => callbacks.onExport(),
+    importSave: (text) => callbacks.onImport(text),
+    reset: () => callbacks.onReset(),
+    extraTime() {
+      callbacks.onExtraTime();
+      render();
+    },
+    openLanguages: () => enter('language'),
+    openGrownups: () => throughGate('grownups'),
+    openReset: () => throughGate('reset'),
+    open: (view) => enter(view),
+    up,
+    done(key) {
+      note = key;
+      up();
+    },
+  };
+
+  function content(view) {
+    if (view === 'main') return childView(screen);
+    if (view === 'language') {
+      return languageView((id) => {
+        callbacks.onChange({ locale: id, localeChosen: true });
+        up();
+      });
+    }
+    if (view === 'grownups') {
+      const said = note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : [];
+      return [...said, ...grownupsView(screen)];
+    }
+    return PAGES[view].view(screen);
+  }
+
+  /** Draw the page on top again, keeping the focus and the place on it. */
+  function render() {
+    if (!dialog) return;
+    let view = current();
+    if (!unlocked && !OPEN_VIEWS.includes(view)) view = 'main';
+    const focused = document.activeElement?.getAttribute?.('data-key');
+    const title = t(TITLES[view] ?? PAGES[view].title);
+    dialog.card.setAttribute('aria-label', title);
+    dialog.closeButton?.setAttribute('aria-label', t('base.close'));
+    const header = el('header', { class: 'settings-head' }, [
+      ...(view === 'main' ? [] : [button({
+        key: 'back', className: 'btn--small settings-back', 'aria-label': t('settings.back'),
+        onClick: up, children: [drawing('back')],
+      })]),
+      el('h2', { text: title }),
+    ]);
+    body.replaceChildren(header, ...content(view));
+    if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
+  }
+
+  /** A new page starts at its top. */
+  function show() {
+    render();
+    if (!dialog) return;
+    dialog.card.scrollTop = 0;
+    // The control that had the focus may be gone.
+    if (!body.contains(document.activeElement)) dialog.closeButton?.focus();
+  }
+
+  function enter(view) {
+    const layer = { view, leave: null };
+    layers.push(layer);
+    layer.leave = callbacks.onLayer('settings-page', () => {
+      layers = layers.filter((other) => other !== layer);
+      note = '';
+      show();
+    });
+    show();
+  }
+
+  /** Back to the page below, by the game's own button. */
+  function up() {
+    layers.pop()?.leave();
+    if (current() === 'main') unlocked = false;
+    show();
+  }
+
+  function openShell() {
+    dialog = openDialog({
+      label: t('settings.title'),
+      closeLabel: t('base.close'),
+      cardClass: 'settings-card',
+      onClose: () => {
+        if (stepping) return;
+        dialog = null;
+        finish();
+      },
+    });
+    body = el('div', { class: 'settings' });
+    dialog.card.append(body);
+    render();
+  }
+
+  function finish() {
+    for (const layer of layers.splice(0).reverse()) layer.leave();
+    unlocked = false;
+    note = '';
+    callbacks.onClose();
+  }
+
+  /** Ask the sum, then open `view`; without the right answer, return to where we were. */
+  function throughGate(view) {
+    // Two dialogs over each other would both listen to Escape and Tab.
+    stepping = true;
+    dialog.close();
+    stepping = false;
+    dialog = null;
+
+    let passed = false;
+    let leave = () => {};
+    const opened = openGate({
+      onPass() {
+        passed = true;
+        unlocked = true;
+        openShell();
+        enter(view);
+      },
+      onClose() {
+        leave();
+        if (gate !== opened) return;
+        gate = null;
+        // `openGate` closes before it reports a pass.
+        queueMicrotask(() => {
+          if (!passed) openShell();
+        });
+      },
+    });
+    gate = opened;
+    leave = callbacks.onLayer('gate', () => opened.close());
+  }
 
   return {
-    open() {
-      const calm = el('button', { class: 'btn' });
-      const label = () => {
-        const on = Boolean(callbacks.getSave().calm);
-        calm.textContent = `${t('settings.calm')}: ${t(on ? 'settings.on' : 'settings.off')}`;
-        calm.setAttribute('aria-pressed', String(on));
-      };
-      calm.addEventListener('click', () => {
-        callbacks.onChange({ calm: !callbacks.getSave().calm });
-        label();
-      });
-      label();
-      dialog = openDialog({
-        label: t('settings.title'),
-        closeLabel: t('base.close'),
-        onClose: () => {
-          dialog = null;
-          callbacks.onClose();
-        },
-      });
-      dialog.card.append(el('div', { class: 'settings' }, [el('h2', { text: t('settings.title') }), calm]));
+    open(name) {
+      if (dialog || gate) return;
+      openShell();
+      if (name === 'grownups') throughGate('grownups');
     },
     close() {
+      if (gate) {
+        const open = gate;
+        gate = null;
+        open.close();
+        finish();
+        return;
+      }
       dialog?.close();
     },
   };
