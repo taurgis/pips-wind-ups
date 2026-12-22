@@ -16,11 +16,15 @@
   font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
+  /* Sinks when pressed and springs back. Calm motion switches this off (base.css). */
+  transition: transform 0.16s cubic-bezier(0.22, 1.28, 0.36, 1), box-shadow 0.16s ease;
 }
 .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.btn:disabled { opacity: 0.45; cursor: default; }
-.btn--primary { background: var(--sun); font-size: 24px; }
+/* Solid, not see-through: scenery behind a button must not show through the word.
+ * A switch that cannot be changed keeps the look that says on or off. */
+.btn:disabled:not([role="switch"]) { background: var(--paper); border-color: var(--ink-soft); box-shadow: none; color: var(--ink-soft); }
+.btn:disabled { cursor: default; }
+.btn--primary { background: var(--sun); font-family: var(--display); font-size: 24px; }
 .btn--small { min-width: var(--button-small); min-height: var(--button-small); padding: var(--space-1); }
 .btn.is-glowing { background: var(--sun); animation: btn-glow 0.7s ease-in-out infinite alternate; }
-.btn:focus-visible, .focus-ring:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
 @keyframes btn-glow { to { transform: scale(1.06); } }

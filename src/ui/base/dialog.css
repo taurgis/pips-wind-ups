@@ -11,7 +11,7 @@
   padding: max(var(--space-3), var(--safe-top)) var(--space-3) max(var(--space-3), var(--safe-bottom));
   pointer-events: auto;
 }
-.modal-backdrop { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(28, 43, 74, 0.45); }
+.modal-backdrop { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(23, 63, 69, 0.45); }
 .modal-card {
   position: relative;
   width: 100%;

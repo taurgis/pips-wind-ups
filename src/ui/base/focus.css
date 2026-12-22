@@ -1,0 +1,11 @@
+/*
+ * The focus ring of the Pip series: ink with a yellow edge. It shows from the
+ * first key press on (focus-ring.js). Before that the game may put the focus on
+ * a button itself, and a child who taps would see a ring for no reason.
+ */
+:root:not([data-keys]) :focus-visible { outline: none; }
+:root[data-keys] :focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--sun); }
+
+@media (forced-colors: active) {
+  :root[data-keys] :focus-visible { outline: 3px solid Highlight; box-shadow: none; }
+}

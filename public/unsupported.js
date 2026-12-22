@@ -271,7 +271,7 @@
         button.textContent = msg.reload;
         // Styled here: the game's style sheet may be missing as well.
         button.style.cssText = 'margin-top:24px;min-height:64px;padding:12px 32px;'
-          + 'font:inherit;color:inherit;background:#ffc53d;border:3px solid #1c2b4a;border-radius:18px;box-shadow:0 4px 0 #1c2b4a';
+          + 'font:inherit;color:inherit;background:#ffc53d;border:3px solid #173f45;border-radius:18px;box-shadow:0 4px 0 #173f45';
         button.onclick = function () { window.location.reload(); };
         unsupported.appendChild(button);
       }

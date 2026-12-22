@@ -4,7 +4,7 @@
 .gate h2 { min-height: 30px; padding: 0 var(--button-small); font-size: 22px; }
 .gate-question { width: 100%; padding: var(--space-1) var(--space-2); border: var(--edge); border-radius: var(--radius); background: #fff; }
 .gate-question small { display: block; color: var(--ink-soft); font-size: 14px; }
-.gate-question strong { display: block; font-size: 22px; overflow-wrap: break-word; }
+.gate-question strong { display: block; font-family: var(--display); font-size: 22px; overflow-wrap: break-word; }
 .gate-answer {
   display: flex;
   align-items: center;
@@ -14,16 +14,18 @@
   border: var(--edge);
   border-radius: var(--radius);
   background: #fff;
+  font-family: var(--display);
   font-size: 28px;
   font-weight: 800;
   letter-spacing: 3px;
 }
-.gate-answer:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
 /* Number keys read 1 2 3 from the left in every language, as on a telephone. */
 .gate-pad, .gate-answer { direction: ltr; }
 .gate-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(280px, 100%); }
-.gate .gate-key { min-width: 0; min-height: 52px; font-size: 24px; }
+.gate .gate-key { min-width: 0; min-height: 52px; font-family: var(--display); font-size: 24px; }
 .gate .gate-key--ok { background: var(--sun); }
+/* During the wait no key looks ready, the yellow one neither. */
+.gate .gate-key:disabled { background: var(--paper); }
 .gate-message { min-height: calc(var(--line) * 1em); color: var(--ink-soft); font-size: 15px; }
 .gate-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 :root[dir="rtl"] .gate-cancel .gate-icon { transform: scaleX(-1); }

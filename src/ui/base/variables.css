@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
 
-  --ink: #1c2b4a;
-  --ink-soft: #5a6b8c;
+  /* The ink of the Pip series, the same as the outlines of the 3D toys. */
+  --ink: #173f45;
+  --ink-soft: #425e66;
   --paper: #fffbf1;
   --room: #f6e2bd;
   --sun: #ffc53d;
-  --sky: #3a86ff;
   --mint: #8fd0c2;
   --coral: #ff6f61;
 
@@ -31,8 +31,11 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* System fonts only: nothing is downloaded. */
+  /* --font is the device's own. --display, for headings, numbers and large
+   * buttons, is the face of the Pip series (fonts.css). It has Latin letters
+   * only, so the other scripts keep the device's own there too. */
   --font: ui-rounded, -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", Roboto, sans-serif;
+  --display: "Bricolage Grotesque Variable", var(--font);
   --line: 1.25;
 }
 
@@ -41,6 +44,7 @@
 :root:lang(zh-Hans) { --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
 :root:lang(ja) { --font: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif; }
 :root:lang(ko) { --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; }
+:root:lang(ru), :root:lang(ar), :root:lang(hi), :root:lang(zh-Hans), :root:lang(ja), :root:lang(ko) { --display: var(--font); }
 /* Korean breaks a line between words, not inside one. */
 :root:lang(ko) * { word-break: keep-all; overflow-wrap: break-word; }
 

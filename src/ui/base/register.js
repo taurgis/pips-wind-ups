@@ -1,6 +1,11 @@
-/** Registers the shared texts once, for whoever imports a part of `ui/base`. */
+/**
+ * @file What every part of `ui/base` sets up once: the shared texts, the focus
+ * ring and the heading face.
+ */
 
 import { registerMessages } from '../../i18n/index.js';
+import './focus-ring.js';
+import './font.js';
 import messages from './messages.js';
 
 registerMessages('base', messages);
