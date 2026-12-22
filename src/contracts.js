@@ -172,6 +172,10 @@ export const TEACH_KEYS = Object.freeze([
 
 /** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'} PipMood */
 
+/** What a solved level brought the child, never more than one: a set of eight that is now
+ *  tidied, or the first time of a clever moment (a name from core/feats.js). */
+/** @typedef {{ set: number } | { feat: string }} Earned */
+
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
  * The play screen decides when Pip helps: it asks `getHint` for a toy and `locate` for its place.
@@ -196,7 +200,7 @@ export const TEACH_KEYS = Object.freeze([
  *   hand(point: Point | null): void,
  *   busy(playing: boolean): void,
  *   solved(result: { toy: { kind: string, color: number }, picture: HTMLElement | null,
- *                    isNew: boolean, last: boolean, rest: boolean }): void,
+ *                    isNew: boolean, last: boolean, rest: boolean, earned: Earned|null }): void,
  *   update(dt: number): void,
  *   close(): void
  * }} PlayUi */
