@@ -143,6 +143,8 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 ### 7. Buttons and switching sound on give no answer
 **Medium. Size S. Low risk.**
 
+**Fixed** by SND-3 in `f2473ab`, not yet judged by ear ([report](../progress/fix-SND-3.md)). `button` is as loud as the Forts click (-23 instead of the -22 of finding 1), on marimba or kalimba. `prompts.sound` no longer exists (ST-S1), so Pip chirps the rhythm of `home.soundOn`. The text below is the state at ed7cd0c.
+
 - `button` is only used by Start over (`src/app/game.js`, `restart`). `design.md` handed this to this audit.
 - Tapping Yes to "Sound on?" starts the music with a fade and nothing else. Forts answers with a reward sound and a line from Pip (`Forts:src/main.js:659`), so the child hears at once that it worked.
 
@@ -150,6 +152,8 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 
 ### 8. Sound off does not stop the reading voice
 **Medium. Size S. Low risk.**
+
+**Fixed** by SND-3 in `f2473ab` for Wind-Ups, as described below. Tested with a stand-in voice, not on a device. Read-aloud buttons other than the bubble are left out while the sound is off.
 
 - With sound off, a tap on Pip's bubble still goes to the device voice (`src/main.js`: the reader only asks `readAloud`). Ran: the speech call is made while muted. Forts refuses and says "Sound off" (`Forts:src/main.js:552`).
 - `setMuted(true)` does not stop a line that is being read. No screen can reach that today, but a sound button during play (`settings-parents.md` S10) would.

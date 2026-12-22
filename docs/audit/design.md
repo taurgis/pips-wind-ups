@@ -176,7 +176,7 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 **Files** `src/app/game.js`, a small `src/platform/buzz.js`. **Size** S. **Risk** low.
 
-**Handed to the sound audit** (`sound.md`): the `button` sound exists, but only Start over plays it (`src/app/game.js:145`). Next, Home, Rooms, a room tab and a level tile are silent.
+**Handed to the sound audit** (`sound.md`): the `button` sound exists, but only Start over plays it (`src/app/game.js:145`). Next, Home, Rooms, a room tab and a level tile are silent. *Fixed by SND-3 in `f2473ab` (sound finding 7).*
 
 ### 13. Rooms on a phone uses half the screen
 

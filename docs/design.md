@@ -104,7 +104,7 @@ Drafts for levels 1 to 10 are in `reference-levels.json`. What each one teaches:
 Pip guides and cheers. He is not a playing piece and never blames the child.
 
 - **Shows.** When something is new, a hand points at the toy to tap. It goes away at the first right tap. This must work with no text at all; a line names the new thing for those who read or listen.
-- **Says.** At most six words per line in Dutch and English, with a read-aloud button where the device has a voice of its own for the language. Lines appear in a bubble beside Pip and never cover the mat.
+- **Says.** At most six words per line in Dutch and English, with a read-aloud button where the device has a voice of its own for the language. Lines appear in a bubble beside Pip and never cover the mat. With the sound off nothing is read, and the speaker in the bubble is crossed out.
 - **Dead end.** Right after the move ends: "Oops, still asleep. Step back?" The step-back button glows. The child can also ignore it and keep tapping.
 - **Helps.** After two dead ends in one level, or 25 seconds without a tap, the hand points at a tap that keeps the level solvable. It waits longer each time it is ignored.
 - **Cheers.** He jumps when the chest is full, and his ears follow a chain.
@@ -117,7 +117,7 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 | Rooms | Five rooms with eight levels each. Finished levels can always be replayed. The next level opens when the one before it is solved |
 | Game | Top: level number and how many toys are in the chest. Bottom: Step back and Start over. Nothing else |
 | Solved | "Hooray!", one large Next button and a small Again, on a low card that leaves Pip and the chest in view, with a small handful of confetti. No toy. After a tidied room or a clever moment the card also shows the toy that joins the shelf, with a line that says what the child did (and, for a moment, its small picture), and the large confetti falls; after a tidied room Next shows the drawing of the room that comes. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf |
-| Shelf | The toys of tidied rooms above, those of clever moments below with their small picture. A plank is there only when something stands on it: no empty places, no outlines, no counter; an empty shelf is one empty plank with Pip. The toy earned last dances when the shelf opens. Tapping a toy winds it up, with its sound, and shows what it was for. Toys a child had before toys were for achievements stay, on a page of their own behind "From before" |
+| Shelf | The toys of tidied rooms above, those of clever moments below with their small picture. A plank is there only when something stands on it: no empty places, no outlines, no counter; an empty shelf is one empty plank with Pip. The toy earned last dances, without sound, when the shelf opens. Tapping a toy winds it up, with its sound, and shows what it was for. Toys a child had before toys were for achievements stay, on a page of their own behind "From before" |
 | Settings | As in Pocket Forts, in three groups: sound and voice (sound, read-aloud, volume), playing comfortably (calm motion, left-handed buttons), language. Read-aloud is greyed out, with the reason, on a device without a voice for the language. Volume is a page of its own: everything, music, effects, in steps of 10% |
 | Grown-ups | Behind a sum written in words. Five parts with the names and order of Pocket Forts, one open at a time: play time (limit, break reminder), the game (picture quality; putting the game on the device, with an Install button where the browser offers one, two steps on an iPhone or iPad, one line elsewhere, and whether it is ready to play without internet), saves (copy and restore, and apart from them starting again; a warning when the browser keeps nothing), accessibility (the child’s four switches, each with a line of explanation), about this game (crash reports, privacy and the link to the [privacy page](../tools/privacy/), licences). From 900 px wide the parts stand at the left |
 
@@ -132,7 +132,9 @@ A play-time limit never stops a level. It shows "Pip is tired" once the level en
 - Sleeping shows in closed eyes, a nightcap, a cushion and "zzz". Deep sleepers have two caps.
 - A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.
 - Each toy in a chain plays the next note of a rising tune.
-- Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered.
+- Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.
+- Off means off, for music, effects, Pip and reading aloud.
+- Every button answers with one soft wooden note. Step back, Start over and the sound switches have their own answer; the read-aloud buttons and the sum for grown-ups add none.
 - Calm motion, from the system setting or the game's own switch, removes hops, confetti and swaying. A drive stays, because it shows what happened.
 
 ## 8. The child test
