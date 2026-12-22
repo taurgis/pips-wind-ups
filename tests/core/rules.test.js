@@ -8,6 +8,8 @@ import { randomFrom } from '../../tools/levels/find.mjs';
 import { REFERENCE, mat, sampleLevels, toys } from './reference.mjs';
 
 const START = { gone: 0, stirred: 0 };
+/** A road that runs right along `row`, over these columns. */
+const rightwards = (row, ...cols) => cols.map((c) => ({ cell: [c, row], dir: 'R' }));
 const driversOf = (outcome) => outcome.steps.flatMap((step) => (step.kind === 'drive' ? step.drivers : []));
 
 for (const level of REFERENCE) {
@@ -71,8 +73,8 @@ test('the port and the reference agree on every tap of many random games', () =>
 
 test('a blocked toy tells who is in the way and how far it gets', () => {
   const compiled = compile(mat(5, 3, ['mouse', 0, 1, 'R'], ['robot', 3, 1, 'D']));
-  assert.deepEqual(play(compiled, START, 0), { type: 'blocked', toy: 0, by: 1, path: [[1, 1], [2, 1]] });
-  assert.deepEqual(road(compiled, 0b10, 0), { by: -1, path: [[1, 1], [2, 1], [3, 1], [4, 1]] });
+  assert.deepEqual(play(compiled, START, 0), { type: 'blocked', toy: 0, by: 1, path: rightwards(1, 1, 2) });
+  assert.deepEqual(road(compiled, 0b10, 0), { by: -1, path: rightwards(1, 1, 2, 3, 4) });
 });
 
 test('a sleeper cannot be tapped and shows the tiles where a toy must pass', () => {
@@ -100,7 +102,7 @@ test('a wake-up carries the moment it happens', () => {
 test('a woken sleeper with a blocked road dozes off again', () => {
   const compiled = compile(mat(4, 3, ['robot', 0, 2, 'R'], ['mouse', 1, 1, 'R', { sleep: 1 }], ['mouse', 3, 1, 'R']));
   const outcome = play(compiled, START, 0);
-  assert.deepEqual(outcome.steps[1], { kind: 'doze', toy: 1, by: 2, path: [[2, 1]] });
+  assert.deepEqual(outcome.steps[1], { kind: 'doze', toy: 1, by: 2, path: rightwards(1, 2) });
   assert.deepEqual(outcome.after, { gone: 0b001, stirred: 0 });
 });
 
@@ -126,8 +128,9 @@ test('friends drive together, and count as two passes for a deep sleeper', () =>
 test('neither friend goes while one road is blocked, and the blocked one bumps', () => {
   const compiled = compile(mat(5, 3,
     ['robot', 0, 0, 'R', { pair: 1 }], ['robot', 0, 1, 'R', { pair: 0 }], ['mouse', 3, 1, 'D']));
-  assert.deepEqual(play(compiled, START, 0), { type: 'blocked', toy: 1, by: 2, path: [[1, 1], [2, 1]] });
-  assert.deepEqual(play(compiled, START, 1), { type: 'blocked', toy: 1, by: 2, path: [[1, 1], [2, 1]] });
+  const bump = { type: 'blocked', toy: 1, by: 2, path: rightwards(1, 1, 2) };
+  assert.deepEqual(play(compiled, START, 0), bump);
+  assert.deepEqual(play(compiled, START, 1), bump);
 });
 
 test('a plate turns a toy, and the path says which way it leaves each cell', () => {
@@ -150,4 +153,12 @@ test('broken data is reported, not played', () => {
   assert.match(problems({ ...mat(4, 4, ['robot', 0, 0, 'R']), plates: [{ at: [2, 0], dir: 'L' }] }), /head-on/);
   const loop = [{ at: [2, 1], dir: 'D' }, { at: [2, 2], dir: 'L' }, { at: [1, 2], dir: 'U' }, { at: [1, 1], dir: 'R' }];
   assert.match(problems({ ...mat(4, 4, ['robot', 0, 1, 'R']), plates: loop }), /same cell twice/);
+});
+
+test('a path to a bump goes around the corner a plate makes, and says so', () => {
+  const level = { ...mat(4, 4, ['robot', 0, 2, 'R'], ['mouse', 2, 0, 'L']), plates: [{ at: [2, 2], dir: 'U' }] };
+  const compiled = compile(level);
+  assert.deepEqual(play(compiled, START, 0), {
+    type: 'blocked', toy: 0, by: 1, path: [{ cell: [1, 2], dir: 'R' }, { cell: [2, 2], dir: 'U' }, { cell: [2, 1], dir: 'U' }],
+  });
 });

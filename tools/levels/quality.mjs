@@ -100,7 +100,7 @@ export function qualityProblems(level, compiled) {
 
 /**
  * The same layout seen in a mirror or turned around gives the same text.
- * Kinds and colours do not count; the length of a train does.
+ * Kinds and colours do not count; the length of a toy does.
  */
 export function shapeOf(level) {
   const nameOf = ([x, y]) => (x === 1 ? 'R' : x === -1 ? 'L' : y === 1 ? 'D' : 'U');

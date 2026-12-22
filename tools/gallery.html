@@ -27,6 +27,7 @@
 // Run with `npm run dev` and open /pips-wind-ups/tools/gallery.html.
 // ?view=toys|room|pip  &q=high|balanced|saver  &grey  &bare (no links)  &still  &t=seconds
 import { Vector3 } from 'three';
+import { lengthOf } from '../src/core/toys.js';
 import { createEngine } from '../src/render/engine/Engine.js';
 import { createPip } from '../src/render/pip/Pip.js';
 import { POSES } from '../src/render/pip/poses.js';
@@ -113,7 +114,7 @@ function room() {
   addBatch(defs, (toy, i) => {
     const [kind, c, r, dir] = layout[i];
     const [x, z] = at(c, r);
-    const half = kind === 'train' ? 0.5 : 0;
+    const half = (lengthOf(kind) - 1) / 2;
     const step = { R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1] }[dir];
     toy.x = x + step[0] * half;
     toy.z = z + step[1] * half;

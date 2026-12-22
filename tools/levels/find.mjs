@@ -2,8 +2,9 @@
  * Searches random layouts that fit the range of a level. The same seed gives the
  * same answer: there is no clock and no Math.random() in here.
  */
-import { DIRS, MAX_COLS, MAX_ROWS, compile, road } from '../../src/core/rules.js';
+import { DIRS, MAX_COLS, MAX_ROWS, cellsOf, compile, road } from '../../src/core/rules.js';
 import { createSolver } from '../../src/core/solver.js';
+import { lengthOf } from '../../src/core/toys.js';
 import { LEVELS_PER_SET, SET_ROOMS, levelAt, placeInSet, roomOf, setOf } from '../../src/shared/campaign.js';
 import { checkLevel, rangeFor, shapeOf } from './quality.mjs';
 
@@ -62,12 +63,11 @@ function layout(random, id, recipe, kinds) {
   const tryToy = (at) => {
     const kind = pick(kinds);
     const toy = { kind, at, dir: pick(Object.keys(DIRS)) };
-    const [dx, dy] = DIRS[toy.dir];
-    const own = kind === 'train' ? [at, [at[0] + dx, at[1] + dy]] : [at];
+    const own = cellsOf(toy);
     if (own.some(([c, r]) => c < 0 || r < 0 || c >= cols || r >= rows || taken.has(`${c},${r}`))) return null;
     const alone = compile({ cols, rows, toys: [toy], plates });
     if (alone.problems.length) return null;
-    const lane = road(alone, 0, 0).path.map((cell) => cell.join());
+    const lane = road(alone, 0, 0).path.map(({ cell }) => cell.join());
     if (lane.some((cell) => occupied.has(cell))) return null;
     return { toy, own: own.map((cell) => cell.join()), lane };
   };
@@ -113,7 +113,7 @@ function layout(random, id, recipe, kinds) {
   const passers = (i) => marked.wakes.filter((mask, j) => j !== i && (mask >> i) & 1).length;
   const asleep = (wanted, sleep, needed) => {
     const free = toys.map((_, i) => i)
-      .filter((i) => toys[i].pair === undefined && toys[i].kind !== 'train' && !toys[i].sleep && passers(i) >= needed);
+      .filter((i) => toys[i].pair === undefined && lengthOf(toys[i].kind) === 1 && !toys[i].sleep && passers(i) >= needed);
     for (let left = wanted; left > 0; left--) {
       if (!free.length) return false;
       toys[free.splice(Math.floor(random() * free.length), 1)[0]].sleep = sleep;

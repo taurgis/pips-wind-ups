@@ -10,7 +10,7 @@ export const describe = (stats) => `random tapping wins ${percent(stats.randomWi
 /**
  * The mat, one cell per box of five characters: the number of the toy, the letter
  * of its kind and its arrow. `z` is a sleeper, `Z` a deep sleeper, `&` a friend.
- * The rear of a train is `=`; a plate is `[>]`.
+ * The rear of a long toy is `=`; a plate is `[>]`.
  */
 export function drawMat(level) {
   const grid = Array.from({ length: level.rows }, () => Array(level.cols).fill('  .  '));
@@ -20,7 +20,7 @@ export function drawMat(level) {
     const cells = cellsOf(toy);
     const [fc, fr] = cells[cells.length - 1];
     grid[fr][fc] = `${String(i).padStart(2)}${toy.kind[0].toUpperCase()}${ARROW[toy.dir]}${flag}`.slice(-5).padEnd(5);
-    if (cells.length > 1) grid[cells[0][1]][cells[0][0]] = `${String(i).padStart(2)}== `;
+    for (const [c, r] of cells.slice(0, -1)) grid[r][c] = `${String(i).padStart(2)}== `;
   });
   const edge = `+${'-'.repeat(level.cols * 6 + 1)}+`;
   return [edge, ...grid.map((row) => `| ${row.join(' ')} |`), edge].join('\n');

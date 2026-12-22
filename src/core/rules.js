@@ -5,9 +5,12 @@
  * A position is two bitmasks (bit i = toy i): `gone` (in the chest) and `stirred`
  * (deep sleepers that lost their first nightcap).
  *
- * In a `Driver.path` the `dir` of a cell is the way the toy leaves that cell, so a
- * cell with a plate carries the plate's arrow and the last cell carries `exit`.
+ * In every path of an Outcome the `dir` of a cell is the way the toy leaves that
+ * cell, so a cell with a plate carries the plate's arrow. The last cell of a
+ * `Driver.path` carries `exit`.
  */
+
+import { lengthOf } from './toys.js';
 
 export const DIRS = Object.freeze({ R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1] });
 const SIDES = Object.values(DIRS);
@@ -23,11 +26,11 @@ const MAX_TOYS = 16;
 /** `by` drives past sleeper `toy` at index `at` of its road (-1: while still parked). */
 /** @typedef {{ by: number, toy: number, at: number }} Pass */
 
-/** Cells a toy covers, rear to front. `at` is the rear cell; a train is two cells long. */
+/** Cells a toy covers, rear to front. `at` is the rear cell. */
 export function cellsOf(toy) {
   const [c, r] = toy.at;
   const [dx, dy] = DIRS[toy.dir];
-  return toy.kind === 'train' ? [[c, r], [c + dx, r + dy]] : [[c, r]];
+  return Array.from({ length: lengthOf(toy.kind) }, (_, k) => [c + dx * k, r + dy * k]);
 }
 
 /** Everything that is wrong with the data itself, before any toy moves. */
@@ -159,13 +162,13 @@ export function canDrive(compiled, gone, i) {
   return isClear(compiled, gone, i) && (friend < 0 || isClear(compiled, gone, friend));
 }
 
-/** The free cells in front of toy `i` and the first toy in the way (-1: the road is clear). */
+/** The free part of the road of toy `i` and the first toy in the way (-1: the road is clear). */
 export function road(compiled, gone, i) {
   const path = [];
-  for (const { cell } of compiled.lanes[i]) {
+  for (const { cell, dir } of compiled.lanes[i]) {
     const other = compiled.standing.get(cell[0] + cell[1] * compiled.cols);
     if (other !== undefined && !((gone >> other) & 1)) return { by: other, path };
-    path.push(cell);
+    path.push({ cell, dir });
   }
   return { by: -1, path };
 }

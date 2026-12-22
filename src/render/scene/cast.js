@@ -3,6 +3,7 @@
  * small movements it makes while nothing happens.
  */
 
+import { lengthOf } from '../../core/toys.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 import { TURN } from '../toys/palette.js';
 import { homeOf } from './grid.js';
@@ -17,7 +18,7 @@ export function heapSpot(mouth, i, long = false) {
   const tumble = (((i * 7) % 9) - 4) * 0.22;
   const across = (column - 3.5) * 0.19;
   return {
-    // A train lies along the chest, or it would stick out over the edge.
+    // A long toy lies along the chest, or it would stick out over the edge.
     x: mouth.x + (long ? Math.max(-0.4, Math.min(0.4, across)) : across),
     y: mouth.y - 0.2 + (column % 2) * 0.06 + row * 0.08,
     z: mouth.z + (row ? -0.2 : 0.1) + (column % 3) * 0.04,
@@ -53,7 +54,7 @@ export function createCast(preset) {
       eyesOpen: !sleeper, zzz: sleeper,
       caps: boxed ? 0 : capsOf(def, (position.stirred >> i) & 1), loose: 0,
       cushion: sleeper ? { x: home.x, z: home.z, turn: TURN[def.dir] } : null,
-      ...(boxed ? { ...heapSpot(mouth, i, def.kind === 'train'), scale: BOXED } : {}),
+      ...(boxed ? { ...heapSpot(mouth, i, lengthOf(def.kind) > 1), scale: BOXED } : {}),
     });
   }
 

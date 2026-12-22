@@ -4,7 +4,8 @@
  * decides a rule. Each act stops at once when the board calls the tweens off.
  */
 
-import { cellsOf, DIRS } from '../../core/rules.js';
+import { cellsOf } from '../../core/rules.js';
+import { lengthOf } from '../../core/toys.js';
 import { TURN } from '../toys/palette.js';
 import { BOXED, heapSpot } from './cast.js';
 import { CONFETTI } from './effects.js';
@@ -16,18 +17,6 @@ const WIND = 0.14;
 const HOP = 0.42;
 /** A child sees a toy wake up before it drives off. */
 const SEE = 0.3;
-
-/** The way a blocked toy is heading at the end of its free road. */
-function headingAfter(level, i, path) {
-  const toy = level.toys[i];
-  if (!path.length) return toy.dir;
-  const [c, r] = path[path.length - 1];
-  const plate = level.plates?.find(({ at }) => at[0] === c && at[1] === r);
-  if (plate) return plate.dir;
-  const own = cellsOf(toy);
-  const [pc, pr] = path[path.length - 2] ?? own[own.length - 1];
-  return Object.keys(DIRS).find((dir) => DIRS[dir][0] === c - pc && DIRS[dir][1] === r - pr) ?? toy.dir;
-}
 
 /**
  * @param {Object} stage what one play works with
@@ -113,7 +102,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
   async function hop(i) {
     const toy = toys[i];
     const from = { x: toy.x, y: toy.y, z: toy.z, turn: toy.turn };
-    const to = heapSpot(mouth, i, level.toys[i].kind === 'train');
+    const to = heapSpot(mouth, i, lengthOf(level.toys[i].kind) > 1);
     if (calm) {
       if (!(await tween(0.16, (k) => { toy.scale = 1 - k; }))) return false;
       Object.assign(toy, to);
@@ -181,7 +170,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
   async function bump(i, by, path) {
     const toy = toys[i];
     const half = halfOf(level, i);
-    const track = trackOf(level, i, path, headingAfter(level, i, path));
+    const track = trackOf(level, i, path.map(({ cell }) => cell), path[path.length - 1]?.dir);
     const reach = path.length + 0.26;
     acting.add(i);
     toy.squash = 0;

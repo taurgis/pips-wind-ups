@@ -4,6 +4,7 @@
  */
 
 import { cellsOf, DIRS } from '../../core/rules.js';
+import { lengthOf } from '../../core/toys.js';
 
 /** @typedef {{ x: number, z: number }} Spot */
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -12,8 +13,8 @@ import { cellsOf, DIRS } from '../../core/rules.js';
 /** The centre of a cell. @returns {Spot} */
 export const spotOf = (level, [c, r]) => ({ x: c - (level.cols - 1) / 2, z: r - (level.rows - 1) / 2 });
 
-/** Half the length of toy `i` along the track: a train stands between its two cells. */
-export const halfOf = (level, i) => (level.toys[i].kind === 'train' ? 0.5 : 0);
+/** Half the length of toy `i` along the track: a long toy stands between its two cells. */
+export const halfOf = (level, i) => (lengthOf(level.toys[i].kind) - 1) / 2;
 
 /** The middle of a parked toy. @returns {Spot} */
 export function homeOf(level, i) {
