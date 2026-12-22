@@ -67,6 +67,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `toys/ToyBatch.js`, `toys/parts.js`, `tests/render/toys/*`. **Size** S. **Risk** low.
 
 ### G4. The ink line is broken at feet and hard edges
+**Fixed** in `8f0d9cd` (GC). The direction is also stretched at a corner, so the line keeps its width there. Details: `docs/progress/fix-GC.md`. The text below is the state at 82073a9.
 - **Evidence.** The hull moves each vertex along its own normal (`engine/materials.js:87`). At a hard edge, two faces have different normals, so the hull tears open: chest, books, plates, mat corners, Pip's boots. At the bottom the line sinks into the floor. Pip and the props stand at -0.3 while the rugs lie up to 0.045 higher.
 - **Forts** has the same hull (`src/render/materials.js:83`), so this goes further than the reference.
 - **Fix (tried).** In `merge()` (`engine/geo.js`) add an attribute `inkNormal`: the average normal of all vertices of that part in the same place. The hull uses it, and then keeps `transformed.y` at least 0.004 above a floor: 0 for toys and Pip, -0.25 for the room. Raise Pip by 0.045 in `companion.js` `place`. No extra triangles.
@@ -74,6 +75,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `engine/geo.js`, `engine/materials.js`, `scene/companion.js`, `geo.test.js`. **Size** M. **Risk** medium: it touches every model.
 
 ### G5. Thin lines across the mat, rug, chest and train
+**Fixed** in `a6598f1` (GC). Still only seen in a software renderer. The text below is the state at 82073a9.
 - **Evidence.** In the playroom, garden and attic, at every quality and most visibly at phone size. The planks and strips are boxes 40 units long (`rooms/playroom.js:25`, `rooms/kit.js:54`). Their side walls are seen exactly edge-on and leave stray pixels on top of what lies in front.
 - **Fix (tried).** Keep only the top face of each plank, as `tiles()` in `kit.js` does with `flat()`. The lines are gone and the attic saves about 800 triangles a frame.
 - **Not proven.** Seen in a software renderer. A real GPU is more precise and may show fewer lines or none. The fix is worth it either way: it removes invisible work.
@@ -95,12 +97,14 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `engine/Engine.js` and the signal for "something moves" from P2. **Size** S on top of P2. **Risk** medium: a missed update leaves a shadow behind.
 
 ### G8. Round shapes are angular on High
+**Fixed** in `81a9440` and `2c104e0` (GC), in smaller steps than below, to keep room in the budget: `docs/progress/fix-GC.md`. The text below is the state at 82073a9.
 - **Evidence.** The rooms use Balanced detail even on High (`rooms/playroom.js:139`, `rooms/kit.js:93`). Pip, the largest thing the child looks at, has a visibly angular head, and a tail with 7 sides. High has room: half its triangle budget is unused.
 - **Fix (tried).** Add a detail `room` in `DETAIL`: `{ level: 2, box: 2, big: [22, 14], mid: [14, 9], small: [10, 6], tiny: [7, 4], sides: 18, ring: [7, 22], tube: [10, 7] }`. Use it for rooms on High and for Pip on High and Balanced. Give the tail more sides than 7. The largest kitchen level goes from 92k to about 129k triangles on High.
 - **Cost.** Building a room on High takes about 1.7 times as long (garden 23 to 39 ms here, 55 ms together with G4). Performance finding 3 (keep the room when it does not change) removes most of those builds, so do that first.
 - **Files.** `engine/geo.js`, `rooms/playroom.js`, `rooms/kit.js`, `pip/Pip.js`, `pip/pipModel.js`, `shelf/shelfScene.js:198`. **Size** S. **Risk** low; do it after G5 and rerun the budget tests.
 
 ### G9. The first mat has the colour of the first toys
+**Fixed** in `e3f8d78` (GC). The text below is the state at 82073a9.
 - **Evidence.** The playroom mat is teal (`rooms/playroom.js:13`), and levels 1-8 each have one to three teal or green toys. The first minutes of the game have the weakest contrast.
 - **Fix (tried).** Cream tiles `#fbeed3` and `#f4e0b9`, with the teal edge kept. Toys, ink and shadows stand out clearly better.
 - **Files.** `rooms/playroom.js`. **Size** S. **Risk** low; it is a matter of taste, so let the design audit agree.
@@ -112,12 +116,13 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `scene/extras/ribbons.js`. **Size** S. **Risk** low.
 
 ### G11. Colours are slightly washed out
+**Fixed** in `f352b85` and `fc9c4aa` (GC): `src/render/engine/tone.js`. The text below is the state at 82073a9.
 - **Evidence.** Pocket Forts grades its picture, on High only, with extra passes (`src/render/PostFX.js`). Do not copy that: it costs full-screen passes and loses the built-in edge smoothing.
 - **Fix (tried).** Fill in `CustomToneMapping` of Three.js: ACES first, then saturation 1.16 and a tint of `vec3(0.94, 0.96, 1.07)` in the shadows that ends at a brightness of 0.26. No extra pass, so every quality gets it. Use one shared function for `engine/Engine.js` and `shelf/ShelfView.js`, or the shelf looks different from the board.
 - **Files.** Those two and `engine/materials.js`. **Size** S. **Risk** low; judge it on a real screen.
 
 ### G12. Small things
-The first point (key speed) is **fixed** in `fc2682b` (GB).
+The first point (key speed) is **fixed** in `fc2682b` (GB). The second (fill light) is **fixed** in `f352b85` (GC).
 - The key turns a fixed step per frame during a drive (`scene/acts.js:161,170`), so twice as fast at 120 Hz. Multiply by `dt`.
 - Battery saver still calculates the fill light. Forts takes it out and makes the sky light stronger (`board/BoardScene.js:432-451`).
 - On the start screen Pip's pink rug is cut off flat at the bottom of the canvas (`shelf/shelfScene.js:153`). The start screen audit has the fix (finding 8, its package S2); leave it there.

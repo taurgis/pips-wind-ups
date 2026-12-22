@@ -133,7 +133,7 @@ Every design or start-screen fix will break these, and the thread will find out 
 
 ### 7. The same facts are written in several places
 
-**Fixed** in `c76702d` (CS4), except the gold: sets and rooms are in `shared/campaign.js`, play limits in `shared/play-time.js`, quality names and default volumes in `shared/settings.js`; a test holds the room colours of `home.css` to `ROOM_TONES` and `--sun` to `GOLD`. `ui/settings/play-today.js` is gone. **Still open:** `#ffc53d` is written out in files of `render/`, left to a graphics thread. The text below is the state at 82073a9.
+**Fixed** in `c76702d` (CS4), except the gold: sets and rooms are in `shared/campaign.js`, play limits in `shared/play-time.js`, quality names and default volumes in `shared/settings.js`; a test holds the room colours of `home.css` to `ROOM_TONES` and `--sun` to `GOLD`. `ui/settings/play-today.js` is gone. The gold followed in `e17c322` and `f56b4cd` (GC): all of `render/` takes `GOLD` from `render/toys/palette.js`. The text below is the state at 82073a9.
 
 **Seen.** `ui/` may not import `platform/`, `levels/` or `render/`, so facts were copied:
 

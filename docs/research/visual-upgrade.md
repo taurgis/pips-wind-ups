@@ -118,8 +118,8 @@ Three packages, one thread each, by the rules in `CLAUDE.md`. "After" means that
 V-C shares no files with V-A and V-B and may run beside them. L3 draws missing tiles in `rooms/kit.js`, so V-B and L3 must not run at the same time.
 
 ### V-A Colour and shine
-**Owns** `src/render/engine/{Engine,materials,lights}.js`, `src/render/toys/{ToyBatch,parts}.js`, the tone mapping line in `src/render/shelf/ShelfView.js`, `tests/render/engine/`, `tests/render/toys/`.
-- One tone mapping function for board, shelf and start screen. It replaces what G11 filled in and keeps its cool tint in the shadows. Pale colours take the neutral curve, rich colours the film curve, mixed by the saturation of the pixel.
+**Owns** `src/render/engine/{Engine,materials,lights,tone}.js`, `src/render/toys/{ToyBatch,parts}.js`, the tone mapping line in `src/render/shelf/ShelfView.js`, `tests/render/engine/`, `tests/render/toys/`.
+- One tone mapping function for board, shelf and start screen. It replaces what G11 filled in (`src/render/engine/tone.js`, which all canvases already use) and keeps its cool tint in the shadows. Pale colours take the neutral curve, rich colours the film curve, mixed by the saturation of the pixel.
 - The highlight on toys only: a hard edge, stronger on brass. No texture. None on eyes, and none on Pip, floor or props.
 - Two pushes, colour first, so that each can be reverted alone.
 
