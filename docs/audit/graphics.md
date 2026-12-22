@@ -111,7 +111,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 ### G12. Small things
 - The key turns a fixed step per frame during a drive (`scene/acts.js:161,170`), so twice as fast at 120 Hz. Multiply by `dt`.
 - Battery saver still calculates the fill light. Forts takes it out and makes the sky light stronger (`board/BoardScene.js:432-451`).
-- On the start screen Pip's pink rug is cut off flat at the bottom of the canvas (`shelf/shelfScene.js:153`).
+- On the start screen Pip's pink rug is cut off flat at the bottom of the canvas (`shelf/shelfScene.js:153`). The start screen audit has the fix (finding 8, its package S2); leave it there.
 - A toy leaves without winding up or stretching: `squash` is 0 for the whole drive (`scene/acts.js:156`). A short squash first would give it weight. This belongs to game feel, so the design audit decides.
 - Floors have no texture; Forts has some. Low value from this camera. Leave it.
 
@@ -125,7 +125,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 
 ## Fix packages
 
-Checked against the performance and code structure audits. The other reports were not on `develop` yet.
+Checked against the audits of performance, code structure, start screen and PWA. Design and settings were not on `develop` yet.
 
 **Order.**
 1. CS3 of the code structure audit. It makes the playroom use `kit.js` and moves the lights to `engine/lights.js`, so G4, G5, G8 and G11 are done in one place instead of two.
@@ -145,11 +145,11 @@ GB can start earlier if the player should see something soon. It then shares onl
 - **Done when** screenshots of levels 8, 24, 32 and 40 at 375x667 and 1024x768 show each arrow, key, face and sleeper free; the same in greyscale; the tile minimums hold without changing them; the budgets hold.
 - **Overlap** Design (look of the board, game feel), code structure CS5 (`acts.js`).
 
-### GC. Clean models and colour (G4, G5, G8, G9, G11, rug and fill light from G12)
+### GC. Clean models and colour (G4, G5, G8, G9, G11, fill light from G12)
 - **Owns** `engine/geo.js`, `engine/materials.js`, lights and tone mapping in `engine/`, `rooms/*`, `pip/*`, `scene/companion.js` (`place` only), `shelf/shelfScene.js`, `shelf/ShelfView.js`, the tests in `tests/render/engine`, `rooms`, `pip` and `shelf`.
 - **Order inside** G5, G9, G4, G8, G11, each its own push.
 - **Done when** screenshots of one level per room, the start screen and the shelf show closed ink lines and no stray lines; a test proves that every inked geometry has `inkNormal`; the budgets hold on all 40 levels; the time to build each room is in the report, before and after.
-- **Overlap** Design and start screen (`shelfScene.js`, mat colour), performance P2 and code structure CS4 (`shelf/`).
+- **Overlap** Start screen S2 (`shelfScene.js`; GC first, since Pip's model changes there), PWA (its screenshots come after GC), design (mat colour), performance P2 and code structure CS4 (`shelf/`).
 
 ## Needs a real device
 - Frame rate, heat and battery on an iPad Air 2 and an old small iPhone, above all after G1.
