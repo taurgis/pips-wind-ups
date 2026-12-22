@@ -2,7 +2,7 @@
 
 Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: chosen, not built. The game still plays the music it had.**
 
-**Do not start MU-1 yet:** how the instruments themselves can sound better is being researched, and may change the packages below.
+**Still open:** which sound the themes get. C uses the instruments the game has. C+ has new ones and is described under [A richer sound](#a-richer-sound). MU-1 can start; MU-0 only if the owner chooses C+.
 
 The owner made eight tracks with Google Flow Music, from prompts written for our rooms. The question was how to use them without making the download large. **Chosen on 2026-12-22: new themes for the music engine we have, with the tune, chords, key and tempo of a track. No recording goes into either game.**
 
@@ -61,6 +61,67 @@ In six of the eight, more than half of the energy lies below 120 Hz. A phone's s
 
 Only the fairground is too loud. One take of 40 s each, without the layers of a Forts battle.
 
+## A richer sound
+
+After choosing C, the owner asked whether the browser can do better. We compared the tracks with C at equal loudness and then built C+ for tracks 1, 5 and 6: the same tunes and chords, with other instruments, room and arrangement.
+
+### Why the recordings sound richer
+
+Middle values of tracks 1, 5 and 6. The levels are parts of the whole, in dB.
+
+| | Recording | C | C+ |
+| --- | --- | --- | --- |
+| Deep bass, 40 to 120 Hz | -2 | -15 | -5 |
+| Air, 4 to 8 kHz | -32 | -55 | -28 |
+| Air above 8 kHz | -33 | -90 | -39 |
+| Width: sides against middle, 250 to 1000 Hz | -3 | -8.5 | -4.5 |
+| Loudest against softest 3 seconds, LU | 4.9 | 2.6 | 3.1 |
+| Notes starting per second | 3.0 | 2.6 | 2.5 |
+
+- C has no air because the whole music bus goes through a lowpass at about 2 kHz. That kept thin oscillator tones from getting sharp. Better instruments do not need it.
+- C is flat over time: all layers from the first bar, always equally loud.
+- C+ closes most of the gap in tone, and in width below 1 kHz. Above that it is no wider than C. It is still flatter over time, partly on purpose: this is music under a puzzle.
+
+These figures say that C+ is closer to the tracks. They do not say it is nicer. Only an ear can.
+
+### What works, tried in the prototype
+
+1. **Build the notes once, then play them as samples.** Each instrument is computed in plain JavaScript into short mono `AudioBuffer`s, one for every third semitone, soft and hard. A note is then one `AudioBufferSourceNode` and one gain. A guide to fast Web Audio calls this ["baking"](https://padenot.github.io/web-audio-perf/). It allows 10 to 40 partials per note instead of 2 or 3, costs no download and needs no licence.
+2. **Partials that fit the object.** A free metal bar rings at 1 : 2.76 : 5.40 : 8.93 ([Selfridge and others](https://joshreiss.github.io/documents/2022/Selfridge%20AES152.pdf), table 1): the celesta. A tine held at one end rings at 1 : 6.27 : 17.5 (same table): the thumb piano, a little lower here. Marimba bars are tuned to about 1 : 4 : 10. Upper partials die first. Our sources give no levels or decay times, so those were set from general knowledge and by measuring.
+3. **The hit.** 6 to 70 ms of filtered noise per note: mallet, thumb, felt hammer. A harder hit is [brighter, not only louder](https://www.soundonsound.com/techniques/synthesizing-wind-instruments).
+4. **Wind instruments** from a table of harmonics. A clarinet has [mostly odd ones](https://www.soundonsound.com/techniques/synthesizing-wind-instruments). The upper ones come in later than the lowest, and a small vibrato starts after a quarter of a second.
+5. **Bass with overtones**, so that a phone speaker, which cannot play the lowest note, still lets you follow the line.
+6. **Room.** Eight early reflections per side, different left and right, then a tail in three bands where the top dies first and the rumble is left out. 1.5 s instead of 1.0. Every instrument has its own seat and its own amount of room.
+7. **Tone at the end of the music bus:** 2 dB less at 330 Hz, the top opened to 9.5 kHz, and a gentle compressor (3 : 1). It brought the peaks from 21 to 15 dB above the average, about what the tracks have (16).
+8. **Playing.** Notes swell towards the third bar of four and die away. High notes are slightly louder ([Friberg's rules](https://www.speech.kth.se/music/publications/thesisaf/sammfa2nd.htm), tested with listeners). The end of a phrase lags up to 22 ms, chords roll by 11 ms per note, and the tune leads by 8 ms. The random part is small, 3 ms plus a slow drift, because human timing [is mostly not random](https://pmc.ncbi.nlm.nih.gov/articles/PMC3729570). The thesis gives a just noticeable shift of about 6 ms.
+9. **An arrangement.** It starts with tune, chords and bass. Accompaniment, a second voice, shaker and bells join every four bars, then it thins out and another instrument takes the tune. Composers of game music advise the same: [layers that come and go](https://www.gamedeveloper.com/game-platforms/pure-vertical-layering-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-) against repetition, and a piece that [tells a story in a minute or two](https://gamedeveloper.com/audio/composer-guy-jones-talks-adaptive-music-for-games).
+
+**Checked:** no note out of key and none struck a semitone from another in 96 bars; no identical phrase in 3 times 40 phrases.
+
+### What it costs
+
+| | C | C+ |
+| --- | --- | --- |
+| Time to compute 40 s of music, desktop Chromium, one at a time | 8.5, 5.8 and 10.3 s | 6.1, 4.2 and 5.9 s |
+| Code, compressed | a few kB | about 7 kB |
+| Building all notes of a theme, desktop | none | 0.14 to 0.25 s, 1 to 6 ms per note |
+| Memory for the notes of one theme | none | 10 to 14 MB |
+
+So C+ is about 28 to 42% lighter while playing, room included. The memory is the weak spot and has to come down (MU-0). An old iPad is several times slower than this server (inferred), so notes must be built one at a time between frames, never in one go.
+
+### Looked at and not chosen
+
+| Idea | Why not |
+| --- | --- |
+| `AudioWorklet` | Reported to [glitch on iPhones](https://bugs.webkit.org/show_bug.cgi?id=226240) until the context is made anew; that report is still open. A related fault with the microphone was [fixed in 2023](https://bugs.webkit.org/show_bug.cgi?id=251091), after iOS 15. Built samples give the same sound without it |
+| Recorded samples | The licence can be fine: the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) is CC0 and has marimba, kalimba, glockenspiel and organ. Its list shows no clarinet or felt piano. It adds download. Not tried. The best next step if C+ still sounds artificial |
+| More FM and `PeriodicWave` | Fine for single tones, but the hit and the uneven dying of partials need several nodes per note again |
+| 3D panning (`HRTF`) | ["Very expensive"](https://padenot.github.io/web-audio-perf/). `StereoPannerNode` is cheap |
+| Panners or gains that move all the time | Safari [slowed down over minutes](https://bugs.webkit.org/show_bug.cgi?id=230950) until iOS 15.2. Here the seats never move |
+| A longer or second echo | A convolver costs more as its echo gets longer (same guide). One room, shared with the effects |
+
+**Watch out in Safari.** It stretches a sample with [simple linear interpolation](https://padenot.github.io/web-audio-perf/), which dulls the sound: never shift a built note by more than two semitones. Finished nodes [stayed in the graph](https://bugs.webkit.org/show_bug.cgi?id=222098) up to iOS 14.5, before our floor. None of this was tried on a real device.
+
 ## The design
 
 A theme gets an optional `song`. A theme without one plays exactly as it does now.
@@ -86,6 +147,7 @@ song: {
 | break | silent | chords, and one bell note per bar |
 
 - The first phrase is always `tune`, and the tune as written returns at least once in four phrases, so a child can recognise it. Never two breaks in a row. The other roles come from the seed, not from a fixed order.
+- With C+, the arrangement goes per four bars as described above, and a second voice and thirds under the tune join. An accompanying note that would rub against the tune (a semitone) is left out.
 - Lead, accompaniment instrument, its pattern and the bass pattern are chosen per phrase, as now. No drum in this game.
 - Chords and passing notes may use the whole major scale. The effects stay pentatonic, so `melody` stays `'pentatonic'` in the theme.
 - Each room keeps its own character: garden has no track and keeps its present theme.
@@ -103,6 +165,16 @@ song: {
 ## Packages
 
 Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [sound.md](../audit/sound.md). The tunes come with the brief, not from this file.
+
+### MU-0: the new instruments (only if C+ is chosen)
+**Size** M to L. **Risk** medium: a new way of making sound on old devices. It contains no tune, so it does not wait for the rights.
+- **Owns** `src/audio/music/{voices,reverb,engine}.js`, new `src/audio/music/{instruments,bank}.js`, the music part of `src/audio/mixer.js`, `tests/audio/`. Not beside SND-2 or L8.
+- `instruments.js` computes one note into a `Float32Array`, pure and testable in Node. `bank.js` builds, keeps and drops buffers.
+- Build the notes a theme needs in small steps while nothing moves, at most one note per frame. Until a note is there, the present voice plays it, so the first tap never waits. Drop the notes of a room when its music has faded out.
+- Keep memory under 6 MB per theme: 24 kHz for all but the brightest instruments, cut tails at -60 dB, one hardness for accompaniment.
+- One echo for music and effects. Effects keep their own sound and level.
+- The lowpass on the music stays for the moments when Pip or the reading voice speaks.
+- **Done when** the bed stays between -21 and -25 with `tools/sound-levels.mjs`; no buffer is built during a drive, in a test; a test bounds the memory per theme; 40 s of music costs no more to compute than before; the page `tools/sounds.html` plays each instrument low, middle and high; the owner has heard it on an iPad.
 
 ### MU-1: themes with a tune in Wind-Ups
 **Size** M. **Risk** low. **After** the owner's answer on the plan, for step 2. Not beside SND-2 or L8, which also own parts of `src/audio/` and `tests/audio/`.
@@ -131,4 +203,4 @@ Part of L8 in [level-plan.md](../level-plan.md), no thread of its own. Give the 
 
 ## How it was measured
 
-Loudness: ITU-R BS.1770. Tempo and loop: onset strength and spectral comparison. Transcription: basic-pitch 0.4.0. Mixes: headless Chromium, `OfflineAudioContext`, the real mixer and engine of each game at the levels of SND-1. Not tested: Safari, a real phone or tablet.
+Loudness: ITU-R BS.1770. Tempo and loop: onset strength and spectral comparison. Transcription: basic-pitch 0.4.0. Tone and width: power spectra of 40 s at equal loudness. Mixes: headless Chromium, `OfflineAudioContext`, the real mixer and engine of each game at the levels of SND-1. Not tested: Safari, a real phone or tablet.
