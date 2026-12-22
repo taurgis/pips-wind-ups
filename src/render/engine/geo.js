@@ -23,6 +23,14 @@ export const DETAIL = Object.freeze({
   saver: { level: 0, box: 0, big: [8, 6], mid: [6, 4], small: [5, 3], tiny: [4, 3], sides: 6, ring: [3, 6], tube: [4, 4] },
 });
 
+/** Rooms on High: round things get more corners; flat boxes would gain nothing. */
+export const ROUND = Object.freeze({ level: 2, box: 1, big: [18, 12], mid: [12, 8], small: [8, 5], tiny: [6, 3], sides: 16, ring: [6, 16], tube: [10, 7] });
+/**
+ * Pip on High and Balanced: he is the largest thing a child looks at, and only
+ * one. Old iPads play on Balanced, so this is well short of the finest.
+ */
+export const PIP_DETAIL = Object.freeze({ level: 2, box: 1, big: [18, 12], mid: [11, 8], small: [8, 5], tiny: [5, 3], sides: 12, ring: [5, 14], tube: [10, 11] });
+
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 /** Smooth 0..1 step between the two edges, in either order. */

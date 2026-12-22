@@ -8,7 +8,7 @@
  */
 
 import { Group, Mesh, PlaneGeometry } from 'three';
-import { box, cyl, DETAIL, merge, paint, slab, soft } from '../engine/geo.js';
+import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
 
@@ -108,9 +108,8 @@ export function createRoom({ background, mat, base, ground, props }) {
     background,
 
     build(cols, rows, preset) {
-      // The room stands still behind the toys, so High needs no finer room.
-      // Its big flat boxes stay true boxes even on Battery saver.
-      const d = preset === 'saver' ? { ...DETAIL.saver, box: 1 } : DETAIL.balanced;
+      // Big flat boxes stay true boxes even on Battery saver.
+      const d = { high: ROUND, balanced: DETAIL.balanced, saver: { ...DETAIL.saver, box: 1 } }[preset];
       const floor = new Mesh(merge([...ground(cols, rows), ...matTiles(cols, rows, mat)]), plainMaterial);
       floor.name = 'ground';
       floor.receiveShadow = true;
