@@ -202,4 +202,5 @@ export default createRoom({
   base: '#a96f3a',
   ground,
   props,
+  outdoor: true,
 });

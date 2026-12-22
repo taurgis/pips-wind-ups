@@ -13,6 +13,7 @@ import {
   BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial, UniformsLib, UniformsUtils,
 } from 'three';
 import { FLOOR } from '../rooms/anchors.js';
+import { AREA } from '../rooms/light.js';
 
 const INK_LINE = '#2e5a5f';
 
@@ -114,14 +115,18 @@ Object.assign(brassMaterial.defines, { PIP_TIN: '', PIP_BRASS: '' });
 /**
  * The floor fills most of the screen, so it has a program of its own that does
  * the light sums at the corners instead of at every pixel. A flat face has one
- * direction and the lamps are far away, so the picture is that of the toon
- * shader. A pixel only looks up the shadow. The lamps are the scene's own, and a
- * shadow takes away the light of the lamp that casts it.
+ * direction and the lamps are far away, so the light is that of the toon shader.
+ * A pixel only looks up the shadow and the painted light of the room
+ * (rooms/light.js). The lamps are the scene's own, and a shadow takes away the
+ * light of the lamp that casts it.
+ *
+ * @param {boolean} painted it looks up the painted light
  */
-export const floorMaterial = new ShaderMaterial({
+const floorShader = (painted) => new ShaderMaterial({
+  defines: painted ? { PIP_PAINTED: '' } : {},
   lights: true,
   vertexColors: true,
-  uniforms: UniformsUtils.clone(UniformsLib.lights),
+  uniforms: { ...UniformsUtils.clone(UniformsLib.lights), uLight: { value: null } },
   vertexShader: /* glsl */`
     #include <common>
     #include <lights_pars_begin>
@@ -131,8 +136,10 @@ export const floorMaterial = new ShaderMaterial({
     varying vec3 vSun;
     varying vec3 vSoft;
     varying vec3 vRim;
+    varying vec2 vSpot;
     void main() {
       vPaint = color;
+      vSpot = ( position.xz - vec2( ${AREA.x.toFixed(2)}, ${AREA.z.toFixed(2)} ) ) / vec2( ${AREA.w.toFixed(2)}, ${AREA.d.toFixed(2)} );
       #include <beginnormal_vertex>
       #include <defaultnormal_vertex>
       #include <begin_vertex>
@@ -165,8 +172,10 @@ export const floorMaterial = new ShaderMaterial({
       #endif
       // The pale rim of the toon shader: only faces seen almost edge-on get it.
       float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( facing, normalize( - mvPosition.xyz ) ) ) );
-      vSun = sun * RECIPROCAL_PI;
-      vSoft = rest * RECIPROCAL_PI + 0.35 * 0.45 * rim;
+      // Times 255 / 128: the texture stores the light at half, so that it can also
+      // brighten. Here it costs nothing per pixel.
+      vSun = sun * RECIPROCAL_PI * ( 255.0 / 128.0 );
+      vSoft = ( rest * RECIPROCAL_PI + 0.35 * 0.45 * rim ) * ( 255.0 / 128.0 );
       vRim = vec3( 0.10, 0.14, 0.2 ) * 0.45 * rim;
     }
   `,
@@ -179,13 +188,38 @@ export const floorMaterial = new ShaderMaterial({
     varying vec3 vSun;
     varying vec3 vSoft;
     varying vec3 vRim;
+    varying vec2 vSpot;
+    uniform sampler2D uLight;
     void main() {
-      gl_FragColor = vec4( vPaint * ( vSoft + vSun * getShadowMask() ) + vRim, 1.0 );
+      vec3 paint = vPaint;
+      #ifdef PIP_PAINTED
+      // Light and shade of the room in one lookup: this runs for most of the screen.
+      paint *= texture2D( uLight, vSpot ).rgb;
+      #else
+      paint *= 128.0 / 255.0; // no light painted: the middle of the texture's scale
+      #endif
+      gl_FragColor = vec4( paint * ( vSoft + vSun * getShadowMask() ) + vRim, 1.0 );
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }
   `,
 });
+
+/** The floor of a room with painted light. */
+export const floorMaterial = floorShader(true);
+/** The floor of a room without: by day on Battery saver, which has no time for the lookup. */
+export const bareFloorMaterial = floorShader(false);
+
+/**
+ * The painted light of the floor that is drawn next. Every room has a texture of
+ * its own and they share the one program, so a floor asks just before it draws.
+ * @param {import('three').Texture | null} texture
+ */
+export function lightFloor(texture) {
+  if (floorMaterial.uniforms.uLight.value === texture) return;
+  floorMaterial.uniforms.uLight.value = texture;
+  floorMaterial.uniformsNeedUpdate = true;
+}
 
 /**
  * Back faces pushed out along `inkNormal` (geo.js), or along the normal for a

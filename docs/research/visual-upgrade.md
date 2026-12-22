@@ -1,6 +1,6 @@
 # Better pictures without losing frames
 
-Researched and tried out on 2026-12-22. **State: V1 to V5 were chosen on 2026-12-22, V6 was not. V1 (clear colours) and V2 (shiny tin) are built ([report](../progress/visual-V-A.md)), and V5 (livelier driving, [report](../progress/visual-V-C.md)) is built too, with at most 240 extra triangles; the others are not yet. See [Build packages](#build-packages).**
+Researched and tried out on 2026-12-22. **State: V1 to V5 were chosen on 2026-12-22, V6 was not. All five are built: V1 (clear colours) and V2 (shiny tin) ([report](../progress/visual-V-A.md)), V3 (light on the floor) and V4 (evening light) ([report](../progress/visual-V-B.md), which says where they differ from the text below), and V5 (livelier driving, [report](../progress/visual-V-C.md)), with at most 240 extra triangles. See [Build packages](#build-packages).**
 
 The question: what can make the game look better without costing frame rate on older iPads and iPhones? The repairs of [the graphics audit](../audit/graphics.md) (GA, GB, GC) were already decided. They are the starting point here, called "now" below, and not a proposal.
 

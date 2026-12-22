@@ -7,6 +7,8 @@
 export function discard(object) {
   object.traverse((child) => {
     child.geometry?.dispose();
+    // What only this object holds, like the painted light of a floor.
+    child.userData.free?.();
     // The places of an instanced mesh have a buffer of their own.
     if (child.isInstancedMesh) child.dispose();
   });

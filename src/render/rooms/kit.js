@@ -3,14 +3,17 @@
  * the chest and Pip.
  *
  * A room hands `createRoom` what lies flat (`ground`: no shadow of its own, no
- * ink), what stands on the floor (`props`) and the colours of its mat. The rest
- * of this file is shapes that several rooms use.
+ * ink), what stands on the floor (`props`) and the colours of its mat. It gets
+ * back the room by day, and in `evening` the same room in other light: the same
+ * shapes, painted differently (light.js). The rest of this file is shapes that
+ * several rooms use.
  */
 
-import { Group, Mesh, PlaneGeometry } from 'three';
+import { Color, Group, Mesh, PlaneGeometry } from 'three';
 import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo.js';
-import { floorMaterial, plainMaterial, sceneInk } from '../engine/materials.js';
+import { bareFloorMaterial, floorMaterial, lightFloor, plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
+import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
 
 export { FLOOR };
 /** Height of a flat layer above the floor: higher numbers lie on top. */
@@ -94,6 +97,27 @@ export function walls(d, colour) {
   ].map(([c, size]) => box({ c, size, radius: 0.055, detail: d }, colour));
 }
 
+/** The colour beyond the floor, in the light that falls there. */
+const beyond = (colour, light) => new Color(colour).multiply(new Color(...LIGHTS[light].far)).getHex();
+
+/**
+ * The floor, with its painted light in a texture that goes when the room goes,
+ * or without.
+ */
+function floorOf(parts, texture) {
+  const floor = new Mesh(merge(parts), texture ? floorMaterial : bareFloorMaterial);
+  floor.name = 'ground';
+  floor.receiveShadow = true;
+  if (!texture) return floor;
+  floor.userData.light = texture;
+  floor.onBeforeRender = () => lightFloor(texture);
+  floor.userData.free = () => {
+    lightFloor(null);
+    texture.dispose();
+  };
+  return floor;
+}
+
 /**
  * @param {Object} room
  * @param {number} room.background the colour of the floor, for beyond its edge
@@ -101,21 +125,29 @@ export function walls(d, colour) {
  * @param {string} room.base the thick edge of the play mat
  * @param {(cols: number, rows: number) => any[]} room.ground flat things
  * @param {(cols: number, rows: number, d: any) => any[]} room.props standing things, the chest included
- * @returns {import('../../contracts.js').Room & { anchors: Function }}
+ * @param {boolean} [room.outdoor] no window lights it
+ * @returns {import('../../contracts.js').Room & { anchors: Function, evening: import('../../contracts.js').Room }}
  */
-export function createRoom({ background, mat, base, ground, props }) {
-  return {
-    background,
+export function createRoom({ background, mat, base, ground, props, outdoor = false }) {
+  /** @param {keyof typeof LIGHTS} light */
+  const inLight = (light) => ({
+    // The day leaves the colour as it was: the floor covers every screen.
+    background: light === 'day' ? background : beyond(background, light),
 
     build(cols, rows, preset) {
       // Big flat boxes stay true boxes even on Battery saver.
       const d = { high: ROUND, balanced: DETAIL.balanced, saver: { ...DETAIL.saver, box: 1 } }[preset];
-      const floor = new Mesh(merge([...ground(cols, rows), ...matTiles(cols, rows, mat)]), floorMaterial);
-      floor.name = 'ground';
-      floor.receiveShadow = true;
+      // Battery saver paints no light by day: the lookup cost more than it has to
+      // spare. An evening is nothing without it.
+      const lit = preset === 'saver' && light === 'day' ? null : { cols, rows, light, outdoor };
+      const stands = props(cols, rows, d);
+      // Where they stand, before the merge takes the parts.
+      const feet = stands.map(footOf).filter(Boolean);
+      const floor = floorOf([...ground(cols, rows), ...matTiles(cols, rows, mat)], lit && paintLight(lit, feet));
 
       const edge = box({ c: [0, -0.17, 0], size: [cols + 0.5, 0.3, rows + 0.5], radius: 0.14, detail: d }, soft(base));
-      const standing = new Mesh(merge([edge, ...props(cols, rows, d)]), plainMaterial);
+      const standing = new Mesh(merge([edge, ...stands]), plainMaterial);
+      if (lit) lightShapes(standing.geometry, lit);
       standing.name = 'props';
       standing.castShadow = true;
       standing.receiveShadow = true;
@@ -130,7 +162,9 @@ export function createRoom({ background, mat, base, ground, props }) {
     },
 
     anchors,
-  };
+  });
+  // Two objects: the board keeps a room it has built until it is asked for another.
+  return { ...inLight('day'), evening: inLight('evening') };
 }
 
 /** Move a container built around its own origin to the place of the chest. */
