@@ -18,7 +18,7 @@ import { buildPlates } from './extras/plates.js';
 import { createRibbons } from './extras/ribbons.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
 import { homeOf, spotOf } from './grid.js';
-import { createHighlights } from './highlights.js';
+import { createHighlights, ON_CUSHION } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
 import { firstPicture } from './prepare.js';
@@ -95,7 +95,10 @@ export function createBoard(engine) {
       return;
     }
     const home = homeOf(level, marked);
-    lights.mark({ x: home.x, z: home.z, turn: TURN[level.toys[marked].dir], length: lengthOf(level.toys[marked].kind) });
+    lights.mark({
+      x: home.x, z: home.z, turn: TURN[level.toys[marked].dir], length: lengthOf(level.toys[marked].kind),
+      lift: cast.toys[marked].cushion ? ON_CUSHION : 0,
+    });
   }
 
   /** Call off whatever is moving; the promise of `play` resolves. */

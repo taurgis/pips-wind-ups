@@ -1,6 +1,7 @@
 /** Calm motion, calling a move off half way, and what a child gets to see. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Matrix4, Vector3 } from 'three';
 import { createSession } from '../../../src/core/session.js';
 import playroom from '../../../src/render/rooms/playroom.js';
 import { finish, makeBoard, object, step, toysOf } from './fake-engine.js';
@@ -190,7 +191,10 @@ test('at a dead end the sleepers that are left light up and stir', async () => {
   assert.ok(leaned > 0.05, 'it wobbles');
   board.show(session.position, session.canGo());
   assert.equal(toysOf(engine)[1].roll, 0);
+  const light = new Matrix4();
+  object(engine, 'tile lights').getMatrixAt(0, light);
   assert.equal(object(engine, 'tile lights').visible, true, 'and its tile stays lit for a moment');
+  assert.ok(new Vector3().setFromMatrixPosition(light).y > 0.065, 'above the cushion');
   session.undo();
   board.show(session.position, session.canGo());
   assert.equal(object(engine, 'tile lights').visible, false, 'Step back takes the light away');

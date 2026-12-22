@@ -10,7 +10,7 @@ import { GOLD, TURN } from '../toys/palette.js';
 import { BOXED, heapSpot } from './cast.js';
 import { CONFETTI } from './effects.js';
 import { halfOf, homeOf, poseAt, spotOf, trackOf } from './grid.js';
-import { CORAL } from './highlights.js';
+import { CORAL, ON_CUSHION } from './highlights.js';
 import { arc, ease } from './timeline.js';
 
 const WIND = 0.14;
@@ -216,7 +216,8 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
 
     /** At a dead end: the tiles of the sleepers that are left light up, and they stir once. */
     restless(sleepers) {
-      lights.light(sleepers.flatMap((i) => cellsOf(level.toys[i]).map((cell) => spotOf(level, cell))), 2);
+      const tiles = sleepers.flatMap((i) => cellsOf(level.toys[i]).map((cell) => spotOf(level, cell)));
+      lights.light(tiles, 2, undefined, ON_CUSHION);
       return Promise.all(sleepers.map((i) => wobble(i, 0.6)));
     },
 

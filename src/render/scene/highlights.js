@@ -12,6 +12,8 @@ import { paintAll } from '../engine/geo.js';
 import { GOLD as SUN, INK } from '../toys/palette.js';
 
 export const CORAL = '#ff6f61';
+/** How much higher a light or the marker lies on a sleeper's tile: its cushion would hide it. */
+export const ON_CUSHION = 0.065;
 
 /** A square with round corners, traced into `path`. */
 function square(path, size, radius) {
@@ -77,7 +79,7 @@ export function createHighlights(capacity = 24) {
     lights.slice(0, capacity).forEach((light, i) => {
       // Comes up at once, stays, and shrinks away at the end.
       const size = Math.max(0.001, Math.min(1, light.time * 8, (light.seconds - light.time) * 3));
-      tiles.setMatrixAt(i, matrix.makeScale(size, 1, size).setPosition(light.x, 0.014, light.z));
+      tiles.setMatrixAt(i, matrix.makeScale(size, 1, size).setPosition(light.x, 0.014 + light.lift, light.z));
       tiles.setColorAt(i, colour.set(light.colour));
     });
     tiles.instanceMatrix.needsUpdate = true;
@@ -89,15 +91,15 @@ export function createHighlights(capacity = 24) {
     get lit() { return lights.length; },
     get marker() { return marker; },
     /** @param {{ x: number, z: number }[]} spots */
-    light(spots, seconds = 1.4, hex = SUN) {
-      for (const { x, z } of spots) lights.push({ x, z, colour: hex, time: 0, seconds });
+    light(spots, seconds = 1.4, hex = SUN, lift = 0) {
+      for (const { x, z } of spots) lights.push({ x, z, lift, colour: hex, time: 0, seconds });
       draw();
     },
-    /** @param {{ x: number, z: number, turn: number, length: number } | null} spot */
+    /** @param {{ x: number, z: number, turn: number, length: number, lift?: number } | null} spot */
     mark(spot) {
       marker.visible = Boolean(spot);
       if (!spot) return;
-      marker.position.set(spot.x, 0.02, spot.z);
+      marker.position.set(spot.x, 0.02 + (spot.lift ?? 0), spot.z);
       marker.rotation.y = spot.turn;
       marker.scale.set(1, 1, spot.length);
     },
