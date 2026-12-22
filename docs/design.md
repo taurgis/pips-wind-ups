@@ -9,6 +9,7 @@ Players are about 7. They play on a phone or tablet, often without reading much.
 | Type of game | Clear the jam: tap pieces so they leave, in the right order |
 | Theme and look | Wind-up toys, in 3D, in the soft-toy style of Pip's Pocket Forts |
 | First version | 40 levels in 5 rooms of 8. The first 10 are built first and tested with a child |
+| After that (chosen 2026-12-22) | About 200 levels, with four new ideas: jumping frog, alarm clock, music box and jack-in-the-box, plus mats with a shape. Not built yet: [level-plan.md](level-plan.md), why: [research/level-variety.md](research/level-variety.md) |
 | Dead end | Pip says so at once and offers a step back |
 | Reward | A toy shelf that fills up. No stars, no score |
 | Crash reports | Off by default. An adult can turn them on |

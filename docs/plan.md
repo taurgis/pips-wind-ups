@@ -2,6 +2,8 @@
 
 Fifteen packages. Each is one thread and can be built from this repository alone. There are no pull requests: every thread pushes to `develop`, as described in `CLAUDE.md`.
 
+**The next step, from 40 to 200 levels, has its own plan with packages L1 to L9: [level-plan.md](level-plan.md).**
+
 ## 1. Order
 
 ```mermaid

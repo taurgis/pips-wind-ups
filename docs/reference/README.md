@@ -6,6 +6,7 @@
 | `reference-levels.json` | Drafts for levels 1-10 and one example for each later room, with expected answers |
 | `check.mjs` | `node docs/reference/check.mjs` tests the two above against each other |
 | `example-level/` | The playable example that sold the theme. Take the toys (`js/toys.js`), Pip (`js/pip.js`) and the feel of the motion (`js/game.js`) |
+| `level-variety/` | Prototype of the new toys, a level finder and 160 draft levels (41-200) for [level-plan.md](../level-plan.md). `node docs/reference/level-variety/check.mjs 63` checks them all and draws level 63 |
 
 The example level is a sketch, not a base to build on:
 

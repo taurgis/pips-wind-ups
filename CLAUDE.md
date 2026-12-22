@@ -1,6 +1,6 @@
 # Working on Pip's Wind-Ups
 
-Read this, then your package in `docs/plan.md`, then the sections it links to. You do not need any other conversation.
+Read this, then your package in `docs/plan.md` (packages L1 to L9: `docs/level-plan.md`), then the sections it links to. You do not need any other conversation.
 
 ## The game in four lines
 - Tap a wind-up toy. If its road off the mat is clear, it drives away and hops into the chest.
