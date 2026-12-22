@@ -1,4 +1,11 @@
-/** Pip's lines and the play screen. A line is at most six words. */
+/**
+ * Pip's lines and the play screen. A line is at most six words. Dutch and English
+ * are here, the other languages in the files beside this one.
+ */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     level: 'Level {n}',
@@ -17,10 +24,10 @@ export default {
     sleeper: 'Rijd er vlak langs.',
     try: 'Probeer deze eens.',
     teach: {
-      tap: 'Tik op een speeltje met pijl.',
-      bump: 'Dit speeltje kan nog niet.',
+      tap: 'Tik op speelgoed met een pijl.',
+      bump: 'Dit speeltje kan nog niet weg.',
       look: 'Welk speeltje kan eerst weg?',
-      wake: 'Rijd langs de slaper.',
+      wake: 'Rijd langs het slapende speeltje.',
       doze: 'Is de weg wel vrij?',
       two: 'Nu slapen er twee!',
       careful: 'Kijk goed wie eerst gaat.',
@@ -54,4 +61,7 @@ export default {
       chain: 'One tap, three toys?',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

@@ -15,8 +15,9 @@
   font-weight: 800;
   font-size: 19px;
 }
-.prompt-sound p { min-width: 0; white-space: nowrap; }
-.prompt-sound .btn { padding: var(--space-1) var(--space-2); }
+/* A long question wraps beside the two answers, so the card stays one button high. */
+.prompt-sound p { min-width: 0; text-align: center; }
+.prompt-sound .btn { flex: none; padding: var(--space-1) var(--space-2); white-space: nowrap; }
 
 /* A phone on its side: in the corner, beside the start screen's buttons. */
 @media (orientation: landscape) and (max-height: 500px) {

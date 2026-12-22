@@ -41,6 +41,8 @@
 :root:lang(zh-Hans) { --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
 :root:lang(ja) { --font: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif; }
 :root:lang(ko) { --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; }
+/* Korean breaks a line between words, not inside one. */
+:root:lang(ko) * { word-break: keep-all; overflow-wrap: break-word; }
 
 /* A phone on its side: the buttons stand at the sides (ui/play/play.css). */
 @media (orientation: landscape) and (max-height: 500px) {

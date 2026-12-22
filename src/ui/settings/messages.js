@@ -1,4 +1,11 @@
-/** The texts of the settings and the grown-ups corner. D1 adds the other 14 languages. */
+/**
+ * The texts of the settings and the grown-ups corner. Dutch and English are here,
+ * the other languages in the files beside this one.
+ */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     title: 'Instellingen',
@@ -124,4 +131,7 @@ export default {
     loading: 'Loading…',
     licensesFailed: 'The licences could not be loaded.',
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

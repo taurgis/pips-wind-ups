@@ -102,7 +102,7 @@ Tests live beside this layout in `tests/<same folder>/` and belong to the same o
 
 **Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
 
-**Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…} }` and registers it under its own name. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts.
+**Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…}, … }`, one block per language, and registers it under its own name. Where that would pass 400 lines (`ui/play/`, `ui/settings/`), `messages.js` holds Dutch and English and takes the others from `messages-west.js`, `messages-middle.js` and `messages-asia.js`. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts.
 
 ## 4. Budgets
 
