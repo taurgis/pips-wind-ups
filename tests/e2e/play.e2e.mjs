@@ -46,7 +46,7 @@ async function deadEnd(page, session, name) {
 }
 
 for (const [name, viewport] of Object.entries(SCREENS)) {
-  test(`all ten levels, ${name}`, { timeout: 600_000 }, async () => {
+  test(`all levels, ${name}`, { timeout: 1_500_000 }, async () => {
     const { context, page, problems } = await openDevice(browser, server.url, viewport);
 
     // Sound is asked about once. Upright the answer is yes; on its side Play is tapped at once.
