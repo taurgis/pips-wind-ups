@@ -11,12 +11,13 @@
  */
 
 import {
-  ACESFilmicToneMapping, Color, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
+  Color, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
 import { createTicker } from '../../shared/pace.js';
-import { addLights } from './lights.js';
+import { addLights, useFill } from './lights.js';
 import { actorInk, installToonShading, sceneInk } from './materials.js';
 import { createAutoQuality, QUALITY } from './quality.js';
+import { GRADE } from './tone.js';
 
 installToonShading();
 
@@ -45,7 +46,7 @@ function describeDevice(renderer) {
  */
 export function createEngine(canvas, { quality } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMapping = GRADE;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -73,6 +74,7 @@ export function createEngine(canvas, { quality } = {}) {
     const settings = QUALITY[auto.preset];
     // Three.js rebuilds the programs by itself when a light stops casting.
     sun.castShadow = settings.shadows;
+    useFill(sun, settings.fill);
     if (sun.shadow.mapSize.x !== settings.shadowMapSize) {
       sun.shadow.mapSize.set(settings.shadowMapSize, settings.shadowMapSize);
       sun.shadow.map?.dispose();

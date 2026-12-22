@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Scene } from 'three';
-import { addLights } from '../../../src/render/engine/lights.js';
+import { addLights, useFill } from '../../../src/render/engine/lights.js';
 
 const lit = (options) => {
   const scene = new Scene();
@@ -29,4 +29,15 @@ test('only the board gets a fill from behind and a sun that covers the mat with 
   const { left, right, top, bottom } = sun.shadow.camera;
   assert.deepEqual([left, right, top, bottom], [-6, 6, 7, -7]);
   assert.equal(sun.castShadow, false, 'the engine decides per quality');
+});
+
+test('without the fill the sky is brighter, and it all comes back', () => {
+  const { sun, lights } = lit({ shadows: true });
+  const sky = lights.find((light) => light.isHemisphereLight);
+  const fill = lights.find((light) => light.isDirectionalLight && light !== sun);
+  useFill(sun, false);
+  assert.equal(fill.visible, false);
+  assert.ok(sky.intensity > 1.55);
+  useFill(sun, true);
+  assert.deepEqual([fill.visible, sky.intensity], [true, 1.55]);
 });

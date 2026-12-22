@@ -10,15 +10,16 @@ import { QUALITY_PRESETS } from '../../shared/settings.js';
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 
 /**
- * `actorInk` is the ink line around toys and Pip, `sceneInk` the one around the room.
+ * `actorInk` is the ink line around toys and Pip, `sceneInk` the one around the room,
+ * `fill` the cool light from behind.
  * @type {Readonly<Record<QualityPreset, {
  *   pixelRatio: number, maxPixels: number, shadows: boolean, shadowMapSize: number,
- *   actorInk: boolean, sceneInk: boolean }>>}
+ *   actorInk: boolean, sceneInk: boolean, fill: boolean }>>}
  */
 export const QUALITY = Object.freeze({
-  high: Object.freeze({ pixelRatio: 2, maxPixels: Infinity, shadows: true, shadowMapSize: 2048, actorInk: true, sceneInk: true }),
-  balanced: Object.freeze({ pixelRatio: 2, maxPixels: 1_200_000, shadows: true, shadowMapSize: 1024, actorInk: true, sceneInk: false }),
-  saver: Object.freeze({ pixelRatio: 1, maxPixels: 800_000, shadows: false, shadowMapSize: 512, actorInk: false, sceneInk: false }),
+  high: Object.freeze({ pixelRatio: 2, maxPixels: Infinity, shadows: true, shadowMapSize: 2048, actorInk: true, sceneInk: true, fill: true }),
+  balanced: Object.freeze({ pixelRatio: 2, maxPixels: 1_200_000, shadows: true, shadowMapSize: 1024, actorInk: true, sceneInk: false, fill: true }),
+  saver: Object.freeze({ pixelRatio: 1, maxPixels: 800_000, shadows: false, shadowMapSize: 512, actorInk: false, sceneInk: false, fill: false }),
 });
 
 /**
