@@ -167,5 +167,5 @@ The 160 are in [`drafts.json`](../reference/level-variety/drafts.json) with thei
 - That a child of 7 understands any new idea without words. The jack is the largest risk: it asks a child to think about turns. No child has played even the sleepers yet.
 - That "win chance by random tapping" is what children find hard.
 - That the ten points are what a child notices.
-- How the new toys look and read at 60 pixels.
+- How the new toys look and read at 60 pixels. Built since (L3, [progress/L3.md](../progress/L3.md)) and looked at in a browser, also in greyscale; not on a device or with a child.
 - Tile sizes on a phone on its side are an estimate; the rest comes from the camera, not from a device.

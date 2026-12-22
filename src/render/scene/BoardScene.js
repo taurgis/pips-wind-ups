@@ -253,7 +253,7 @@ export function createBoard(engine) {
     pip.setPreset(engine.preset);
     bedtime.setPreset(engine.preset);
     cast.load(level, anchors.mouth);
-    rooms.show(room, level.cols, level.rows, engine.preset);
+    rooms.show(room, level.cols, level.rows, engine.preset, level.holes);
     ribbons = createRibbons(level);
     scenery = [buildPlates(level), ribbons?.mesh].filter(Boolean);
     for (const object of scenery) root.add(object);
@@ -270,13 +270,13 @@ export function createBoard(engine) {
    */
   function* prepare(next, position, can, room, card) {
     // The room is the largest single piece, so it has a step of its own.
-    yield () => rooms.show(room, next.cols, next.rows, engine.preset);
+    yield () => rooms.show(room, next.cols, next.rows, engine.preset, next.holes);
     yield () => {
       load(next, position, room);
       show(position, can);
     };
     yield* firstPicture(engine);
-    yield* portraits.warm(card.kind, card.color);
+    yield* portraits.warm(card.kind, card.color, card.finish);
   }
 
   return {

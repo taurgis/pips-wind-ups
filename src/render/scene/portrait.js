@@ -3,6 +3,7 @@
 import { Color, PerspectiveCamera, Scene } from 'three';
 import { lengthOf } from '../../core/toys.js';
 import { addLights } from '../engine/lights.js';
+import { KINDS } from '../toys/kinds.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 import { glance } from './prepare.js';
 
@@ -26,18 +27,19 @@ export function createPortraits(engine) {
   let stage = null;
 
   /** Put the toy on the stage, built at the board's quality. */
-  function pose(kind, color, hat = false) {
+  function pose(kind, color, hat = false, finish = undefined) {
     stage ??= createStage(engine.preset);
     const { batch, camera } = stage;
     batch.setPreset(engine.preset);
-    const [toy] = batch.setToys([{ kind, color }]);
+    const [toy] = batch.setToys([{ kind, color, finish }]);
     toy.turn = 0.6;
     toy.hat = hat;
     batch.update(0);
     // A hat stands above the head, so the toy is framed a little higher.
-    const tall = (lengthOf(kind) > 1 ? 2.1 : 1.2) * (hat ? 1.02 : 1);
+    const framed = KINDS[kind]?.card ?? { middle: 0.45, tall: lengthOf(kind) > 1 ? 2.1 : 1.2 };
+    const tall = framed.tall * (hat ? 1.02 : 1);
     const distance = tall / 2 / Math.tan((4 * Math.PI) / 180);
-    const middle = hat ? 0.53 : 0.45;
+    const middle = framed.middle + (hat ? 0.08 : 0);
     camera.position.set(0, middle + distance * 0.5, distance * 0.87);
     camera.lookAt(0, middle, 0);
     return stage;
@@ -48,17 +50,18 @@ export function createPortraits(engine) {
      * What the first picture costs once, ahead of time: two steps, see prepare.js.
      * @param {string} kind
      * @param {number} [color]
+     * @param {import('../../contracts.js').Finish} [finish]
      * @yields {() => unknown} a step
      */
-    *warm(kind, color) {
+    *warm(kind, color, finish) {
       const { renderer } = engine;
       if (!renderer) return;
       yield () => {
-        const { scene, camera } = pose(kind, color);
+        const { scene, camera } = pose(kind, color, false, finish);
         return renderer.compileAsync(scene, camera);
       };
       yield () => {
-        const { scene, camera } = pose(kind, color);
+        const { scene, camera } = pose(kind, color, false, finish);
         glance(renderer, scene, camera);
       };
     },
@@ -70,9 +73,10 @@ export function createPortraits(engine) {
      * @param {number} [color]
      * @param {string} [background] behind the toy; paper without one
      * @param {boolean} [hat] with a party hat on
+     * @param {import('../../contracts.js').Finish} [finish]
      * @returns {HTMLCanvasElement | null}
      */
-    take(kind, color, background = PAPER, hat = false) {
+    take(kind, color, background = PAPER, hat = false, finish = undefined) {
       const { renderer, canvas } = engine;
       if (!renderer || typeof document === 'undefined') return null;
       const picture = document.createElement('canvas');
@@ -81,7 +85,7 @@ export function createPortraits(engine) {
       const context = picture.getContext('2d');
       if (!context) return null;
 
-      const { scene, camera } = pose(kind, color, hat);
+      const { scene, camera } = pose(kind, color, hat, finish);
       scene.background.set(background);
 
       const side = Math.min(SIZE, engine.width, engine.height);

@@ -5,8 +5,9 @@
  * A room hands `createRoom` what lies flat (`ground`: no shadow of its own, no
  * ink), what stands on the floor (`props`) and the colours of its mat. It gets
  * back the room by day, and in `evening` the same room in other light: the same
- * shapes, painted differently (light.js). The rest of this file is shapes that
- * several rooms use.
+ * shapes, painted differently (light.js). A mat with missing tiles gets an edge
+ * that follows them (shaped.js). The rest of this file is shapes that several
+ * rooms use.
  */
 
 import { Color, Group, Mesh, PlaneGeometry } from 'three';
@@ -14,6 +15,7 @@ import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo
 import { bareFloorMaterial, floorMaterial, lightFloor, plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
 import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
+import { enclosed, missing, shapedEdge } from './shaped.js';
 
 export { FLOOR };
 /** Height of a flat layer above the floor: higher numbers lie on top. */
@@ -69,14 +71,23 @@ export function strips(width, gap, under, colours) {
   return parts;
 }
 
-/** The play mat: two shades of pale tiles, like a checkerboard. */
-function matTiles(cols, rows, colours) {
+/**
+ * The play mat: two shades of pale tiles, like a checkerboard. In a hole of a
+ * shaped mat the floor lies in shade, so that it never looks like a tile; a
+ * notch at the side just shows the floor.
+ */
+function matTiles(cols, rows, colours, holes, floor) {
   const parts = [];
+  const gone = missing(holes);
+  const deep = enclosed(cols, rows, holes);
+  const shade = new Color(floor).multiplyScalar(0.55);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = c - (cols - 1) / 2;
       const z = r - (rows - 1) / 2;
-      parts.push(slab({ c: [x, -0.03, z], size: [0.95, 0.06, 0.95] }, colours[(r + c) % 2]));
+      // Above every rug and blanket that lies under a mat.
+      if (deep.has(`${c},${r}`)) parts.push(rect(x, FLOOR + 0.07, z, 1, 1, shade));
+      else if (!gone.has(`${c},${r}`)) parts.push(slab({ c: [x, -0.03, z], size: [0.95, 0.06, 0.95] }, colours[(r + c) % 2]));
     }
   }
   return parts;
@@ -134,7 +145,7 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
     // The day leaves the colour as it was: the floor covers every screen.
     background: light === 'day' ? background : beyond(background, light),
 
-    build(cols, rows, preset) {
+    build(cols, rows, preset, holes) {
       // Big flat boxes stay true boxes even on Battery saver.
       const d = { high: ROUND, balanced: DETAIL.balanced, saver: { ...DETAIL.saver, box: 1 } }[preset];
       // Battery saver paints no light by day: the lookup cost more than it has to
@@ -143,9 +154,11 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
       const stands = props(cols, rows, d);
       // Where they stand, before the merge takes the parts.
       const feet = stands.map(footOf).filter(Boolean);
-      const floor = floorOf([...ground(cols, rows), ...matTiles(cols, rows, mat)], lit && paintLight(lit, feet));
+      const floor = floorOf([...ground(cols, rows), ...matTiles(cols, rows, mat, holes, background)], lit && paintLight(lit, feet));
 
-      const edge = box({ c: [0, -0.17, 0], size: [cols + 0.5, 0.3, rows + 0.5], radius: 0.14, detail: d }, soft(base));
+      const edge = holes?.length
+        ? shapedEdge(cols, rows, holes, d, soft(base))
+        : box({ c: [0, -0.17, 0], size: [cols + 0.5, 0.3, rows + 0.5], radius: 0.14, detail: d }, soft(base));
       const standing = new Mesh(merge([edge, ...stands]), plainMaterial);
       if (lit) lightShapes(standing.geometry, lit);
       standing.name = 'props';

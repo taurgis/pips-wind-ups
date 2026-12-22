@@ -82,11 +82,11 @@ test('another size, quality or room builds anew and throws out the old one', () 
 test('whatever build is given is part of what makes a room the same', () => {
   const room = counted();
   const keeper = createRoomKeeper(fakeEngine().scene);
-  keeper.show(room, 4, 4, 'balanced', { light: 'day' });
-  keeper.show(room, 4, 4, 'balanced', { light: 'day' });
+  keeper.show(room, 4, 4, 'balanced', [[0, 0]]);
+  keeper.show(room, 4, 4, 'balanced', [[0, 0]]);
   assert.equal(room.built.length, 1);
-  keeper.show(room, 4, 4, 'balanced', { light: 'evening' });
-  assert.equal(room.built.length, 2);
+  keeper.show(room, 4, 4, 'balanced', [[1, 1]]);
+  assert.equal(room.built.length, 2, 'other missing tiles are another room');
 });
 
 test('the plates of a level are disposed, buffer of their places and all', () => {

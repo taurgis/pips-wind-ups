@@ -1,7 +1,8 @@
 /**
  * The drawing budgets of docs/architecture.md section 4, for the fullest mat:
- * 5 x 7 tiles with 16 toys, the playroom and Pip. Counted from the scene itself,
- * with the shadow and ink passes. This is workload, not frames per second.
+ * 5 x 7 tiles with 16 toys of at most seven kinds, two jacks-in-the-box, one shut
+ * and one out, the playroom and Pip. Counted from the scene itself, with the
+ * shadow and ink passes. This is workload, not frames per second.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,6 +10,8 @@ import { actorInk, sceneInk } from '../../../src/render/engine/materials.js';
 import { QUALITY } from '../../../src/render/engine/quality.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 import playroom from '../../../src/render/rooms/playroom.js';
+import { createJacks } from '../../../src/render/scene/extras/jacks.js';
+import { KINDS as SHAPES } from '../../../src/render/toys/kinds.js';
 import { createToyBatch } from '../../../src/render/toys/ToyBatch.js';
 
 const BUDGET = {
@@ -21,7 +24,10 @@ const BUDGET = {
 const BOARD_CALLS = 8;
 const BOARD_TRIANGLES = 4000;
 
-const KINDS = ['robot', 'mouse', 'train', 'duck', 'teapot', 'ladybird', 'horse'];
+const KINDS = Object.keys(SHAPES);
+/** A level holds at most seven kinds (docs/level-plan.md, section 3). */
+const MOST_KINDS = 7;
+const TWO_JACKS = { cols: 5, rows: 7, jacks: [{ at: [1, 3], up: true }, { at: [3, 3], up: false }] };
 
 /** What a renderer would be asked to draw at this quality. */
 function workload(roots, preset) {
@@ -72,16 +78,17 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
   });
 
   test(`${preset}: the fullest level stays in budget, with room for the board`, (t) => {
-    // Every kind at once costs the most draw calls; 16 of one kind the most triangles.
+    // Seven kinds at once cost the most draw calls; 16 of one kind the most triangles.
     const mixes = [
-      Array.from({ length: 16 }, (_, i) => KINDS[i % KINDS.length]),
+      ...KINDS.map((_, first) => Array.from({ length: 16 }, (__, i) => KINDS[(first + (i % MOST_KINDS)) % KINDS.length])),
       ...KINDS.map((kind) => Array(16).fill(kind)),
     ];
     const room = playroom.build(5, 7, preset);
+    const jacks = createJacks(TWO_JACKS, preset);
     const pip = createPip({ preset });
     for (const mix of mixes) {
       const batch = fullBatch(preset, mix);
-      const { calls, triangles } = workload([room, batch.root, pip.group], preset);
+      const { calls, triangles } = workload([room, batch.root, jacks.root, pip.group], preset);
       t.diagnostic(`${mix[0]}/${mix[1]}: ${calls} draw calls, ${Math.round(triangles)} triangles`);
       assert.ok(calls + BOARD_CALLS <= budget.calls, `${calls} draw calls`);
       assert.ok(triangles + BOARD_TRIANGLES <= budget.triangles, `${Math.round(triangles)} triangles`);

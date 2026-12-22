@@ -17,6 +17,7 @@
  *   hat        true puts a party hat on its head
  *   toss       0..1 while that hat flies into the air; it is off the head then
  *   keyTurn    angle of the key on its stem
+ *   finish     0 plain, 1 spots, 2 stripes: from the def, on the shelf
  *   cushion    null, or { x, z, turn } on the mat; it does not move with the toy
  *
  * A toy with closed eyes is drawn in a dimmer colour. With two caps its cushion
@@ -27,12 +28,13 @@ import {
   Color, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3,
 } from 'three';
 import { DETAIL } from '../engine/geo.js';
-import { actorInk, brassMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../engine/materials.js';
+import { actorInk, brassMaterial, finishedMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../engine/materials.js';
 import { contactDisc, contactMaterial } from './contact.js';
 import { KINDS } from './kinds.js';
 import { SECOND, TOY_COLOURS } from './palette.js';
 import { cushion, EYE, eyeOpen, eyeShut, frame, key, letterZ, nightcap, partyHat } from './parts.js';
 
+const FINISHES = { spots: 1, stripes: 2 };
 /** The second cap of a deep sleeper is a strong colour, and a little larger than its shape says. */
 const CAP_COLOURS = ['#8f6fe0', SECOND].map((hex) => new Color(hex));
 const SECOND_CAP = 1.25;
@@ -74,10 +76,11 @@ function drift(turn) {
 
 /**
  * Where the party hat sits: on the head, or beside the nightcap that a sleeper
- * still wears, and behind the two of a deep sleeper.
+ * still wears, and behind the two of a deep sleeper. A kind whose cap is not on
+ * its head says where with `hat`, and how large with `size`.
  */
-function hatSpot({ caps: [first, second] }, worn) {
-  if (!worn) return first;
+function hatSpot({ hat, caps: [first, second] }, worn) {
+  if (!worn) return hat ?? first;
   if (worn === 1) return second;
   const [x, y, z] = first.at;
   return { ...first, at: [x + 0.1, y + 0.14, z - 0.22] };
@@ -94,16 +97,20 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
   const meshes = new Map(); // name -> { mesh, hull, tint }
   let detail = DETAIL[preset];
   let toys = [];
+  /** A toy here has a finish: the bodies are drawn with the material that can show it. */
+  let finished = false;
 
   /** An instanced mesh with its ink line, made when first needed. */
   function pool(name, build, { max, material, shadow = true, ink = true }) {
     let entry = meshes.get(name);
     if (entry) return entry;
     const geometry = build(detail);
-    const tint = material === tintedMaterial || material === tinMaterial
+    const tint = [tintedMaterial, tinMaterial, finishedMaterial].includes(material)
       ? new InstancedBufferAttribute(new Float32Array(max * 3), 3)
       : null;
     if (tint) geometry.setAttribute('instanceTint', tint);
+    const marks = material === finishedMaterial ? new InstancedBufferAttribute(new Float32Array(max), 1) : null;
+    if (marks) geometry.setAttribute('instanceFinish', marks);
     const mesh = new InstancedMesh(geometry, material, max);
     mesh.name = name;
     mesh.castShadow = shadow;
@@ -121,18 +128,19 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
       hull.count = 0;
       root.add(hull);
     }
-    entry = { mesh, hull, tint };
+    entry = { mesh, hull, tint, marks };
     meshes.set(name, entry);
     return entry;
   }
 
-  function add(entry, instance, colour) {
+  function add(entry, instance, colour, finish = 0) {
     const i = entry.mesh.count++;
     entry.mesh.setMatrixAt(i, instance);
     if (colour) colour.toArray(entry.tint.array, i * 3);
+    if (entry.marks) entry.marks.array[i] = finish;
   }
 
-  const bodies = (kind) => pool(kind, KINDS[kind].body, { max: capacity, material: tinMaterial });
+  const bodies = (kind) => pool(kind, KINDS[kind].body, { max: capacity, material: finished ? finishedMaterial : tinMaterial });
   const parts = () => ({
     open: pool('eyes-open', eyeOpen, { max: capacity * 2, material: plainMaterial, shadow: false, ink: false }),
     shut: pool('eyes-shut', eyeShut, { max: capacity * 2, material: plainMaterial, shadow: false, ink: false }),
@@ -162,7 +170,7 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     const [x, y, z] = spot.at;
     const k = toy.toss;
     if (!k) {
-      compose(local, [x, y - 0.02, z], [spot.tilt * 0.5, 0, spot.lean * 0.6], HAT);
+      compose(local, [x, y - 0.02, z], [spot.tilt * 0.5, 0, spot.lean * 0.6], HAT * (spot.size ?? 1));
       add(hats, local.premultiply(matrix));
       return;
     }
@@ -198,7 +206,7 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     if (part.contact) addShade(part.contact, toy, long);
     const wide = toy.scale * (1 + toy.squash / 2);
     compose(matrix, [toy.x, toy.y, toy.z], [0, toy.turn, toy.roll], [wide, toy.scale * (1 - toy.squash), wide]);
-    add(bodies(toy.kind), matrix, toy.eyesOpen ? toy.tintColour : toy.dimColour);
+    add(bodies(toy.kind), matrix, toy.eyesOpen ? toy.tintColour : toy.dimColour, toy.finish);
 
     const { eyes } = shape;
     const lids = toy.eyesOpen ? part.open : part.shut;
@@ -239,10 +247,11 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     toys.forEach((toy, i) => {
       if (toy.visible) addToy(part, toy, time, i);
     });
-    for (const { mesh, hull, tint } of meshes.values()) {
+    for (const { mesh, hull, tint, marks } of meshes.values()) {
       mesh.visible = mesh.count > 0;
       mesh.instanceMatrix.needsUpdate = true;
       if (tint) tint.needsUpdate = true;
+      if (marks) marks.needsUpdate = true;
       if (hull) {
         hull.count = mesh.count;
         hull.visible = mesh.visible;
@@ -265,9 +274,12 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     get toys() { return toys; },
     /**
      * Start over with these toys, at rest on the origin.
-     * @param {{ kind: string, color?: number, sleep?: 1|2 }[]} defs
+     * @param {{ kind: string, color?: number, sleep?: 1|2, finish?: import('../../contracts.js').Finish }[]} defs
      */
     setToys(defs) {
+      const wanted = defs.some((def) => def.finish);
+      if (wanted !== finished) clear();
+      finished = wanted;
       toys = defs.slice(0, capacity).map((def) => {
         const kind = KINDS[def.kind] ? def.kind : 'robot';
         const sleep = def.sleep ?? 0;
@@ -276,6 +288,7 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
           kind,
           tintColour,
           dimColour: tintColour.clone().lerp(DUSK, DIM),
+          finish: FINISHES[def.finish] ?? 0,
           x: 0, y: 0, z: 0, turn: 0, roll: 0, squash: 0, scale: 1,
           visible: true, eyesOpen: !sleep, zzz: Boolean(sleep), caps: sleep, loose: 0, hat: false, toss: 0, keyTurn: 0, cushion: null,
         };

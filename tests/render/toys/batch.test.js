@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix4, Vector3 } from 'three';
-import { brassMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../../../src/render/engine/materials.js';
+import { brassMaterial, finishedMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../../../src/render/engine/materials.js';
 import { TOY_COLOURS, TURN } from '../../../src/render/toys/palette.js';
 import { createToyBatch } from '../../../src/render/toys/ToyBatch.js';
 
@@ -135,4 +135,21 @@ test('only the toy and its key shine: eyes, caps, cushions and letters stay matt
   assert.ok(!('PIP_TIN' in tintedMaterial.defines) && !('PIP_TIN' in plainMaterial.defines));
   assert.equal(count(batch, 'mouse'), 1);
   assert.ok(mesh(batch, 'mouse').geometry.attributes.instanceTint, 'the shiny body keeps its colour per toy');
+});
+
+test('a toy with a finish is drawn with a material of its own, and the mat pays nothing for it', () => {
+  const batch = createToyBatch({ preset: 'high' });
+  batch.setToys([{ kind: 'duck' }, { kind: 'duck', finish: 'spots' }, { kind: 'frog', finish: 'stripes' }]);
+  batch.update();
+  assert.equal(mesh(batch, 'duck').material, finishedMaterial);
+  const marks = (name) => [...mesh(batch, name).geometry.attributes.instanceFinish.array.slice(0, count(batch, name))];
+  assert.deepEqual(marks('duck'), [0, 1]);
+  assert.deepEqual(marks('frog'), [2]);
+  assert.ok(mesh(batch, 'duck').geometry.attributes.instanceTint, 'it keeps its colour per toy');
+  assert.ok('PIP_FINISH' in finishedMaterial.defines && !('PIP_FINISH' in tinMaterial.defines));
+
+  batch.setToys([{ kind: 'duck' }]);
+  batch.update();
+  assert.equal(mesh(batch, 'duck').material, tinMaterial);
+  assert.equal(mesh(batch, 'duck').geometry.attributes.instanceFinish, undefined);
 });

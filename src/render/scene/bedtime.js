@@ -43,13 +43,13 @@ export function createBedtime(preset, timeline) {
     get toy() { return toy; },
     get asleep() { return asleep; },
     /**
-     * @param {{ kind: string, color: number }} of the toy
+     * @param {{ kind: string, color: number, finish?: import('../../contracts.js').Finish }} of the toy
      * @param {{ x: number, y: number, z: number }} mouth of the chest
      * @param {boolean} calm it is asleep at once
      * @param {(cue: 'wind'|'doze') => void} [cue]
      */
     async play(of, mouth, calm, cue) {
-      [toy] = batch.setToys([{ kind: of.kind, color: of.color }]);
+      [toy] = batch.setToys([{ kind: of.kind, color: of.color, finish: of.finish }]);
       asleep = false;
       toy.cushion = { x: BED.x, z: BED.z, turn: TURNED };
       if (calm) {

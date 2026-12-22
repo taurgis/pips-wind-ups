@@ -197,7 +197,7 @@ export function createShelfScene() {
       geometry: new CircleGeometry(1, 24).rotateX(-Math.PI / 2),
       material: new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.14, depthWrite: false, toneMapped: false }),
     };
-    const toys = batch.setToys(shown.map(({ kind, color }) => ({ kind, color })));
+    const toys = batch.setToys(shown.map(({ kind, color, finish }) => ({ kind, color, finish })));
     // Draws nothing yet: it makes the bodies, which the sizes come from.
     batch.update(0);
     shapes = toys.map((toy, i) => {
@@ -237,7 +237,7 @@ export function createShelfScene() {
     } else clearPip();
 
     batch = createToyBatch({ preset: 'saver', capacity: Math.max(1, toys.length) });
-    shapes = batch.setToys(toys.map(({ kind, color }) => ({ kind, color }))).map((toy, i) => {
+    shapes = batch.setToys(toys.map(({ kind, color, finish }) => ({ kind, color, finish }))).map((toy, i) => {
       const { x, y, z, scale, turn } = fitToy(toys[i].kind, toys[i].box);
       Object.assign(toy, { x, y, z, scale, turn });
       return { key: toys[i].key, x, y, z, scale, turn };

@@ -18,6 +18,8 @@
   <a href="?view=toys">Toys</a>
   <a href="?view=toys&grey">Toys, grey</a>
   <a href="?view=room">Room</a>
+  <a href="?view=level&id=143">Level</a>
+  <a href="?view=shelf">Finishes</a>
   <a href="?view=pip">Pip</a>
   <a href="?view=room&q=high">High</a>
   <a href="?view=room&q=saver">Saver</a>
@@ -25,7 +27,8 @@
 <canvas id="scene"></canvas>
 <script type="module">
 // Run with `npm run dev` and open /pips-wind-ups/tools/gallery.html.
-// ?view=toys|room|pip  &q=high|balanced|saver  &grey  &bare (no links)  &still  &t=seconds
+// ?view=toys|room|level|shelf|pip  &q=high|balanced|saver  &grey  &bare (no links)  &still  &t=seconds
+// view=level: &id=1..200  &room=1..10  &evening  &beat=1 (the boxes the other way)
 import { Vector3 } from 'three';
 import { lengthOf } from '../src/core/toys.js';
 import { createEngine } from '../src/render/engine/Engine.js';
@@ -33,6 +36,8 @@ import { createPip } from '../src/render/pip/Pip.js';
 import { POSES } from '../src/render/pip/poses.js';
 import { roomFor } from '../src/render/rooms/index.js';
 import playroom from '../src/render/rooms/playroom.js';
+import { createJacks } from '../src/render/scene/extras/jacks.js';
+import { createBoard } from '../src/render/scene/BoardScene.js';
 import { TURN } from '../src/render/toys/palette.js';
 import { createToyBatch } from '../src/render/toys/ToyBatch.js';
 
@@ -94,7 +99,8 @@ function toys() {
     toy.turn = TURN[defs[i].dir];
     if (defs[i].sleep) toy.cushion = { x: toy.x, z: toy.z, turn: toy.turn };
   });
-  look(new Vector3(0, 0, -0.1), 60);
+  // `?px=` zooms in (default 60 px per tile) and `?at=` looks further down or up the rows.
+  look(new Vector3(0, 0, Number(query.get('at') ?? -0.1)), Number(query.get('px') ?? 60));
 }
 
 /** A full mat: 16 toys, the chest and Pip. */
@@ -128,6 +134,19 @@ function room() {
   look(new Vector3(0, 0, (bounds.minZ + bounds.maxZ) / 2), pixels);
 }
 
+/** The finishes, as the shelf wears them: plain, spots, stripes. */
+function shelf() {
+  const kinds = ['robot', 'duck', 'teapot', 'ladybird', 'horse', 'frog', 'clock', 'music'];
+  const defs = [undefined, 'spots', 'stripes'].flatMap((finish) => kinds.map((kind, i) => ({ kind, finish, color: i % 6 })));
+  engine.scene.add(playroom.build(12, 16, engine.preset));
+  addBatch(defs, (toy, i) => {
+    toy.x = ((i % kinds.length) % 4 - 1.5) * 1.4;
+    toy.z = (Math.floor(i / kinds.length) * 2 + Math.floor((i % kinds.length) / 4)) * 1.35 - 3.6;
+    toy.turn = 0.6;
+  });
+  look(new Vector3(0, 0, 0), Number(query.get('px') ?? Math.min(90, engine.width / 5.8)));
+}
+
 function pip() {
   engine.scene.add(playroom.build(8, 5, engine.preset));
   const names = Object.keys(POSES);
@@ -139,7 +158,28 @@ function pip() {
   look(new Vector3(0, 0.8, 0), Math.min(150, engine.width / (narrow ? 4.6 : 11.4)));
 }
 
-({ toys, room, pip })[view]();
+/** A level of the game on the real board, also one that is not in the game yet. */
+async function level() {
+  const id = Number(query.get('id') ?? 143);
+  const set = Math.ceil(id / 8);
+  const name = set <= 5 ? `room-${set}` : `set-${String(set).padStart(2, '0')}`;
+  const found = (await import(/* @vite-ignore */ `../src/levels/${name}.js`)).default.find((l) => l.id === id);
+  const board = createBoard(engine);
+  board.setInsets({ top: 70, right: 0, bottom: 80, left: 0 });
+  const floor = roomFor(Number(query.get('room') ?? 1), query.has('evening') ? 'evening' : 'day');
+  const beat = Number(query.get('beat') ?? 0);
+  const position = { gone: 0, stirred: 0, lulled: 0, beat };
+  board.load(found, position, floor);
+  board.show(position, []);
+  const jacks = createJacks(found, engine.preset);
+  if (jacks) {
+    jacks.show(beat);
+    engine.scene.add(jacks.root);
+  }
+  updates.push((dt) => board.update(dt));
+}
+
+await ({ toys, room, pip, level, shelf })[view]();
 
 let last = performance.now();
 let time = Number(query.get('t') ?? 0.3);

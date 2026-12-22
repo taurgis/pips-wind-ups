@@ -64,7 +64,7 @@ The order in which woken toys leave never changes the result (checked on 54,949 
 | Friends | Two toys joined by a ribbon | Tapping either one sends both. Both roads must be clear, otherwise neither goes. They are always awake. Their roads never touch each other |
 | Deep sleeper | A sleeper with two nightcaps | The first toy that passes knocks off one cap, and that stays off. The second wakes it like a normal sleeper. Two toys in one chain count as two |
 
-**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/`, but no screen has them yet, and the levels that use them are not in the game yet. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
+**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/` and have their looks (section 7), but the board does not play their moves yet, and the levels that use them are not in the game yet. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
 
 **Solved** when every toy is in the chest. **Dead end** when no order of taps can still solve the level; the solver knows this exactly.
 
@@ -159,6 +159,9 @@ After a crash, in a build that can send reports, a question over the start scree
 
 - Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds. The toys are shiny tin, with a crisp streak of light and bands on their brass keys; eyes, cloth, Pip and the room are matt, so the toys stand out.
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
+- A toy with a rule of its own says so by its shape: the frog has long back legs with the knees out to both sides, the alarm clock two bells and a hammer, the music box a dancer and two notes on its lid. The jack-in-the-box is no toy: shut, it is a flat lid with a star; out, a low open box with a tall figure on a spring that fills the tile with its arms.
+- A shaped mat has a thick edge that follows its tiles, also into notches and round holes. In a hole the floor lies in shade, so that it never looks like a tile.
+- On the shelf, the toy of a room that came back has cream spots or stripes (darker ones on a pale colour). No toy on the mat has them.
 - Sleeping shows in closed eyes, a dimmer colour, a nightcap, a cushion and "zzz". Deep sleepers have two caps and a second border around the cushion.
 - A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.
 - A toy has some life in it: it crouches before it leaves, stretches as it shoots off, kicks up a little dust and is flat for a moment as it lands in the chest. None of this makes a drive longer.

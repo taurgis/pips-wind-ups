@@ -209,6 +209,8 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** `check` is green for 1 to 40 and refuses a copy of level 20 placed at 63, with the reason; `find` gives five layouts for every place 41 to 200, both rhythms, within a minute per place, and at least three within five minutes for the places that need two taps ahead; looking ahead and the wishes give the numbers of the prototypes for levels 1 to 40 and the drafts (dots 1 to 40: 11 with one, 25 with two, 4 with three).
 
 ### L3 The look of the new toys, the box and shaped mats
+**Done** on 2026-12-22: [progress/L3.md](progress/L3.md). The board shows the mats and toys; the jack is drawn by `extras/jacks.js`, which L4 puts on the board.
+
 **Read** `design.md` section 7, the graphics audit, research section 5.
 **Owns** `src/render/toys/`, `src/render/scene/extras/jacks.js`, `src/render/rooms/kit.js`, `tools/gallery.html`, their tests.
 - Frog: tin, long back legs. Clock: two bells, clear front. Music box: a small drum with a dancer and notes. All read from the front, the back and the side in four directions at 60 px, also in greyscale. Their special power shows in shape, not only in colour.

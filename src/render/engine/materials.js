@@ -108,6 +108,39 @@ export const tintedMaterial = tinted(soft());
 export const tinMaterial = tinted(soft());
 tinMaterial.defines.PIP_TIN = '';
 
+/**
+ * Tin with a finish, for the toys of rooms that came back, on the shelf: cream
+ * spots or stripes on the toy's own colour, darker ones on a pale colour, so that
+ * they also show without colour. `instanceFinish` 1 is spots, 2 stripes, 0 none.
+ * It is a program of its own, so that the toys on the mat pay nothing for it.
+ */
+export const finishedMaterial = soft();
+finishedMaterial.defines.PIP_TIN = '';
+finishedMaterial.defines.PIP_FINISH = '';
+finishedMaterial.onBeforeCompile = (shader) => {
+  tinMaterial.onBeforeCompile(shader);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float instanceFinish;\nvarying vec3 vMark;\nvarying vec3 vFace;\nvarying vec2 vFinish;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvMark = position;\n\tvFace = abs( normal );\n\tvFinish = vec2( instanceFinish, tint );');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vMark;\nvarying vec3 vFace;\nvarying vec2 vFinish;')
+    .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+    // Only where the toy wears its own colour: not on faces, wheels and trims.
+    if ( vFinish.x > 0.5 && vFinish.y > 0.5 ) {
+      // Round dots, laid on from the side that the surface faces most, every other row shifted.
+      vec2 on = vFace.y > max( vFace.x, vFace.z ) ? vMark.xz : ( vFace.x > vFace.z ? vMark.zy : vMark.xy );
+      vec2 cell = on * 5.2;
+      cell.x += 0.5 * mod( floor( cell.y ), 2.0 );
+      float spots = 1.0 - smoothstep( 0.29, 0.35, length( fract( cell ) - 0.5 ) );
+      float wave = sin( ( vMark.y * 0.8 + vMark.z * 0.6 + vMark.x * 0.25 ) * 34.0 );
+      float stripes = smoothstep( -0.15, 0.15, wave );
+      float pale = step( 0.42, dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+      vec3 mark = mix( vec3( 1.0, 0.9, 0.68 ), diffuseColor.rgb * 0.36, pale );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mark, vFinish.x > 1.5 ? stripes : spots );
+    }`);
+};
+finishedMaterial.customProgramCacheKey = () => 'wind-up-finish';
+
 /** The brass keys. */
 export const brassMaterial = soft();
 Object.assign(brassMaterial.defines, { PIP_TIN: '', PIP_BRASS: '' });
