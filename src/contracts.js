@@ -139,7 +139,7 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ x: number, y: number }} Point */
 
 /** Moments the board reports while it plays, so that sound stays in step with the picture. */
-/** @typedef {'wind'|'drive'|'bump'|'wake'|'cap'|'doze'|'chest'} Cue */
+/** @typedef {'wind'|'drive'|'bump'|'wake'|'cap'|'doze'|'snore'|'chest'} Cue */
 
 /**
  * Made by `render/scene/BoardScene.js`: `createBoard(engine)`.
@@ -285,7 +285,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onLanguage(): void,
  *   onSound(muted: boolean): void,
  *   onUpdate(): void,
- *   onSfx(name: SoundName): void,
+ *   onSfx(name: SoundName, detail?: { kind?: string }): void,
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
  *   onLayer(kind: string, onBack: () => void): () => void,
@@ -339,14 +339,18 @@ export const TEACH_KEYS = Object.freeze([
 
 /* ---------------------------------------------------------------- sound */
 
-/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'stuck'|'undo'|'solved'|'button'} SoundName */
+/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'snore'|'stuck'|'undo'|'solved'|'button'} SoundName */
 
-/** Made by `audio/index.js`: `createAudio()`. `scene` is 'menu' or a room number. */
+/**
+ * Made by `audio/index.js`: `createAudio()`. `scene` is 'menu' or a room number.
+ * `sfx`: `kind` is the toy whose own voice `wind` and `drive` carry ('jack' adds the box's
+ * to `bump`). For `chest`, `count` toys are in the chest already, of `total`.
+ */
 /** @typedef {{
  *   unlock(): void, setMuted(muted: boolean): void,
  *   setVolumes(volumes: { master: number, music: number, sfx: number }): void,
  *   scene(name: 'menu'|1|2|3|4|5): void,
- *   sfx(name: SoundName, detail?: { step?: number, keep?: boolean,
+ *   sfx(name: SoundName, detail?: { kind?: string, count?: number, total?: number, keep?: boolean,
  *       then?: { text: string, mood?: PipMood } }): void,
  *   pipSay(text: string, mood?: PipMood): void,
  *   suspend(): void, resume(): void
