@@ -1,12 +1,8 @@
-/** @file About: crash reports, what is kept private, the privacy page, installing and the licences. */
+/** @file About: crash reports, what is kept private, the privacy page and the licences. */
 
 import { getLocale, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { button, help, switchRow } from './parts.js';
-
-/** Opened from the home screen, where Safari keeps the progress by its own count. */
-const installed = () => Boolean(window.navigator?.standalone
-  || window.matchMedia?.('(display-mode: standalone)').matches);
 
 function crashReports(screen) {
   const on = Boolean(screen.save().crashReports);
@@ -46,7 +42,6 @@ export function aboutPart(screen) {
     help(t('settings.privacy')),
     ...(sends ? [help(t('settings.privacyCrash'))] : []),
     privacyLink(),
-    ...(installed() ? [] : [help(t('settings.install'))]),
     button({ key: 'licenses', text: t('settings.licenses'), onClick: () => screen.open('licenses') }),
   ];
 }

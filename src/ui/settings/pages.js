@@ -1,6 +1,6 @@
 /**
- * @file The pages inside the grown-ups corner: copy, restore, start again and
- * the licences. Text to copy or paste sits in a one-line field, so that the card
+ * @file The pages inside the grown-ups corner: copy, restore, start again,
+ * installing on an iPhone or iPad, and the licences. Text to copy or paste sits in a one-line field, so that the card
  * stays the only thing that scrolls.
  */
 
@@ -103,7 +103,31 @@ function licenses() {
   return [text];
 }
 
+const step = (number, title, text) => el('li', { class: 'settings-step' }, [
+  el('span', { class: 'settings-step-number', 'aria-hidden': 'true', text: String(number) }),
+  el('div', {}, [el('h3', { text: t(title) }), help(t(text))]),
+]);
+
+/**
+ * iOS has no question of its own: these are the steps, in the words of Pip's
+ * Pocket Forts. The installed app starts empty, so they name the backup.
+ *
+ * @param {{ up(): void }} screen
+ */
+function installSteps(screen) {
+  return [
+    help(t('settings.installSubtitle')),
+    el('ol', { class: 'settings-steps' }, [
+      step(1, 'settings.installStep1', 'settings.installStep1Text'),
+      step(2, 'settings.installStep2', 'settings.installStep2Text'),
+    ]),
+    el('p', { class: 'settings-keep', text: t('settings.installKeep') }),
+    button({ key: 'install-done', text: t('settings.installDone'), className: 'btn--primary', onClick: screen.up }),
+  ];
+}
+
 export const PAGES = {
+  install: { title: 'settings.installTitle', view: installSteps },
   backup: { title: 'settings.backupTitle', view: backup },
   restore: { title: 'settings.restoreTitle', view: restore },
   reset: { title: 'settings.reset', view: reset },

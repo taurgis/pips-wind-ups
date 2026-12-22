@@ -72,6 +72,9 @@ export function createSettings(_root, callbacks) {
     tune: (patch) => callbacks.onChange(patch),
     sfx: (name) => callbacks.onSfx(name),
     hasVoice: () => callbacks.hasVoice(),
+    installWay: () => callbacks.installWay(),
+    offlineReady: () => callbacks.offlineReady(),
+    install: () => callbacks.onInstall(),
     openVolume: () => enter('volume'),
     openLanguages: () => enter('language'),
     openGrownups: () => {
@@ -221,6 +224,14 @@ export function createSettings(_root, callbacks) {
   // Voices arrive late in some browsers: the switch for reading aloud follows.
   callbacks.onVoices(() => {
     if (current() === 'main' || (current() === 'grownups' && part === 'access')) render();
+  });
+
+  // The browser may offer to install, or finish storing the game, while this is open.
+  callbacks.onInstallChange(() => {
+    if (!dialog || current() !== 'grownups' || part !== 'game') return;
+    render();
+    // The button that was tapped may be gone.
+    if (!dialog.card.contains(document.activeElement)) body.querySelector('[data-key="tab-game"]')?.focus();
   });
 
   return {

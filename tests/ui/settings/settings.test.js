@@ -248,3 +248,45 @@ test('closing while the sum is open closes everything once', async () => {
   assert.equal(ui.app.layers.length, 0);
   assert.equal(ui.dialogs(), 0);
 });
+
+const HEADING = /App on this device/;
+
+test('the game part offers the browser’s own question when there is one', () => {
+  const ui = setUp({ way: 'prompt' });
+  ui.settings.open('settings');
+  ui.enterCorner('game');
+  assert.match(ui.text(), HEADING);
+  ui.press('install');
+  assert.equal(ui.app.asked, 1);
+
+  // The offer is used up: the button goes, and the focus stays in the dialog.
+  ui.app.way = 'browser';
+  ui.installChanged();
+  assert.equal(ui.find('install'), null);
+  assert.equal(ui.document.activeElement, ui.find('tab-game'));
+  assert.match(ui.text(), /in the browser’s menu/);
+});
+
+test('an iPhone or iPad gets the two steps, with the backup and the first start online', () => {
+  const ui = setUp({ way: 'ios' });
+  ui.settings.open('settings');
+  ui.enterCorner('game');
+  assert.match(ui.text(), /a week without playing/);
+  ui.press('install');
+  assert.equal(ui.app.asked, 0);
+  assert.match(ui.text(), /Tap Share .*⋯.* leave it on/);
+  assert.match(ui.text(), /copy the backup .* once with internet/);
+  ui.press('install-done');
+  assert.ok(ui.find('tab-game'), 'back in the game part');
+});
+
+test('installed: no steps, only that it plays without internet once it does', () => {
+  const ui = setUp({ way: 'installed' });
+  ui.settings.open('settings');
+  ui.enterCorner('game');
+  assert.doesNotMatch(ui.text(), HEADING);
+  ui.app.offline = true;
+  ui.installChanged();
+  assert.match(ui.text(), /App on this device .*Ready to play offline/);
+  assert.equal(ui.find('install'), null);
+});

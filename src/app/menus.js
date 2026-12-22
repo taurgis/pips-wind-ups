@@ -18,6 +18,7 @@ import { shelfEntries } from './shelf.js';
  * @param {HTMLElement} deps.root
  * @param {{ push(kind: string, onBack: () => void): () => void }} deps.back
  * @param {import('../contracts.js').Reader} deps.reader
+ * @param {ReturnType<typeof import('../platform/install.js').createInstall>} deps.install
  * @param {import('../contracts.js').Level[]} deps.levels
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {{ cover(name: string, covered: boolean): void }} deps.loop
@@ -27,7 +28,7 @@ import { shelfEntries } from './shelf.js';
  * @param {() => void} deps.onSettingsClosed
  * @param {(name: import('../contracts.js').SoundName) => void} deps.sfx
  */
-export function createMenus({ root, back, reader, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed, sfx }) {
+export function createMenus({ root, back, reader, install, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed, sfx }) {
   let updateReady = false;
   let crashed = false;
   let leaveSettings = () => {};
@@ -106,6 +107,10 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
     hasVoice: () => reader.hasVoice(),
     onVoices: (listener) => reader.onVoices(listener),
     onSfx: sfx,
+    installWay: () => install.way(),
+    offlineReady: () => install.offlineReady(),
+    onInstall: () => install.ask(),
+    onInstallChange: (listener) => install.onChange(listener),
     onExtraTime() {
       state().keep({ playToday: grantExtraTime(state().save) });
       state().store();

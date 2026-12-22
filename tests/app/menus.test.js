@@ -38,6 +38,7 @@ function setUp(context, changes = {}) {
     root: browser.document.body,
     back: createBackNavigation(history),
     reader: { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} },
+    install: { way: () => 'browser', offlineReady: () => false, ask() {}, onChange() {} },
     levels: LEVELS,
     state: () => state,
     loop: { cover() {} },

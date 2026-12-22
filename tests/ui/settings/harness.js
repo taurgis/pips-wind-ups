@@ -39,11 +39,13 @@ export function typeSum(document, typed) {
 
 export function setUp({
   save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true, voice = true,
+  way = 'browser', offline = false,
 } = {}) {
   const document = installDom(dom);
   setLocale(locale);
-  const app = { save, voice, changes: [], layers: [], sounds: [], closed: 0, resets: 0, extra: 0 };
+  const app = { save, voice, way, offline, asked: 0, changes: [], layers: [], sounds: [], closed: 0, resets: 0, extra: 0 };
   let voicesArrive = () => {};
+  let installChanges = () => {};
   const settings = createSettings(document.body, {
     getSave: () => app.save,
     onChange(patch) {
@@ -61,6 +63,10 @@ export function setUp({
     hasVoice: () => app.voice,
     onVoices(listener) { voicesArrive = listener; },
     onSfx(name) { app.sounds.push(name); },
+    installWay: () => app.way,
+    offlineReady: () => app.offline,
+    onInstall() { app.asked += 1; },
+    onInstallChange(listener) { installChanges = listener; },
     crashAvailable: () => crash,
     onExtraTime() {
       app.extra += 1;
@@ -81,6 +87,7 @@ export function setUp({
   const ui = {
     app, settings, document, find, all, text,
     voicesChanged: () => voicesArrive(),
+    installChanged: () => installChanges(),
     press(key) {
       const node = find(key);
       if (!node) throw new Error(`no button "${key}" on this screen`);

@@ -10,6 +10,7 @@ import { createTapInput } from './input/TapInput.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
 import { createBackNavigation } from './platform/back-navigation.js';
+import { createInstall } from './platform/install.js';
 import { registerPwa } from './platform/pwa.js';
 import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
@@ -30,6 +31,8 @@ import { createWarmUp, prepareNext } from './app/warm-up.js';
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
   const root = document.getElementById('ui-root');
+  // First: the browser offers to install early, and only once.
+  const install = createInstall();
   let pwa = null;
   let playing = false;
   let leaveLevel = () => {};
@@ -68,7 +71,7 @@ function boot() {
   });
 
   const menus = createMenus({
-    root, back, reader, loop, levels: LEVELS,
+    root, back, reader, loop, install, levels: LEVELS,
     state: () => state,
     playing: () => playing,
     onPlay(levelId) {

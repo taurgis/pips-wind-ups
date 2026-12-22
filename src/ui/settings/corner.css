@@ -26,6 +26,14 @@
 
 .settings-link { text-align: center; text-decoration: none; }
 
+/* Installing on an iPhone or iPad: two numbered steps and what to keep in mind. */
+.settings-steps { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.settings-step { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 3px solid var(--ink); border-radius: var(--radius); text-align: start; }
+.settings-step > div { min-width: 0; }
+.settings-step h3 { font-size: 18px; overflow-wrap: break-word; }
+.settings-step-number { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 50%; background: var(--sun); font-size: 20px; font-weight: 800; }
+.settings-keep { padding: var(--space-2); border-radius: var(--radius); background: var(--sun); font-weight: 700; line-height: 1.4; }
+
 .settings-danger-zone {
   display: flex;
   flex-direction: column;
