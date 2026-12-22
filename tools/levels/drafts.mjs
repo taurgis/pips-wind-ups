@@ -34,7 +34,7 @@ const SETS = [
 ];
 
 /** Each set file holds levels of its own set only, in order. */
-export const misplaced = () => SETS.flat().flatMap((levels, i) => levels
+export const misplaced = () => SETS.flatMap((levels, i) => levels
   .filter((level, at) => setOf(level.id) !== i + FIRST_SET || (at > 0 && level.id <= levels[at - 1].id))
   .map((level) => `level ${level.id}: does not belong here in set-${String(i + FIRST_SET).padStart(2, '0')}.js`));
 const FIRST_SET = 6;

@@ -91,5 +91,5 @@ test('the command line shows a level and searches a room', () => {
   assert.match(run('find', '--room', '3', '--count', '2'), /id: 18/);
   assert.match(run('table'), /level +set +room/);
   assert.throws(() => run('find'), /Use: npm run levels/);
-  assert.throws(() => run('show', '99'), /no level/);
+  assert.throws(() => run('show', '999'), /no level/);
 });

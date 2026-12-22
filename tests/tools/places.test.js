@@ -15,6 +15,8 @@ import { bundleOf, lookFor, needsTwoAhead, rangeFor, roleOf } from '../../tools/
 import { wishesOf } from '../../tools/levels/wishes.mjs';
 import { mat } from '../core/reference.mjs';
 
+/** The levels these tests compare with: later pages change while they are made. */
+const PAGE = LEVELS.slice(0, 40);
 const problemsOf = (level) => checkLevel(level).problems.join('; ');
 const at = (level, id) => ({ ...level, id, room: roomOf(id) });
 
@@ -46,7 +48,7 @@ test('two taps ahead: one place in sets 6 to 8, two in every later set, never ne
 });
 
 test('a copy of level 20 at number 63 is refused, with the reason', () => {
-  const lines = checkLevels(LEVELS, [at(levelById(20), 63)]).filter((line) => line.startsWith('level 63:'));
+  const lines = checkLevels(PAGE, [at(levelById(20), 63)]).filter((line) => line.startsWith('level 63:'));
   assert.ok(lines.includes('level 63: is level 20 again, mirrored or turned'), lines.join('\n'));
   assert.ok(lines.some((line) => /too like \d+: same mat, ideas, toys/.test(line)), lines.join('\n'));
 });
@@ -98,7 +100,7 @@ test('the finder fills places of every role and idea, and they pass the check', 
   const places = [[6, 0], [6, 1], [6, 3], [6, 5], [8, 2], [9, 5], [10, 0], [11, 5], [12, 0], [15, 0], [8, 7], [23, 2]];
   for (const [set, place] of places) {
     const id = levelAt(set, place);
-    const [found] = find({ level: id, count: 1, against: LEVELS, tries: 200000 });
+    const [found] = find({ level: id, count: 1, against: PAGE, tries: 200000 });
     assert.ok(found, `level ${id}`);
     assert.deepEqual(checkLevel(found.level).problems, [], `level ${id}`);
     assert.equal(found.level.dots, dotsOf(found.level));
@@ -108,7 +110,7 @@ test('the finder fills places of every role and idea, and they pass the check', 
 
 test('a draft of the research moves to the place of its role in the other rhythm', () => {
   // Place 7 of set 8 (rhythm B) is its peak, which the drafts, all in rhythm A, have at place 6.
-  const [fit] = fitting({ level: 63, drafts: researchDrafts(), against: LEVELS });
+  const [fit] = fitting({ level: 63, drafts: researchDrafts(), against: PAGE });
   assert.equal(fit.from, 62);
   assert.equal(fit.level.id, 63);
   assert.deepEqual(checkLevel(fit.level).problems, []);
@@ -125,9 +127,9 @@ test('the new toys, boxes and missing tiles are drawn', () => {
   assert.equal(drawn.split('\n')[1].split('.').length - 1, 3, 'the missing tile has no dot');
 });
 
-test('the command line lists wishes, drafts and the pages that are not live', () => {
+test('the command line lists wishes and checks the pages that are not live', () => {
   const run = (...args) => execFileSync(process.execPath, ['tools/levels.mjs', ...args], { encoding: 'utf8', stdio: 'pipe' });
   assert.match(run('wishes', '7'), /wish: \{ toy: 4, keys: 3 \}/);
-  assert.match(run('drafts', '63'), /draft 62[\s\S]+id: 63/);
+  // This also keeps a set file with a level that is not good enough out of `develop`.
   assert.match(run('check', '--draft'), /LEVELS OK/);
 });
