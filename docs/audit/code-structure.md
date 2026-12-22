@@ -205,7 +205,7 @@ Close to it: `render/scene/acts.js:21-31` works out which way a blocked toy face
 **Ran** `fallow dead-code`: 2 warnings. With `--production`: 1 unused file and 37 unused exports. `.fallowrc.json` counts tests as starting points, so code that only a test uses looks alive. Forts has the same setting and the same blind spot.
 
 Remove (checked by hand):
-- `src/platform/device-class.js` with its test. `render/engine/quality.js:27-48` does this job. In Forts the file is used (`Forts: src/main.js:959`), here it came along in the copy.
+- `src/platform/device-class.js` with its test. `render/engine/quality.js:27-48` does this job. In Forts the file is used (`Forts: src/main.js:959`), here it came along in the copy. **Removed** in `5f04e63` (GA).
 - `PlayUi.pipSays` and `PlayUi.hand` (`ui/play/index.js:158-160,167`, `contracts.js:156,158`): no caller.
 - `onLocale` (`i18n/index.js:57`), the second export of `LOCALES` there, `focusScreen` as an export (`ui/base/focus-manager.js:28`).
 - `bounds` in the anchors (`render/rooms/playroom.js:169`): nothing in `src/` reads it.

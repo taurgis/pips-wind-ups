@@ -35,6 +35,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 ## Findings, most valuable to the player first
 
 ### G1. New phones and tablets stay blurry
+**Fixed** in `5f04e63` (GA). Balanced draws up to 2 pixels per CSS pixel and "auto" climbs at a level load; an old device (iOS 15 or older, 320 px) stays at 1.5 and at Balanced. Why that differs from the fix below: `docs/progress/fix-GA.md`. The text below is the state at 82073a9.
 - **Evidence.** `firstQuality` (`src/render/engine/quality.js:41`) gives every iPhone, iPad and touch screen `balanced`, whose pixel ratio is capped at 1.5 (line 20). `render()` in `Engine.js` only steps down. An iPhone with iOS 26 at 393x852, ratio 3, therefore draws at 1.5 and never improves. `src/platform/device-class.js` works out a `ceiling` for climbing, but only its own test uses it.
 - **Forts.** Climbs after four good windows, never above the ceiling (`src/render/QualityManager.js:200-217`, `src/platform/device-class.js:31-39`).
 - **Fix, two steps.** (a) Raise the Balanced cap to 2 and keep the limit of 1.2 million pixels. A 375x667 phone goes to 2.0 and a 393x852 phone to 1.89; an iPad Air 2 stays where it is, at 1.235, because the pixel limit decides there. (b) Let "auto" climb one step, only when a level loads, so nothing changes in the child's hands. Condition: four windows in a row at 57 fps or more. Ceiling `balanced` for iOS 15 and older and for screens 320 px wide. After a step down, do not climb again in that visit.
