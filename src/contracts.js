@@ -134,14 +134,13 @@ export const TEACH_KEYS = Object.freeze([
 // render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
 
-/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units. */
-/** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset): any }} Room */
+/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. */
+/** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[]): any }} Room */
+/** What a toy of a room that came back wears, on the shelf; without it it is plain. @typedef {'spots'|'stripes'} Finish */
 
-/** Space in CSS pixels that the buttons take, which the camera keeps free. */
-/** @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
+/** Space in CSS pixels that the buttons take, which the camera keeps free. @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
 
-/** A point in viewport CSS pixels (like `event.clientX` / `clientY`). */
-/** @typedef {{ x: number, y: number }} Point */
+/** A point in viewport CSS pixels (like `event.clientX` / `clientY`). @typedef {{ x: number, y: number }} Point */
 
 /** Moments the board reports while it plays, so that sound stays in step with the picture. */
 /** @typedef {'wind'|'drive'|'bump'|'wake'|'cap'|'doze'|'snore'|'chest'} Cue */
@@ -183,16 +182,16 @@ export const TEACH_KEYS = Object.freeze([
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
- *   portrait(kind: string, color?: number, background?: string, hat?: boolean): HTMLElement | null,
+ *   portrait(kind: string, color?: number, background?: string, hat?: boolean, finish?: Finish): HTMLElement | null,
  *   hat(i: number): void,
  *   tossHat(i: number): void,
  *   party(): void,
- *   goodNight(toy: { kind: string, color: number }, onCue?: (cue: Cue) => void): Promise<void>,
+ *   goodNight(toy: { kind: string, color: number, finish?: Finish }, onCue?: (cue: Cue) => void): Promise<void>,
  *   nod(i: number, place?: number): void,
  *   arrive(newRoom?: boolean): Promise<void>,
  *   look(view: Look | null): void,
  *   prepare(level: Level, position: Position, canGo: number[], room: Room,
- *           card: { kind: string, color?: number }): Iterable<() => unknown>,
+ *           card: { kind: string, color?: number, finish?: Finish }): Iterable<() => unknown>,
  *   pipMood(mood: PipMood): void,
  *   update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void,
@@ -218,16 +217,16 @@ export const TEACH_KEYS = Object.freeze([
  * `dance` winds up the toy with that key; on the start screen without a toy's key, Pip jumps.
  */
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
-/** A toy that stands in `box`, or Pip. @typedef {{ key: string, box: Box, kind?: string, color?: number, pip?: true }} ShelfSpot */
+/** A toy that stands in `box`, or Pip. @typedef {{ key: string, box: Box, kind?: string, color?: number, finish?: Finish, pip?: true }} ShelfSpot */
 /**
  * One toy of the shelf. `key` is `set:<n>`, a name from core/feats.js or `level:<n>`; `tone` is
  * the colour behind it, `line` what it was for, in the language on screen.
  */
-/** @typedef {{ key: string, kind: string, color: number, tone: string, line?: string }} ShelfToy */
+/** @typedef {{ key: string, kind: string, color: number, finish?: Finish, tone: string, line?: string }} ShelfToy */
 /** The tidied sets, the clever moments, the toys from before, and the key of the one earned last. */
 /** @typedef {{ rooms: ShelfToy[], moments: ShelfToy[], before: (ShelfToy & { level: number })[],
  *              newest: string | null }} ShelfPage */
-/** A toy of the start screen; the first is the one that stands out. @typedef {{ key: string, kind: string, color: number }} FrontToy */
+/** A toy of the start screen; the first is the one that stands out. @typedef {{ key: string, kind: string, color: number, finish?: Finish }} FrontToy */
 /** @typedef {{
  *   showPip(toys?: FrontToy[]): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
  *   pick(x: number, y: number): string | null, readonly floor: number,
