@@ -63,6 +63,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `src/app/loop.js`, `src/main.js`, `src/render/scene/BoardScene.js`, `src/render/scene/companion.js`, `effects.js`, `highlights.js`, `timeline.js`, `src/render/engine/Engine.js`, `src/ui/home/stage.js`, `src/render/shelf/shelfScene.js`, `ShelfView.js`, `src/contracts.js`. **Size** M. **Risk** medium: a missed trigger shows as a picture that stays behind in calm motion.
 
 ### 2. The first tap on Play waits for work that could be done earlier
+**Fixed** in `1b9102d` (P3): the level is prepared behind the start screen. Numbers, and what is left, in `docs/progress/fix-P3.md`. The text below is the state at 82073a9.
 
 **Evidence**
 - At 4x, 820-950 ms pass between the tap and the first frame of the level, of which about 270 ms is building shapes and most of the rest is compiling 10 shader programs [M].
@@ -92,7 +93,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `src/render/scene/BoardScene.js`, a test in `tests/render/scene/`. **Size** S. **Risk** low: nothing changes a room after it is built [C].
 
 ### 4. The card after a level makes the confetti stutter
-**Fixed** in `f54f8a2` (P1): one stage for the picture, which is drawn with the last toy. Warming its shaders is part of P3. The text below is the state at 82073a9.
+**Fixed** in `f54f8a2` (P1): one stage for the picture, which is drawn with the last toy. Its shaders are warmed since `1b9102d` (P3). The text below is the state at 82073a9.
 
 **Evidence**
 - 0.9 s after the last toy, `src/app/game.js:105` asks for a picture of the won toy while the confetti still falls.
@@ -104,6 +105,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `src/render/scene/portrait.js`, `src/render/scene/BoardScene.js`, `src/app/game.js`. **Size** S. **Risk** low.
 
 ### 5. The start screen waits for a board nobody sees yet
+**Fixed** in `28ae806` (P3): engine and board are made after the start screen is drawn. The text below is the state at 82073a9.
 
 **Evidence**
 - `src/main.js:36-37` create the engine and the board before the first screen is drawn. At 4x, `boot()` took 601 ms, of which `createBoard` took 196 ms and `createEngine` 81 ms, together 46% [M]. Most of `createBoard` is a second Pip (156 ms), next to the one on the start screen.
