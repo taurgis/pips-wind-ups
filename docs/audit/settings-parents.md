@@ -97,6 +97,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 ### S4. The game says "Restored." when nothing was stored
 **High when it happens, rare. Size S. Low risk.**
 
+**Fixed** in `9275994` (SET-P2): `importSave` says `ok`, `invalid` or `storage_failed`, a refused copy changes nothing, and `storageWorks()` puts a warning in the Saves part. Not tried in a real browser that keeps nothing. The text below is the state at 82073a9.
+
 - `importSave` ignores the result of `saveStore` (`src/platform/store.js:183`). Measured with a browser that refuses to store: the corner says "Teruggezet." ("Restored."). The restored progress is then only in memory, so it is lost when the game closes (read, not measured).
 - `saveStore` returns false when storing fails, and no caller looks at it. Measured with storage blocked from the start: no warning in the corner. A parent of a child in private browsing learns it when the progress has gone.
 - Forts separates a bad text from a failed write (`src/platform/store.js:413`) and shows a warning with the backup (`ui.js:1166-1169`).
@@ -106,6 +108,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 ### S5. The volume page is missing
 **Medium to high. Size M. Low risk.**
 
+**Fixed** in `3a39b06` (SET-P2): the volume page, with `save.mix` and its defaults. Nobody has listened. The text below is the state at 82073a9.
+
 - The save holds `volumes` for all, music and effects, and the sound uses them (`src/platform/store.js:19`, `src/audio/mixer.js`), but no screen changes them. C2 left it out because `design.md` asks for on or off. Since `c76702d` (CS4) the default volumes are in `src/shared/settings.js`.
 - Forts has the page (`ui.js:916-938`), added on 2026-12-21 because the effects drowned the music. `docs/research/sound-settings.md` there also gives the accessibility reason: a child who has trouble with overlapping sounds needs to turn one down.
 
@@ -113,6 +117,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 
 ### S6. Read-aloud says "On" when the device cannot speak
 **Medium. Size S. Low risk.**
+
+**Fixed** in `3a39b06` (SET-P2): the tile is greyed out with the reason, and follows when voices arrive. The text below is the state at 82073a9.
 
 - Measured with no voices: the tile says "Aan" and can be pressed, while every read-aloud button in the game is hidden. A parent will look for a fault.
 - Forts greys it out and says why (`ui.js:1040-1062`). `reader.canSpeak()` also includes the switch itself, so settings needs the answer without the switch.
@@ -123,6 +129,8 @@ Since `dc5d75f` (legal audit, LEG-2) a device with only online voices for the la
 
 ### S7. The same things have other names and other places
 **Medium: this is the consistency the owner asked for. Size L. Medium risk because of 16 languages.**
+
+**Fixed** in `3a39b06` (first page) and `53a2589` (corner), both SET-P2. Differences kept: the last part is "Over dit spel" because there is no support link, and the crash-report and privacy texts stay this game’s. The install button’s part is left to PWA-3 (Forts has it under the game). The text below is the state at 82073a9.
 
 | | Wind-Ups now | Forts, and the proposal |
 | --- | --- | --- |
@@ -155,6 +163,8 @@ What is good and should stay: off by default, no switch without a DSN, an import
 
 ### S9. Closing the sum leads somewhere else
 **Low. Size S. Low risk.**
+
+**Fixed** in `53a2589` (SET-P2): a sum that was asked from the start screen leaves nothing open when closed. The text below is the state at 82073a9.
 
 From "Pip is tired", closing the sum opens Settings (measured). A child who presses the button and gives up lands on a page they did not ask for. S3's direct button removes this for the tired card. For S8, closing the sum should return to the start screen: `openShell()` in `src/ui/settings/index.js` should run only when settings was open before.
 
