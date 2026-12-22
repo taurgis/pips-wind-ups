@@ -65,7 +65,7 @@ flowchart LR
 | `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and has `refresh()` for the start screen and `setQuestion(open)` for the sound question, and settings gets `onExtraTime()` |
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
-| `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)` |
+| `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)`, `readStored()` → `{ text, save }`, `watchStore(onWrite)` |
 | `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), keep(patch), store(), replace(save) }` |
 | `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SET_ROOMS`, `SET_COUNT`, `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
@@ -76,6 +76,10 @@ flowchart LR
 **The save has one writer.** Only `app/state.js` calls `saveStore` (a reset and an import are written by `store.js` itself), and a test says so. `change` stores and shows a choice at once; `keep` holds what changes often, such as play time, until `store()`.
 
 **Volumes.** `save.mix` is `{ master, music, sfx }`: everything, music, and effects with Pip's chirps. Each is a slider position from 0 to 1, as in Pip's Pocket Forts (a screen that shows 0 to 10 converts). It starts at `DEFAULT_VOLUMES` (`shared/settings.js`). A screen reads `save.mix` and writes it whole with `change({ mix })`; `app/preferences.js` hands it to `audio.setVolumes`, and `audio/mixer.js` cubes each position and multiplies it by the level of its bus. The field `volumes` of older saves is not read.
+
+**Two tabs, one save.** `store.js` says when another tab has written (`watchStore`), and `state.js` also looks before every write. It takes the other save over whole and lays on top only what this tab has not stored yet (`app/merge-saves.js`): newly solved levels and counted play time add up, and a reset or an import there is not undone here.
+
+**Never raise the save's `VERSION` on its own.** Code that is still open in another tab, or cached on a device, reads another version as no save and writes over it. A new format goes under a new key (`pip-wind-ups.v2`), read once from the old one, which stays where it is. A new field needs no new version, but an older version that is still open drops it when it writes.
 
 **Sets and rooms.** A set is eight level numbers in a row with one shelf board; a room is the scenery. `SET_ROOMS` says which room each set is played in, and a room may come back, so code that means a place in the game uses the set.
 
@@ -148,7 +152,7 @@ Stop drawing when the page is hidden or a dialog covers the board.
 
 - **Shared origin.** Both games run on `taurgis.github.io`. They share `localStorage`, so the key here is `pip-wind-ups.v1`, with `pip-wind-ups.v1.backup`.
 - **Manifest id.** A relative `id` is resolved against the origin, not the folder. Pocket Forts uses `./`, which by that rule means the bare origin. Use `id: '/pips-wind-ups/'` here, or a browser may take both games for the same app.
-- **Updates.** A new version is applied only while the app is hidden and no level is open, or when someone taps Update on the start screen.
+- **Updates.** A new version is applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen. A reload that was started while hidden but comes due when the app is visible again is held back.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. The home-screen app has its own counter. Keep the backup function, and mention installing in the grown-ups corner.
 - **Speech on iOS.** Speech must start inside the tap itself. Some devices have no voice of their own for a language, only none or an online one (`localService: false`, never used: it would send the line to a server); then the button is hidden.
 - **Model faces.** `tube()` in Pocket Forts' `animal-geo.js` was built inside out, which makes tails look like ink blots. The fix is [pull request 92](https://github.com/taurgis/pips-pocket-forts/pull/92) there; take that version.
