@@ -146,7 +146,7 @@ V-C shares no files with V-A and V-B and may run beside them. L3 draws missing t
 
 ### V-C Livelier driving
 **Owns** `src/render/scene/{acts,cast,effects}.js`, `tests/render/scene/`.
-- Crouch before leaving, stretch while speeding up, a small squash in the hop. Builds on the landing of DS6 and does not do it twice.
+- Crouch before leaving, stretch while speeding up, a small squash in the hop. DS6 added no movement to the landing (only a buzz on Android, sent with the `chest` cue), so the squash is all new here.
 - Dust from one instanced mesh that is hidden when it is empty, so it costs a call only while something drives. No buffer is made during play.
 - At rest one toy that can go gives a small hop now and then, never two at once and never a sleeper. It reports itself to the rule of P2, and the board goes back to rest after it.
 - With calm motion: no crouch, stretch, dust or hop.

@@ -150,6 +150,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 9. A new level is simply there
 
+**Fixed** in `79296a4` (DS6): the toys pop on in a wave of at most 0.45 s, the hand and Pip's line follow, and in another room Pip hops once. Since F5 a new room comes after *Next room*, not after *Next*. Report in `docs/progress/fix-DS6.md`. The text below is the state at 82073a9.
+
 **Ran.** After Next, the first frame shows the new mat, all toys, the hand and Pip's line together. From level 8 to 9 the whole room changes in that one frame.
 
 **Fix.** The toys pop onto the mat in a quick wave: from small to full size with a slight overshoot, 0.03 s apart, at most 0.45 s in all. Hand and bubble follow after it. A tap during the wave counts and finishes it. In a new room, let Pip jump once. Calm motion: as it is now.
@@ -180,6 +182,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 12. A landing toy cannot be felt
 
+**Fixed** in `79296a4` (DS6), as described: 15 ms, and 30 ms for the toy that fills the chest. On an iPhone or iPad nothing changes. The text below is the state at 82073a9.
+
 **Seen.** Forts lets an Android phone buzz for 25 ms when a fort is taken (`Forts:src/main.js:365`). Wind-Ups never does.
 
 **Fix.** 15 ms when a toy lands in the chest, 30 ms when the chest is full. Not with calm motion, and only where `navigator.vibrate` exists (never on an iPhone or iPad).
@@ -189,6 +193,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 **Handed to the sound audit** (`sound.md`): the `button` sound exists, but only Start over plays it (`src/app/game.js:145`). Next, Home, Rooms, a room tab and a level tile are silent. *Fixed by SND-3 in `f2473ab` (sound finding 7).*
 
 ### 13. Rooms on a phone uses half the screen
+
+**Fixed** in `79296a4` (DS6): on an upright phone the tiles are 96 px high and the room's name is 32 px. A solved tile keeps its tick: since a toy comes only for a real achievement (finding 2), a level has no toy of its own to show. The text below is the state at 82073a9.
 
 **Ran.** At 375x667 the tiles end at two thirds of the height, below them it is empty. **Good already:** five tabs with pictures and eight tiles are much easier to take in than Forts' list of 200.
 
@@ -275,6 +281,7 @@ GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
 - **Done when** a tap on Pip answers in every state of the coach, in tests; a hint is never given earlier than the finding says; the bubble leaves the chest free at 1024x768; right to left and left-handed look right.
 
 ### DS6: levels that arrive, a landing you can feel (findings 9, 12 and 13)
+**Done** in `79296a4`; report in `docs/progress/fix-DS6.md`.
 **Size** M.
 - **Owns** `src/render/scene/{cast,BoardScene}.js`, `src/app/game.js`, new `src/platform/buzz.js`, `src/ui/home/{rooms.js,home.css}`, `tests/render/scene/motion.test.js`.
 - **Done when** toys pop in within 0.45 s and a tap in that time counts; undo and Start over do not replay it; a device without `vibrate` gives no error.
