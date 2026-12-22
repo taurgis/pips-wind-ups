@@ -52,7 +52,7 @@ The order in which woken toys leave never changes the result (checked on 54,949 
 | Friends | Two toys joined by a ribbon | Tapping either one sends both. Both roads must be clear, otherwise neither goes. They are always awake. Their roads never touch each other |
 | Deep sleeper | A sleeper with two nightcaps | The first toy that passes knocks off one cap, and that stays off. The second wakes it like a normal sleeper. Two toys in one chain count as two |
 
-**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/`, but no level or screen has them yet. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
+**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/`, but no screen has them yet, and the levels that use them are not in the game yet. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
 
 **Solved** when every toy is in the chest. **Dead end** when no order of taps can still solve the level; the solver knows this exactly.
 
