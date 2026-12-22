@@ -34,14 +34,14 @@ export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
 
 /**
  * The game on a board whose animations end when the test says so.
- * @param {{ broken?: boolean, portrait?: () => any, solved?: (id: number, moments: string[]) => any }} [options]
+ * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any }} [options]
  *   `broken`: every sound throws; `solved` stands in for `app/state.js`
  */
 export function setUp({ broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }) } = {}) {
   const browser = installBrowser();
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
-    busy: false,
+    busy: false, parties: 0,
   };
   let callbacks = null;
   const sound = (name) => {
@@ -54,6 +54,7 @@ export function setUp({ broken = false, portrait = () => null, solved = () => ({
       load() {},
       setInsets() {},
       pipMood() {},
+      party: () => { seen.parties += 1; },
       screenOf: () => ({ x: 0, y: 0 }),
       portrait,
       nod: (toy, place) => seen.nods.push([toy, place]),

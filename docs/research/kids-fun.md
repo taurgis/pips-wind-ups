@@ -204,7 +204,7 @@ In the same moment, small surprises in the empty room: three things per room tha
 
 ## 11. Rewards: only for a real achievement
 
-Added on 2026-12-22, after the owner's rule: do not overdo rewards; as in Pocket Forts, only for something a child really achieved, not for every level. **The owner chose the proposal below on 2026-12-22**, tidied rooms and clever moments. The build packages are R1 and DS4 in [fun-plan.md](../fun-plan.md); until they are in, the game still gives a toy for each solved level. F3 and F5 in section 6 were written before this and still speak of a hat for each wish and a board of eight; the plan has them right.
+Added on 2026-12-22, after the owner's rule: do not overdo rewards; as in Pocket Forts, only for something a child really achieved, not for every level. **The owner chose the proposal below on 2026-12-22**, tidied rooms and clever moments. The build packages are R1 and DS4 in [fun-plan.md](../fun-plan.md); both are built (2026-12-22). F3 and F5 in section 6 were written before this and still speak of a hat for each wish and a board of eight; the plan has them right.
 
 ### Kort in het Nederlands
 

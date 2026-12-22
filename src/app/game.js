@@ -19,12 +19,14 @@ import { createSession } from '../core/session.js';
 import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
-import { shelfToy } from './shelf.js';
+import { prizeOf } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
 /** How long the full chest and the confetti are seen before the card covers them. */
 const CHEER_MS = 900;
+/** How long after the card appears its toy has hopped in and winds up. */
+const HOP_MS = 250;
 
 /** How many taps wait while the board plays: as many as a child's quick run over the arrows. */
 const WAITING = 3;
@@ -180,24 +182,36 @@ export function createGame({
     if (first) visit.result = result;
   }
 
+  /** The toy of an achievement with its picture, and the large confetti; null for an ordinary level. */
+  function celebrate(earned) {
+    if (!earned) return null;
+    const toy = prizeOf(earned);
+    let picture = null;
+    // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
+    guard(() => {
+      board.party();
+      picture = board.portrait(toy.kind, toy.color, toy.tone);
+    });
+    const next = following();
+    return { picture, line: toy.line, nextRoom: 'set' in earned && next ? next.room : null };
+  }
+
   function finish() {
-    const toy = shelfToy(level.id);
     record();
     const { isNew, earned } = visit.result;
     const rest = restNow();
     sfx('solved');
-    // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
-    let picture = null;
-    guard(() => {
-      picture = board.portrait(toy.kind, toy.color);
-    });
+    const prize = celebrate(earned);
     const mine = run;
-    const card = () => {
-      // Step back, Start over or Home in the meantime: the card is no longer wanted.
-      if (mine !== run) return;
-      ui.solved({ toy, picture, isNew, earned, last: !following(), rest });
-    };
-    window.setTimeout(card, isCalm() ? 0 : CHEER_MS);
+    // Step back, Start over or Home in the meantime: the card is no longer wanted.
+    const later = (ms, action) => window.setTimeout(() => {
+      if (mine === run) action();
+    }, ms);
+    const calm = isCalm();
+    later(calm ? 0 : CHEER_MS, () => {
+      ui.solved({ isNew, earned, prize, last: !following(), rest });
+      if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind'));
+    });
   }
 
   async function tap(i) {

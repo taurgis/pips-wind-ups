@@ -78,12 +78,7 @@ export function createStage(createShelfView) {
       frame = window.requestAnimationFrame(tick);
       return canvas;
     },
-    /** The place of a click on the canvas. */
-    at(event) {
-      const box = canvas.getBoundingClientRect();
-      return view.pick(event.clientX - box.left, event.clientY - box.top);
-    },
-    dance: (index) => view?.dance(index),
+    dance: (key) => view?.dance(key),
     stop,
   };
 }

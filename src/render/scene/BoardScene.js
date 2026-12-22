@@ -13,7 +13,7 @@ import { createActs } from './acts.js';
 import { createCast } from './cast.js';
 import { createChevrons } from './chevrons.js';
 import { createCompanion } from './companion.js';
-import { createEffects } from './effects.js';
+import { createEffects, HANDFUL } from './effects.js';
 import { buildPlates } from './extras/plates.js';
 import { createRibbons } from './extras/ribbons.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
@@ -174,7 +174,7 @@ export function createBoard(engine) {
         const done = await acts.chain(outcome.steps);
         if (done && mine === token) {
           if (outcome.solved) {
-            effects.confetti(level.cols, level.rows);
+            effects.confetti(level.cols, level.rows, HANDFUL);
             pip.strike('jump');
           } else if (outcome.stuck) {
             pip.strike('oops', 4);
@@ -276,6 +276,10 @@ export function createBoard(engine) {
       stir();
     },
     portrait: portraits.take,
+    /** The large confetti, on top of the handful of a solved level. */
+    party() {
+      if (level) effects.confetti(level.cols, level.rows);
+    },
     /** A tap that waits its turn: the toy's tiles light up, longer further down the line. */
     nod(i, place = 1) {
       if (!level) return;

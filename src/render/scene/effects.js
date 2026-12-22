@@ -13,6 +13,8 @@ import { INK } from '../toys/palette.js';
 
 export const CONFETTI = ['#ffc53d', '#2ec4b6', '#ff6f61', '#a98ae8', '#3a86ff'];
 const MAX_SPARKS = 90;
+/** The confetti of a solved level; the large one is for what a child achieved. */
+export const HANDFUL = 18;
 const MAX_BANGS = 8;
 const BANG_SECONDS = 0.9;
 
@@ -119,9 +121,9 @@ export function createEffects() {
       }
     },
     /** Pieces raining down over the whole mat. */
-    confetti(cols, rows) {
+    confetti(cols, rows, count = MAX_SPARKS) {
       if (calm) return;
-      for (let i = 0; i < MAX_SPARKS; i++) {
+      for (let i = 0; i < count; i++) {
         spark({
           x: (Math.random() - 0.5) * (cols + 1), y: 2 + Math.random() * 2, z: (Math.random() - 0.5) * (rows + 1),
           vx: Math.random() - 0.5, vy: Math.random(), vz: Math.random() - 0.5,

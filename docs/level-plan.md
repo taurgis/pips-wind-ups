@@ -242,7 +242,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 - Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The shelf has no pages: DS4 made room for all of it.
 - Which levels are open and which is next: the rule F4 made in `ui/home/progress.js`. Pages change nothing about it. The page that opens is the one with Next.
 - The card of level 40 goes on to 41 when it exists. "Everything tidied up!" only after the last level of the game.
-- The toy of each new set, with finish. Room pictures for the five new rooms.
+- The toy of each new set, with finish. Room pictures for the five new rooms. Since DS4 the sets of rooms 6 to 10 borrow toys and colours of rooms 1 to 5 (`ROOM_TOYS` in `app/shelf.js`), and their card has no line of their own (`play.earned.done` stops at 5).
 - A page that has no levels yet is not shown.
 
 **Done when** a save with 40 solved opens page 2 at level 41; sets 1 to 5 give the toys DS4 gave them, in a test, and toys from before are still there; 25 sets give 25 different toys; it works with the back button, the keyboard and right to left; everything fits at 320x568.

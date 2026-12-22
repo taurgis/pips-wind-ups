@@ -8,6 +8,7 @@ import './play.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { createCard } from './card.js';
+import { cardTop } from './card-place.js';
 import { createCoach } from './coach.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -127,6 +128,11 @@ export function createPlayUi(root, callbacks) {
     followTarget();
   }
 
+  function placeCard() {
+    if (!view.card) return;
+    view.card.style.setProperty('--card-top', `${cardTop(view.card, callbacks.locate('pip'), callbacks.locate('chest'))}px`);
+  }
+
   function removeCard() {
     if (!view.card) return;
     view.card.remove();
@@ -164,7 +170,9 @@ export function createPlayUi(root, callbacks) {
     },
     pipAt(point) {
       pip = point;
-      if (view) placeBubble();
+      if (!view) return;
+      placeBubble();
+      placeCard();
     },
     hand(point) {
       if (view) placeHand(point);
@@ -182,6 +190,7 @@ export function createPlayUi(root, callbacks) {
       view.card = node;
       view.bar.hidden = true;
       view.node.append(node);
+      placeCard();
       primary.focus();
       pipVoice(t(result.rest ? 'play.tired' : 'play.hooray'), result.rest ? 'tired' : 'cheer');
     },

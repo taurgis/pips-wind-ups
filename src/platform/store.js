@@ -9,6 +9,7 @@
 
 import { FEATS } from '../core/feats.js';
 import { LOCALE_IDS } from '../i18n/index.js';
+import { LEVELS_PER_SET } from '../shared/campaign.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
 import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
 
@@ -17,11 +18,15 @@ const BACKUP_KEY = 'pip-wind-ups.v1.backup';
 const VERSION = 1;
 /** Far above the number of levels, so a newer save is not cut short. */
 const HIGHEST_LEVEL = 999;
+const HIGHEST_SET = Math.ceil(HIGHEST_LEVEL / LEVELS_PER_SET);
 
 /**
  * @typedef {Object} Save
  * @property {number[]} solved solved level numbers; the next level, the tidied sets and the shelf follow from it
  * @property {string[]} feats the clever moments the child has had (`FEATS` in `core/feats.js`), in the order of the first time
+ * @property {number[]} kept the levels whose toy the child had before a toy came only for an achievement;
+ *   nothing is ever added by playing
+ * @property {{ set: number } | { feat: string } | null} newest the achievement whose toy came last
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -74,16 +79,31 @@ function playToday(input) {
   };
 }
 
+/** Level numbers, each once and in order. */
+function levelList(input) {
+  const list = Array.isArray(input) ? input : [];
+  return [...new Set(list.filter((id) => Number.isInteger(id) && id >= 1 && id <= HIGHEST_LEVEL))]
+    .sort((a, b) => a - b);
+}
+
+function achievement(input) {
+  if (!isObject(input)) return null;
+  if (Number.isInteger(input.set) && input.set >= 1 && input.set <= HIGHEST_SET) return { set: input.set };
+  return FEATS.includes(input.feat) ? { feat: input.feat } : null;
+}
+
 /** Any value in, a complete and safe save out. A bad field falls back on its own. */
 function sanitize(input) {
   const raw = isObject(input) ? input : {};
-  const levels = Array.isArray(raw.solved) ? raw.solved : [];
+  const solved = levelList(raw.solved);
   const feats = Array.isArray(raw.feats) ? raw.feats : [];
   const chosen = raw.localeChosen === true && LOCALE_IDS.includes(raw.locale);
   return {
-    solved: [...new Set(levels.filter((id) => Number.isInteger(id) && id >= 1 && id <= HIGHEST_LEVEL))]
-      .sort((a, b) => a - b),
+    solved,
     feats: [...new Set(feats.filter((name) => FEATS.includes(name)))],
+    // A save of before this field gave a toy for every solved level: those toys stay.
+    kept: Array.isArray(raw.kept) ? levelList(raw.kept) : [...solved],
+    newest: achievement(raw.newest),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
     mix: mix(raw.mix),
@@ -232,7 +252,7 @@ export function importSave(text) {
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [] };
+  const next = { ...save, solved: [], feats: [], kept: [], newest: null };
   saveStore(next);
   return next;
 }

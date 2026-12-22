@@ -1,5 +1,5 @@
 /**
- * @file The second canvas: the toy shelf, and Pip on the start screen. What it
+ * @file The second canvas: the toys of the shelf, and Pip on the start screen. What it
  * shows is in shelfScene.js. It draws only when the picture changed.
  */
 
@@ -44,7 +44,6 @@ export function createShelfView(canvas) {
   return {
     show: content.show,
     showPip: content.showPip,
-    pick: content.pick,
     dance: content.dance,
     setCalm: content.setCalm,
     get lively() { return content.lively; },

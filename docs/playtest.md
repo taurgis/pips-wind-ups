@@ -16,6 +16,8 @@ Eén kind van ongeveer 7, tien minuten, op een echte telefoon of tablet. We test
 
 **Na afloop, letterlijk opschrijven:** "Waar gaat het spel over?" · "Wat was het leukst, wat het stomst?" · "Hoe maak je een slaper wakker?"
 
+**Over de beloningen:** mist het kind speelgoed na een gewoon level? Kijk mee op de plank en vraag: "Waarom staat dat speeltje daar?" En: "Wat betekent dat plaatje eronder?"
+
 ## English
 
 One child of about 7, ten minutes, on a real phone or tablet. We test the game, not the child.
@@ -31,6 +33,8 @@ One child of about 7, ten minutes, on a real phone or tablet. We test the game, 
 **While they play** sit a little behind the child and keep your hands off the screen. If they ask what to do: "What do you think?" After 15 seconds of silence you may ask once: "What would Pip like?" Note that you did.
 
 **Afterwards, in the child's words:** "What is the game about?" · "What was the most fun, and the most annoying?" · "How do you wake a sleeper?"
+
+**About the rewards:** does the child miss a toy after an ordinary level? Look at the shelf together and ask: "Why is that toy there?" And: "What does the little picture under it mean?"
 
 ## Waar je op let · What to look for
 

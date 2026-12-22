@@ -28,6 +28,8 @@ export function createHome(root, callbacks) {
   let leaveLayer = null;
 
   function clear() {
+    // The toys from before are a layer on top of the shelf's: that one comes off first.
+    screen?.close?.();
     stage.stop();
     screen?.node.remove();
     screen = null;
@@ -41,7 +43,11 @@ export function createHome(root, callbacks) {
 
   function backButton(from) {
     return el('button', {
-      class: 'btn home-back', 'data-key': 'back', 'aria-label': t('home.back'), onClick: () => open('start', from),
+      class: 'btn home-back', 'data-key': 'back', 'aria-label': t('home.back'),
+      // A screen with a page of its own goes back to itself first.
+      onClick: () => {
+        if (!screen.back?.()) open('start', from);
+      },
     }, [icon('back', 'home')]);
   }
 
@@ -70,7 +76,7 @@ export function createHome(root, callbacks) {
         canvas.removeAttribute('role');
         canvas.removeAttribute('aria-label');
         canvas.onkeydown = null;
-        canvas.onclick = () => stage.dance(0);
+        canvas.onclick = () => stage.dance();
       }
     }
     const focus = name === 'start' ? screen.focus[from] ?? screen.focus.play : screen.focus;

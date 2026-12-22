@@ -5,13 +5,14 @@
 import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
+import { t } from '../i18n/index.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
-import { shelfEntries } from './shelf.js';
+import { shelfPage } from './shelf.js';
 
 /**
  * @param {Object} deps
@@ -62,6 +63,13 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     });
   }
 
+  /** The shelf, with what each toy was for in the language on screen. */
+  function shelf() {
+    const page = shelfPage(state().save);
+    const told = (toy) => ({ ...toy, line: t(toy.line) });
+    return { ...page, rooms: page.rooms.map(told), moments: page.moments.map(told) };
+  }
+
   const home = createHome(root, {
     getState: () => {
       const { solved, muted, soundChosen } = state().save;
@@ -71,9 +79,11 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
         soundChosen,
         updateReady,
         levels: levels.map(({ id, room }) => ({ id, room })),
-        shelf: shelfEntries(levels, solved),
+        get shelf() { return shelf(); },
       };
     },
+    onReadAloud: (text) => reader.speak(text),
+    canReadAloud: () => reader.canSpeak(),
     onPlay(levelId) {
       // Playing without answering is a no: the question comes once.
       if (!state().save.soundChosen) answerSound(true);

@@ -1,0 +1,138 @@
+/* The shelf and the toys from before. The planks are drawn here; the toys stand
+ * on them in the canvas that lies over the whole page (stage.js). */
+.home--shelf { gap: var(--space-2); padding-left: max(var(--space-2), var(--safe-left)); padding-right: max(var(--space-2), var(--safe-right)); }
+.home--shelf > .home-head { min-height: 0; }
+
+.home--shelf > .home-shelf {
+  flex: 1 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 600px;
+}
+.home-shelf > .home-canvas { z-index: 1; pointer-events: none; cursor: default; }
+
+.home-part { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.home-part--rooms, .home-part--moments { flex: var(--planks) 0 auto; }
+.home-part h2 { font-size: 20px; text-align: start; word-break: break-word; }
+
+/* A plank is as high as the room allows, between a finger and a good look. */
+.home-plank { display: flex; flex: 1 1 44px; min-height: 44px; max-height: 110px; }
+.home-part--moments .home-plank { min-height: 70px; max-height: 136px; }
+.home-place {
+  flex: 0 0 calc(100% / var(--across, 1));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 44px;
+}
+.home-place--toy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.home-stand { flex: 1 1 auto; display: block; min-height: 0; background: var(--tone, var(--paper)); }
+.home-wood { flex: none; display: block; height: 9px; background: #c28d5d; border-bottom: 3px solid #9d6c44; }
+.home-under { flex: none; display: flex; justify-content: center; align-items: center; height: 26px; background: var(--paper); }
+
+/* Nothing yet: the plank, and Pip below it. */
+.home-part--empty { flex: 1 0 auto; justify-content: center; }
+.home-part--empty .home-plank { flex: none; height: 96px; }
+.home-part--empty .home-stand { background: none; }
+.home-seat { flex: 1 1 200px; max-height: 300px; min-height: 160px; }
+
+.home .home-before { margin-top: auto; flex: none; align-self: center; width: 100%; max-width: 420px; padding: var(--space-1) var(--space-2); font-family: var(--display); }
+.home-few { display: flex; flex: 1 1 auto; gap: 4px; min-width: 0; height: 44px; }
+.home-few .home-stand { flex: 1 0 32px; max-width: 52px; height: 100%; border-radius: 10px; }
+:root[dir="rtl"] .home-before .home-icon--chevronNext { transform: scaleX(-1); }
+
+/* What a tapped toy was for. */
+.home-line {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--button-small);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: var(--line);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.home-line .home-icon { width: 22px; height: 22px; }
+
+/* The toys from before: a board of eight for each set, two planks of four. */
+.home--shelf > .home-shelf--before { max-width: 960px; justify-content: center; }
+.home-board { display: grid; flex: 1 1 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); max-height: 200px; min-height: 84px; }
+.home-board .home-place { min-height: 40px; }
+.home-board .home-wood { height: 7px; }
+
+/* Wide: a board of the toys from before fits on one plank. */
+@media (min-width: 600px), (orientation: landscape) {
+  .home-board { grid-template-columns: repeat(8, minmax(0, 1fr)); min-height: 48px; max-height: 120px; }
+}
+
+/* On its side: tidied rooms at the left, clever moments at the right. */
+@media (orientation: landscape) {
+  .home--shelf > .home-shelf:not(.home-shelf--before) { max-width: 960px; }
+  .home--shelf > .home-shelf[data-parts="rooms moments"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+  }
+  .home-shelf[data-parts="rooms moments"] .home-part--rooms { grid-column: 1; grid-row: 1 / span 2; }
+  .home-shelf[data-parts="rooms moments"] .home-part--moments { grid-column: 2; grid-row: 1; justify-content: flex-start; }
+  .home-shelf[data-parts="rooms moments"] .home-before { grid-column: 2; grid-row: 2; }
+  .home-part--empty { flex-direction: row; align-items: center; gap: var(--space-3); }
+  .home-part--empty .home-plank { flex: 1 1 0; }
+  .home-part--empty .home-seat { flex: 1 1 0; align-self: stretch; }
+}
+
+@media (max-width: 359px) {
+  .home--shelf { gap: var(--space-1); }
+  .home--shelf > .home-shelf { gap: var(--space-1); }
+  .home-part h2 { font-size: 18px; }
+}
+
+/* A low phone held upright: 25 and 8 toys still fit without scrolling. */
+@media (max-height: 600px) and (orientation: portrait) {
+  .home.home--shelf { gap: 4px; padding-top: max(var(--space-1), var(--safe-top)); padding-bottom: max(var(--space-1), var(--safe-bottom)); }
+  .home--shelf .home-back { min-width: 52px; min-height: 52px; }
+  .home--shelf > .home-shelf { gap: 4px; }
+  .home-part { gap: 2px; }
+  .home-part--moments .home-plank { min-height: 62px; }
+  .home-under { height: 22px; }
+  .home .home-before { min-height: 52px; padding-top: 2px; padding-bottom: 2px; }
+  .home-few { height: 36px; }
+}
+
+/* The smallest phones on their side. */
+@media (max-height: 340px) and (orientation: landscape) {
+  .home.home--shelf { gap: 2px; padding-top: max(4px, var(--safe-top)); padding-bottom: max(4px, var(--safe-bottom)); }
+  .home--shelf .home-back { min-width: 48px; min-height: 48px; }
+  .home--shelf > .home-shelf { row-gap: 2px; }
+  .home-part { gap: 0; }
+  .home-part h2 { font-size: 16px; line-height: 1.1; }
+  .home-part--moments .home-plank { min-height: 62px; }
+  .home-under { height: 20px; }
+  .home-board { min-height: 44px; }
+  .home .home-before { min-height: 48px; padding-top: 0; padding-bottom: 0; }
+  .home-few { height: 32px; }
+}

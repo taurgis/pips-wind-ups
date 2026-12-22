@@ -7,7 +7,8 @@
 
 import { createSession } from '../core/session.js';
 import { nextLevel } from '../ui/home/progress.js';
-import { shelfToy } from './shelf.js';
+import { setOf } from '../shared/campaign.js';
+import { setToy } from './shelf.js';
 
 /** Time for the page between two steps, after it has had a frame. */
 const GAP_MS = 40;
@@ -24,7 +25,8 @@ export function prepareNext(board, levels, solved, roomFor) {
   const id = nextLevel(levels, solved);
   const level = levels.find((candidate) => candidate.id === id);
   const session = createSession(level);
-  return board.prepare(level, session.position, session.canGo(), roomFor(level.room), shelfToy(id));
+  // Any toy makes the card's picture ready; this one is likely the next to be on a card.
+  return board.prepare(level, session.position, session.canGo(), roomFor(level.room), setToy(setOf(id)));
 }
 
 /**

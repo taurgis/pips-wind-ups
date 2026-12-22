@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import {
-  answerGate, expectGate, openDevice, SCREENS, shot, storedSave, testInTurn, useGame, withSave,
+  answerGate, expectGate, openDevice, SCREENS, shot, storedSave, tapToy, testInTurn, useGame, withSave,
 } from './helpers.mjs';
 
 const game = useGame();
@@ -71,8 +71,8 @@ testInTurn('keyboard only, with calm motion: play, the next level, rooms, shelf 
   await tabTo(page, '[data-key="shelf"]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.home--shelf');
-  await tabTo(page, '.home-canvas');
-  await page.keyboard.press('Enter');
+  // Two ordinary levels brought no toy: one empty plank, and nothing to reach but the way back.
+  assert.equal(await page.$('.home-place--toy'), null);
   await shot(page, 'keys-shelf');
   await tabTo(page, '[data-key="back"]');
   await page.keyboard.press('Enter');
@@ -119,6 +119,35 @@ testInTurn('a grown-up saves the progress, starts again and puts it back', { tim
   await page.reload();
   await page.waitForFunction(() => window.__pip);
   assert.deepEqual((await storedSave(page)).solved, [1, 2, 3]);
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+testInTurn('a tidied room brings its toy to the card and the shelf, and the toys of before stay', { timeout: 180_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
+  // A save of before: no list of kept toys, so every solved level keeps the toy it had.
+  await withSave(page, { solved: [1, 2, 3, 4, 5, 6, 7], soundChosen: true, muted: true });
+  await page.click('.home [data-key="play"]');
+  await page.waitForSelector('.play');
+  const session = createSession(LEVELS[7]);
+  while (!session.solved) await tapToy(page, session, session.hint());
+  await page.waitForSelector('.play-card .play-earned canvas');
+  await shot(page, 'room-card');
+  assert.deepEqual((await storedSave(page)).kept, [1, 2, 3, 4, 5, 6, 7]);
+  await page.click('.play [data-key="home"]');
+
+  await page.click('.home [data-key="shelf"]');
+  await page.click('[data-key="toy-set:1"]');
+  await page.waitForSelector('.home-line:not([hidden])');
+  await shot(page, 'shelf-line');
+  await page.click('[data-key="before"]');
+  assert.equal(await page.locator('.home-place--toy').count(), 7);
+  await shot(page, 'shelf-before');
+  // The device's back button goes one step: to the shelf, then to the start screen.
+  await page.goBack();
+  await page.waitForSelector('[data-key="before"]');
+  await page.goBack();
+  await page.waitForSelector('.home--start');
   assert.deepEqual(problems, []);
   await context.close();
 });

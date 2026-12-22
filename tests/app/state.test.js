@@ -212,3 +212,46 @@ test('starting again takes the clever moments too', () => {
   assert.deepEqual(loadStore().feats, []);
   assert.deepEqual(state.solved(7, ['think']).earned, { feat: 'think' });
 });
+
+test('levels 8, 16, 24, 32 and 40 tidy their room, also when the last one missing is an earlier level', () => {
+  for (const [set, last] of [[1, 8], [2, 16], [3, 24], [4, 32], [5, 40]]) {
+    for (const missing of [last, last - 5]) {
+      installBrowser();
+      earlier(range(1, last).filter((id) => id !== missing));
+      const { state } = openTab();
+      assert.deepEqual(state.solved(missing, []), { isNew: true, earned: { set } }, `level ${missing}`);
+      assert.deepEqual(state.save.newest, { set });
+    }
+  }
+});
+
+test('an ordinary level brings nothing, the first time and the second', () => {
+  installBrowser();
+  const { state } = openTab();
+  assert.equal(state.solved(3, []).earned, null);
+  assert.equal(state.solved(3, []).earned, null);
+  assert.equal(state.save.newest, null);
+  assert.deepEqual(state.save.kept, []);
+});
+
+test('the achievement earned last is kept, until another one comes', () => {
+  installBrowser();
+  const { state } = openTab();
+  state.solved(3, ['think']);
+  state.solved(4, []);
+  assert.deepEqual(loadStore().newest, { feat: 'think' });
+  state.solved(5, ['again']);
+  assert.deepEqual(loadStore().newest, { feat: 'again' });
+});
+
+test('a new level never adds to the toys from before, also not in the other tab', () => {
+  installBrowser();
+  earlier([1, 2]);
+  saveStore({ ...loadStore(), kept: [1, 2] });
+  const here = openTab();
+  const there = openTab();
+  here.state.solved(3, []);
+  there.state.solved(4, []);
+  assert.deepEqual(loadStore().kept, [1, 2]);
+  assert.deepEqual(loadStore().solved, [1, 2, 3, 4]);
+});

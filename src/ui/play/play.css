@@ -98,9 +98,10 @@
 
 .play-card {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  top: max(var(--card-top, 8px), calc(8px + var(--safe-top)));
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   width: 84%;
   max-width: 320px;
   max-height: calc(100% - 16px);
@@ -113,17 +114,56 @@
   text-align: center;
   font-weight: 700;
   font-size: 18px;
+  /* The buttons work from the first frame of the pop. */
+  animation: play-pop 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
+@keyframes play-pop { from { transform: scale(0.8); opacity: 0.3; } }
 .play-card > * { flex: none; max-width: 100%; }
 .play-card h2 { font-size: 30px; word-break: break-word; }
 .play-card .btn--primary { width: 100%; }
-/* The arrow of Next points away from its word: after it, on either side. */
+/* The drawing of Next comes after its word, on either side: an arrow, or the room that comes. */
 .play-card [data-key="next"] .play-icon { order: 1; }
 .play-card .play-again { min-height: 56px; }
-.play-picture { display: flex; align-items: center; justify-content: center; height: 96px; }
+
+/* Only an achievement has a toy. */
+.play-earned { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.play-picture { position: relative; display: flex; flex-direction: column; align-items: center; }
+.play-toy { display: flex; align-items: center; justify-content: center; height: 96px; animation: play-hop 0.5s ease-out 0.15s both; }
 /* contain: a lower card makes the picture smaller, not squashed. */
-.play-picture > * { max-width: 100%; max-height: 96px; object-fit: contain; }
-.play-picture .play-icon { width: 80px; height: 80px; stroke-width: 1.8; }
+.play-toy > * { max-width: 100%; max-height: 96px; object-fit: contain; border-radius: var(--radius); }
+.play-toy .play-icon { width: 80px; height: 80px; stroke-width: 1.8; }
+@keyframes play-hop {
+  from { transform: translateY(24px) scale(0.3); opacity: 0; }
+  60% { transform: translateY(-14px) scale(1.05); opacity: 1; }
+  80% { transform: translateY(2px); }
+}
+/* The small picture of the moment, on the lower edge of the toy's. */
+.play-picture .sign {
+  position: relative;
+  height: 28px;
+  margin-top: -12px;
+  padding: 0 var(--space-2);
+  background: var(--paper);
+  border: var(--edge);
+  border-radius: 14px;
+}
+.play-line { min-width: 0; word-break: break-word; }
+.play-line--read {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--button-small);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.play-line--read .play-icon { width: 22px; height: 22px; }
+.play-line span { min-width: 0; }
+:root:lang(ja) .play-line { word-break: keep-all; overflow-wrap: break-word; }
 .play-tired { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .play-tired p { min-width: 0; word-break: break-word; }
 
@@ -131,13 +171,31 @@
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
 }
 
-/* A phone on its side has little height. */
+/* A low screen: a smaller toy and less room between. */
+@media (max-height: 600px) {
+  .play-card { gap: var(--space-1); padding: var(--space-2); }
+  .play-toy { height: 72px; }
+  .play-toy > * { max-height: 72px; }
+  .play-toy .play-icon { width: 60px; height: 60px; }
+}
 @media (max-height: 460px) {
   .play-card h2 { font-size: 26px; }
-  .play-picture { height: 56px; }
-  .play-picture > * { max-height: 56px; }
-  .play-picture .play-icon { width: 52px; height: 52px; }
   .play-card { gap: var(--space-1); padding: var(--space-2); }
+}
+/* A phone on its side: the toy and its line stand beside the title and the buttons. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-card.play-card--won {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-content: start;
+    align-items: center;
+    justify-items: center;
+    column-gap: var(--space-3);
+    max-width: 480px;
+  }
+  .play-card--won > * { grid-column: 2; }
+  .play-card--won > .play-earned { grid-column: 1; grid-row: 1 / span 4; }
 }
 
 /* A phone on its side: the buttons go to the sides, so the mat gets the whole height. */
@@ -173,7 +231,7 @@
   .play-card { max-width: 440px; gap: var(--space-3); padding: var(--space-4); font-size: 24px; }
   .play-card h2 { font-size: 46px; }
   .play-card .btn { font-size: 26px; }
-  .play-picture { height: 150px; }
+  .play-toy { height: 150px; }
   /* portrait.js sets 96 px on the picture itself. */
-  .play-picture canvas { width: 150px !important; height: 150px !important; max-height: 150px; }
+  .play-toy canvas { width: 150px !important; height: 150px !important; max-height: 150px; }
 }

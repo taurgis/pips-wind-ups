@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import messages from '../../../src/ui/home/messages.js';
-import { nextLevel, setOfLevel, setSlots, shelfPlaces } from '../../../src/ui/home/progress.js';
+import { beforeSets, nextLevel, setOfLevel, setSlots } from '../../../src/ui/home/progress.js';
 
 const levels = (count) => Array.from({ length: count }, (_, i) => ({ id: i + 1, room: Math.floor(i / 8) + 1 }));
 const states = (slots) => slots.flat().map((slot) => slot.state);
@@ -36,10 +36,12 @@ test('the set of a level', () => {
   assert.deepEqual([1, 8, 9, 33, 40, 41].map(setOfLevel), [1, 1, 2, 5, 5, 5]);
 });
 
-test('the shelf always has forty places', () => {
-  const places = shelfPlaces([{ level: 2, kind: 'mouse', color: 1, unlocked: true }]);
-  assert.equal(places.length, 40);
-  assert.deepEqual(places.filter((place) => place.unlocked).map((place) => place.level), [2]);
+test('the toys from before stand in forty places, in the set of their level', () => {
+  const sets = beforeSets([{ level: 2, key: 'level:2' }, { level: 40, key: 'level:40' }]);
+  assert.deepEqual(sets.map((places) => places.length), [8, 8, 8, 8, 8]);
+  assert.deepEqual(sets.flat().filter(Boolean).map((toy) => toy.level), [2, 40]);
+  assert.equal(sets[0][1].level, 2);
+  assert.equal(sets[4][7].level, 40);
 });
 
 test('both languages have the same keys, with a name for every room', () => {

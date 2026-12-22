@@ -26,8 +26,8 @@ function mergeToday(base, ours, theirs) {
 const added = (base, ours, theirs) => ours.filter((item) => !base.includes(item) && !theirs.includes(item));
 
 /**
- * A level or a clever moment counts as added here only when `base` did not have
- * it, so that starting again in the other tab is not undone.
+ * A level, a clever moment or a toy from before counts as added here only when
+ * `base` did not have it, so that starting again in the other tab is not undone.
  *
  * @param {Object} base the save as this tab last read or wrote it
  * @param {Object} ours the save in this tab
@@ -41,6 +41,7 @@ export function mergeSaves(base, ours, theirs) {
   }
   merged.solved = [...theirs.solved, ...added(base.solved, ours.solved, theirs.solved)].sort((a, b) => a - b);
   merged.feats = [...theirs.feats, ...added(base.feats, ours.feats, theirs.feats)];
+  merged.kept = [...theirs.kept, ...added(base.kept, ours.kept, theirs.kept)].sort((a, b) => a - b);
   if (!same(ours.playToday, base.playToday)) merged.playToday = mergeToday(base.playToday, ours.playToday, theirs.playToday);
   return merged;
 }

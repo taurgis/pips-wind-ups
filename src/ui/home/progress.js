@@ -1,5 +1,5 @@
 /**
- * @file What the start screen, the rooms and the shelf show, worked out from the
+ * @file What the start screen, the rooms and the toys from before show, worked out from the
  * levels and the solved level numbers. No DOM.
  */
 
@@ -37,12 +37,15 @@ export function setSlots(levels, solved) {
 }
 
 /**
- * The places of one page of the shelf, also for levels that do not exist yet.
+ * The forty places of the toys from before, in five sets: a place without a toy
+ * stays empty.
  *
- * @param {import('../../contracts.js').ShelfEntry[]} shelf
- * @returns {import('../../contracts.js').ShelfEntry[]}
+ * @param {import('../../contracts.js').ShelfPage['before']} before
+ * @returns {(import('../../contracts.js').ShelfPage['before'][number] | null)[][]}
  */
-export function shelfPlaces(shelf) {
-  return Array.from({ length: SETS_PER_PAGE * LEVELS_PER_SET }, (_, i) => shelf.find((entry) => entry.level === i + 1)
-    ?? { level: i + 1, kind: 'robot', color: 0, unlocked: false });
+export function beforeSets(before) {
+  return Array.from({ length: SETS_PER_PAGE }, (_, set) => Array.from(
+    { length: LEVELS_PER_SET },
+    (__, place) => before.find((toy) => toy.level === levelAt(set + 1, place)) ?? null,
+  ));
 }

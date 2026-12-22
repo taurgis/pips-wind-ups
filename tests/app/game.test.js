@@ -217,32 +217,70 @@ test('the level stops running with the last toy, and the card waits for the chee
   assert.equal(seen.cards.length, 1);
 });
 
+/** An achievement of this kind for every solved level. */
+const won = (earned) => () => ({ isNew: true, earned });
+
+async function solveAll(at, level = LEVEL) {
+  for (const toy of solution(level)) {
+    at.game.tap(toy);
+    await at.finish();
+  }
+}
+
+test('an ordinary level throws no large confetti, draws no toy and winds none up', async () => {
+  let drawn = 0;
+  const at = setUp({ portrait: () => { drawn += 1; return {}; } });
+  await solveAll(at);
+  at.browser.advance(900);
+  at.browser.advance(250);
+  assert.equal(at.seen.cards.length, 1);
+  assert.equal(at.seen.cards[0].prize, null);
+  assert.equal(at.seen.cards[0].earned, null);
+  assert.equal(drawn, 0);
+  assert.equal(at.seen.parties, 0);
+  assert.equal(at.seen.sounds.includes('wind'), false);
+});
+
 test('the picture of the toy is drawn with the last toy, not when the card comes', async () => {
   let drawn = 0;
   const picture = {};
-  const { browser, game, seen, finish } = setUp({ portrait: () => { drawn += 1; return picture; } });
+  const at = setUp({ portrait: () => { drawn += 1; return picture; }, solved: won({ feat: 'think' }) });
   for (const toy of solution(LEVEL)) {
     assert.equal(drawn, 0);
-    game.tap(toy);
-    await finish();
+    at.game.tap(toy);
+    await at.finish();
   }
   assert.equal(drawn, 1);
-  assert.equal(seen.cards.length, 0);
-  browser.advance(900);
-  assert.equal(seen.cards[0].picture, picture);
+  assert.equal(at.seen.parties, 1, 'the large confetti');
+  assert.equal(at.seen.cards.length, 0);
+  at.browser.advance(900);
+  assert.equal(at.seen.cards[0].prize.picture, picture);
+  assert.equal(at.seen.cards[0].prize.line, 'play.earned.line.think');
+  assert.equal(at.seen.cards[0].prize.nextRoom, null, 'a clever moment keeps the arrow');
   assert.equal(drawn, 1);
+  assert.equal(at.seen.sounds.includes('wind'), false);
+  at.browser.advance(250);
+  assert.ok(at.seen.sounds.includes('wind'), 'the toy hops in with its sound');
+});
+
+test('a tidied room shows its own toy, and Next the room that comes', async () => {
+  const asked = [];
+  const at = setUp({ portrait: (...toy) => { asked.push(toy); return null; }, solved: won({ set: 1 }) });
+  at.game.start(8);
+  await solveAll(at, LEVELS[7]);
+  at.browser.advance(900);
+  assert.equal(at.seen.cards[0].prize.line, 'play.earned.done.1');
+  assert.equal(at.seen.cards[0].prize.nextRoom, 2);
+  assert.deepEqual(asked, [['robot', 0, '#f9d0bb']]);
 });
 
 test('a picture that cannot be drawn still leaves a card', async () => {
-  const { browser, game, seen, finish } = setUp({ portrait: () => { throw new Error('no picture'); } });
-  for (const toy of solution(LEVEL)) {
-    game.tap(toy);
-    await finish();
-  }
-  browser.advance(900);
-  assert.equal(seen.cards.length, 1);
-  assert.equal(seen.cards[0].picture, null);
-  assert.deepEqual(browser.errors, ['no picture']);
+  const at = setUp({ portrait: () => { throw new Error('no picture'); }, solved: won({ feat: 'plan' }) });
+  await solveAll(at);
+  at.browser.advance(900);
+  assert.equal(at.seen.cards.length, 1);
+  assert.equal(at.seen.cards[0].prize.picture, null);
+  assert.deepEqual(at.browser.errors, ['no picture']);
 });
 
 test('the card does not come after Home', async () => {

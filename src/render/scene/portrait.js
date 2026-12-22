@@ -65,9 +65,10 @@ export function createPortraits(engine) {
      *
      * @param {string} kind
      * @param {number} [color]
+     * @param {string} [background] behind the toy; paper without one
      * @returns {HTMLCanvasElement | null}
      */
-    take(kind, color) {
+    take(kind, color, background = PAPER) {
       const { renderer, canvas } = engine;
       if (!renderer || typeof document === 'undefined') return null;
       const picture = document.createElement('canvas');
@@ -77,6 +78,7 @@ export function createPortraits(engine) {
       if (!context) return null;
 
       const { scene, camera } = pose(kind, color);
+      scene.background.set(background);
 
       const side = Math.min(SIZE, engine.width, engine.height);
       const ratio = renderer.getPixelRatio();

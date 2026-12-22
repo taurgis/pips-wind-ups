@@ -107,6 +107,7 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
       const patch = {};
       if (isNew) patch.solved = [...save.solved, levelId];
       if (earned && 'feat' in earned) patch.feats = [...save.feats, earned.feat];
+      if (earned) patch.newest = earned;
       if (Object.keys(patch).length) change(patch);
       return { isNew, earned };
     },

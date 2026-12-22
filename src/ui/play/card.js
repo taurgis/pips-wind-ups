@@ -1,48 +1,34 @@
 /**
- * @file The card after a level: the toy for the shelf and what comes next, or
- * "Pip is tired" when the play time is up.
+ * @file The card after a level. An ordinary level gets a cheer and *Next*; an
+ * achievement adds its toy (`earned.js`); "Pip is tired" takes over when the
+ * play time is up (`card-rest.js`). The buttons are in `card-actions.js`, and
+ * where the card stands is in `card-place.js`.
  */
 
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
-import { icon } from '../base/icons.js';
+import { createActions } from './card-actions.js';
+import { createRest } from './card-rest.js';
+import { createEarned } from './earned.js';
 
 /**
  * @param {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} result
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @returns {{ node: HTMLElement, primary: HTMLElement }}
  */
-export function createCard({ picture, isNew, last, rest }, callbacks) {
-  const button = (name, drawing, onClick, extra) => el('button', { class: `btn ${extra}`, 'data-key': name, onClick }, [
-    icon(drawing, 'play'),
-    el('span', { text: t(`play.${name}`) }),
-  ]);
-  // After the last level there is nothing next: the child goes to see the full shelf.
-  let primary;
-  if (rest) primary = button('home', 'home', callbacks.onHome, 'btn--primary');
-  else if (last) primary = button('shelf', 'shelf', callbacks.onShelf, 'btn--primary');
-  else primary = button('next', 'next', callbacks.onNext, 'btn--primary');
+export function createCard(result, callbacks) {
+  const { earned, prize, last, rest } = result;
+  const won = prize ? createEarned(earned, prize, callbacks) : null;
+  const { primary, again } = createActions(result, callbacks);
+  const title = won?.title ?? t('play.hooray');
 
-  const children = [el('h2', { text: t('play.hooray') })];
-  children.push(el('div', { class: 'play-picture' }, [picture ?? icon('key', 'play')]));
-  if (isNew) children.push(el('p', { text: t('play.newToy') }));
-  if (rest) {
-    const text = t('play.tired');
-    const row = [icon('moon', 'play'), el('p', { text })];
-    if (callbacks.canReadAloud()) {
-      row.push(el('button', {
-        class: 'btn btn--small', 'data-key': 'read-aloud', 'aria-label': t('play.readAloud'),
-        onClick: () => callbacks.onReadAloud(text),
-      }, [icon('soundOn', 'play')]));
-    }
-    children.push(el('div', { class: 'play-tired' }, row));
-  } else if (last) {
-    children.push(el('p', { text: t('play.allDone') }));
-  }
+  const children = [el('h2', { text: title })];
+  if (won) children.push(won.node);
+  if (rest) children.push(createRest(callbacks));
+  else if (last) children.push(el('p', { class: 'play-note', text: t('play.allDone') }));
   children.push(primary);
-  // No Again when it is time to rest.
-  if (!rest) children.push(button('again', 'restart', callbacks.onAgain, 'btn--small play-again'));
+  if (again) children.push(again);
 
-  const node = el('div', { class: 'card play-card', role: 'dialog', 'aria-label': t('play.hooray') }, children);
+  const node = el('div', { class: `card play-card${won ? ' play-card--won' : ''}`, role: 'dialog', 'aria-label': title }, children);
   return { node, primary };
 }

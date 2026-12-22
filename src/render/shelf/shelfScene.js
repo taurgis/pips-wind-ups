@@ -1,22 +1,18 @@
 /**
- * @file What the second canvas shows: the forty places of the shelf, or Pip for
- * the start screen. Only Three.js objects, so tests can count them; ShelfView.js
- * draws them.
+ * @file What the second canvas shows: the toys of the shelf, each in the place
+ * that the page gives it, or Pip for the start screen. Only Three.js objects, so
+ * tests can count them; ShelfView.js draws them.
  *
  * One world unit is one CSS pixel. The camera looks down a little, and `place`
  * turns a point of the canvas into a point of the world.
  */
 
-import {
-  CircleGeometry, Matrix4, Mesh, MeshBasicMaterial, OrthographicCamera, Quaternion, Scene, Vector3,
-} from 'three';
+import { CircleGeometry, Mesh, MeshBasicMaterial, OrthographicCamera, Scene } from 'three';
 import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { KINDS } from '../toys/kinds.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
-import { buildBoards, buildOutlines, plankHeight } from './boards.js';
-import { cellAt, shelfLayout } from './layout.js';
 
 installToonShading();
 
@@ -30,6 +26,8 @@ const JUMP_S = 1.3;
 /** Pip with ears and tail, in his own units, and room above him to jump. */
 const PIP_SIZE = { width: 1.7, height: 2.58 };
 const RUG = '#f7b7a3';
+/** Pixels between the feet of a toy and the bottom of its box. */
+const FOOT = 2;
 
 export function createShelfScene() {
   const scene = new Scene();
@@ -41,16 +39,15 @@ export function createShelfScene() {
   let width = 300;
   let height = 300;
   let mode = null;
-  let entries = [];
-  let layout = null;
+  /** Asks the page where the toys stand. */
+  let places = () => [];
   let batch = null;
   let shapes = [];
-  let shelf = [];
   let pip = null;
   let rug = null;
   let calm = false;
   let dirty = true;
-  /** index of the place -> seconds it has been dancing */
+  /** key of the toy -> seconds it has been dancing */
   const dancing = new Map();
   let jumping = 0;
 
@@ -60,17 +57,16 @@ export function createShelfScene() {
     place: (x, y, z = 0) => [x - width / 2, (height / 2 - y + z * Math.sin(TILT)) / Math.cos(TILT), z],
   };
 
-  /** How large a toy of this kind may be in a place, and where its feet go. */
-  function fitToy(kind, cell) {
+  /** How large a toy of this kind may be in a box, and where its feet go. */
+  function fitToy(kind, box) {
     const geometry = batchGeometry(kind);
     const { min, max } = geometry.boundingBox;
     const [wide, deep, high] = [max.x - min.x, max.z - min.z, max.y];
     const across = wide * Math.cos(TURN) + deep * Math.sin(TURN);
     const depth = wide * Math.sin(TURN) + deep * Math.cos(TURN);
     const tall = high * view.cos + depth * Math.sin(TILT);
-    const floor = plankHeight(cell.height);
-    const scale = Math.min((cell.width * 0.92) / across, (cell.height - floor * 0.8) / tall);
-    const [x, y] = view.place(cell.x + cell.width / 2, cell.y + cell.height - floor * 0.8 - (depth / 2) * Math.sin(TILT) * scale);
+    const scale = Math.min((box.width * 0.9) / across, (box.height * 0.94) / tall);
+    const [x, y] = view.place(box.x + box.width / 2, box.y + box.height - FOOT - (depth / 2) * Math.sin(TILT) * scale);
     return { x, y, scale };
   }
 
@@ -91,19 +87,10 @@ export function createShelfScene() {
   }
 
   function clearShelf() {
-    for (const object of shelf) {
-      scene.remove(object);
-      object.traverse?.((child) => {
-        child.geometry?.dispose();
-        if (child.isInstancedMesh) child.dispose();
-      });
-    }
-    shelf = [];
     batch?.dispose();
     if (batch) scene.remove(batch.root);
     batch = null;
     shapes = [];
-    dancing.clear();
   }
 
   function clearPip() {
@@ -117,24 +104,41 @@ export function createShelfScene() {
     jumping = 0;
   }
 
+  function addPip() {
+    if (pip) return;
+    pip = createPip({ preset: 'balanced' });
+    pip.setCalm(calm);
+    const disc = new CircleGeometry(1, 40).rotateX(-Math.PI / 2);
+    rug = new Mesh(disc, new MeshBasicMaterial({ color: RUG, toneMapped: false }));
+    scene.add(rug, pip.group);
+  }
+
+  /** Pip on his rug in a box. */
+  function placePip(box) {
+    const scale = Math.min(box.width / PIP_SIZE.width, box.height / PIP_SIZE.height);
+    // Under his feet there is room for the rug, which reaches 0.8 x sin(TILT) = 0.26.
+    const feet = box.y + (box.height + scale * PIP_SIZE.height) / 2 - scale * 0.28;
+    const at = view.place(box.x + box.width / 2, feet);
+    pip.group.position.set(...at);
+    pip.group.scale.setScalar(scale);
+    pip.group.rotation.y = 0.25;
+    rug.position.set(...at);
+    rug.scale.setScalar(scale * 0.8);
+  }
+
   function placeShelf() {
-    layout = shelfLayout(width, height);
     clearShelf();
-    const toys = entries.flatMap((entry, index) => (entry.unlocked ? [{ ...entry, index }] : []));
-    const missing = entries.flatMap((entry, index) => (entry.unlocked ? [] : [{ kind: entry.kind, index }]));
+    const spots = places();
+    const toys = spots.filter((spot) => !spot.pip);
+    const seat = spots.find((spot) => spot.pip);
+    if (seat) {
+      addPip();
+      placePip(seat.box);
+    } else clearPip();
 
-    const matrix = new Matrix4();
-    const turned = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), TURN);
-    const outlines = buildOutlines(missing, (mesh, i, kind, index) => {
-      const { x, y, scale } = fitToy(kind, layout.cells[index]);
-      mesh.setMatrixAt(i, matrix.compose(new Vector3(x, y, 0), turned, new Vector3(scale, scale, scale)));
-    });
-    shelf = [buildBoards(view, layout), outlines];
-    scene.add(...shelf);
-
-    batch = createToyBatch({ preset: 'saver', capacity: entries.length });
+    batch = createToyBatch({ preset: 'saver', capacity: Math.max(1, toys.length) });
     shapes = batch.setToys(toys.map(({ kind, color }) => ({ kind, color }))).map((toy, i) => {
-      const rest = { index: toys[i].index, ...fitToy(toys[i].kind, layout.cells[toys[i].index]) };
+      const rest = { key: toys[i].key, ...fitToy(toys[i].kind, toys[i].box) };
       Object.assign(toy, { x: rest.x, y: rest.y, scale: rest.scale, turn: TURN });
       return rest;
     });
@@ -142,20 +146,9 @@ export function createShelfScene() {
     scene.add(batch.root);
   }
 
-  function placePip() {
-    const scale = Math.min(width / PIP_SIZE.width, height / PIP_SIZE.height);
-    // Under his feet there is room for the rug, which reaches 0.8 x sin(TILT) = 0.26.
-    const feet = (height + scale * PIP_SIZE.height) / 2 - scale * 0.28;
-    pip.group.position.set(...view.place(width / 2, feet));
-    pip.group.scale.setScalar(scale);
-    pip.group.rotation.y = 0.25;
-    rug.position.set(...view.place(width / 2, feet));
-    rug.scale.setScalar(scale * 0.8);
-  }
-
   function apply() {
     if (mode === 'shelf') placeShelf();
-    else if (mode === 'pip') placePip();
+    else if (mode === 'pip') placePip({ x: 0, y: 0, width, height });
     dirty = true;
   }
 
@@ -185,38 +178,28 @@ export function createShelfScene() {
       camera.updateProjectionMatrix();
       apply();
     },
-    /** @param {import('../../contracts.js').ShelfEntry[]} next */
+    /** @param {() => import('../../contracts.js').ShelfSpot[]} next */
     show(next) {
-      clearPip();
       mode = 'shelf';
-      entries = next;
+      places = next;
+      dancing.clear();
       apply();
     },
     showPip() {
       clearShelf();
+      dancing.clear();
       mode = 'pip';
-      if (!pip) {
-        pip = createPip({ preset: 'balanced' });
-        pip.setCalm(calm);
-        const disc = new CircleGeometry(1, 40).rotateX(-Math.PI / 2);
-        rug = new Mesh(disc, new MeshBasicMaterial({ color: RUG, toneMapped: false }));
-        scene.add(rug, pip.group);
-      }
+      addPip();
       apply();
     },
-    /** The toy at a point of the canvas, -1 for an empty place. Pip fills his canvas. */
-    pick(x, y) {
-      if (mode === 'pip') return 0;
-      const index = layout ? cellAt(layout.cells, x, y) : -1;
-      return entries[index]?.unlocked ? index : -1;
-    },
-    dance(index) {
+    /** A toy of the shelf winds up and dances; on the start screen Pip jumps. */
+    dance(key) {
       if (mode === 'pip') {
         if (calm) return;
         jumping = JUMP_S;
         pip.setPose('jump');
-      } else if (entries[index]?.unlocked && !dancing.has(index)) {
-        dancing.set(index, 0);
+      } else if (shapes.some((shape) => shape.key === key) && !dancing.has(key)) {
+        dancing.set(key, 0);
       }
     },
     setCalm(next) {
@@ -226,7 +209,7 @@ export function createShelfScene() {
     },
     /** @returns {boolean} whether the picture changed */
     update(dt) {
-      if (mode === 'pip' && !calm) {
+      if (pip && !calm) {
         if (jumping > 0) {
           jumping -= dt;
           if (jumping <= 0) pip.setPose('idle');
@@ -235,11 +218,11 @@ export function createShelfScene() {
         dirty = true;
       }
       if (mode === 'shelf' && dancing.size) {
-        for (const [index, before] of dancing) {
-          const i = shapes.findIndex((shape) => shape.index === index);
+        for (const [key, before] of dancing) {
+          const i = shapes.findIndex((shape) => shape.key === key);
           const time = before + dt;
-          if (dance(batch.toys[i], shapes[i], time)) dancing.delete(index);
-          else dancing.set(index, time);
+          if (dance(batch.toys[i], shapes[i], time)) dancing.delete(key);
+          else dancing.set(key, time);
         }
         batch.update(0);
         dirty = true;

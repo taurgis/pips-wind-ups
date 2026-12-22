@@ -12,7 +12,7 @@ function addClassList(node) {
   if ('classList' in node) return;
   Object.defineProperty(Object.getPrototypeOf(node), 'style', {
     get() {
-      this.styles ??= {};
+      this.styles ??= { setProperty(name, value) { this[name] = value; } };
       return this.styles;
     },
   });

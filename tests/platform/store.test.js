@@ -46,6 +46,8 @@ test('a missing save gives the defaults and writes nothing', () => {
   assert.deepEqual(loadStore(), {
     solved: [],
     feats: [],
+    kept: [],
+    newest: null,
     muted: true,
     soundChosen: false,
     mix: { master: 1, music: 1, sfx: 0.8 },
@@ -68,6 +70,8 @@ test('every field survives saving and loading', () => {
   const save = {
     solved: [1, 2, 5],
     feats: ['think', 'again'],
+    kept: [1, 2],
+    newest: { feat: 'again' },
     muted: false,
     soundChosen: true,
     mix: { master: 0.5, music: 0, sfx: 1 },
@@ -235,6 +239,8 @@ test('reset takes the progress and leaves the choices and the play time', () => 
     ...loadStore(),
     solved: [1, 2],
     feats: ['think'],
+    kept: [1],
+    newest: { set: 1 },
     leftHanded: true,
     parental: { limitMin: 15, breakEvery: 0 },
     playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
@@ -242,6 +248,8 @@ test('reset takes the progress and leaves the choices and the play time', () => 
   const next = resetProgress(save);
   assert.deepEqual(next.solved, []);
   assert.deepEqual(next.feats, []);
+  assert.deepEqual(next.kept, []);
+  assert.equal(next.newest, null);
   assert.deepEqual(loadStore(), next);
   assert.equal(loadStore().playToday.seconds, 600);
 });
@@ -268,8 +276,9 @@ test('a save written before the shared facts still loads, with its progress and 
   assert.deepEqual(save.parental, { limitMin: 30, breakEvery: 5 });
   assert.deepEqual(save.playToday, { day: '2026-12-21', seconds: 125, bonus: 15, levels: 2, sinceBreak: 2 });
   assert.deepEqual(save.mix, { master: 1, music: 1, sfx: 0.8 }, 'the old volumes are not read');
-  // The same save, with the sliders of today in place of the old `volumes`, and no clever moment yet.
-  const after = '{"version":1,"checksum":"c44fac05","data":{"solved":[1,2,3,9],"feats":[],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
+  // The same save, with the sliders of today in place of the old `volumes`, no clever moment yet, and
+  // the toys of its solved levels kept.
+  const after = '{"version":1,"checksum":"eea65917","data":{"solved":[1,2,3,9],"feats":[],"kept":[1,2,3,9],"newest":null,"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
   assert.equal(exportSave(save), after);
 });
 
@@ -283,5 +292,43 @@ test('only known clever moments are kept, each once, in the order they came', ()
     installStorage({ [KEY]: JSON.stringify({ solved: [3], feats }) });
     assert.deepEqual(loadStore().feats, kept, JSON.stringify(feats));
     assert.deepEqual(loadStore().solved, [3], 'the progress stays');
+  }
+});
+
+/** A save as the game wrote it before a toy came only for an achievement: no `kept`. */
+const older = (count) => ({ [KEY]: JSON.stringify({ solved: Array.from({ length: count }, (_, i) => i + 1) }) });
+const upTo = (count) => Array.from({ length: count }, (_, i) => i + 1);
+
+test('a save of before keeps every toy it had, also after it is stored again and copied', () => {
+  for (const count of [0, 12, 40]) {
+    installStorage(count ? older(count) : {});
+    const save = loadStore();
+    assert.deepEqual(save.kept, upTo(count), `${count} solved`);
+    // The next level solved adds nothing, however often it is stored and read.
+    saveStore({ ...save, solved: upTo(count + 1) });
+    assert.deepEqual(loadStore().kept, upTo(count));
+    const copy = exportSave();
+    installStorage();
+    assert.deepEqual(importSave(copy).save.kept, upTo(count));
+    assert.deepEqual(loadStore().kept, upTo(count));
+  }
+});
+
+test('a copy of before brings its toys along', () => {
+  installStorage();
+  assert.deepEqual(importSave(JSON.stringify({ solved: [2, 7] })).save.kept, [2, 7]);
+});
+
+test('a damaged list of toys from before or a damaged last achievement never breaks a save', () => {
+  for (const [kept, expected] of [[[3, 'x', 3, -1, 1000, 1], [1, 3]], ['all', [5]], [null, [5]], [[], []]]) {
+    installStorage({ [KEY]: JSON.stringify({ solved: [5], kept }) });
+    assert.deepEqual(loadStore().kept, expected, JSON.stringify(kept));
+  }
+  for (const [newest, expected] of [
+    [{ set: 3 }, { set: 3 }], [{ feat: 'plan' }, { feat: 'plan' }], [{ set: 0 }, null], [{ set: 1.5 }, null],
+    [{ set: 9999 }, null], [{ feat: '__proto__' }, null], [{}, null], ['plan', null], [[], null],
+  ]) {
+    installStorage({ [KEY]: JSON.stringify({ solved: [], newest }) });
+    assert.deepEqual(loadStore().newest, expected, JSON.stringify(newest));
   }
 });
