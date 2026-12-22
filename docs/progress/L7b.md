@@ -128,3 +128,7 @@ Each mat was first drawn as a picture (where the toys stand, where the holes, pl
 ## For Pocket Forts
 
 Nothing to carry over.
+
+## Changed by L9 (2026-12-22)
+
+Levels 115, 117, 118 and 120 were drawn anew, because in the game they did not read as a picture. Levels 102 and 116 got another wish: the old one could not be missed. The new numbers and sentences are in [L9](L9.md). The levels are in the game since this day.

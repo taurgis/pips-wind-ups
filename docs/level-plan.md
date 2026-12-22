@@ -124,11 +124,11 @@ And a person or thread looks at each one. By eye: does it have a recognisable sh
 - Add pages in order. `src/levels/index.js` never has a gap, so page 3 waits for page 2.
 - A test loads a save with 1 to 40 solved, and one with 1 to 12, and checks the next level and the shelf.
 
-**Drawing.** A kind of toy costs a few draw calls, however many there are. Level 40, the fullest, has seven kinds and 43 calls of the 80 allowed on High, 42 of 60 on Balanced, 20 of 40 on Battery saver (`docs/research.md`). With seven kinds as the limit, only the jacks and spots or stripes can add a few (inferred; L3 measures it). The shelf draws at most about 33 toys, and 40 on the page of toys from before.
+**Drawing.** A kind of toy costs a few draw calls, however many there are. Measured with all 200 levels, the most is level 40's: 47 calls of the 80 allowed on High, 46 of 60 on Balanced, 23 of 40 on Battery saver, and no new level needs more (`docs/research.md`). The shelf draws at most 33 toys, and 40 on the page of toys from before.
 
-**Download.** Level data grows from 2.5 to 7.6 KB compressed (measured on the drafts). Four toys, a box and five rooms are code; the models now are small files of the same sort. The limit of 1.5 MB is far away.
+**Download.** The 200 levels are 10.6 KB of data compressed, 2.6 KB of it the first 40. The game's script is 197 KB compressed and everything kept for playing offline 1.3 MB; the limit is 1.5 MB.
 
-**Test time.** `npm run levels check` stays under a few seconds. The browser test does not scale: 40 levels took 621 seconds in CI, so 200 would take about 52 minutes in one row. Therefore:
+**Test time.** `npm run levels check` stays under a few seconds. The browser test does not scale: 40 levels took 621 seconds in CI, so all 200 in a row would take close to an hour. With the choice below, a push with 200 levels took 7 minutes on GitHub, checks and deploy included. Therefore:
 - Every level: solved in Node through the rules **and** through the real board without a screen, as `tests/render/scene/play.test.js` does for the reference levels.
 - In the browser on every push: the first set in full and then Show, Peak and Treat of each set, 80 levels at 200, in five parts (`tests/e2e/parts.mjs`).
 - In the browser by hand (`workflow_dispatch` with `all`, or `PIP_ALL=true npm run e2e`), and before a new page goes live: all of them, in ten parts.
@@ -282,6 +282,8 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** page 2 is online and the whole page was played in a browser at 375x667 and 667x375.
 
 ### L9 Pages 3 to 5 live, and the check of the whole
+**Done** on 2026-12-22: [progress/L9.md](progress/L9.md).
+
 **Owns** `src/levels/index.js`, `.github/workflows/deploy.yml`, `tests/e2e/`, `docs/design.md`, `docs/playtest.md`, `README.md`.
 - Pages in order. The test plan of section 4. The moments `hush` and `jack` of R1 (fun-plan.md): run `docs/reference/kids-fun/feats.mjs` on the real levels and check that a child can still meet every moment. Measure draw calls, triangles and download again for the fullest levels, and write them in `docs/research.md`.
 - `design.md` becomes true again: number of levels, rooms, rules of the new toys, the table of ranges.

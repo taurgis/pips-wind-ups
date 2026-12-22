@@ -145,3 +145,7 @@ Five mats were drawn anew after looking at them in the game, and level 43 got an
 | 53 | twist | 4x6 | 8 | 61% | 100% | 5 | 3 | 2 | toy 6 in 3 | A toy rocket: two trains for its body, with fins and fire below. |
 | 56 | treat | 5x7 | 13 | 100% | 100% | 5 | 7 | 1 | parade 7 | A giant Z of dozing toys (zzz), and one tap can send seven. |
 | 61 | breather | 5x5 | 9 | 81% | 100% | 7 | 3 | 2 |  | A bell, with the alarm clock that rings inside it. |
+
+## Changed by L9 (2026-12-22)
+
+Level 54 was drawn anew (a smiling face): it still looked busy. Its numbers are in [L9](L9.md).

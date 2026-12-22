@@ -128,3 +128,7 @@ This page brings no new idea, so each mat was first drawn as a picture: a house,
 ## For Pocket Forts
 
 Nothing to carry over.
+
+## Changed by L9 (2026-12-22)
+
+Levels 122, 126, 142, 144, 146, 150, 151, 152, 155, 156 and 160 were drawn anew, because in the game they did not read as a picture. The new numbers and sentences are in [L9](L9.md). The levels are in the game since this day.

@@ -64,7 +64,17 @@ The order in which woken toys leave never changes the result (checked on 54,949 
 | Friends | Two toys joined by a ribbon | Tapping either one sends both. Both roads must be clear, otherwise neither goes. They are always awake. Their roads never touch each other |
 | Deep sleeper | A sleeper with two nightcaps | The first toy that passes knocks off one cap, and that stays off. The second wakes it like a normal sleeper. Two toys in one chain count as two |
 
-**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/`, have their looks and their moves on the mat (section 7); the frog is in the game from level 41, the alarm clock from 57, shaped mats from 73, the music box from 89 and the jack-in-the-box from 113. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
+**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). `src/core/` follows these rules; how they were tried out is in [research/level-variety.md](research/level-variety.md) section 5. "Asleep" covers sleepers and toys put to sleep.
+
+| Idea | From level | Exact rule |
+| --- | --- | --- |
+| Jumping frog | 41 | Its road is every second tile ahead. The tiles in between do not count: they do not block it, sleepers beside them do not wake, plates there do nothing. It leaves when a jump ends off the mat. It wakes sleepers next to its own tile and next to every tile it lands on |
+| Alarm clock | 57 | Drives like a robot. The moment it leaves, every sleeper on the mat wakes; a deep sleeper loses one cap. At most one in a level, never asleep, never a friend |
+| Shaped mat | 73 | Some tiles are missing. A road ends where the mat ends, also in the middle. Tiles on both sides of a gap are not neighbours |
+| Music box | 89 | Drives like a robot and wakes nobody. Every awake toy next to its own tile or its road falls asleep and is an ordinary sleeper from then on. At most one in a level, never asleep, never a friend |
+| Jack-in-the-box | 113 | A box on a tile, not a toy. Shut, toys drive over it; out, it blocks the road. After every tap that makes something leave, all boxes change, once, when the whole chain has ended. A bump changes nothing. The level is solved when all toys are gone; the boxes stay |
+
+With a box, a dead end can come without a sleeper.
 
 **Solved** when every toy is in the chest. **Dead end** when no order of taps can still solve the level; the solver knows this exactly.
 
@@ -96,7 +106,14 @@ The first level of rooms 2 to 5 may be smaller than the table says (from 8 toys 
 
 "Random tapping wins" is the exact chance that someone who taps any toy with a chevron clears the level without a step back. It is a stand-in for difficulty, not a measurement of children. Within a room it goes down and up like a sawtooth, and the last level of each room is a treat with a long chain. The ranges are reachable: a 25-second random search found between about 1,100 (garden) and 14,800 (bathroom) layouts inside each room's range.
 
-**Levels 41 to 200** are twenty more sets. Page 2: the pond (the frog), the playroom again in the evening, the clockmaker (the alarm clock), the bathroom again and the toy shop (shaped mats). Page 3: the kitchen again, the bedroom (the music box), the garden and the pond again and the fairground (the jack-in-the-box). Pages 4 and 5 bring nothing new and combine what there is: the attic, clockmaker, playroom, bedroom and bathroom, then the toy shop, kitchen, fairground, garden and attic. Their mats, numbers and roles follow [level-plan.md](level-plan.md) sections 1 and 2, not the table above.
+**Levels 41 to 200** are twenty more sets. Page 2: the pond (the frog), the playroom again in the evening, the clockmaker (the alarm clock), the bathroom again and the toy shop (shaped mats). Page 3: the kitchen again, the bedroom (the music box), the garden and the pond again and the fairground (the jack-in-the-box). Pages 4 and 5 bring nothing new and combine what there is: the attic, clockmaker, playroom, bedroom and bathroom, then the toy shop, kitchen, fairground, garden and attic. Their mats, numbers and roles follow [level-plan.md](level-plan.md) sections 1 and 2, not the table above. A level's place in its set says what it is for (show, use, stretch, small, twist, peak, breather, treat); `tools/levels/ranges.mjs` holds the limits. What the 160 levels measure (`npm run levels table`):
+
+| Page | Levels | Mat | Toys | Random tapping wins | Longest chain | Need two taps ahead |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 41-80 | 4x4 to 5x7 | 5-13 | 45-100% | 7 | 7 |
+| 3 | 81-120 | 4x4 to 5x7 | 5-13 | 31-100% | 7 | 10 |
+| 4 | 121-160 | 4x4 to 5x7 | 5-14 | 29-100% | 11 | 10 |
+| 5 | 161-200 | 4x4 to 5x7 | 5-14 | 25-100% | 11 | 10 |
 
 Drafts for levels 1 to 10 are in `reference-levels.json`. What each one teaches:
 

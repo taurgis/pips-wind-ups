@@ -49,15 +49,19 @@ Which music fits the rooms, eight generated tracks compared with our own engine,
 | 768x1024 | 100 x 84 px | 238 | 241,000 |
 | 1024x768 | 69 x 58 px | 242 | 243,000 |
 
-**The finished game** (production build, headless Chromium with a software renderer, 1024x768, the frame at the start of each of the 40 levels, shadow and ink passes included):
+**The finished game** (production build, headless Chromium with a software renderer, 1024x768, the frame at the start of a level, shadow and ink passes included). Measured again on 2026-12-22 with all 200 levels, on the 56 levels with 12 toys or more, two boxes or a mat with six or more holes:
 
-| Quality | Most draw calls (budget) | Most triangles (budget) |
-| --- | --- | --- |
-| High | 43, level 40 (80) | 98,028, level 39 (200,000) |
-| Balanced | 42, level 40 (60) | 65,720, level 39 (100,000) |
-| Battery saver | 20, level 40 (40) | 19,196, level 32 (40,000) |
+| Quality | Most draw calls (budget) | Most triangles (budget) | With 40 levels, before the visual upgrade |
+| --- | --- | --- | --- |
+| High | 47, level 40 (80) | 111,570, level 200 (200,000) | 43 and 98,028 |
+| Balanced | 46, level 40 (60) | 73,940, level 200 (100,000) | 42 and 65,720 |
+| Battery saver | 23, level 40 (40) | 20,578, level 192 (40,000) | 20 and 19,196 |
 
 The fullest levels have 14 toys. `tests/render/toys/budget.test.js` covers 16. Frame rate was not measured.
+
+**Download** with 200 levels: the game's script is 197 KB compressed, Three.js 146 KB, the styles 10 KB, and everything kept for playing without internet is 1.3 MB (limit 1.5 MB). The 200 levels as data are 10.6 KB compressed (2.6 KB for the first 40).
+
+**Opening a level**, processor slowed four times, 375x667, longest block over three runs: level 24 101 to 212 ms, level 40 242 to 363 ms, levels 80, 134, 144 and 200 93 to 151 ms. The new pages block no longer than the first.
 
 Smallest tile of a full 5x7 mat on a phone on its side (667x375): 44 x 36 px; before the buttons moved to the sides it was 26 x 22 px.
 

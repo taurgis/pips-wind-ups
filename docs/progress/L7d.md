@@ -129,3 +129,7 @@ Each mat was first drawn as a picture (where the toys stand, where the holes, pl
 ## For Pocket Forts
 
 Nothing to carry over.
+
+## Changed by L9 (2026-12-22)
+
+Levels 164, 171, 180, 195, 196, 197 and 199 were drawn anew, because in the game they did not read as a picture. Level 196 also got another wish. The new numbers and sentences are in [L9](L9.md). The levels are in the game since this day.
