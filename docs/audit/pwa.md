@@ -58,6 +58,8 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Files.** `src/platform/store.js`, `src/app/state.js`, tests. **Size** S. **Risk** medium: `playToday` is changed in place, so check the play limit afterwards.
 
 ### 5. A failed first download leaves a spinner forever
+**Fixed** in `60eb177` (PWA-2).
+
 **Evidence.** Tested: with the Three.js file answering 404, the loading circle was still turning after five seconds, with no text or button. It can happen on a weak connection, or when a cached page asks for files that a deploy just removed. After the first complete visit the worker prevents it. Forts does the same.
 **Fix.** In `public/unsupported.js`, catch a failed module script (`error` listener in the capture phase, `SCRIPT` targets only) and show "Could not load. Check the internet" with a Reload button. That file already holds text in 16 languages and is plain ES5; keep it so.
 **Files.** `public/unsupported.js`, `tests/tooling/unsupported.test.js`, a browser test. **Size** S. **Risk** low.
@@ -73,6 +75,8 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Files.** `index.html`, `vite.config.js`, `public/splash/`, the generator. **Size** S-M. **Risk** low. **Device:** whether the image fits, and a remaining white frame that WebKit has an open bug about.
 
 ### 8. Swiping down can reload the game
+**Fixed** in `60eb177` (PWA-2). Still to try on a real Android phone.
+
 **Evidence.** Tested: `overscroll-behavior` is `auto` on `html` and `body`; Forts sets `none` (`src/styles.css:35`). In Chrome on Android, pull-to-refresh is then not switched off. The board is safe (`touch-action: none`), but the buttons and the start screen are not. A reload in a level loses the position.
 **Fix.** `overscroll-behavior: none` on `html, body`. **Files.** `src/ui/base/base.css:2`. **Size** S. **Risk** none known. **Device:** whether it happens today, since the page itself does not scroll.
 

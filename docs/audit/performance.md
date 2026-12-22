@@ -127,6 +127,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 **Files:** `.github/workflows/deploy.yml`, `tests/e2e/play.e2e.mjs`, `package.json` if a script is added. **Size** S to M. **Risk** low.
 
 ### 7. Crash-report code is downloaded by a build that cannot send reports
+**Fixed** in `ed7cd0c` (P5).
 
 **Evidence**
 - `crash-sdk` is 90 KB, 31 KB gzip, and every device stores it for offline use, also when the build has no DSN and can never use it [M]. Forts does the same.
