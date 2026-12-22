@@ -2,6 +2,8 @@
 
 Rendering cost and how good the 3D picture looks. Compared: this repository at `82073a9` with Pip's Pocket Forts at `1e79bf2`. No game code was changed.
 
+**Since `44a3cec` (CS3)** the code lines named below have moved. The playroom is built by `createRoom` in `rooms/kit.js`, like the other rooms; its planks, rug and props are still in `rooms/playroom.js` and its mat colours at the end of that file. The lights are in `engine/lights.js`. A change to how a room looks also needs new numbers in `tests/render/rooms/geometry.json` (the test says how).
+
 ## Outcome
 
 The renderer is cheap enough. The full board needs about half the draw calls of Pocket Forts and stays inside every budget. The gains are in how it looks and in work that is done for nothing:

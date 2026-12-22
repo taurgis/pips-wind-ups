@@ -165,6 +165,8 @@ Delete `ui/settings/play-today.js`; `platform/play-limits.js` keeps only what ch
 
 ### 9. The playroom and the other four rooms build the same thing twice
 
+**Fixed** in `44a3cec` (CS3): every room is built by `createRoom`, the anchors are in `rooms/anchors.js`, and the playroom and the attic share the four walls of their chest. `tests/render/rooms/geometry.test.js` holds the numbers of all five rooms. The text below is the state at 82073a9.
+
 **Seen.** `render/rooms/kit.js:87-115` repeats `playroom.js:136-156` (floor, edge, standing things, ink), and `kit.js:63-67` repeats the mat of `playroom.js:31-35`. `kit.js:13` imports `playroom.js` for the anchors, so the general file leans on one example. `attic.js:88-93` copies `playroom.js:47-52`. A graphics fix to "the room" now has to be made twice and may miss room 1, the room every child sees first.
 
 **Fix.** Move the anchors to `rooms/anchors.js` and build the playroom with `createRoom`. First write a test that stores the vertex count, bounding box and a hash of the colours of `playroom.build` for the smallest and largest mat at each quality; it must give the same result afterwards.
@@ -172,7 +174,7 @@ Delete `ui/settings/play-today.js`; `platform/play-limits.js` keeps only what ch
 
 ### 10. Small helpers copied per folder
 
-**Partly fixed:** the drawings are in `ui/base/icons.js` since `c8869fa` (CS2). The colours and lights belong to CS3; `countBits` is as it was.
+**Partly fixed:** the drawings are in `ui/base/icons.js` since `c8869fa` (CS2); the lights are in `engine/lights.js` and one flat colour is `paintAll` in `engine/geo.js` since `44a3cec` (CS3). `countBits` is still written twice. The text below is the state at 82073a9.
 
 **Seen.**
 - The SVG icon function: `ui/home/icons.js:24`, `ui/play/icons.js:24`, `ui/prompts/index.js:23-32`, `ui/settings/parts.js:21`, and a loose close icon in `ui/base/dialog.js:8`. The speaker is drawn in more than one of them.

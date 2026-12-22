@@ -100,6 +100,8 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 
 Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
 
+**Rooms.** Every room, the playroom included, is made by `createRoom` in `render/rooms/kit.js` from its mat colours, what lies flat and what stands on the floor. `render/rooms/anchors.js` puts the chest and Pip in the same place in all of them. A new room's picture is a file in `render/rooms/`, a line in `render/rooms/index.js` and its numbers in `tests/render/rooms/geometry.json`; the number of rooms is still written in several other places (finding 7 of `docs/audit/code-structure.md`). The board, the card after a level and the shelf get their lights from `render/engine/lights.js`.
+
 **Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/` and `ui/base/`. Only `main.js` and `app/` import everything.
 
 **Screens** do not read each other's classes, texts or page settings, and a test fails when one does (`tests/tooling/imports.test.js`). `ui/base/` answers what they need to know (`isDialogOpen()`, `isCalm()`, `deviceIsCalm()`), holds every drawing (`icons.js`), and puts a dialog on the back button (`openLayer()` in `layer.js`). The rest they are told by `app/`.
