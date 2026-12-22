@@ -4,10 +4,10 @@
  *
  * A room hands `createRoom` what lies flat (`ground`: no shadow of its own, no
  * ink), what stands on the floor (`props`) and the colours of its mat. It gets
- * back the room by day, and in `evening` the same room in other light: the same
- * shapes, painted differently (light.js). A mat with missing tiles gets an edge
- * that follows them (shaped.js). The rest of this file is shapes that several
- * rooms use.
+ * back the room of a first visit, and in `visits` the room of each visit: other
+ * light (light.js) and two or three other things, which the room picks with
+ * `byVisit`. A mat with missing tiles gets an edge that follows them
+ * (shaped.js). The rest of this file is shapes that several rooms use.
  */
 
 import { Color, Group, Mesh, PlaneGeometry } from 'three';
@@ -18,6 +18,17 @@ import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
 import { enclosed, missing, shapedEdge } from './shaped.js';
 
 export { FLOOR };
+
+/** The light of the first, second and third time a child comes into a room. */
+export const VISITS = Object.freeze(['day', 'evening', 'morning']);
+
+/**
+ * What stands at one place on this visit: the makers are for the first, second
+ * and third visit, and the last one also serves every visit after it.
+ * @param {number} visit from 1
+ * @param {...() => any[]} makers
+ */
+export const byVisit = (visit, ...makers) => makers[Math.min(visit, makers.length) - 1]();
 /** Height of a flat layer above the floor: higher numbers lie on top. */
 const layer = (n) => FLOOR + 0.004 + n * 0.008;
 
@@ -135,13 +146,13 @@ function floorOf(parts, texture) {
  * @param {[string, string]} room.mat the two shades of the play mat
  * @param {string} room.base the thick edge of the play mat
  * @param {(cols: number, rows: number) => any[]} room.ground flat things
- * @param {(cols: number, rows: number, d: any) => any[]} room.props standing things, the chest included
+ * @param {(cols: number, rows: number, d: any, visit: number) => any[]} room.props standing things, the chest included
  * @param {boolean} [room.outdoor] no window lights it
- * @returns {import('../../contracts.js').Room & { anchors: Function, evening: import('../../contracts.js').Room }}
+ * @returns {import('../../contracts.js').Room & { anchors: Function, visits: import('../../contracts.js').Room[] }}
  */
 export function createRoom({ background, mat, base, ground, props, outdoor = false }) {
-  /** @param {keyof typeof LIGHTS} light */
-  const inLight = (light) => ({
+  /** @param {keyof typeof LIGHTS} light @param {number} visit */
+  const onVisit = (light, visit) => ({
     // The day leaves the colour as it was: the floor covers every screen.
     background: light === 'day' ? background : beyond(background, light),
 
@@ -149,9 +160,9 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
       // Big flat boxes stay true boxes even on Battery saver.
       const d = { high: ROUND, balanced: DETAIL.balanced, saver: { ...DETAIL.saver, box: 1 } }[preset];
       // Battery saver paints no light by day: the lookup cost more than it has to
-      // spare. An evening is nothing without it.
+      // spare. An evening or a morning is nothing without it.
       const lit = preset === 'saver' && light === 'day' ? null : { cols, rows, light, outdoor };
-      const stands = props(cols, rows, d);
+      const stands = props(cols, rows, d, visit);
       // Where they stand, before the merge takes the parts.
       const feet = stands.map(footOf).filter(Boolean);
       const floor = floorOf([...ground(cols, rows), ...matTiles(cols, rows, mat, holes, background)], lit && paintLight(lit, feet));
@@ -176,8 +187,9 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
 
     anchors,
   });
-  // Two objects: the board keeps a room it has built until it is asked for another.
-  return { ...inLight('day'), evening: inLight('evening') };
+  // An object per visit: the board keeps a room it has built until it is asked for another.
+  const visits = VISITS.map((light, i) => onVisit(light, i + 1));
+  return Object.assign(visits[0], { visits });
 }
 
 /** Move a container built around its own origin to the place of the chest. */

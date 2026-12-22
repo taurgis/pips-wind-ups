@@ -19,14 +19,14 @@ const GAP_MS = 40;
  * @param {import('../contracts.js').Board} board
  * @param {import('../contracts.js').Level[]} levels
  * @param {number[]} solved
- * @param {(room: number) => import('../contracts.js').Room} roomFor
+ * @param {(room: number, levelId: number) => import('../contracts.js').Room} roomFor
  */
 export function prepareNext(board, levels, solved, roomFor) {
   const id = nextLevel(levels, solved);
   const level = levels.find((candidate) => candidate.id === id);
   const session = createSession(level);
   // Any toy makes the card's picture ready; this one is likely the next to be on a card.
-  return board.prepare(level, session.position, session.canGo(), roomFor(level.room), setToy(setOf(id)));
+  return board.prepare(level, session.position, session.canGo(), roomFor(level.room, id), setToy(setOf(id)));
 }
 
 /**

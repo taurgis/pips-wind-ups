@@ -48,3 +48,5 @@ export const levelAt = (set, place) => (set - 1) * LEVELS_PER_SET + place + 1;
 export const roomOfSet = (set) => SETS[set - 1]?.room;
 /** @returns {number|undefined} */
 export const roomOf = (levelId) => roomOfSet(setOf(levelId));
+/** @returns {number} which time the child comes into the room of this level, from 1 */
+export const visitOf = (levelId) => SETS[setOf(levelId) - 1]?.light ?? 1;

@@ -4,7 +4,7 @@
  */
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
-import { atChest, createRoom, cube, FLOOR, flat, spot, strips, walls } from './kit.js';
+import { atChest, byVisit, createRoom, cube, FLOOR, flat, spot, strips, walls } from './kit.js';
 
 const BOARD = soft('#d8a76a');
 const TAPE = soft('#f4dfae');
@@ -165,14 +165,23 @@ function candle(d, x, z) {
   ];
 }
 
-function props(cols, rows, d) {
+function props(cols, rows, d, visit) {
   const w = cols / 2;
   const h = rows / 2;
   const parts = [
     ...atChest(cols, rows, trunk(d)),
-    ...candle(d, -w - 0.85, -h + 0.5),
-    ...books(d, -w - 0.98, h - 1.3, [CORAL, LEATHER]),
-    ...yarn(d, w + 0.9, -0.5, PLUM),
+    ...byVisit(visit,
+      () => candle(d, -w - 0.85, -h + 0.5),
+      () => lamp(d, -w - 1, -h + 0.55),
+      () => globe(d, -w - 0.95, -h + 0.55)),
+    ...byVisit(visit,
+      () => books(d, -w - 0.98, h - 1.3, [CORAL, LEATHER]),
+      () => hatbox(d, -w - 0.95, h - 1.3, PLUM, 0.9),
+      () => carton(d, -w - 1, h - 1.3, 0.8, 0.5, 0.65, 0.35)),
+    ...byVisit(visit,
+      () => yarn(d, w + 0.9, -0.5, PLUM),
+      () => globe(d, w + 0.95, -0.5),
+      () => candle(d, w + 0.9, -0.5)),
     cube(d, w + 0.85, -h + 0.3, 0.42, CORAL, 0.5),
     // Along the far side: what a tall phone sees above the mat.
     ...books(d, -1.5, -h - 1.3, [PLUM, MOSS, CORAL]),

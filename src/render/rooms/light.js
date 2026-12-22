@@ -22,12 +22,13 @@ const SHADE = [0.42, 0.4, 0.62];
 /**
  * The light of each time of day, as factors on a colour (1 leaves it as it is):
  * `near` the mat, `far` from it, and what a `window` adds: sun by day, the moon
- * in the evening. `pool` is where the light starts and ends its fall, in tiles
+ * in the evening, a low pink sun in the morning. `pool` is where the light starts and ends its fall, in tiles
  * from the mat.
  */
 export const LIGHTS = Object.freeze({
   day: Object.freeze({ near: [1, 1, 1], far: [0.72, 0.76, 0.92], window: [0.62, 0.52, 0.26], pool: [0.5, 6] }),
   evening: Object.freeze({ near: [0.94, 0.77, 0.6], far: [0.2, 0.22, 0.44], window: [0.1, 0.2, 0.42], pool: [0, 3.4] }),
+  morning: Object.freeze({ near: [1, 0.93, 0.87], far: [0.86, 0.62, 0.7], window: [0.72, 0.36, 0.3], pool: [0.2, 4.6] }),
 });
 
 /**

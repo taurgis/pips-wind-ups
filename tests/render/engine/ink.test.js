@@ -67,7 +67,9 @@ test('every shape with an ink line knows which way it grows', () => {
     const meshes = [
       ...toys,
       ...inked(createPip({ preset }).group),
-      ...[1, 2, 3, 4, 5].flatMap((room) => inked(roomFor(room).build(5, 7, preset))),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap(
+        (room) => [1, 2, 3].flatMap((visit) => inked(roomFor(room, visit).build(5, 7, preset))),
+      ),
     ];
     for (const mesh of meshes) assert.ok(mesh.geometry.attributes.inkNormal, `${preset}: ${mesh.name}`);
   }

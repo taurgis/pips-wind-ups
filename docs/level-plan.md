@@ -231,10 +231,12 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** a test plays a solution of every level and every draft on the board without a screen and compares the picture with the rules after each tap; undo in the middle of a chain leaves boxes and nightcaps right; no toy takes longer than 0.9 seconds.
 
 ### L5 Five rooms and evening light
+**Built** on 2026-12-22 ([progress/L5.md](progress/L5.md)). On a phone held upright only the things behind the mat fit on the screen; the two beside it show on a wider screen, so F5b has to bring them into view.
+
 **Owns** new files in `src/render/rooms/`, `rooms/index.js`, `tests/render/rooms/`.
 - Pond, clockmaker, toy shop, bedroom, fairground, made with the kit of CS3. Each has its own chest, colour and one thing to smile at.
 - Three things in every room stand free of the chest, the mat and the low card, and are easy to recognise. They become the surprises of F5b in [fun-plan.md](fun-plan.md); here they are ordinary props.
-- A second and third visit: other light and two or three other props, as values and not as a copied file. The evening light itself comes from V-B, which is built: `roomFor(room, 'evening')` ([architecture](architecture.md) section 3).
+- A second and third visit: other light and two or three other props, as values and not as a copied file. The evening light itself comes from V-B, which is built; `roomFor(room, visit)` gives the room of a visit ([architecture](architecture.md) section 3).
 - The board keeps the room it built last (`render/scene/scenery.js`). Its key is the room object and every argument of `build`, so give each light and each set of missing tiles its own room object, the same one every time, or pass them to `build`.
 
 **Done when** every room and light stays in budget with 16 toys; screenshots at 375x667 and 1024x768; toys and chevrons stand out in evening light, also in greyscale.

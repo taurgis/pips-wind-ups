@@ -2,18 +2,26 @@
 
 import attic from './attic.js';
 import bathroom from './bathroom.js';
+import bedroom from './bedroom.js';
+import clockmaker from './clockmaker.js';
+import fairground from './fairground.js';
 import garden from './garden.js';
 import kitchen from './kitchen.js';
 import playroom from './playroom.js';
+import pond from './pond.js';
+import toyshop from './toyshop.js';
 
-const ROOMS = { 1: playroom, 2: bathroom, 3: kitchen, 4: garden, 5: attic };
+const ROOMS = {
+  1: playroom, 2: bathroom, 3: kitchen, 4: garden, 5: attic,
+  6: pond, 7: clockmaker, 8: toyshop, 9: bedroom, 10: fairground,
+};
 
 /**
  * @param {number} number
- * @param {'day'|'evening'} [light] levels are played by day; evening is for a later visit
+ * @param {number} [visit] 1 by day, 2 in the evening, 3 in the morning (`shared/campaign.js`)
  * @returns {import('../../contracts.js').Room}
  */
-export function roomFor(number, light = 'day') {
+export function roomFor(number, visit = 1) {
   const room = ROOMS[number] ?? playroom;
-  return light === 'evening' ? room.evening : room;
+  return room.visits[visit - 1] ?? room;
 }

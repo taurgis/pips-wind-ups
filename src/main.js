@@ -15,6 +15,7 @@ import { registerPwa } from './platform/pwa.js';
 import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
+import { visitOf } from './shared/campaign.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { watchButtons } from './app/button-sound.js';
@@ -28,6 +29,9 @@ import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
 import { attachTestHook } from './app/test-hook.js';
 import { createWarmUp, prepareNext } from './app/warm-up.js';
+
+/** The room of a level, in the light of this visit to it. */
+const roomAt = (room, levelId) => roomFor(room, visitOf(levelId));
 
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
@@ -57,7 +61,7 @@ function boot() {
     yield () => orExplain(openEngine);
     if (!engine) return;
     yield () => orExplain(openStage);
-    if (stage) yield* prepareNext(stage.board, LEVELS, state.save.solved, roomFor);
+    if (stage) yield* prepareNext(stage.board, LEVELS, state.save.solved, roomAt);
   });
 
   const loop = createLoop({
@@ -103,7 +107,7 @@ function boot() {
     if (stage) return stage;
     const board = createBoard(openEngine());
     const game = createGame({
-      root, board, audio, reader, levels: LEVELS, roomFor,
+      root, board, audio, reader, levels: LEVELS, roomFor: roomAt,
       // With every solved level: the card says which mats are open now.
       onSolved: (levelId, moments) => ({ ...state.solved(levelId, moments), solved: state.save.solved }),
       restNow: () => playTime.levelDone(),

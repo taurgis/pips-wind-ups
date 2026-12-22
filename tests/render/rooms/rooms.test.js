@@ -1,5 +1,5 @@
 /**
- * The five rooms, the turning plate and the ribbon (package C3). Counted and
+ * The ten rooms (packages C3 and L5), the turning plate and the ribbon. Counted and
  * measured from the scene itself; how it looks is checked by eye.
  */
 import test from 'node:test';
@@ -9,6 +9,7 @@ import { actorInk, sceneInk } from '../../../src/render/engine/materials.js';
 import { QUALITY } from '../../../src/render/engine/quality.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 import { roomFor } from '../../../src/render/rooms/index.js';
+import { SETS } from '../../../src/shared/campaign.js';
 import playroom from '../../../src/render/rooms/playroom.js';
 import { buildPlates } from '../../../src/render/scene/extras/plates.js';
 import { createRibbons } from '../../../src/render/scene/extras/ribbons.js';
@@ -21,8 +22,12 @@ const BUDGET = {
 };
 /** Kept free for chevrons, tile lights and effects of the board. */
 const BOARD = { calls: 8, triangles: 4000 };
+/** Rooms 6 to 10 have no toy of their own: they borrow those of rooms 1 to 5 (app/shelf.js). */
 const NEW_KIND = { 1: 'robot', 2: 'duck', 3: 'teapot', 4: 'ladybird', 5: 'horse' };
-const ROOMS = [1, 2, 3, 4, 5];
+const FIRST = [1, 2, 3, 4, 5];
+const LATER = [6, 7, 8, 9, 10];
+const ROOMS = [...FIRST, ...LATER];
+const VISITS = [1, 2, 3];
 const SIZES = [[4, 4], [4, 6], [5, 7]];
 
 function workload(roots, preset) {
@@ -61,8 +66,8 @@ test('every room has its own look', () => {
 });
 
 test('every room is two meshes, frames like the playroom and leaves the mat free', () => {
-  for (const number of ROOMS) {
-    const room = roomFor(number);
+  for (const [number, visit] of ROOMS.flatMap((n) => VISITS.map((v) => [n, v]))) {
+    const room = roomFor(number, visit);
     for (const [cols, rows] of SIZES) {
       assert.deepEqual(room.anchors(cols, rows), playroom.anchors(cols, rows));
       for (const preset of Object.keys(BUDGET)) {
@@ -78,7 +83,7 @@ test('every room is two meshes, frames like the playroom and leaves the mat free
             const onMat = Math.abs(at.getX(i)) < cols / 2 && Math.abs(at.getZ(i)) < rows / 2;
             if (onMat) highest = Math.max(highest, at.getY(i));
           }
-          assert.ok(highest < 1e-6, `room ${number} ${cols}x${rows} ${mesh.name} rises ${highest} above the mat`);
+          assert.ok(highest < 1e-6, `room ${number} visit ${visit} ${cols}x${rows} ${mesh.name} rises ${highest} above the mat`);
         }
       }
     }
@@ -90,9 +95,9 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
     const pip = createPip({ preset });
     const plates = buildPlates(extras);
     const ribbons = createRibbons(extras);
-    for (const number of ROOMS) {
+    for (const [number, visit] of ROOMS.flatMap((n) => VISITS.map((v) => [n, v]))) {
       const batch = createToyBatch({ preset });
-      const kinds = [NEW_KIND[number], 'robot', 'mouse', 'train'];
+      const kinds = [NEW_KIND[((number - 1) % 5) + 1], 'robot', 'mouse', 'train'];
       batch.setToys(Array.from({ length: 16 }, (_, i) => ({ kind: kinds[i % 4], sleep: 2 }))).forEach((toy, i) => {
         toy.x = (i % 5) - 2;
         toy.z = Math.floor(i / 5) - 3;
@@ -100,14 +105,45 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
       });
       batch.update(1);
       ribbons.update(batch.toys);
-      const room = roomFor(number).build(5, 7, preset);
+      const room = roomFor(number, visit).build(5, 7, preset);
       const { calls, triangles } = workload([room, batch.root, pip.group, plates, ribbons.mesh], preset);
-      t.diagnostic(`room ${number}: ${calls} draw calls, ${Math.round(triangles)} triangles`);
+      if (visit === 1) t.diagnostic(`room ${number}: ${calls} draw calls, ${Math.round(triangles)} triangles`);
       assert.ok(calls + BOARD.calls <= budget.calls, `room ${number}: ${calls} draw calls`);
       assert.ok(triangles + BOARD.triangles <= budget.triangles, `room ${number}: ${Math.round(triangles)} triangles`);
     }
   });
 }
+
+/** The triangles of a room alone, its floor and what stands on it. */
+function roomTriangles(number, visit, cols, rows, preset) {
+  const [floor, props] = roomFor(number, visit).build(cols, rows, preset).children;
+  return (floor.geometry.index.count + props.geometry.index.count) / 3;
+}
+
+/** The look has used up its time per frame (docs/progress/visual-V-B.md): a new room may cost no more than an old one. */
+for (const preset of Object.keys(BUDGET)) {
+  test(`${preset}: no new room is larger than the largest of rooms 1 to 5`, () => {
+    for (const [cols, rows] of SIZES) {
+      const most = Math.max(...FIRST.map((number) => roomTriangles(number, 1, cols, rows, preset)));
+      for (const number of ROOMS) {
+        for (const visit of VISITS) {
+          const found = roomTriangles(number, visit, cols, rows, preset);
+          // A later visit of an old room swaps small things and may differ by a few.
+          const limit = number <= 5 && visit > 1 ? most * 1.05 : most;
+          assert.ok(found <= limit, `room ${number} visit ${visit} ${cols}x${rows}: ${found} against ${most}`);
+        }
+      }
+    }
+  });
+}
+
+test('every set of the game has a room, and a later visit of a room looks different', () => {
+  for (const { room, light } of SETS) assert.ok(VISITS.includes(light) && ROOMS.includes(room));
+  for (const number of ROOMS) {
+    const corners = (visit) => roomFor(number, visit).build(5, 7, 'balanced').children[1].geometry.attributes.position.array;
+    assert.notDeepEqual(corners(2), corners(1), `room ${number}: the same things on the second visit`);
+  }
+});
 
 /** How light a colour looks, 0 to 1, from linear vertex colours. */
 const lightness = (colors, i) => 0.2126 * colors.getX(i) + 0.7152 * colors.getY(i) + 0.0722 * colors.getZ(i);

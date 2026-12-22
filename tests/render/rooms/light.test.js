@@ -7,7 +7,7 @@ import { AREA, lightAt, paintLight, TEXELS } from '../../../src/render/rooms/lig
 import { createRoomKeeper } from '../../../src/render/scene/scenery.js';
 import { Group } from 'three';
 
-const ROOMS = [1, 2, 3, 4, 5];
+const ROOMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const MAT = { cols: 5, rows: 7 };
 const day = { ...MAT, light: 'day', outdoor: false };
 const evening = { ...MAT, light: 'evening', outdoor: false };
@@ -56,44 +56,56 @@ test('the floor is shaded where furniture stands and beside the mat, and open el
 });
 
 /** The meshes of a built room. */
-const built = (number, light, preset = 'balanced') => {
-  const [floor, props] = roomFor(number, light).build(5, 7, preset).children;
+const built = (number, visit, preset = 'balanced') => {
+  const [floor, props] = roomFor(number, visit).build(5, 7, preset).children;
   return { floor, props };
 };
 
-test('every room has an evening with the same shapes in other colours', () => {
+const DAY = 1;
+const EVENING = 2;
+const MORNING = 3;
+
+test('every room has an evening and a morning in other light', () => {
   for (const number of ROOMS) {
-    assert.notEqual(roomFor(number, 'evening'), roomFor(number));
-    assert.equal(roomFor(number, 'evening'), roomFor(number, 'evening'), 'one object, so the board keeps it');
-    assert.equal(roomFor(number, 'day'), roomFor(number));
-    const by = built(number, 'day');
-    const at = built(number, 'evening');
-    for (const part of ['floor', 'props']) {
-      assert.deepEqual(at[part].geometry.attributes.position.array, by[part].geometry.attributes.position.array);
+    const by = built(number, DAY);
+    for (const visit of [EVENING, MORNING]) {
+      assert.notEqual(roomFor(number, visit), roomFor(number));
+      assert.equal(roomFor(number, visit), roomFor(number, visit), 'one object, so the board keeps it');
+      const at = built(number, visit);
+      // The floor keeps its shapes; the things on it may be others.
+      assert.deepEqual(at.floor.geometry.attributes.position.array, by.floor.geometry.attributes.position.array);
+      assert.notDeepEqual(at.floor.userData.light.image.data, by.floor.userData.light.image.data);
     }
-    assert.notDeepEqual(at.props.geometry.attributes.color.array, by.props.geometry.attributes.color.array);
-    assert.notDeepEqual(at.floor.userData.light.image.data, by.floor.userData.light.image.data);
+    assert.equal(roomFor(number, DAY), roomFor(number));
   }
 });
 
+test('in the morning the light is pink and lighter than in the evening', () => {
+  const morning = { ...MAT, light: 'morning', outdoor: false };
+  const far = lightAt(morning, 8, -5);
+  assert.ok(far[0] > far[1], `pink: ${far}`);
+  assert.ok(brightness(far) > 2 * brightness(lightAt(evening, 8, -5)));
+  assert.ok(brightness(lightAt(morning, 2, 0)) > 0.9);
+});
+
 test('Battery saver paints no light by day, and does paint an evening', () => {
-  const day = built(1, 'day', 'saver');
-  assert.equal(day.floor.material, bareFloorMaterial);
-  assert.equal(day.floor.userData.light, undefined);
-  const evening = built(1, 'evening', 'saver');
-  assert.equal(evening.floor.material, floorMaterial);
-  assert.ok(evening.floor.userData.light);
+  const byDay = built(1, DAY, 'saver');
+  assert.equal(byDay.floor.material, bareFloorMaterial);
+  assert.equal(byDay.floor.userData.light, undefined);
+  const later = built(1, EVENING, 'saver');
+  assert.equal(later.floor.material, floorMaterial);
+  assert.ok(later.floor.userData.light);
 });
 
 test('the garden has no window', () => {
-  const sunny = (number) => built(number, 'day').floor.userData.light;
+  const sunny = (number) => built(number, DAY).floor.userData.light;
   const at = [-3.89, -3.2];
   assert.ok(texel(sunny(1), ...at)[0] > texel(sunny(4), ...at)[0] + 40);
 });
 
 test('a floor hands the one program its own texture just before it is drawn', () => {
-  const first = built(1, 'day').floor;
-  const second = built(2, 'day').floor;
+  const first = built(1, DAY).floor;
+  const second = built(2, DAY).floor;
   assert.equal(first.material, floorMaterial);
   assert.equal(second.material, floorMaterial);
   for (const floor of [first, second, first]) {
@@ -105,17 +117,17 @@ test('a floor hands the one program its own texture just before it is drawn', ()
 test('a room has one small texture, and another room frees it', () => {
   const keeper = createRoomKeeper(new Group());
   const freed = [];
-  const watch = (number, light) => ({
-    ...roomFor(number, light),
+  const watch = (number, visit, light) => ({
+    ...roomFor(number, visit),
     build(...args) {
-      const group = roomFor(number, light).build(...args);
+      const group = roomFor(number, visit).build(...args);
       const texture = group.children[0].userData.light;
       assert.ok(texture.image.data.byteLength <= 64 * 1024);
       texture.addEventListener('dispose', () => freed.push(`${number} ${light}`));
       return group;
     },
   });
-  const rooms = [watch(1, 'day'), watch(1, 'evening'), watch(2, 'day')];
+  const rooms = [watch(1, DAY, 'day'), watch(1, EVENING, 'evening'), watch(2, DAY, 'day')];
   keeper.show(rooms[0], 5, 7, 'balanced');
   keeper.show(rooms[0], 5, 7, 'balanced'); // the same room stays
   assert.deepEqual(freed, []);

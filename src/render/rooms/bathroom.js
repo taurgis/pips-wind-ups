@@ -5,7 +5,7 @@
 
 import { blob, box, cyl, ring, soft } from '../engine/geo.js';
 import { GOLD as SUN } from '../toys/palette.js';
-import { atChest, createRoom, FLOOR, flat, spot, tiles } from './kit.js';
+import { atChest, byVisit, createRoom, FLOOR, flat, spot, tiles } from './kit.js';
 
 const CHINA = soft('#fdfdff');
 const SEA = soft('#4ea8de');
@@ -142,14 +142,23 @@ function basket(d, x, z) {
   ];
 }
 
-function props(cols, rows, d) {
+function props(cols, rows, d, visit) {
   const w = cols / 2;
   const h = rows / 2;
   const parts = [
     ...atChest(cols, rows, tub(d)),
-    ...soap(d, -w - 0.95, -h + 0.5, 0.35),
-    ...sponge(d, w + 0.95, -0.5, -0.45),
-    ...cup(d, -w - 0.92, h - 1.1),
+    ...byVisit(visit,
+      () => soap(d, -w - 0.95, -h + 0.5, 0.35),
+      () => bottle(d, -w - 0.95, -h + 0.55, CORAL, CHINA),
+      () => sponge(d, -w - 0.95, -h + 0.5, 0.5)),
+    ...byVisit(visit,
+      () => sponge(d, w + 0.95, -0.5, -0.45),
+      () => towel(d, w + 0.95, -0.5, 1.45, CORAL),
+      () => soap(d, w + 0.95, -0.5, -1.2)),
+    ...byVisit(visit,
+      () => cup(d, -w - 0.92, h - 1.1),
+      () => [...bubble(d, -w - 0.9, h - 1.2, 0.22), ...bubble(d, -w - 1.05, h - 0.75, 0.14)],
+      () => bottle(d, -w - 0.95, h - 1.1, LILAC, GOLD, 0.55)),
     ...bubble(d, w + 0.85, -h + 0.3, 0.2),
     ...bubble(d, w + 1.15, -h + 0.7, 0.12),
     // Along the far side: what a tall phone sees above the mat.

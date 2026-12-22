@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { roomFor } from '../../../src/render/rooms/index.js';
 
 const STORED = new URL('./geometry.json', import.meta.url);
-const ROOMS = [1, 2, 3, 4, 5];
+const ROOMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /** The smallest and the largest mat of any level. */
 const SIZES = [[4, 4], [5, 7]];
 const PRESETS = ['high', 'balanced', 'saver'];

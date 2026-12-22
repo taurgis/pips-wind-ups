@@ -5,7 +5,7 @@
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { GOLD } from '../toys/palette.js';
-import { atChest, createRoom, cube, FLOOR, flat, spot, tiles } from './kit.js';
+import { atChest, byVisit, createRoom, cube, FLOOR, flat, spot, tiles } from './kit.js';
 
 const PINE = soft('#e0a862');
 const WALNUT = soft('#a86b3c');
@@ -164,15 +164,24 @@ function cupboard(d, z) {
   ];
 }
 
-function props(cols, rows, d) {
+function props(cols, rows, d, visit) {
   const w = cols / 2;
   const h = rows / 2;
   const parts = [
     ...atChest(cols, rows, crate(d)),
-    ...mug(d, -w - 1, -h + 0.6, SUN),
+    ...byVisit(visit,
+      () => mug(d, -w - 1, -h + 0.6, SUN),
+      () => jar(d, -w - 0.95, -h + 0.6, soft('#8d5bd1')),
+      () => plates(d, -w - 1.05, -h + 0.7)),
     ...spoon(d, -w - 0.75, h - 1.5, 1.75),
-    ...pin(d, w + 0.95, -0.4, 1.45),
-    ...jar(d, w + 0.9, -h + 0.4, RED),
+    ...byVisit(visit,
+      () => pin(d, w + 0.95, -0.4, 1.45),
+      () => carrot(d, w + 0.95, -0.4, 1.5),
+      () => mug(d, w + 0.95, -0.4, GREEN)),
+    ...byVisit(visit,
+      () => jar(d, w + 0.9, -h + 0.4, RED),
+      () => mug(d, w + 0.9, -h + 0.4, RED),
+      () => [cube(d, w + 0.8, -h + 0.3, 0.34, WHITE, 0.4), cube(d, w + 1.1, -h + 0.7, 0.3, ORANGE, -0.3)]),
     // Along the far side: what a tall phone sees above the mat.
     ...carrot(d, -1.5, -h - 1.15, 0.25),
     ...jar(d, 0.35, -h - 1.2, soft('#8d5bd1')),

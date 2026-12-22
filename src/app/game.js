@@ -61,7 +61,7 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {import('../contracts.js').Audio} deps.audio
  * @param {import('../contracts.js').Reader} deps.reader
  * @param {import('../contracts.js').Level[]} deps.levels
- * @param {(room: number) => import('../contracts.js').Room} deps.roomFor
+ * @param {(room: number, levelId: number) => import('../contracts.js').Room} deps.roomFor
  * @param {(levelId: number, moments: string[]) =>
  *   { isNew: boolean, earned: import('../contracts.js').Earned | null, solved: number[] }} deps.onSolved
  *   stores it and the one thing it earned, and returns every solved level (`app/state.js`)
@@ -213,7 +213,7 @@ export function createGame({
     onward = null;
     aside = null;
     board.setInsets(readInsets());
-    board.load(level, session.position, roomFor(level.room));
+    board.load(level, session.position, roomFor(level.room, level.id));
     wishes.open(level, wished || Boolean(resumed?.wished));
     guard(() => audio.scene(level.room));
     // Before the play screen is built, so that Pip says nothing yet.

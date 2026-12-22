@@ -5,7 +5,7 @@
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
 import { GOLD } from '../toys/palette.js';
-import { atChest, createRoom, FLOOR, flat, spot, strips } from './kit.js';
+import { atChest, byVisit, createRoom, FLOOR, flat, spot, strips } from './kit.js';
 
 const RED = soft('#e8483c');
 const WHITE = soft('#fdfaf3');
@@ -156,20 +156,28 @@ function butterfly(d, x, z, colour) {
   ];
 }
 
-function props(cols, rows, d) {
+function props(cols, rows, d, visit) {
   const w = cols / 2;
   const h = rows / 2;
   const parts = [
     ...atChest(cols, rows, wagon(d)),
-    ...mushroom(d, -w - 0.95, -h + 0.5, 0.9),
-    ...mushroom(d, -w - 1.25, -h + 0.95, 0.6),
-    ...flowerpot(d, w + 1, -0.7, PINK),
+    ...byVisit(visit,
+      () => [...mushroom(d, -w - 0.95, -h + 0.5, 0.9), ...mushroom(d, -w - 1.25, -h + 0.95, 0.6)],
+      () => wateringCan(d, -w - 1.2, -h + 0.7),
+      () => bush(d, -w - 1.15, -h + 0.6, 0.6, LILAC)),
+    ...byVisit(visit,
+      () => flowerpot(d, w + 1, -0.7, PINK),
+      () => mushroom(d, w + 0.95, -0.6, 0.9),
+      () => [...butterfly(d, w + 0.85, -0.9, PINK), ...butterfly(d, w + 1.15, -0.2, SUN)]),
     stone(d, -w - 0.85, h - 1, 1),
     stone(d, w + 0.8, -h + 0.2, 0.8),
     // Along the far side: what a tall phone sees above the mat.
     ...fence(d, -h - 2.1),
     ...bush(d, -1.8, -h - 1.3, 0.8, PINK),
-    ...flowerpot(d, 0.6, -h - 1.2, LILAC),
+    ...byVisit(visit,
+      () => flowerpot(d, 0.6, -h - 1.2, LILAC),
+      () => mushroom(d, 0.6, -h - 1.2, 1.2),
+      () => flowerpot(d, 0.6, -h - 1.2, SUN)),
     ...butterfly(d, 1.8, -h - 1.05, SUN),
   ];
   if (d.level > 0) {
