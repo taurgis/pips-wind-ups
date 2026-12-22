@@ -8,7 +8,7 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 
 **Wind-Ups has no urgent legal problem that this audit could find.** It is free, has no ads, shop or accounts, sends no crash reports today, and its licence papers are right for what is in the build. Its papers are not complete yet: there is no privacy statement, the default branch shows no licence, and one sentence about privacy is not always true.
 
-**Since the audit** (2026-12-22): that sentence holds now, because reading aloud no longer uses an online voice (LEG-2, `dc5d75f`). The README and `LICENSE` are complete (LEG-3, `ccbb1e3`). The privacy statement, the default branch and Pocket Forts are still open.
+**Since the audit** (2026-12-22): that sentence holds now, because reading aloud no longer uses an online voice (LEG-2, `dc5d75f`). The README and `LICENSE` are complete (LEG-3, `ccbb1e3`). The privacy statement is there since LEG-1 (`dc4909a`), as is Pocket Forts' (its `55a90ab`); the default branch is decided (finding 5).
 
 **Pocket Forts has one point to fix now.** Its live version can send crash reports to Sentry in the United States. The text an adult reads before saying yes is wrong on two points and leaves out what the GDPR asks for.
 
@@ -17,8 +17,8 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 | 1 | Crash reports: wrong promise, no complete privacy information | Forts | Required | Now |
 | 2 | Crash reports may not start before the conditions below are met | Wind-Ups | Required, once they are switched on | Before a DSN is added |
 | 3 | Reading aloud can use a voice on a server | Both | The privacy text must be true | Soon. Wind-Ups fixed in `dc5d75f`, Forts open |
-| 4 | No privacy statement that anyone can open | Both | Forts required, Wind-Ups sensible | Soon |
-| 5 | The default branch has no licence, and the README does not mention one | Wind-Ups | Sensible | Soon. README fixed in `ccbb1e3`, default branch open (owner) |
+| 4 | No privacy statement that anyone can open | Both | Forts required, Wind-Ups sensible | Soon. Wind-Ups fixed in `dc4909a`, Forts in `55a90ab` of its repository |
+| 5 | The default branch has no licence, and the README does not mention one | Wind-Ups | Sensible | Soon. README fixed in `ccbb1e3`. Default branch: the owner keeps `main` and moves everything there when the work is done |
 | 6 | The heading font needs its licence in the same push | Wind-Ups | Required, once the font is added | Done in `f27a056` (DS1) |
 | 7 | Old computer-spoken recordings are still in the git history | Forts | Owner | Can wait |
 | 8 | An app store asks for more | Both | Required there | Before a store release |
@@ -44,6 +44,8 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 **The README** has no licence, credits or privacy part. Forts has all three, and says that forks need their own name. Copy that structure.
 
 **Fixed** in `ccbb1e3`: the README on `develop` has privacy, credits and licence parts. `main` is unchanged.
+
+**Decided** by the owner on 2026-12-22: `main` stays the default branch, and everything is pushed there when the work is done. Until then GitHub shows no licence. The deploy workflow runs on `develop` only, so whoever does that push has to check it and the `github-pages` environment for `main`.
 
 **Code written with AI.** Most commits in both repositories come from AI tools. The European Parliament's research service describes [how unsettled protection of AI-generated work is](https://www.europarl.europa.eu/thinktank/en/document/EPRS%5FBRI%282025%29782585). In practice others may be free to copy some parts anyway. MIT allows that already, so nothing needs doing. It matters only if the games are ever sold.
 
@@ -83,7 +85,7 @@ The Belgian and Spanish supervisors published [recommendations for video games](
 **Children.** Where consent is the basis, a parent must give it below the national age: [13 in Belgium](https://childreninthedigitalworld.twobirds.com/home/belgium), [13 to 16 elsewhere in the EU](https://gdprlocal.com/digital-age-of-consent-under-the-gdpr/). The games ask the adult, not the child, in every country. That is the right design. Whether a sum is enough proof that an adult answered is a judgement; for this little data it seems reasonable. The gaps in the sum itself are S1 in `settings-parents.md`.
 
 **Conditions before Wind-Ups gets a DSN:**
-1. The privacy statement of section 4 is online.
+1. The privacy statement of section 4 is online. It is built since `dc4909a`; the question after a crash does not link to it yet ([LEG-1 report](../progress/fix-LEG-1.md)).
 2. The question after a crash names Sentry and leaves the switch off (S8 in `settings-parents.md`).
 3. The Sentry project is in the EU region. [The region is chosen when the organisation is made and cannot be changed later](https://docs.sentry.io/organization/data-storage-location/), so this needs a new organisation. Not required, because a transfer to the US can be lawful, but it is simpler to explain.
 4. The owner has accepted Sentry's [data processing addendum](https://sentry.io/legal/dpa/3.0.0/index.md). The version read here (3.0.0) has to be accepted; a newer one exists, so look at the current text.
@@ -121,6 +123,8 @@ The rule for cookies also covers local storage, in Belgium through [article 10/2
 - crash reports, only where they exist: everything in the list from article 13, with Sentry as receiver, the region, and how long reports are kept. [Sentry keeps errors 30 days on its Developer plan and 90 on the others](https://docs.sentry.io/security-legal-pii/security/data-retention-periods/), so "at most 90 days" is true on every plan;
 - the right to complain to the Belgian Data Protection Authority;
 - the date of the last change.
+
+**Fixed** for Wind-Ups in `dc4909a` (LEG-1): `privacy.html`, linked from the About part and the README, in all 16 languages. It holds the list above. The owner chose the name and contact address shown on it; they are on that page only. A build without a DSN says nothing about Sentry; with one, the country follows from the address (United States or European Union). Forts has its page since `55a90ab` of its repository.
 
 ## 5. Accessibility and product rules
 
@@ -166,6 +170,8 @@ Licences, notices and the two fonts in Forts are in order as far as the build sh
 New texts need all 16 languages. Each package updates the documents it makes untrue and marks its finding here with the commit.
 
 ### LEG-1: true words and a privacy page (Wind-Ups; findings 3 and 4)
+**Done** in `dc4909a` ([report](../progress/fix-LEG-1.md)). The page is not in `public/` as planned but in `tools/privacy/`, because the build leaves out what it does not do.
+
 - **Wait for** SET-P2, which makes the About part. The owner chose on 2026-12-22 to publish a name and contact address and has given them; the thread gets them in its brief.
 - **Files:** new `public/privacy.html` (plain, no script needed, works offline), `src/ui/settings/` (the About part and its messages), `vite.config.js` only if the page is missing from the offline files or the worker answers its address with the game, `README.md`, `tests/tooling/`, a browser test.
 - **Done when:** the page opens by its own address and offline; the About part and README link to it; it says what the build does, and a build without a DSN says nothing about Sentry; no contact detail was invented.
@@ -184,7 +190,7 @@ New texts need all 16 languages. Each package updates the documents it makes unt
 **Done** in `ccbb1e3`. The two owner points below are open.
 
 - **Files:** `LICENSE` (add Pip's Wind-Ups to the copyright line, keep the Forts part), `README.md` (credits, licence, name not included, privacy).
-- **Owner:** the default branch, and the website field on GitHub.
+- **Owner:** the website field on GitHub. The default branch is decided: see finding 5.
 - **Size** S. **Risk** none.
 
 ### Inside DS1: the font (finding 6)
