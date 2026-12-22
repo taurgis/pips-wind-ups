@@ -66,7 +66,7 @@ Stepping back is louder than winning, and the clockwork that names the game is t
 | Solved | `solved` in the same 2 ms as the last `chest` | Start it 0.2 s later |
 | Card, Next, Home, Rooms, Shelf, level tile, settings | Silent | Finding 7 |
 | Switching sound on | Music fades in, nothing answers | Finding 7 |
-| Tap on Pip on the start screen | Silent | `start-screen.md` finding 10 |
+| Tap on Pip on the start screen | Silent; since `91a6f82` (ST-S2) it plays `wind` | `start-screen.md` finding 10 |
 | Toy on the shelf | `wind` | Add the toy's voice |
 
 Freed, blocked and awake can be told apart by ear. Asleep, falling asleep and dead end cannot: all three are slow, falling flute notes.

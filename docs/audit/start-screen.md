@@ -61,6 +61,8 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `ui/home/home.css`. **Size** S. **Risk** low. Check 1280x800 too.
 
 ### 3. The start screen does not show the game
+**Fixed** in `91a6f82` (ST-S2): three toys on the rug and the room behind Pip, in its colour. The toy earned last comes first, then the latest of the shelf and the toys from before; a new player sees robot, mouse and train. In a narrow, high picture (a tablet or a phone on its side) the toys stand in a row before Pip, so that he stays large. The text below is the state at 82073a9.
+
 **Evidence.** A flat beige page with a fox. No toy, chest or room, so a child cannot see what the game is about. The page looks the same for a new player and for one with 12 toys, while Pocket Forts shows its islands and how far you are.
 **Fix.** Two parts, both without text:
 - **Toys beside Pip.** Three toys on the rug: the last three the child won, or a robot, mouse and train on a first visit. (Since 2026-12-22 a toy comes only for a real achievement: DS4 in `docs/fun-plan.md`. Take the last three on the new shelf, filled up with toys from before and then with these three.) `shelfScene.js` already has the toy batch and `fitToy`; give `showPip` a list of toys. A tap winds that toy up, as on the shelf.
@@ -111,6 +113,8 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `ui/home/index.js`, `home.css`. **Size** S. **Risk** low.
 
 ### 10. Pip is silent when you tap him
+**Fixed** in `91a6f82` (ST-S2): a tap plays `wind`, also with calm motion. The text below is the state at 82073a9.
+
 **Evidence.** He jumps, without a sound (`index.js` line 89 only calls `dance`). Toys on the shelf do make their sound. With calm motion a tap does nothing at all.
 **Fix.** Call `callbacks.onSfx('wind')` as well, also with calm motion.
 **Files.** `ui/home/index.js`. **Size** S. **Risk** none. Combine with finding 3.

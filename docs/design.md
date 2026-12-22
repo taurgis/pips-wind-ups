@@ -128,7 +128,7 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 
 | Screen | Contents |
 | --- | --- |
-| Start | Pip, the name, one large Play button that continues at the next mat (see below; with every level solved it opens the rooms), and small buttons for rooms, shelf, sound and settings |
+| Start | Pip in his corner of the room the child is in (wall and floor in its colour), with three toys: the last from the shelf, filled up with toys from before, or a robot, a mouse and a train. A tap winds a toy up; a tap on Pip makes him jump, with the sound of a key. The name, one large Play button that continues at the next mat (see below; with every level solved it opens the rooms), and small buttons for rooms, shelf, sound and settings |
 | Rooms | Five rooms with eight levels each. Finished levels can always be replayed. Up to two unsolved levels are open, and each shows its mat in small with its dots |
 | Game | Top: level number and how many toys are in the chest. Bottom: Step back and Start over. Nothing else |
 | Solved | "Hooray!", one large Next button and a small Again, on a low card that leaves Pip and the chest in view, with a small handful of confetti. With two mats open, both are shown in small with their dots: the next one on the large button, the other one as a small button beside Again, with a word (Easy, Thinking, Tricky). No toy. After a clever moment the card also shows the toy that joins the shelf, with a line that says what the child did and its small picture, and the large confetti falls. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf |
@@ -158,7 +158,7 @@ After a crash, in a build that can send reports, a question over the start scree
 - A level arrives: the toys pop onto the mat in a wave of at most 0.45 s, then come the hand and Pip's line. A tap during the wave counts. In a room the child was not just in, Pip hops once. Start over and Step back bring no wave.
 - On an Android phone a toy that lands in the chest is felt as a short buzz, and the one that fills it as a longer one. An iPhone or iPad cannot.
 - Every toy that lands in the chest plays the next note of one tune that runs through the whole level. It is counted back from the end, so the last toy lands on the octave and the winning sound takes over. Step back takes the tune back.
-- Each kind of toy has its own short voice on top of the clockwork as it drives off and when it winds up on the card or the shelf. In a chain only the tapped toy calls.
+- Each kind of toy has its own short voice on top of the clockwork as it drives off and when it winds up on the card, the shelf or the start screen. In a chain only the tapped toy calls.
 - Pip takes turns with the sounds that tell something (a snore, falling asleep, a dead end, winning): he starts when they end, at most a second later.
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.
 - Off means off, for music, effects, Pip and reading aloud.
