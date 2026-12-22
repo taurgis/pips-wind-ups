@@ -70,6 +70,7 @@ function run({ level, dots, at }, slip, R) {
   }
   if (got.has('lulled') === false && level.toys.some((t) => t.kind === 'music') && dots > 1) got.add('musicNobodySleeps');
   got.delete('lulled');
+  if (!stuck && dots > 1 && level.jacks?.length) got.add('jackNoStuck');
   if (!stuck && dots === 2) got.add('noStuck2');
   if (!stuck && dots === 3) got.add('noStuck3');
   if (stuck) got.add('backAndDone');

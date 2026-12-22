@@ -12,7 +12,7 @@ Players are about 7. They play on a phone or tablet, often without reading much.
 | After that (chosen 2026-12-22) | About 200 levels, with four new ideas: jumping frog, alarm clock, music box and jack-in-the-box, plus mats with a shape. Not built yet: [level-plan.md](level-plan.md), why: [research/level-variety.md](research/level-variety.md) |
 | More to think about and to choose (chosen 2026-12-22) | Levels that need two taps ahead, a road that lights up under the finger, help in steps, an optional wish on a solved mat, two mats to choose from, a calm end after each room, and later making your own mat. Not built yet: [fun-plan.md](fun-plan.md), why: [research/kids-fun.md](research/kids-fun.md) |
 | Dead end | Pip says so at once and offers a step back |
-| Reward | A toy shelf that fills up. No stars, no score |
+| Reward | A toy shelf. Changed on 2026-12-22: a toy only for a real achievement, a tidied room or the first time of a clever moment, about one in six levels. No stars, no score. Until DS4 of [fun-plan.md](fun-plan.md) is built, every solved level still gives a toy. Why: [research/kids-fun.md](research/kids-fun.md), section 11 |
 | Crash reports | Off by default. An adult can turn them on |
 | Languages | All 16 of Pip's Pocket Forts: nl, fr, de, en, es, pt, it, pl, tr, id, ru, ar, hi, zh-Hans, ja, ko |
 | Money and data | No ads, tracking, accounts or purchases |
@@ -114,8 +114,8 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 | Start | Pip, the name, one large Play button that continues at the next level (with every level solved it opens the rooms), and small buttons for rooms, shelf, sound and settings |
 | Rooms | Five rooms with eight levels each. Finished levels can always be replayed. The next level opens when the one before it is solved |
 | Game | Top: level number and how many toys are in the chest. Bottom: Step back and Start over. Nothing else |
-| Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf |
-| Shelf | Five boards of eight toys, one per room; from the bathroom on, five of the eight are the room's own new shape. Tapping a toy winds it up, with its sound, and it does a little dance. Empty places show a soft outline, without counting what is missing |
+| Solved | "Hooray!", the toy that joins the shelf, one large Next button, and a small Again. It appears after a moment, so the full chest is seen. After the last level the large button leads to the shelf. **Being built (DS4):** no toy after an ordinary level; a toy with a line that says what the child did after a tidied room or a clever moment |
+| Shelf | Five boards of eight toys, one per room; from the bathroom on, five of the eight are the room's own new shape. Tapping a toy winds it up, with its sound, and it does a little dance. Empty places show a soft outline, without counting what is missing. **Being built (DS4):** tidied rooms above, clever moments below, no empty places and no outlines; toys earned before stay on a page of their own |
 | Settings | Language, sound, calm motion, read-aloud, left-handed buttons |
 | Grown-ups | Behind a sum written in words: play-time limit, break reminder, crash reports, picture quality, backup, reset, licences |
 

@@ -2,13 +2,15 @@
 
 Written on 2026-12-22. **The owner chose all six proposals of [research/kids-fun.md](research/kids-fun.md) on 2026-12-22**, making your own mat last, after level 80. Why each one: section 6 there. The details below are ours and can still change.
 
-**On hold since 2026-12-22: F3, F4, F5, F5b, and DS4 and L6 next to them.** The owner wants rewards only for real achievements. The new form is worked out in section 11 of that report and waits for their choice; these packages are corrected after it.
+**Rewards, also chosen on 2026-12-22:** only for a real achievement, never for every level. A toy for each tidied room (25 over 200 levels) and for the first time of about eight clever moments. Why: section 11 there. It brought package R1, a new DS4, and changes in F3, F5, F6b, L3 and L6.
 
 Each package is one thread. Work as described in `CLAUDE.md`: push to `develop`, no pull request, report in `docs/progress/<package>.md`. Every package corrects the documents its change makes untrue, in the same push, and writes its texts in all 16 languages. Names like DS4 and SET-P3 are the fix packages in `docs/audit/`, names like L2 are in [level-plan.md](level-plan.md), V-A to V-C in [research/visual-upgrade.md](research/visual-upgrade.md).
 
 ## 1. Rules for all of them
 
 - Nothing here is ever needed to go on. No counts of what is missing, no "almost there".
+- A lasting reward comes only from the list in R1. No package adds one of its own. An ordinary level ends with the full chest and a cheer.
+- Praise says what the child did, not what the child is.
 - Every new sign reads from shape as well as colour. Everything that moves has a calm version.
 - New save fields get a line in `sanitize()`, in `app/merge-saves.js` and in `resetProgress()`, with a test each. The save's `VERSION` stays 1.
 - `src/contracts.js` changes in a small commit of its own, first. `card.js` stays under 400 lines by giving each part its own file.
@@ -20,8 +22,8 @@ flowchart LR
   L2[L2 level tools, with F1] --> L7[L7a-d levels]
   DS2[DS2 taps] --> F2A[F2a look with a finger]
   GB[GB with DS3] --> F2A --> F2B[F2b with DS5: Pip helps in steps]
-  DS4[DS4 card] --> SETP3[SET-P3 rest card] --> F5[F5 calm end] --> F4[F4 choose a mat] --> F3[F3 wishes] --> L6[L6 pages]
-  L2 --> F4 & F3
+  R1[R1 achievements] --> DS4[DS4 card and shelf] --> SETP3[SET-P3 rest card] --> F5[F5 calm end] --> F4[F4 choose a mat] --> F3[F3 wishes] --> L6[L6 pages]
+  L2 --> R1 & F4 & F3
   L5[L5 rooms] & F5 --> F5B[F5b surprises]
   L8[L8 levels 41-80 live] --> F6A[F6a mats: rules, save] --> F6B[F6b mats: screen]
 ```
@@ -31,21 +33,68 @@ flowchart LR
 | F1 | S | inside L2 and L7, no thread of its own | |
 | F2a | M | DS2, GB with DS3 | DS6, SND-2, V-C, L4, F2b |
 | F2b, replaces DS5 | M | F2a | DS4, F3, F4, F5, L8 |
+| R1 | M | L2, DS2, SET-P2, P3 | anything that owns `game.js` or `store.js` |
+| DS4 | L | R1, ST-S1 | F2b, SET-P3, ST-S2, L6 |
 | F5 | S-M | DS4, SET-P3, ST-S1 | F2b, F3, F4, L6 |
 | F4 | M | L2, F5, DS6 | F2b, F3, F5, L6 |
-| F3 | L | L2, F4 | F2b, F4, F5, L6, V-A, L3 (`render/toys/`) |
+| F3 | M | L2, F4 | F2b, F4, F5, L6, V-A, L3 (`render/toys/`) |
 | F5b | M | L5, F5 | L4, V-B |
 | F6a | M | L8 | |
 | F6b | L | F6a | L9 (`main.js`, `tests/e2e/`) |
 
 L8 now also waits for F2b, F3 and F4, because page 2 has their dots, wishes and "try first". F5b does not hold anything up. CS6 and CS7 stay last, after F6b and L9.
 
-DS5 is no thread of its own any more: F2b does its findings 5 and 8 together with the help in steps. DS2, DS4 and SET-P3 stay as they are.
+DS5 is no thread of its own any more: F2b does its findings 5 and 8 together with the help in steps. DS2 and SET-P3 stay as they are. DS4 is described below, and no longer in the audit.
 
 ## 3. Packages
 
 ### F1 Levels where two steps ahead pays
 Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-plan.md](level-plan.md), sections 2, 3 and 6.
+
+### R1 Achievements: rules and save
+**The child** notices nothing yet. The game starts to know what a child achieved.
+
+**Read** [section 11 of the research](research/kids-fun.md#11-rewards-only-for-a-real-achievement).
+**Owns** new `src/core/feats.js`, `src/app/{game,state}.js`, `src/app/merge-saves.js`, `src/platform/store.js`, `src/contracts.js`, their tests.
+- `core/feats.js` follows one visit to a level: every *Outcome*, every dead end, and whether Pip pointed at a toy. When the mat is empty it returns the moments of this visit, in the order of this table. No DOM, no randomness.
+
+| Name | The child | From |
+| --- | --- | --- |
+| `own` | made a mat that can be solved, with a sleeper on it, and emptied it | F6b |
+| `jack` | emptied a mat with a jack-in-the-box, two dots or more, without a dead end | L9 |
+| `hush` | emptied a mat with a music box, two dots or more, and nobody was sent back to sleep | L9 |
+| `parade` | granted a wish for a parade | F3 |
+| `wish` | granted a wish to bring one toy home first | F3 |
+| `plan` | emptied a three-dot mat without a dead end | R1 |
+| `think` | emptied a two-dot mat without a dead end | R1 |
+| `again` | was stuck, stepped back or started over, and emptied the mat | R1 |
+
+- A visit lasts from opening a level until it is solved or another one opens. Start over and Home do not make a dead end forgotten. "Without a dead end" does not count when Pip's hand pointed at a toy in this visit. Step back without a dead end is fine.
+- A replayed level counts too, or a child who has finished everything could earn nothing.
+- **At most one achievement after a level.** The solved level completes its set: that is the one, and a moment of the same visit is not stored, so it gets another chance. Otherwise the first in the table that is not in the save yet. Everything after that is silent: no counter, no second time.
+- `ui.solved` gets `earned`: `{ set }`, `{ feat }` or null. A set is complete when all eight levels are solved, in any order, because F4 lets a child pass one over.
+- **Save** `feats: string[]`, known names only, in the order they were earned. In `merge-saves.js` it follows the rule of `solved`: what this tab added is laid on top.
+- Until DS4 is in, the card shows what it shows today. A moment earned in between is on the shelf when DS4 arrives.
+
+**Done when** `docs/reference/kids-fun/feats.mjs` and `core/feats.js` agree on levels 1 to 40, for the same taps; tests hold each row that can exist now, the visit after Home and after Start over, a hand from Pip, and two moments at once; the field survives export, import, two tabs and a damaged save.
+
+### DS4 The card and the shelf
+It replaces the first text of DS4 in [audit/design.md](audit/design.md). Findings 2 and 10 there, and what they say about how a card opens, still count.
+
+**The child** solves an ordinary level and sees the full chest, a cheering Pip and *Next*. No toy. When a room is tidied, or at a clever moment, a toy appears on the card and has its place on the shelf from then on.
+
+**Owns** `src/ui/play/{card.js,play.css,messages*.js}`, new `src/ui/play/earned.js`, `src/app/{game,shelf,menus}.js`, `src/platform/store.js`, `src/app/merge-saves.js`, `src/contracts.js`, `src/render/shelf/`, `src/render/scene/effects.js` (the confetti), `src/ui/home/{shelf.js,messages.js,home.css}`, `tests/app/`, `tests/ui/`, `tests/render/shelf/`.
+- **Ordinary level:** "Hooray!", Next, Again. The card is low, and leaves Pip and the chest in view. A small handful of confetti. The card pops in (0.26 s) and Next works from the first frame.
+- **Clever moment:** "Well thought out!" (for `again`: "You kept going!"), the toy, one line that says what the child did, and its small picture. **Tidied room:** "Room tidied up!", the room's own toy, and Next with the icon of the next room. In both the toy hops in with its own sound, and the large confetti falls. F5 later replaces the card of the tidied room.
+- Praise says what the child did, never what the child is: no "you are clever".
+- **Which toy:** `app/shelf.js` gives one for each set (the room's own kind; the playroom gives the robot) and one for each moment (robot, mouse or train). No two the same in kind and colour, a returning room gets another colour; L3 adds spots and stripes. The toy for a set follows from `solved`, so nothing extra is stored, and rooms that were finished before give theirs at once, without a card.
+- **The shelf:** tidied rooms above, clever moments below with their small picture under them. A plank appears only when something stands on it. No outlines, no counter, no list of what can still be earned. An empty shelf shows one empty plank and Pip looking at it. The toy that was earned last dances when the shelf opens. A tap winds a toy up and shows its line, with the read-aloud button. Room for 25 and 8 at 320x568 without scrolling.
+- **Toys from before stay.** Save field `kept: number[]`, the levels whose toy the child already had. A save without the field gets its `solved` once, in `sanitize()`; a new save gets an empty list, and later levels add nothing. With something in it, the shelf has one button with a few of those toys on it, "From before", to today's shelf of forty places, without outlines. Without it there is no button. In `resetProgress()` it becomes empty.
+- `play.newToy` goes. **Texts** `play.earned.room`, `play.earned.think` (Goed bedacht! / Well thought out!), `play.earned.again` (Goed volgehouden! / You kept going!), one line for each of the eight moments, `home.shelf.rooms` (Opgeruimde kamers / Tidied rooms), `home.shelf.moments` (Slimme momenten / Clever moments), `home.shelf.before` (Van vroeger / From before). The eight lines, for example: `plan` Lastige mat, nergens vast! / Tricky mat, never stuck!
+
+**Watch out** The save with `kept` must be written in the same version that stops giving a toy per level, not earlier and not later, or a child loses a toy.
+
+**Done when** a save of before with 0, 12 and 40 solved shows every toy it had, in a test, also after an export and import and with two tabs; an ordinary level shows no toy, the first time and the second; levels 8, 16, 24, 32 and 40 give their room's toy, also when the missing level is an earlier one; the shelf with 33 toys and the one of before stay in the budget of all three qualities; the card fits without scrolling at 320x568 and 667x375 in German and Arabic; the time until the card appears is not longer than before; the rows Reward, Solved and Shelf of `design.md` lose their "being built" remark.
 
 ### F2a Look with a finger
 **The child** puts a finger on a toy and its road lights up. A sleeper beside that road lights up too, with a dotted line along its own road to whatever is in the way. Lifting the finger sends the toy. Sliding away cancels.
@@ -85,17 +134,17 @@ Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-pl
 **Done when** what DS5 asks is done; a test walks all three steps in every state of the coach; in every position with a wrong choice, in levels 1 to 40, `help()` names a sleeper; both new lines fit the bubble in 16 languages at 320x568.
 
 ### F5 A calm end after each room
-**The child** has filled the eighth place of a plank. The light on the mat turns to evening, the eight toys on the plank yawn and fall asleep, and Pip waves. Two buttons of the same size and colour: "Done for now" and "Next room".
+**The child** has tidied a whole room. The light on the mat turns to evening, the room's own toy hops out of the chest, yawns and falls asleep, and Pip waves. Two buttons of the same size and colour: "Done for now" and "Next room".
 
 **Owns** new `src/ui/play/room-end.js`, `src/ui/play/{card.js,play.css,messages*.js}`, `src/app/{game,menus}.js`, `src/contracts.js`, `src/ui/home/{start.js,home.css}`, `tests/ui/play/`, `tests/app/`.
-- It replaces the ordinary card for place 8 of a set, only the first time that level is solved. A replay gets the ordinary card. It builds on DS4's full plank.
+- It replaces DS4's card for a tidied room: `earned.set` of R1, so once per set, when its eighth level is solved in whatever order. A replay gets the ordinary card. The room's toy is the only toy it shows.
 - Neither button is yellow and neither gets the focus ring first. "Done for now" goes to the start screen, which stays in evening colours until Play is tapped.
 - The card is low and leaves the empty mat and the room in view (F5b needs that).
 - With a break or a limit of SET-P3 the rules of that card win: no "Next room" when the time is up.
 - After the last level of the game the second button is the shelf, as now.
-- **Texts** `play.roomDone` (Kamer opgeruimd! / Room tidied up!), `play.enough` (Klaar voor nu / Done for now), `play.nextRoom` (Volgende kamer / Next room).
+- **Texts** the line of DS4 for a tidied room, `play.enough` (Klaar voor nu / Done for now), `play.nextRoom` (Volgende kamer / Next room).
 
-**Done when** levels 8, 16, 24, 32 and 40 show it once; both buttons have the same size in 16 languages at 320x568 and 667x375; nothing starts by itself, however long one waits; calm motion shows the sleeping toys at once.
+**Done when** levels 8, 16, 24, 32 and 40 show it once, and so does level 13 when it is the last of its set; both buttons have the same size in 16 languages at 320x568 and 667x375; nothing starts by itself, however long one waits; calm motion shows the sleeping toy at once.
 
 ### F4 Choose your next mat
 **The child** always has two mats to choose from, as small pictures with one to three dots. One that does not appeal can wait.
@@ -112,21 +161,21 @@ Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-pl
 **Done when** saves with 0, 12, 40, and 12 plus 14 solved give the right Next and other, in tests; a child can play the whole game without ever solving level 13; the card fits without scrolling at 320x568 and 667x375 in German and Arabic; the rooms screen is readable in greyscale.
 
 ### F3 A wish from Pip
-**The child** has solved a level. On Again stands a toy with a party hat and three keys: can it go home first? Each drive uses up a key. In time: the toy on the shelf keeps its hat. Not in time: Step back gives the key back, as often as wanted.
+**The child** has solved a level. On Again stands a toy with a party hat and three keys: can it go home first? Each drive uses up a key. In time: Pip cheers and the hat flies into the air. Not in time: Step back gives the key back, as often as wanted.
 
-**Owns** new `src/ui/play/wish.js`, `src/ui/play/{index,card}.js`, `play.css`, `messages*.js`, `src/app/{game,shelf,state}.js`, `src/app/merge-saves.js`, `src/platform/store.js`, `src/contracts.js`, `src/render/shelf/`, `src/render/toys/` (the hat), the `wish` line in `src/levels/room-*.js`, their tests.
+**Owns** new `src/ui/play/wish.js`, `src/ui/play/{index,card}.js`, `play.css`, `messages*.js`, `src/app/game.js`, `src/core/feats.js` (two rows), `src/contracts.js`, `src/render/toys/` (the hat), the `wish` line in `src/levels/room-*.js`, their tests.
 - L2 gives `Level.wish`: `{ toy, keys }` or `{ parade }`, and `src/core/wish.js`, which tells from the positions so far how many keys are left and whether the wish is `open`, `granted` or `missed`.
 - **Levels 1 to 40** get a wish here, with `npm run levels wishes`. Take "first" with 3 or 4 keys where it exists, else a parade. Six levels have none (1, 2, 4, 5, 6 and 25) and show the plain Again button. Between two toys, take the one that looks nicest with a hat and that is not in the chest by accident: guess below 25%.
 - **During a wish** a small strip beside Pip shows the toy and its keys as pictures. Pip's bubble stands above it. The toy on the mat wears the hat.
-- **Granted** is when the toy is home in time, or the parade has driven, and the mat can still be emptied. It is stored at that moment, and nothing takes it away. Then the child simply plays on.
+- **Granted** is when the toy is home in time, or the parade has driven, and the mat can still be emptied. Then the child simply plays on.
 - **Missed** is said when the keys are gone, not before. Step back then goes to the last position from which the wish can still be granted, just as it does at a dead end. Playing on is fine too: the mat still counts as solved.
-- **Save** `wishes: number[]`, like `solved`.
+- **No reward for each wish.** With one on almost every level that would be a prize per level again. The first wish and the first parade are clever moments (`wish` and `parade` in R1), with a toy after the level. Later ones get the cheer. Nothing about wishes is stored, and Again offers the wish every time.
 - **Never** a number of wishes, a mark on levels without one, or a wish that opens something.
-- **Texts** `play.wish.first` (Breng deze eerst thuis! / Bring this one home first!), `play.wish.parade` (Stuur er {n} in één keer! / Send {n} in one go!), `play.wish.gone` (Sleutels op. Stapje terug? / Out of keys. Step back?), `play.wish.done` (Gelukt! Een feesthoed! / You did it! A party hat!).
+- **Texts** `play.wish.first` (Breng deze eerst thuis! / Bring this one home first!), `play.wish.parade` (Stuur er {n} in één keer! / Send {n} in one go!), `play.wish.gone` (Sleutels op. Stapje terug? / Out of keys. Step back?), `play.wish.done` (Gelukt! / You did it!).
 
 **Watch out** If it feels like pressure in the child test, keep only the parade. So keep the two kinds apart in the code.
 
-**Done when** level 7 with the yellow mouse and three keys works as in section 5 of the research; a test grants every wish with a solution of the solver, misses it, steps back and grants it again; wishes survive export, import and two tabs; the strip covers no toy at 320x568; the shelf stays in its budget with 40 hats.
+**Done when** level 7 with the yellow mouse and three keys works as in section 5 of the research; a test grants every wish with a solution of the solver, misses it, steps back and grants it again; the first wish and the first parade each give a toy once, the second time none; the strip covers no toy at 320x568.
 
 ### F5b Small surprises in the empty room
 **The child** can tap three things in the room at the end of a room: a rubber duck quacks, a lamp clicks.
@@ -154,7 +203,7 @@ Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-pl
 - No dragging needed. Choose something in the tray, tap a tile: it stands there. Tap a toy on the mat: it turns a quarter. With the nightcap chosen, a tap puts a toy to sleep or wakes it. With the bin chosen, a tap takes it away.
 - The board is the real board. Colours come by themselves, never the same beside each other.
 - Everything is kept at once in one of six places. Emptying a place can be taken back until the child leaves the screen.
-- Playing: the ordinary play screen, with Step back and Pip's help. The card says "Hooray!" with Again and Change. No toy for the shelf, no wish, no dots, no level number, and nothing in `solved`.
+- Playing: the ordinary play screen, with Step back and Pip's help. The card says "Hooray!" with Again and Change. No wish, no dots, no level number, and nothing in `solved`. No toy either, except the first time a child empties a mat of their own that can be solved and has a sleeper: `own` in R1.
 - A mat that cannot be solved can be played too. The dead end then says what it always says.
 - No names, no text to type, no sharing outside the device. Play time counts as in a level.
 - **Texts** `make.title` (Mijn matten / My mats), `make.empty` (Nieuwe mat / New mat), `make.works` (Dit kan! / This works!), `make.turn` (Draai deze eens? / Try turning this one?), `make.tooFull` (Haal er eentje weg? / Take one away?), `make.play` (Speel / Play), `make.change` (Verander / Change), `make.bin` (Weg / Bin).
@@ -166,6 +215,7 @@ Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-pl
 Add to `docs/playtest.md` in the package that builds it, in Dutch and English:
 - F2a: does the child find out alone that a resting finger shows the road? Does a tap still feel quick?
 - F2b: does the child look at the lit sleeper, or only wait for the hand?
+- DS4: does the child miss a toy after an ordinary level? Can it say why a toy is on the shelf? What does it make of the small pictures?
 - F3: does the child tap the wish? What does it say when the keys are gone?
 - F4: which mat does it choose, and why?
 - F6b: whom does it hand its mat to?

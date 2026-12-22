@@ -43,6 +43,8 @@ A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 
 
 **Forts** worked this out in `Forts:docs/research/result-screen.md`: show the earned object, reveal it in steps of a few tenths of a second, keep the button working from the first frame. Its card pops in, its stars land one by one.
 
+**Since 2026-12-22** the plank of eight and the hop into it are off: a toy comes only for a real achievement (DS4 below). The other points stand.
+
 **Fix,** all without text:
 - The card pops in (about 0.26 s, the Forts curve). The button works at once.
 - Under the toy, a small plank in the room's colour with eight places. Earned places show their toy, empty ones an outline. The new toy hops from the picture into its place, with the `wind` sound. This also teaches what the shelf is, which now takes a trip through the start screen.
@@ -203,7 +205,7 @@ The two games already look related: cream paper, thick dark outline, hard shadow
 | Colours of rooms, shelf | Island themes | Five room colours | **Keep** |
 | Pip | Flat drawing in cards | The 3D Pip beside the chest | **Keep.** He is more alive here |
 | Reading a line aloud | Small extra button | The whole bubble | **Keep.** A larger target; Forts could take this over |
-| Reward | Stars, stickers, medals | Toys on a shelf | **Keep** (settled) |
+| Reward | Stars, stickers, medals | Toys on a shelf | **Keep** the shelf. **Share** when it is earned: only for a real achievement (owner, 2026-12-22) |
 | Labels during play | Name, forces, progress bar, up to five round buttons | Level and chest | **Keep.** Calmer |
 | Smallest text | 9 px | 15 px | **Keep.** Forts breaks its own rule of 16 px |
 
@@ -249,10 +251,8 @@ GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
 - **Also done when** a test over all 40 levels and the five sizes in the table of finding 4 finds no toy body above the bottom of the labels; in level 40 at 375x667 someone who does not know the level can point out the two deep sleepers; no chevron hides a plate's arrow.
 
 ### DS4: a reward worth having (findings 2 and 10)
-Three packages of [fun-plan.md](../fun-plan.md) build on this card: F5 replaces it after the eighth level of a room, F4 adds a second mat to choose, F3 a wish on Again. So keep the plank in a file of its own, and leave room for two small buttons side by side below Next.
-**Size** M.
-- **Owns** `src/ui/play/card.js`, `play.css`, `src/app/{game,shelf}.js`, `src/contracts.js`, `src/ui/home/shelf.js`, `tests/app/shelf.test.js`, `tests/ui/play/`.
-- **Done when** the card shows the room's plank with the new toy landing on it; levels 8, 16, 24 and 32 celebrate the full plank and show the next room's icon; Next works from the first frame; the card fits without scrolling at 320x568 and 667x375, also in German; the time until the card appears is not longer than before.
+**Changed on 2026-12-22.** The owner wants a toy only for a real achievement, not for every level. So there is no plank of eight on the card. What DS4 builds, owns and has to prove now stands in [fun-plan.md](../fun-plan.md), and R1 there comes first. From finding 2 the pop, a button that works at once, a low card that leaves Pip in view and the calm version still count; from finding 10 the toy that dances when the shelf opens.
+**Size** L.
 
 ### DS5: Pip as a helper (findings 5 and 8)
 **No thread of its own any more** (2026-12-22): it is built inside F2b of [fun-plan.md](../fun-plan.md), which lets Pip help in three steps. What stands here still counts there.
@@ -272,7 +272,7 @@ All other audits were on `develop` when this part was written.
 1. Code structure CS1 and CS2 first. CS1 gives `src/app/game.js` its first tests, CS2 moves the icons.
 2. **DS1** before the fixes to settings (P2 there), rooms and shelf, which use its styles. One thread at a time should own `src/ui/base/`.
 3. **DS2** after performance P1, **DS5** beside it.
-4. **DS4** after DS1, DS2 and performance P1 (all touch `game.js`, `play.css` or `portrait`), and not beside P3 of settings, which changes the same card.
+4. **DS4** after R1 of `fun-plan.md`, DS1, DS2 and performance P1 (all touch `game.js`, `play.css` or `portrait`), and not beside P3 of settings, which changes the same card.
 5. **DS6** last, after graphics GB and GC. Performance P2 lets the board rest when nothing moves: new movement must tell it so.
 
 Agreements with the start-screen audit:

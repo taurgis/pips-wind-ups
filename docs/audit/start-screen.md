@@ -63,7 +63,7 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 ### 3. The start screen does not show the game
 **Evidence.** A flat beige page with a fox. No toy, chest or room, so a child cannot see what the game is about. The page looks the same for a new player and for one with 12 toys, while Pocket Forts shows its islands and how far you are.
 **Fix.** Two parts, both without text:
-- **Toys beside Pip.** Three toys on the rug: the last three the child won, or a robot, mouse and train on a first visit. `shelfScene.js` already has the toy batch and `fitToy`; give `showPip` a list of toys. A tap winds that toy up, as on the shelf.
+- **Toys beside Pip.** Three toys on the rug: the last three the child won, or a robot, mouse and train on a first visit. (Since 2026-12-22 a toy comes only for a real achievement: DS4 in `docs/fun-plan.md`. Take the last three on the new shelf, filled up with toys from before and then with these three.) `shelfScene.js` already has the toy batch and `fitToy`; give `showPip` a list of toys. A tap winds that toy up, as on the shelf.
 - **A room behind him.** Wall, skirting line and floor in plain CSS, in the colour of the room the child is in (`--tone` of `home-room--1` to `--5` exists).
 
 **Files.** `render/shelf/shelfScene.js`, `ui/home/index.js`, `stage.js`, `home.css`, `contracts.js` (`showPip`), `docs/architecture.md`, `tests/render/shelf/shelf.test.js`. **Size** M. **Risk** medium: keep toys clear of Pip's tail and jump, stay inside the Balanced budget (60 draw calls), and `pick` must tell Pip from a toy.

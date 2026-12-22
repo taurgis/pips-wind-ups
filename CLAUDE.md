@@ -1,6 +1,6 @@
 # Working on Pip's Wind-Ups
 
-Read this, then your package in `docs/plan.md` (packages L1 to L9: `docs/level-plan.md`, F2 to F6: `docs/fun-plan.md`), then the sections it links to. You do not need any other conversation.
+Read this, then your package in `docs/plan.md` (packages L1 to L9: `docs/level-plan.md`, F2 to F6, R1 and DS4: `docs/fun-plan.md`), then the sections it links to. You do not need any other conversation.
 
 ## The game in four lines
 - Tap a wind-up toy. If its road off the mat is clear, it drives away and hops into the chest.
@@ -10,7 +10,7 @@ Read this, then your package in `docs/plan.md` (packages L1 to L9: `docs/level-p
 
 ## Rules that are never negotiable
 1. No ads, tracking, accounts, or runtime requests to other servers. The only exception is crash reports, which are off until an adult turns them on.
-2. No timers, lives, streaks, "come back tomorrow", or anything that punishes trying.
+2. No timers, lives, streaks, "come back tomorrow", or anything that punishes trying. A lasting reward comes only for a real achievement, never for every level (`docs/fun-plan.md`, R1).
 3. Colour is never the only signal. Direction, sleep and "can go" are also readable from shape.
 4. Runs on Safari/iOS 15 and an iPad Air 2. See the budgets in `docs/architecture.md`.
 5. `src/core/` and `src/levels/` import no DOM, no Three.js and no `Math.random()`.

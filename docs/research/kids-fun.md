@@ -204,13 +204,13 @@ In the same moment, small surprises in the empty room: three things per room tha
 
 ## 11. Rewards: only for a real achievement
 
-Added on 2026-12-22, after the owner's rule: do not overdo rewards; as in Pocket Forts, only for something a child really achieved, not for every level. **The new form below is a proposal. It waits for the owner's choice, and nothing is built.** Until then the shelf of today (a toy for each solved level) is what the game does, and F3 and F5 above still speak of a hat for each wish and a board of eight.
+Added on 2026-12-22, after the owner's rule: do not overdo rewards; as in Pocket Forts, only for something a child really achieved, not for every level. **The owner chose the proposal below on 2026-12-22**, tidied rooms and clever moments. The build packages are R1 and DS4 in [fun-plan.md](../fun-plan.md); until they are in, the game still gives a toy for each solved level. F3 and F5 in section 6 were written before this and still speak of a hat for each wish and a board of eight; the plan has them right.
 
 ### Kort in het Nederlands
 
 1. Een beloning die je vooraf belooft, maakt iets wat kinderen al leuk vinden minder leuk. Een onverwachte beloning doet dat niet.
 2. Geen enkele studie vergelijkt "bij elk level iets" met "af en toe iets" voor kinderen van 7. Dat blijft een gevolgtrekking.
-3. Voorstel: een gewoon level eindigt met een volle kist en een juichende Pip. Speelgoed komt er alleen als een hele kamer is opgeruimd, en de eerste keer dat een kind iets slims doet of na vastlopen toch doorzet.
+3. Gekozen: een gewoon level eindigt met een volle kist en een juichende Pip. Speelgoed komt er alleen als een hele kamer is opgeruimd, en de eerste keer dat een kind iets slims doet of na vastlopen toch doorzet.
 4. Dat zijn ongeveer 33 beloningen over 200 levels, in plaats van 200.
 
 ### Measured with children
@@ -248,16 +248,17 @@ A meta-analysis points the same way: expected rewards for doing, finishing or do
 | A two-dot mat without a dead end | level 8 / 7 / 7; in 84 / 128 / 141 levels | **Yes**: the first time a child looks ahead |
 | A three-dot mat without a dead end | level 14; in about 13 levels | **Yes** |
 | A mat with a music box where nobody is sent back to sleep | level 92 / 90 / 90; in 14 / 27 / 34 levels | **Yes** |
+| A mat with a jack-in-the-box, two dots or more, without a dead end | level 114; in 22 / 31 / 35 levels | **Yes** |
 | First wish granted, first parade granted (F3) | from the first level with a wish | **Yes**: a guess grants few of them |
 | Five or seven toys off in one tap | level 15 and level 32, all three | No: the parade itself is the reward |
 | Two arrow plates in one drive, a frog that is woken | level 20 and level 44, all three | No |
 | A deep sleeper woken in one tap, a clock whose toys all leave | level 36 and about level 57, all three | No |
 
-### The proposal
+### The proposal (chosen)
 
 - **An ordinary level** ends with the full chest, a cheer from Pip and *Next*. No toy, no "new on your shelf". The large confetti is kept for the two moments below.
 - **A tidied room:** when all 8 levels of a set are solved, that room's own toy comes to the shelf. 25 over 200 levels.
-- **A clever moment, the first time only:** the six above, one for the jack-in-the-box once its levels exist, and one for the first own mat (F6). About 8. The card says what the child did, and the toy keeps a small picture of it.
+- **A clever moment, the first time only:** the seven above and one for the first own mat (F6). About 8. The card says what the child did, and the toy keeps a small picture of it.
 - **Together about 33 over 200 levels, one in six.** In the 40 levels of today: 5 rooms and 3 moments. At most one after a level; when two fall together, the room goes first and the moment waits for its next chance.
 - **A surprise.** The shelf has no empty places, no counter and no list of what can still be earned. Here we go further than Pocket Forts, which shows grey stickers with a recipe: a toy that is promised is the kind of reward that did harm in the studies.
 - **Nothing is taken away.** Toys earned before the change stay, together on their own page of the shelf. That page exists only for children who have them. Rooms that were already finished give their toy at once.
@@ -267,7 +268,7 @@ A meta-analysis points the same way: expected rewards for doing, finishing or do
 | Only tidied rooms, 25 | Simplest, nothing new in the save | Everyone gets the same; how a child thought counts for nothing |
 | Only clever moments, about 8, closest to Pocket Forts | Purest | Long stretches without any; a child who guesses sees little |
 
-### What it changes in the other proposals, once chosen
+### What it changes in the other proposals
 
 - **F3:** no hat for each wish. That would be a reward for up to 160 levels again. The wish stays, Pip cheers, and only the first wish and the first parade put a toy on the shelf.
 - **F5:** the calm end after a room shows that room's toy, not a board of eight.

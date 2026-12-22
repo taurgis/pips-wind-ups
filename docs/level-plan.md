@@ -9,9 +9,9 @@ Each package in section 6 is one thread. Work as described in `CLAUDE.md`: push 
 ## 1. What the child gets
 
 - Levels 1 to 40 stay exactly as they are. They work, and saves depend on them.
-- 160 new levels, in 20 new sets of eight. A **set** is what a room is today: eight levels, one shelf board, one card with a plank.
+- 160 new levels, in 20 new sets of eight. A **set** is what a room is today: eight levels in one room, and one toy for the shelf when all eight are solved.
 - Five new rooms, each bringing one new thing. The five old rooms come back in evening light and with new combinations.
-- Five **pages** of five sets. The rooms screen and the shelf show one page at a time, so both keep the layout they have now.
+- Five **pages** of five sets. The rooms screen shows one page at a time, so it keeps the layout it has now.
 
 | Page | Sets, in playing order (new idea in bold) |
 | --- | --- |
@@ -116,15 +116,15 @@ And a person or thread looks at each one. By eye: does it have a recognisable sh
 
 ## 4. Shelf, saves and cost
 
-**Shelf.** One board of eight per set, as now. Page 1 keeps its forty toys; a test holds them. New boards mix the room's own toy with the others. Today's shelf already has repeats (levels 2, 8, 14, 20, 26 and 38 give the same mouse). With 200 places that would show, so toys get a **finish**: plain, spots, stripes. From level 41 no two places have the same kind, colour and finish.
+**Shelf.** Changed on 2026-12-22: no toy for every level any more, but one for each tidied set and for about eight clever moments ([fun-plan.md](fun-plan.md), R1 and DS4). At 200 levels that is about 33 toys, so the shelf needs no pages. A set gives its room's own toy. Rooms come back up to three times, so toys get a **finish**: plain, spots, stripes. No two toys on the shelf have the same kind, colour and finish. Children who had toys for levels 1 to 40 keep them.
 
-**Saves.** Only solved level numbers are stored, up to 999, so nothing has to be converted.
+**Saves.** Solved level numbers are stored, up to 999, so nothing has to be converted for new levels. The clever moments and the toys from before are two small lists beside them (R1, DS4).
 - Numbers 1 to 40 keep their level. New levels only come after them, never in between.
 - A child who had finished everything finds level 41 open. "Next" on the card of level 40 leads there instead of to the shelf.
 - Add pages in order. `src/levels/index.js` never has a gap, so page 3 waits for page 2.
 - A test loads a save with 1 to 40 solved, and one with 1 to 12, and checks the next level and the shelf.
 
-**Drawing.** A kind of toy costs a few draw calls, however many there are. Level 40, the fullest, has seven kinds and 43 calls of the 80 allowed on High, 42 of 60 on Balanced, 20 of 40 on Battery saver (`docs/research.md`). With seven kinds as the limit, only the jacks and spots or stripes can add a few (inferred; L3 measures it). The shelf draws 40 toys per page, as now.
+**Drawing.** A kind of toy costs a few draw calls, however many there are. Level 40, the fullest, has seven kinds and 43 calls of the 80 allowed on High, 42 of 60 on Balanced, 20 of 40 on Battery saver (`docs/research.md`). With seven kinds as the limit, only the jacks and spots or stripes can add a few (inferred; L3 measures it). The shelf draws at most about 33 toys, and 40 on the page of toys from before.
 
 **Download.** Level data grows from 2.5 to 7.6 KB compressed (measured on the drafts). Four toys, a box and five rooms are code; the models now are small files of the same sort. The limit of 1.5 MB is far away.
 
@@ -158,7 +158,7 @@ flowchart LR
   L1 --> L2[L2 level tools] & L4[L4 board plays it]
   L3[L3 toys, box, mats] --> L4
   L5[L5 five rooms]
-  L6[L6 pages, shelf]
+  L6[L6 pages]
   L2 --> L7a[L7a levels 41-80] & L7b[L7b 81-120] & L7c[L7c 121-160] & L7d[L7d 161-200]
   L4 & L5 & L6 & L7a --> L8[L8 texts, sound, page 2 live]
   L8 & L7b & L7c & L7d --> L9[L9 everything live]
@@ -173,7 +173,7 @@ The names CS, P, G, DS, SET-P and ST-S are the fix packages of `docs/audit/`; V-
 | L3 | L | CS3, GA, GB with DS3, GC, V-A | |
 | L4 | L | CS5, GB with DS3, P1, P2, DS2, DS6, V-C | L1, L3 |
 | L5 | L, may be two threads | CS3, GA, GC, P1, V-B | |
-| L6 | M | CS2, CS4, DS1, DS4, DS6, ST-S1 | F5, F4, F3 (fun-plan.md) |
+| L6 | S-M | CS2, CS4, DS1, DS4, DS6, ST-S1 | F5, F4, F3 (fun-plan.md) |
 | L7a-d | M each | | L2 |
 | L8 | M | SET-P3, SND-1, SND-2, SND-3 (`docs/audit/sound.md`) | L4, L5, L6, L7a, and F2b, F3, F4 (fun-plan.md) |
 | L9 | M | P4 | L8, L7b, L7c, L7d |
@@ -214,7 +214,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 - Frog: tin, long back legs. Clock: two bells, clear front. Music box: a small drum with a dancer and notes. All read from the front, the back and the side in four directions at 60 px, also in greyscale. Their special power shows in shape, not only in colour.
 - Jack: down is a flat closed lid that looks safe to drive over; up is a tall figure on a spring that clearly closes the road. The two states must differ in greyscale.
 - Mats with missing tiles, with their own edge, for all shapes in `docs/reference/level-variety/recipes.mjs`. The floor must not look like a tile.
-- Finishes: spots and stripes in the existing materials, without a second mesh if possible.
+- Finishes: spots and stripes in the existing materials, without a second mesh if possible. They are for the toys of rooms that come back, on the shelf; `app/shelf.js` says which toy has which.
 
 **Done when** the budget test covers 16 toys of seven kinds with two jacks in all three qualities; gallery pictures at both sizes are shown in the conversation; every shape is drawn.
 
@@ -237,15 +237,15 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 
 **Done when** every room and light stays in budget with 16 toys; screenshots at 375x667 and 1024x768; toys and chevrons stand out in evening light, also in greyscale.
 
-### L6 Pages for rooms and shelf
-**Owns** `src/ui/home/`, `src/render/shelf/`, `src/app/{shelf,menus}.js`, `src/ui/play/card.js`, their tests.
-- Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The same arrows on the shelf.
+### L6 Pages for rooms
+**Owns** `src/ui/home/`, `src/app/{shelf,menus}.js`, `src/ui/play/card.js`, their tests.
+- Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The shelf has no pages: DS4 made room for all of it.
 - Which levels are open and which is next: the rule F4 made in `ui/home/progress.js`. Pages change nothing about it. The page that opens is the one with Next.
 - The card of level 40 goes on to 41 when it exists. "Everything tidied up!" only after the last level of the game.
-- Which toy each level gives, with finish. Room pictures for the five new rooms.
+- The toy of each new set, with finish. Room pictures for the five new rooms.
 - A page that has no levels yet is not shown.
 
-**Done when** a save with 40 solved opens page 2 at level 41; levels 1 to 40 give the toys they give now, in a test; no doubles from 41 on; it works with the back button, the keyboard and right to left; everything fits at 320x568.
+**Done when** a save with 40 solved opens page 2 at level 41; sets 1 to 5 give the toys DS4 gave them, in a test, and toys from before are still there; 25 sets give 25 different toys; it works with the back button, the keyboard and right to left; everything fits at 320x568.
 
 ### L7a, L7b, L7c, L7d The levels, one page each
 **Read** sections 1 to 3, research sections 4 to 6, `docs/progress/C4.md` for how the present ones were made.
@@ -269,7 +269,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 
 ### L9 Pages 3 to 5 live, and the check of the whole
 **Owns** `src/levels/index.js`, `.github/workflows/deploy.yml`, `tests/e2e/`, `docs/design.md`, `docs/playtest.md`, `README.md`.
-- Pages in order. The test plan of section 4. Measure draw calls, triangles and download again for the fullest levels, and write them in `docs/research.md`.
+- Pages in order. The test plan of section 4. The moments `hush` and `jack` of R1 (fun-plan.md): run `docs/reference/kids-fun/feats.mjs` on the real levels and check that a child can still meet every moment. Measure draw calls, triangles and download again for the fullest levels, and write them in `docs/research.md`.
 - `design.md` becomes true again: number of levels, rooms, rules of the new toys, the table of ranges.
 
 **Done when** all 200 levels were played in a browser in one manual run; the numbers of section 4 are replaced by measured ones.
