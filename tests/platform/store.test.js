@@ -128,6 +128,17 @@ test('a missing save with a backup loads the backup', () => {
   assert.deepEqual(loadStore().solved, [4]);
 });
 
+test('asking whether storage works never hides a backup behind an empty save', () => {
+  const storage = installStorage();
+  saveStore(withSolved([4]));
+  saveStore(withSolved([4, 5]));
+  storage.map.delete(KEY);
+  assert.equal(storageWorks(), true);
+  assert.deepEqual(loadStore().solved, [4]);
+  saveStore(withSolved([4, 6]));
+  assert.deepEqual(JSON.parse(storage.map.get(BACKUP)).data.solved, [4]);
+});
+
 test('junk in both places gives the defaults and never throws', () => {
   for (const junk of ['}{', 'null', '42', '"text"', '[1,2]', '{}', '']) {
     installStorage({ [KEY]: junk, [BACKUP]: junk });

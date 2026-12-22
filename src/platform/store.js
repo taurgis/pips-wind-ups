@@ -226,11 +226,13 @@ export function saveStore(save) {
 /**
  * False when this browser does not keep the progress: the last write failed, or
  * a write fails now. The write puts back what is there, so it changes nothing.
+ * With no save under the key it stores what `loadStore()` gives: an empty one
+ * there would hide the backup.
  */
 export function storageWorks() {
   if (unwritten) return false;
   try {
-    window.localStorage.setItem(KEY, window.localStorage.getItem(KEY) ?? envelope({}));
+    window.localStorage.setItem(KEY, window.localStorage.getItem(KEY) ?? envelope(loadStore()));
     return true;
   } catch {
     return false;
