@@ -2,7 +2,7 @@
 
 Status: done
 
-Findings 1, 2, 5, 6 and 7 of `docs/audit/start-screen.md`, in `4465066`. Finding 9 (the focus ring) was done by DS1.
+Findings 1, 2, 5, 6 and 7 of `docs/audit/start-screen.md`, in `4465066`. Finding 9 (the focus ring) was done by DS1. Finding 8 (the rug under Pip) was taken over from S2, in `157afcf`: the new layout made the cut edge show on more sizes.
 
 ## What changed
 
@@ -41,7 +41,7 @@ Findings 1, 2, 5, 6 and 7 of `docs/audit/start-screen.md`, in `4465066`. Finding
 
 ## For others
 
-- **S2:** the rug under Pip is now also cut off at 667x375, and slightly at 375x667 (finding 8). It is a two-line change in `render/shelf/shelfScene.js`, which this package left alone. It could go before the rest of S2.
+- **S2:** finding 8 is done; findings 3 and 10 are left.
 - **L6:** `ui/home/start.js` asks for `room<number>` as the level's drawing. Rooms 6 to 10 need theirs in `ui/base/icons.js`.
 
 ## For Pocket Forts

@@ -95,9 +95,9 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `ui/home/start.js`, `icons.js` (since CS2 `ui/base/icons.js`), `home.css`. **Size** S, part of finding 1. **Risk** low.
 
 ### 8. The rug under Pip is cut off
-**Evidence.** Its lower edge is a straight line wherever height is the limit, clearest on a phone on its side. `placePip` keeps 0.2 under his feet, but the rug reaches 0.8 x sin(0.33) = 0.26.
-**Since ST-S1** Pip's area is higher than wide less often, so the cut edge now also shows at 667x375 and, slightly, at 375x667.
+**Fixed** in `157afcf` (ST-S1), as described below, with a test that the rug lies inside the canvas. It moved here from S2, because the new layout showed the cut edge on more sizes. The text below is the state at 82073a9.
 
+**Evidence.** Its lower edge is a straight line wherever height is the limit, clearest on a phone on its side. `placePip` keeps 0.2 under his feet, but the rug reaches 0.8 x sin(0.33) = 0.26.
 **Fix.** Keep 0.28 under his feet and raise `PIP_SIZE.height` by 0.08, so the room for his jump stays.
 **Files.** `render/shelf/shelfScene.js`. **Size** S. **Risk** low. Add a test that the rug lies inside the canvas.
 
