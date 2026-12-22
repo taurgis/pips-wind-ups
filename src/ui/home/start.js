@@ -1,0 +1,55 @@
+/** @file The start screen: Pip, the name, one large Play button and the small ones. */
+
+import { t } from '../../i18n/index.js';
+import { el } from '../base/dom.js';
+import { icon } from './icons.js';
+import { nextLevel } from './progress.js';
+
+const labelled = (drawing, key) => [icon(drawing), el('span', { text: t(key) })];
+
+/**
+ * @param {Object} deps
+ * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
+ * @param {(name: 'rooms'|'shelf') => void} deps.go
+ */
+export function createStart({ callbacks, go }) {
+  const { levels, solved, updateReady } = callbacks.getState();
+  const next = nextLevel(levels, solved);
+
+  const play = el('button', {
+    class: 'btn btn--primary home-play', onClick: () => callbacks.onPlay(next),
+  }, labelled('play', 'home.play'));
+  const place = (name) => el('button', { class: `btn home-place home-place--${name}`, onClick: () => go(name) },
+    labelled(name, `home.${name}`));
+  const places = { rooms: place('rooms'), shelf: place('shelf') };
+
+  const sound = el('button', { class: 'btn btn--small home-sound' });
+  function syncSound() {
+    const { muted } = callbacks.getState();
+    sound.replaceChildren(...labelled(muted ? 'soundOff' : 'soundOn', muted ? 'home.soundOn' : 'home.soundOff'));
+  }
+  sound.addEventListener('click', () => {
+    callbacks.onSound(!callbacks.getState().muted);
+    syncSound();
+  });
+  syncSound();
+
+  // Settings stays the second button of this row: the browser test counts on it.
+  const row = [sound, el('button', { class: 'btn btn--small', onClick: callbacks.onSettings },
+    labelled('settings', 'home.settings'))];
+  if (updateReady) {
+    row.push(el('button', { class: 'btn btn--small', onClick: callbacks.onUpdate }, labelled('update', 'home.update')));
+  }
+
+  const stage = el('div', { class: 'home-stage' });
+  const node = el('main', { class: 'home home--start' }, [
+    el('h1', { text: t('home.title') }),
+    stage,
+    el('div', { class: 'home-actions' }, [
+      play,
+      el('div', { class: 'home-places' }, [places.rooms, places.shelf]),
+      el('div', { class: 'home-row' }, row),
+    ]),
+  ]);
+  return { node, stage, focus: { play, ...places }, syncSound };
+}

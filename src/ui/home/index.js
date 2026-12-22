@@ -1,12 +1,17 @@
 /**
- * @file STUB for package C1: the start screen with one large Play button.
- * C1 adds the rooms and the shelf.
+ * @file The screens before a level: start, rooms and shelf. Rooms and shelf sit
+ * on the device's back button, which leads to the start screen.
  */
 
 import './home.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
+import { icon } from './icons.js';
 import messages from './messages.js';
+import { createRooms } from './rooms.js';
+import { createShelf } from './shelf.js';
+import { createStage } from './stage.js';
+import { createStart } from './start.js';
 
 registerMessages('home', messages);
 
@@ -16,37 +21,81 @@ registerMessages('home', messages);
  * @returns {import('../../contracts.js').Screen}
  */
 export function createHome(root, callbacks) {
-  let node = null;
+  const stage = createStage(callbacks.createShelfView);
+  let screen = null;
+  let leaveLayer = null;
+  let watcher = null;
 
-  function close() {
-    node?.remove();
-    node = null;
+  /**
+   * The sound question lies over the screen until it is answered: keep its place
+   * free, and show the answer on the sound button once it is gone.
+   */
+  function makeRoom() {
+    if (!screen) return;
+    const asked = Boolean(root.querySelector('.prompt-sound'));
+    const had = screen.node.classList.contains('has-question');
+    screen.node.classList.toggle('has-question', asked);
+    if (had && !asked) screen.syncSound?.();
   }
 
-  function open(name) {
-    close();
-    const { solved, muted, updateReady, levels } = callbacks.getState();
-    const next = levels.find((level) => !solved.includes(level.id)) ?? levels[0];
-    const play = el('button', { class: 'btn btn--primary', text: t('home.play'), onClick: () => callbacks.onPlay(next.id) });
-    const row = [
-      el('button', {
-        class: 'btn', text: t(muted ? 'home.soundOn' : 'home.soundOff'),
-        onClick: () => {
-          callbacks.onSound(!muted);
-          open(name);
-        },
-      }),
-      el('button', { class: 'btn', text: t('home.settings'), onClick: callbacks.onSettings }),
-    ];
-    if (updateReady) row.push(el('button', { class: 'btn', text: t('home.update'), onClick: callbacks.onUpdate }));
-    node = el('main', { class: 'home' }, [
-      el('h1', { text: t('home.title') }),
-      play,
-      el('div', { class: 'home-row' }, row),
-    ]);
-    root.append(node);
-    play.focus();
+  function clear() {
+    stage.stop();
+    screen?.node.remove();
+    screen = null;
   }
 
-  return { open, close };
+  function leave() {
+    leaveLayer?.();
+    leaveLayer = null;
+  }
+
+  function backButton(from) {
+    return el('button', {
+      class: 'btn home-back', 'aria-label': t('home.back'), onClick: () => open('start', from),
+    }, [icon('back')]);
+  }
+
+  function open(name = 'start', from = null) {
+    clear();
+    if (name === 'start') leave();
+    else if (!leaveLayer) {
+      leaveLayer = callbacks.onLayer(name, () => {
+        leaveLayer = null;
+        open('start', name);
+      });
+    }
+
+    if (name === 'rooms') screen = createRooms({ callbacks, back: backButton(name) });
+    else if (name === 'shelf') screen = createShelf({ callbacks, back: backButton(name), stage });
+    else screen = createStart({ callbacks, go: open });
+    root.append(screen.node);
+
+    watcher ??= new window.MutationObserver(makeRoom);
+    watcher.observe(root, { childList: true });
+    makeRoom();
+
+    if (name === 'shelf') screen.draw();
+    else if (name === 'start') {
+      const canvas = stage.mount(screen.stage, (view) => view.showPip());
+      if (canvas) {
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.removeAttribute('tabindex');
+        canvas.removeAttribute('role');
+        canvas.removeAttribute('aria-label');
+        canvas.onkeydown = null;
+        canvas.onclick = () => stage.dance(0);
+      }
+    }
+    const focus = name === 'start' ? screen.focus[from] ?? screen.focus.play : screen.focus;
+    focus.focus();
+  }
+
+  return {
+    open,
+    close() {
+      watcher?.disconnect();
+      leave();
+      clear();
+    },
+  };
 }
