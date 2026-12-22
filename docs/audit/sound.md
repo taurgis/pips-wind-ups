@@ -76,6 +76,8 @@ Freed, blocked and awake can be told apart by ear. Asleep, falling asleep and de
 ### 1. The effects bury the music
 **High. Size S. Low risk, needs an ear.**
 
+**Fixed** by SND-1 in `6b878a3` (curve, slider positions, save field `mix`, bus levels) and `208bf70` (effect levels, `tools/sound-levels.mjs`). The bed is now -22 to -25 and every effect is within 0.5 of its target; not yet judged by ear. The text below, *Numbers* and the Forts comparison of this report are the state at ed7cd0c.
+
 - See the table: a landing toy is up to 14 above the bed. In Forts the same complaint, "the effects felt as loud as the music, so the music got buried", led to effects 5.8 dB lower on 2026-12-21 (`Forts:docs/research/sound-settings.md`). Wind-Ups was built from the older balance and then made its music softer still (`src/audio/mixer.js:11-16`).
 - The bed is about 8 softer than in Forts. A child who changes games hears the music drop away.
 - The volume curves differ: a square here (`mixer.js:20`), a cube in Forts (`Forts:src/audio/AudioManager.js`, `volumeGain`). The same slider position would mean something else in each game.
@@ -129,6 +131,8 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 ### 6. The sound can stay away or come in a clump
 **Medium. Size S. Low risk.**
 
+**Fixed** by SND-1 in `64f7593`, as described below. Tested with a stand-in context; not on an iPhone.
+
 - **Clump.** `sfx` does not look whether the context runs (`src/audio/index.js:173`); `pipSay` does. Ran: with a sleeping context, seven effects over 1.75 s were all planned within the same 0.6 s and wait to sound together. *Inferred:* on an iPhone this can happen at the first taps after coming back to the game.
 - **Lost first line.** *Inferred:* when Play is the first touch, the context is still waking when level 1 opens, so Pip's first line is dropped.
 - **Stuck on iOS.** WebKit has open reports of a context that says "running" while its clock stands still after coming back, cured by `suspend()` and `resume()`, and of one that stays "interrupted" (sources below). The game wakes a context that is not running, which is right, but cannot see the first case.
@@ -153,9 +157,9 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 **Fix.** Off means off, in both games. The reader also asks whether the game is muted, muting stops the voice, and the bubble's speaker gets the crossed-out icon that the start screen already has.
 
 ### 9. Smaller points
-- **Pip is soft.** An ordinary line has a punch of -30.6. It stands clear of the music in the higher tones, so it is quiet, not lost. When the effects go down (finding 1) he must not go with them: raise `peak` in `playPipPlan` from 0.3 to about 0.6. Tried: -27 for a line, -19 at a dead end.
-- **Music at 0 still costs work.** The engine keeps composing and playing at volume 0. Once the volume page exists, stop the scheduler at 0.
-- **`tools/sounds.html`** needs the new names, kinds and slider positions.
+- **Pip is soft.** *Fixed in `208bf70` (SND-1): peak 0.6, so -27 for a line and -19 at a dead end.* An ordinary line has a punch of -30.6. It stands clear of the music in the higher tones, so it is quiet, not lost. When the effects go down (finding 1) he must not go with them: raise `peak` in `playPipPlan` from 0.3 to about 0.6. Tried: -27 for a line, -19 at a dead end.
+- **Music at 0 still costs work.** *Fixed in `64f7593` (SND-1): nothing is composed while music or everything is at 0.* The engine keeps composing and playing at volume 0. Once the volume page exists, stop the scheduler at 0.
+- **`tools/sounds.html`** needs the new names, kinds and slider positions. *The slider positions are done (`208bf70`); names and kinds come with SND-2.*
 
 ## Leave as it is
 
