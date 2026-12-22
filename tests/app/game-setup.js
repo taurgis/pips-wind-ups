@@ -44,7 +44,7 @@ export function setUp({
   const browser = installBrowser();
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
-    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0,
+    busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null,
   };
   let callbacks = null;
   const sound = (name) => {
@@ -55,7 +55,11 @@ export function setUp({
     root: browser.document.body,
     board: {
       load() {},
-      setInsets() {},
+      setInsets: (insets) => { seen.insets = insets; },
+      goodNight: (toy) => {
+        seen.nights.push([toy.kind, toy.color]);
+        return Promise.resolve();
+      },
       pipMood() {},
       party: () => { seen.parties += 1; },
       screenOf: () => ({ x: 0, y: 0 }),
@@ -90,6 +94,8 @@ export function setUp({
         busy: (next) => { seen.busy = next; },
         solved: (card) => seen.cards.push(card),
         pipAt() {},
+        covers: () => ({ bottom: 200 }),
+        evening: () => { seen.evenings += 1; },
         pipSaysAfter: (key, mood) => seen.after.push([key, mood]),
         update() {},
         close() {},

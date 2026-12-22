@@ -10,7 +10,7 @@ const snapshot = (pip) => bones(pip).map((bone) => [
 ].map((value) => value.toFixed(4)).join());
 
 test('every pose of the plan exists and only moves bones that Pip has', () => {
-  assert.deepEqual(Object.keys(POSES).sort(), ['idle', 'jump', 'oops', 'point', 'tired']);
+  assert.deepEqual(Object.keys(POSES).sort(), ['idle', 'jump', 'oops', 'point', 'tired', 'wave']);
   const names = new Set(BONES.map((bone) => bone.name));
   for (const [pose, joints] of Object.entries(POSES)) {
     for (let t = 0; t < 6; t += 0.13) {

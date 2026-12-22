@@ -15,13 +15,19 @@
  *
  * What the child achieved is followed for one visit (`core/feats.js`): Start
  * over and Home make no dead end forgotten.
+ *
+ * A tidied room ends calmly (docs/fun-plan.md, F5): no party, but evening, the
+ * room's toy going to sleep on the mat, and a card at the edge that the board
+ * makes room for. Nothing starts by itself from there.
  */
 
 import { createVisit } from '../core/feats.js';
 import { createSession } from '../core/session.js';
+import { levelAt } from '../shared/campaign.js';
 import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
+import { dusk } from './evening.js';
 import { prizeOf } from './shelf.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
@@ -30,6 +36,8 @@ const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 const CHEER_MS = 900;
 /** How long after the card appears its toy has hopped in and winds up. */
 const HOP_MS = 250;
+/** Space between a card at the edge and what must stay in view, in CSS pixels: Pip's feet reach below his spot. */
+const EDGE = 24;
 
 /** How many taps wait while the board plays: as many as a child's quick run over the arrows. */
 const WAITING = 3;
@@ -92,6 +100,10 @@ export function createGame({
   let looking = -1;
   let recorded = false;
   let run = 0;
+  /** The level that Next opens from the card. */
+  let onward = null;
+  /** The card of a tidied room is up: it is evening. */
+  let night = false;
 
   const newVisit = () => ({ level, feats: createVisit(level), result: null });
 
@@ -102,7 +114,7 @@ export function createGame({
   const ui = createUi(root, {
     onUndo: undo,
     onRestart: restart,
-    onNext: () => start(following().id),
+    onNext: () => start(onward.id),
     onAgain: () => start(level.id),
     onHome: () => onHome(),
     onShelf: () => onShelf(),
@@ -144,6 +156,7 @@ export function createGame({
   /** Forget the animation that is running, the taps that wait for it and the fingers that are down. */
   function cancel() {
     run += 1;
+    night = false;
     setBusy(false);
     waiting = [];
     looking = -1;
@@ -190,6 +203,7 @@ export function createGame({
     visit = resumed?.visit ?? (same ? visit : newVisit());
     leaveDeadEnd();
     recorded = false;
+    onward = null;
     board.setInsets(readInsets());
     board.load(level, session.position, roomFor(level.room));
     guard(() => audio.scene(level.room));
@@ -208,18 +222,43 @@ export function createGame({
     if (first) visit.result = result;
   }
 
-  /** The toy of an achievement with its picture, and the large confetti; null for an ordinary level. */
+  /**
+   * The toy of an achievement with its picture, and the large confetti; null for
+   * an ordinary level. A tidied room gets neither: its toy goes to sleep on the
+   * mat (`bedtime`), and Next leads to the set after it, if there is one.
+   */
   function celebrate(earned) {
+    onward = following();
     if (!earned) return null;
     const toy = prizeOf(earned);
+    if ('set' in earned) {
+      onward = levels.find((candidate) => candidate.id === levelAt(earned.set + 1, 0)) ?? null;
+      return { picture: null, line: toy.line, nextRoom: onward?.room ?? null };
+    }
     let picture = null;
     // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
     guard(() => {
       board.party();
       picture = board.portrait(toy.kind, toy.color, toy.tone);
     });
-    const next = following();
-    return { picture, line: toy.line, nextRoom: 'set' in earned && next ? next.room : null };
+    return { picture, line: toy.line, nextRoom: null };
+  }
+
+  /** The board keeps clear of the card at the edge, and the dusk lights the sleeping toy. */
+  function frame() {
+    const insets = readInsets();
+    const covered = night ? ui.covers() : null;
+    for (const [side, size] of Object.entries(covered ?? {})) insets[side] = Math.max(insets[side], size + EDGE);
+    board.setInsets(insets);
+    if (night) ui.evening(board.screenOf('bed'));
+  }
+
+  function bedtime(earned) {
+    night = true;
+    frame();
+    guard(() => {
+      board.goodNight(prizeOf(earned), sfx).catch(report);
+    });
   }
 
   function finish() {
@@ -236,7 +275,8 @@ export function createGame({
     const calm = isCalm();
     later(calm ? 0 : CHEER_MS, () => {
       ui.solved({ isNew, earned, prize, last: !following(), rest });
-      if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind'));
+      if (earned && 'set' in earned) bedtime(earned);
+      else if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind'));
     });
   }
 
@@ -327,6 +367,8 @@ export function createGame({
     },
     look,
     close() {
+      // The room's end is left: the evening stays until Play.
+      if (night) dusk();
       cancel();
       // Left while the last toy was still on its way: the level is solved all the same.
       if (session?.solved && !recorded) record();
@@ -345,7 +387,7 @@ export function createGame({
     /** After a resize or a rotation. */
     relayout() {
       if (!level) return;
-      board.setInsets(readInsets());
+      frame();
       ui.pipAt(board.screenOf('pip'));
     },
   };

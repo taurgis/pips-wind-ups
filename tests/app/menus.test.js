@@ -1,6 +1,7 @@
 /** The screens around a level, with the real start screen and cards. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dawn, dusk, isEvening } from '../../src/app/evening.js';
 import { createMenus } from '../../src/app/menus.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { createBackNavigation } from '../../src/platform/back-navigation.js';
@@ -239,4 +240,20 @@ test('the switch in the settings is answered too', async (context) => {
   browser.find('sound').click();
   assert.equal(seen.sounds.length, 1);
   assert.equal(seen.sounds[0][0], 'wake');
+});
+
+test('after a tidied room the start screen stays in evening colours until Play', (context) => {
+  dawn();
+  const { browser, menus, seen } = setUp(context);
+  menus.showHome();
+  assert.equal(browser.byClass('home--evening'), null);
+  dusk();
+  menus.showHome();
+  assert.ok(browser.byClass('home--evening'));
+  browser.find('rooms').click();
+  browser.find('back').click();
+  assert.ok(browser.byClass('home--evening'), 'still evening after a look around');
+  browser.find('play').click();
+  assert.equal(seen.played.length, 1);
+  assert.equal(isEvening(), false);
 });

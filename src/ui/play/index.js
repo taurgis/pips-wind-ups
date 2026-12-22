@@ -1,7 +1,8 @@
 /**
  * @file The play screen: level and chest count at the top, Step back and Start
  * over at the bottom, Pip's bubble, the hand and the card after a level.
- * `coach.js` decides what Pip says and where the hand points.
+ * `coach.js` decides what Pip says and where the hand points. After a tidied
+ * room the card stands at an edge, and the evening falls behind it.
  */
 
 import './play.css';
@@ -43,7 +44,11 @@ function buildView(level, callbacks, mood) {
   hand.append(icon('hand', 'play'));
   hand.hidden = true;
   const bar = el('div', { class: 'play-bottom' }, [undo, restart]);
+  // Under everything else on the screen: at the end of a room the buttons stay as bright as by day.
+  const dusk = el('div', { class: 'play-dusk', 'aria-hidden': 'true' });
+  dusk.hidden = true;
   const node = el('div', { class: 'play' }, [
+    dusk,
     el('div', { class: 'play-top' }, [
       el('button', {
         class: 'btn btn--small', 'data-key': 'home', 'aria-label': t('play.home'), onClick: callbacks.onHome,
@@ -55,7 +60,7 @@ function buildView(level, callbacks, mood) {
     bar,
     hand,
   ]);
-  return { node, counter, count, undo, bar, bubble, line, speaker, speakerOff, hand, card: null };
+  return { node, counter, count, undo, bar, bubble, line, speaker, speakerOff, hand, card: null, dusk };
 }
 
 /**
@@ -134,12 +139,16 @@ export function createPlayUi(root, callbacks) {
     followTarget();
   }
 
+  /** The card of a tidied room: the style sheet puts it at an edge. */
+  const atEdge = () => Boolean(view?.card?.classList.contains('play-end'));
+
   function placeCard() {
-    if (!view.card) return;
+    if (!view.card || atEdge()) return;
     view.card.style.setProperty('--card-top', `${cardTop(view.card, callbacks.locate('pip'), callbacks.locate('chest'))}px`);
   }
 
   function removeCard() {
+    view.dusk.hidden = true;
     if (!view.card) return;
     view.card.remove();
     view.card = null;
@@ -208,7 +217,26 @@ export function createPlayUi(root, callbacks) {
       placeCard();
       primary.focus();
       const tired = result.rest === 'limit';
-      pipVoice(t(tired ? 'play.tired' : 'play.hooray'), tired ? 'tired' : 'cheer');
+      if (tired) pipVoice(t('play.tired'), 'tired');
+      else if (atEdge()) pipVoice(t(result.prize.line), 'talk');
+      else pipVoice(t('play.hooray'), 'cheer');
+    },
+    covers() {
+      if (!atEdge()) return null;
+      // Without the pop: offsets do not change while the card scales up.
+      const { offsetLeft, offsetTop, offsetWidth } = view.card;
+      const { clientWidth, clientHeight } = view.node;
+      // Across the middle it lies under the mat, otherwise it stands beside it.
+      const middle = clientWidth / 2;
+      if (offsetLeft > middle) return { right: clientWidth - offsetLeft };
+      if (offsetLeft + offsetWidth < middle) return { left: offsetLeft + offsetWidth };
+      return { bottom: clientHeight - offsetTop };
+    },
+    evening(point) {
+      if (!view) return;
+      view.dusk.hidden = false;
+      view.dusk.style.setProperty('--bed-x', `${Math.round(point.x)}px`);
+      view.dusk.style.setProperty('--bed-y', `${Math.round(point.y)}px`);
     },
     update(dt) {
       if (!view) return;

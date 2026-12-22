@@ -47,6 +47,19 @@ export const POSES = Object.freeze({
       key: { rot: [0, 0, t * 9] },
     };
   },
+  /** Goodnight: one paw up, side to side. */
+  wave(t) {
+    const up = Math.min(1, t * 3);
+    return {
+      ...open,
+      body: { scale: [1, 1 + 0.015 * wave(t, 2.4), 1] },
+      head: { rot: [-0.06 * up, 0.1 * up, -0.14 * up] },
+      earR: { rot: [0, 0, 0.12 * up] },
+      armL: { rot: [-0.5 * up, 0, (2.2 + 0.4 * wave(t, 7)) * up], scale: [1.12, 0.8, 1.12] },
+      tail: { rot: [0, 0.3 * wave(t, 4), 0] },
+      key: { rot: [0, 0, t * 2] },
+    };
+  },
   /** One paw up towards the mat, which lies behind him. */
   point(t) {
     const reach = Math.min(1, t * 4);

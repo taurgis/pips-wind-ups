@@ -114,6 +114,19 @@
 .home-level .home-icon { width: 20px; height: 20px; stroke-width: 3; }
 @keyframes home-glow { to { transform: scale(1.06); } }
 
+/* The evening after a tidied room: dusk, and a moon behind Pip. */
+.home--evening { background: linear-gradient(#7c84bd 0%, #a995bd 48%, #efc09a 100%); }
+.home--evening > .home-stage::before {
+  content: '';
+  position: absolute;
+  top: 8%;
+  left: 12%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset -13px 9px 0 #ffe9a8;
+}
+
 @media (max-width: 359px) {
   .home h1 { font-size: 32px; }
   .home-head h1 { font-size: 24px; }

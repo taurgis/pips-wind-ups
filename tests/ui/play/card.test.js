@@ -53,12 +53,27 @@ test('going on after a dead end has its own title', () => {
   assert.ok(card({ earned: { feat: 'again' }, prize: prize('play.earned.line.again') }).texts.includes('You kept going!'));
 });
 
-test('a tidied room: its title and line, no small picture, and Next with the room that comes', () => {
-  const { browser, texts, primary } = card({ earned: { set: 1 }, prize: prize('play.earned.done.1', 2) });
-  assert.ok(texts.includes('Room tidied up!'));
+const tidied = (nextRoom = 2) => ({ earned: { set: 1 }, prize: prize('play.earned.done.1', nextRoom) });
+const keys = (node) => [...node.walk()].map((child) => child.getAttribute?.('data-key')).filter(Boolean);
+
+test('a tidied room: its line and two ways on, and neither is louder than the other', () => {
+  const { browser, texts, primary, node } = card(tidied());
   assert.ok(texts.includes('The playroom is done!'));
-  assert.equal(browser.byClass('sign'), null);
-  assert.match(drawing(primary), /play-icon--room2/);
+  assert.ok(texts.includes('Done for now'));
+  assert.ok(texts.includes('Next room'));
+  assert.deepEqual(keys(node), ['enough', 'next']);
+  assert.equal(browser.find('enough').className, browser.find('next').className);
+  assert.doesNotMatch(browser.find('next').className, /primary/);
+  assert.equal(primary, node, 'the card takes the focus, not a button');
+  assert.equal(node.getAttribute('tabindex'), '-1');
+  assert.match(drawing(browser.find('next')), /play-icon--room2/);
+  assert.equal(browser.byClass('play-toy'), null, 'the toy is on the mat, not on the card');
+});
+
+test('after the last room the second way is the shelf', () => {
+  const { node, texts } = card({ ...tidied(null), last: true });
+  assert.deepEqual(keys(node), ['enough', 'shelf']);
+  assert.ok(texts.includes('All the toys are away!'));
 });
 
 test('the line is read aloud by a tap on it, where the device can', () => {
@@ -87,7 +102,7 @@ test('a break is a nudge: its own words and drawing, and Next and Again as alway
 });
 
 test('more time brings Next back on the same card, after the sum only', () => {
-  const at = card({ rest: 'limit', earned: { set: 1 }, prize: prize('play.earned.done.1', 2) });
+  const at = card({ rest: 'limit', earned: { feat: 'think' }, prize: prize('play.earned.line.think') });
   const toy = at.browser.byClass('play-earned');
   at.browser.find('more-time').click();
   assert.equal(at.asked.length, 1);
@@ -99,8 +114,24 @@ test('more time brings Next back on the same card, after the sum only', () => {
   assert.equal(at.browser.find('more-time'), null);
   assert.ok(at.browser.find('again'));
   assert.equal(at.changed[0], at.browser.find('next'));
-  assert.match(drawing(at.changed[0]), /play-icon--room2/);
   assert.equal(at.browser.byClass('play-earned'), toy, 'the toy stays where it is');
+});
+
+test('a tidied room on a used-up day: no next room until a grown-up adds time', () => {
+  const at = card({ ...tidied(), rest: 'limit' });
+  assert.ok(at.browser.byClass('play-rest--limit'));
+  assert.deepEqual(keys(at.node), ['enough', 'more-time']);
+  at.browser.find('more-time').click();
+  at.asked[0]();
+  assert.deepEqual(keys(at.node), ['enough', 'next']);
+  assert.ok(at.shown().includes('Added 15 minutes. Have fun!'));
+  assert.equal(at.changed[0], at.node, 'the focus stays off the buttons');
+});
+
+test('a tidied room at a break keeps both ways, with the break’s words', () => {
+  const at = card({ ...tidied(), rest: 'break' });
+  assert.ok(at.browser.byClass('play-rest--break'));
+  assert.deepEqual(keys(at.node), ['enough', 'next']);
 });
 
 test('after the last level the way goes to the shelf', () => {

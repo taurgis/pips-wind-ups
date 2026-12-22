@@ -1,6 +1,7 @@
 /** The game screen: taps while the board plays, a board or a sound that fails, and the card. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dawn, isEvening } from '../../src/app/evening.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { settle } from './fake-browser.js';
 import { free, LEVEL, setUp, solution, START, wrongTap } from './game-setup.js';
@@ -263,15 +264,59 @@ test('the picture of the toy is drawn with the last toy, not when the card comes
   assert.ok(at.seen.sounds.includes('wind'), 'the toy hops in with its sound');
 });
 
-test('a tidied room shows its own toy, and Next the room that comes', async () => {
+test('a tidied room: its toy goes to sleep on the mat, the evening falls and Next leads to the next room', async () => {
   const asked = [];
   const at = setUp({ portrait: (...toy) => { asked.push(toy); return null; }, solved: won({ set: 1 }) });
   at.game.start(8);
   await solveAll(at, LEVELS[7]);
+  assert.equal(at.seen.nights.length, 0, 'the full chest and the cheer come first');
   at.browser.advance(900);
   assert.equal(at.seen.cards[0].prize.line, 'play.earned.done.1');
   assert.equal(at.seen.cards[0].prize.nextRoom, 2);
-  assert.deepEqual(asked, [['robot', 0, '#f9d0bb']]);
+  assert.deepEqual(at.seen.nights, [['robot', 0]], 'the room’s own toy, and no other');
+  assert.deepEqual(asked, [], 'no picture on the card');
+  assert.equal(at.seen.parties, 0, 'no large confetti');
+  assert.equal(at.seen.insets.bottom, 224, 'the board keeps clear of the card');
+  assert.equal(at.seen.evenings, 1);
+  at.browser.advance(60_000);
+  assert.equal(at.seen.started.length, 2, 'nothing starts by itself');
+  at.ui().onNext();
+  assert.equal(at.seen.started.at(-1).id, 9);
+  assert.equal(at.seen.insets.bottom, 0);
+});
+
+test('the set that a passed-over level completes leads on to the next set, not to the next number', async () => {
+  const at = setUp({ solved: won({ set: 2 }) });
+  at.game.start(13);
+  await solveAll(at, LEVELS[12]);
+  at.browser.advance(900);
+  at.ui().onNext();
+  assert.equal(at.seen.started.at(-1).id, 17);
+});
+
+test('the last set has no next room', async () => {
+  const at = setUp({ solved: won({ set: 5 }) });
+  at.game.start(40);
+  await solveAll(at, LEVELS[39]);
+  at.browser.advance(900);
+  assert.equal(at.seen.cards[0].prize.nextRoom, null);
+  assert.equal(at.seen.cards[0].last, true);
+});
+
+test('leaving a room’s end leaves the evening behind, leaving anything else does not', async () => {
+  dawn();
+  const plain = setUp();
+  await solveAll(plain);
+  plain.browser.advance(900);
+  plain.game.close();
+  assert.equal(isEvening(), false);
+  const at = setUp({ solved: won({ set: 1 }) });
+  at.game.start(8);
+  await solveAll(at, LEVELS[7]);
+  at.browser.advance(900);
+  at.game.close();
+  assert.equal(isEvening(), true);
+  dawn();
 });
 
 test('a picture that cannot be drawn still leaves a card', async () => {

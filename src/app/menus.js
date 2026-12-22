@@ -12,6 +12,7 @@ import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
+import { dawn, isEvening } from './evening.js';
 import { shelfPage } from './shelf.js';
 
 /**
@@ -104,6 +105,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
       prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
       return;
     }
+    dawn();
     home.close();
     onPlay(levelId);
   }
@@ -116,6 +118,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
         muted,
         soundChosen,
         updateReady,
+        evening: isEvening(),
         levels: levels.map(({ id, room }) => ({ id, room })),
         get shelf() { return shelf(); },
       };

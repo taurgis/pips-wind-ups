@@ -2,7 +2,8 @@
  * @file The card after a level. An ordinary level gets a cheer and *Next*; an
  * achievement adds its toy (`earned.js`); a break or a used-up day adds its
  * words (`card-rest.js`). The buttons are in `card-actions.js`, and where the
- * card stands is in `card-place.js`.
+ * card stands is in `card-place.js`. A tidied room has a calm end of its own
+ * (`room-end.js`).
  */
 
 import { t } from '../../i18n/index.js';
@@ -10,6 +11,7 @@ import { el } from '../base/dom.js';
 import { createActions } from './card-actions.js';
 import { createAdded, createMoreTime, createRest } from './card-rest.js';
 import { createEarned } from './earned.js';
+import { createRoomEnd } from './room-end.js';
 
 /**
  * @param {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} result
@@ -19,6 +21,7 @@ import { createEarned } from './earned.js';
  */
 export function createCard(result, callbacks, onMoreTime = () => {}) {
   const { earned, prize } = result;
+  if (prize && earned && 'set' in earned) return createRoomEnd(result, callbacks, onMoreTime);
   const won = prize ? createEarned(earned, prize, callbacks) : null;
   const title = won?.title ?? t('play.hooray');
 

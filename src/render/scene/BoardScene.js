@@ -10,6 +10,7 @@ import { cellsOf } from '../../core/rules.js';
 import { lengthOf } from '../../core/toys.js';
 import { TURN } from '../toys/palette.js';
 import { createActs } from './acts.js';
+import { BED, createBedtime } from './bedtime.js';
 import { createCast } from './cast.js';
 import { chevronSpots, createChevrons } from './chevrons.js';
 import { createCompanion } from './companion.js';
@@ -30,6 +31,8 @@ import { createTimeline } from './timeline.js';
 const MOODS = { point: 2.5, tired: 0 };
 /** How many seconds every frame is drawn after the picture changed. */
 const SETTLE = 1;
+/** How long Pip waves a tidied room goodnight. */
+const WAVE_SECONDS = 7;
 
 const samePosition = (a, b) => Boolean(a && b) && a.gone === b.gone && a.stirred === b.stirred;
 
@@ -47,8 +50,9 @@ export function createBoard(engine) {
   const roads = createRoadLights();
   const effects = createEffects();
   const timeline = createTimeline();
+  const bedtime = createBedtime(engine.preset, timeline);
   const pip = createCompanion(root, engine.preset);
-  root.add(cast.root, chevrons.mesh, lights.root, roads.root, effects.root);
+  root.add(cast.root, chevrons.mesh, lights.root, roads.root, effects.root, bedtime.root);
   engine.scene.add(root);
   const rooms = createRoomKeeper(root);
   const portraits = createPortraits(engine);
@@ -138,6 +142,7 @@ export function createBoard(engine) {
     const interrupted = playing;
     halt();
     roads.show(level, null);
+    bedtime.clear();
     if (interrupted) effects.clear();
     // Lights belong to the position that was reached: Step back takes them away.
     if (interrupted || !samePosition(position, expected)) lights.clear();
@@ -208,6 +213,7 @@ export function createBoard(engine) {
 
   function load(next, position, room) {
     halt();
+    bedtime.clear();
     effects.clear();
     lights.clear();
     roads.show(null, null);
@@ -221,6 +227,7 @@ export function createBoard(engine) {
     engine.nextLevel?.(); // before anything is built at its quality
     cast.setPreset(engine.preset);
     pip.setPreset(engine.preset);
+    bedtime.setPreset(engine.preset);
     cast.load(level, anchors.mouth);
     rooms.show(room, level.cols, level.rows, engine.preset);
     ribbons = createRibbons(level);
@@ -266,6 +273,7 @@ export function createBoard(engine) {
       refit();
       if (what === 'pip') return screenPoint(anchors.pip.x, anchors.pip.y + 0.55, anchors.pip.z);
       if (what === 'chest') return screenPoint(anchors.mouth.x, anchors.mouth.y, anchors.mouth.z);
+      if (what === 'bed') return screenPoint(BED.x, 0.4, BED.z);
       const home = homeOf(level, what);
       return screenPoint(home.x, 0.4, home.z);
     },
@@ -279,6 +287,7 @@ export function createBoard(engine) {
       engine.setQuality(preset);
       cast.setPreset(engine.preset);
       pip.setPreset(engine.preset);
+      bedtime.setPreset(engine.preset);
       stir();
     },
     setInsets(next) {
@@ -291,6 +300,13 @@ export function createBoard(engine) {
     /** The large confetti, on top of the handful of a solved level. */
     party() {
       if (level) effects.confetti(level.cols, level.rows);
+    },
+    /** The room is tidied: see `Board` in contracts.js. */
+    async goodNight(toy, onCue) {
+      if (!level) return;
+      pip.strike('wave', WAVE_SECONDS);
+      stir();
+      await bedtime.play(toy, anchors.mouth, calm, onCue);
     },
     /** A tap that waits its turn: the toy's tiles light up, longer further down the line. */
     look,
@@ -329,6 +345,7 @@ export function createBoard(engine) {
       if (!level) return;
       timeline.update(dt);
       cast.update(dt, calm);
+      bedtime.update(dt, calm);
       chevrons.update(dt, calm);
       lights.update(dt);
       effects.update(dt);
@@ -341,6 +358,7 @@ export function createBoard(engine) {
       rooms.dispose();
       portraits.dispose();
       cast.dispose();
+      bedtime.dispose();
       chevrons.dispose();
       lights.dispose();
       roads.dispose();

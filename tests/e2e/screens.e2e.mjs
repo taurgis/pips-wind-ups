@@ -123,7 +123,7 @@ testInTurn('a grown-up saves the progress, starts again and puts it back', { tim
   await context.close();
 });
 
-testInTurn('a tidied room brings its toy to the card and the shelf, and the toys of before stay', { timeout: 180_000 }, async () => {
+testInTurn('a tidied room ends calmly and brings its toy to the shelf, and the toys of before stay', { timeout: 180_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
   // A save of before: no list of kept toys, so every solved level keeps the toy it had.
   await withSave(page, { solved: [1, 2, 3, 4, 5, 6, 7], soundChosen: true, muted: true });
@@ -131,10 +131,16 @@ testInTurn('a tidied room brings its toy to the card and the shelf, and the toys
   await page.waitForSelector('.play');
   const session = createSession(LEVELS[7]);
   while (!session.solved) await tapToy(page, session, session.hint());
-  await page.waitForSelector('.play-card .play-earned canvas');
+  await page.waitForSelector('.play-end [data-key="enough"]');
+  // Evening, and the toy asleep on the mat.
+  await page.waitForSelector('.play-dusk');
+  await page.waitForTimeout(2600);
   await shot(page, 'room-card');
+  assert.equal(await page.$('.play-end .btn--primary'), null);
   assert.deepEqual((await storedSave(page)).kept, [1, 2, 3, 4, 5, 6, 7]);
-  await page.click('.play [data-key="home"]');
+  await page.click('.play-card [data-key="enough"]');
+  await page.waitForSelector('.home--evening');
+  await shot(page, 'start-evening');
 
   await page.click('.home [data-key="shelf"]');
   await page.click('[data-key="toy-set:1"]');

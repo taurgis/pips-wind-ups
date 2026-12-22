@@ -16,7 +16,7 @@ function titleOf(earned) {
 }
 
 /** The line is read aloud by a tap on it, like Pip's bubble. */
-function createLine(text, callbacks) {
+export function createLine(text, callbacks) {
   if (!callbacks.canReadAloud()) return el('p', { class: 'play-line', text });
   return el('button', {
     class: 'play-line play-line--read', 'data-key': 'read-line', title: t('play.readAloud'),

@@ -164,6 +164,45 @@
 .play-line--read .play-icon { width: 22px; height: 22px; }
 .play-line span { min-width: 0; }
 :root:lang(ja) .play-line { word-break: keep-all; overflow-wrap: break-word; }
+/* The calm end of a tidied room (room-end.js): the card stands at the lower
+ * edge, so that the empty mat, the room and Pip stay in view. */
+.play-card.play-end {
+  top: auto;
+  bottom: max(var(--space-2), var(--safe-bottom));
+  width: calc(100% - 2 * var(--space-2));
+  max-width: 440px;
+  animation: play-rise 0.5s ease-out;
+}
+.play-card.play-end:focus:not(:focus-visible) { outline: none; }
+@keyframes play-rise { from { transform: translateY(24px); opacity: 0; } }
+.play-end .play-line { font-family: var(--display); font-size: 22px; font-weight: 800; }
+/* The two ways on: the same size and the same colour. */
+.play-choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); align-self: stretch; }
+.play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: var(--space-1); font-family: var(--display); }
+/* The drawing above the word on both, also for the room that comes. */
+.play-card .play-choices [data-key="next"] .play-icon { order: 0; }
+.play-end > .btn { align-self: center; }
+
+/* The evening: dusk over the room and a warm light on the mat. A flat layer over
+ * the picture, so it costs no draw call. */
+.play-dusk {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--bed-x, 50%) var(--bed-y, 40%),
+    rgba(255, 190, 90, 0.14) 0,
+    rgba(255, 170, 90, 0.1) 14vmin,
+    rgba(72, 56, 128, 0.32) 40vmin,
+    rgba(32, 36, 92, 0.52) 85vmin
+  );
+  animation: play-dusk 1.8s ease-in-out both;
+}
+@keyframes play-dusk { from { opacity: 0; } }
+
 .play-rest { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .play-rest span { min-width: 0; word-break: break-word; }
 .play-rest .play-icon:first-child { width: 32px; height: 32px; }
@@ -225,6 +264,16 @@
   .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
 }
 
+/* The end of a room on a phone on its side: the card stands in the empty corner,
+ * one button above the other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-card.play-end { left: auto; margin: 0; right: max(var(--space-2), var(--safe-right)); width: 196px; }
+  .left-handed .play-card.play-end { right: auto; left: max(var(--space-2), var(--safe-left)); }
+  .play-choices { grid-auto-flow: row; grid-auto-rows: 1fr; }
+  .play-card .play-choices .btn { flex-direction: row; gap: var(--space-1); min-height: 56px; font-size: 17px; }
+  .play-end .play-line { font-size: 19px; }
+}
+
 /* A tablet has room for larger words and buttons. */
 @media (min-width: 700px) and (min-height: 700px) {
   .play-label { font-size: 28px; }
@@ -238,6 +287,8 @@
   .play-card h2 { font-size: 46px; }
   .play-card .btn { font-size: 26px; }
   .play-card .play-more { font-size: 20px; }
+  .play-end .play-line { font-size: 30px; }
+  .play-card .play-choices .btn { min-height: 92px; }
   .play-toy { height: 150px; }
   /* portrait.js sets 96 px on the picture itself. */
   .play-toy canvas { width: 150px !important; height: 150px !important; max-height: 150px; }

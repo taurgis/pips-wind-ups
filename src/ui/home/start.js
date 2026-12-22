@@ -2,6 +2,7 @@
  * @file The start screen: Pip, the name, one large Play button and the small
  * ones. The top row is the same as in Pip's Pocket Forts: the language, then
  * sound and settings. Until it is answered, the sound button asks about sound.
+ * After a tidied room it is evening here until Play is tapped.
  */
 
 import { getLocale, t } from '../../i18n/index.js';
@@ -28,7 +29,7 @@ const playText = (level) => el('span', { class: 'home-play-text' }, [
  * @param {(name: 'rooms'|'shelf') => void} deps.go
  */
 export function createStart({ callbacks, go }) {
-  const { levels, solved, updateReady } = callbacks.getState();
+  const { levels, solved, updateReady, evening } = callbacks.getState();
   const next = nextLevel(levels, solved);
   // With every level solved there is no next one: the child picks.
   const allDone = levels.every((level) => solved.includes(level.id));
@@ -86,7 +87,7 @@ export function createStart({ callbacks, go }) {
   }
 
   const stage = el('div', { class: 'home-stage' });
-  const node = el('main', { class: 'home home--start' }, [
+  const node = el('main', { class: `home home--start${evening ? ' home--evening' : ''}` }, [
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
     // The name is drawn, the same on every device; its words are for a screen reader.
     el('h1', { class: 'home-title' }, [
