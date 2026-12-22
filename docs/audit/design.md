@@ -116,7 +116,7 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 6. At a dead end the child is told, but not shown
 
-**Fixed** in `fc2682b` (GB) and `87ab858`. The text below is the state at 82073a9.
+**Fixed** in `fc2682b` (GB) and `959104f`. The text below is the state at 82073a9.
 
 **Ran.** Level 7, train first: Pip puts a paw to his head, "Oops, still asleep. Step back?", and the button glows. This is quick and kind, and better than Forts. But "still asleep" does not say which toy, and nothing on the mat changes.
 

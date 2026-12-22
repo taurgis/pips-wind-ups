@@ -2,7 +2,7 @@
 
 Status: done
 
-Findings G2, G3, G6, G10 and the key speed of G12 in `docs/audit/graphics.md`, and findings 4, 6 and 7 of `docs/audit/design.md`. Commits `fc2682b` and `87ab858`.
+Findings G2, G3, G6, G10 and the key speed of G12 in `docs/audit/graphics.md`, and findings 4, 6 and 7 of `docs/audit/design.md`. Commits `fc2682b` and `959104f`.
 
 ## What changed
 
