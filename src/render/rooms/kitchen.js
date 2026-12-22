@@ -4,6 +4,7 @@
  */
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
+import { GOLD } from '../toys/palette.js';
 import { atChest, createRoom, cube, FLOOR, flat, spot, tiles } from './kit.js';
 
 const PINE = soft('#e0a862');
@@ -14,7 +15,7 @@ const GREEN = soft('#6bbf59');
 const ORANGE = soft('#ff9a3c');
 const BLUE = soft('#3a86ff');
 const STEEL = soft('#9fb3c8');
-const SUN = soft('#ffc53d');
+const SUN = soft(GOLD);
 
 /** A checked cloth: stripes both ways, darker where they cross. */
 function towel(cols, rows) {

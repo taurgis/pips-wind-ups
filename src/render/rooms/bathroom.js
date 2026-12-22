@@ -4,12 +4,13 @@
  */
 
 import { blob, box, cyl, ring, soft } from '../engine/geo.js';
+import { GOLD as SUN } from '../toys/palette.js';
 import { atChest, createRoom, FLOOR, flat, spot, tiles } from './kit.js';
 
 const CHINA = soft('#fdfdff');
 const SEA = soft('#4ea8de');
 const SKY = soft('#a9d8f5');
-const GOLD = soft('#ffc53d');
+const GOLD = soft(SUN);
 /** Grey, so that the tap is not taken for a wind-up key. */
 const CHROME = soft('#8fa3bd');
 const CORAL = soft('#ff7f7a');

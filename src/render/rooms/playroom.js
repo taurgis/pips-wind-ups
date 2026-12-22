@@ -4,11 +4,12 @@
  */
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
+import { GOLD as SUN } from '../toys/palette.js';
 import { atChest, createRoom, FLOOR, plank, walls } from './kit.js';
 
 const PLANKS = ['#f2d9a9', '#eccf9b', '#f5e0b4'];
 const WOOD = soft('#c28d5d');
-const GOLD = soft('#ffc53d');
+const GOLD = soft(SUN);
 const CORAL = soft('#ff6f61');
 const BLUE = soft('#3a86ff');
 const LILAC = soft('#b79ced');

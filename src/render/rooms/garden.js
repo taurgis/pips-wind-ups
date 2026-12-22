@@ -4,6 +4,7 @@
  */
 
 import { blob, box, cyl, ring, slab, soft } from '../engine/geo.js';
+import { GOLD } from '../toys/palette.js';
 import { atChest, createRoom, FLOOR, flat, spot, strips } from './kit.js';
 
 const RED = soft('#e8483c');
@@ -12,7 +13,7 @@ const LEAF = soft('#4f9e45');
 const LEAF_LIGHT = soft('#6fbf54');
 const POT = soft('#d97b4a');
 const WOOD = soft('#b5793f');
-const SUN = soft('#ffc53d');
+const SUN = soft(GOLD);
 const DARK = soft('#3f4a5c');
 const PINK = soft('#ff8fb5');
 const LILAC = soft('#a98ae8');
@@ -21,7 +22,7 @@ const WATER = soft('#5fb8e8');
 /** A flat flower in the grass. */
 const daisy = (x, z, petals = '#ffffff') => [
   spot(x, z, 0.13, petals, 1, 7),
-  spot(x, z, 0.05, '#ffc53d', 2, 6),
+  spot(x, z, 0.05, GOLD, 2, 6),
 ];
 
 function blanket(cols, rows) {
