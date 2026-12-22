@@ -6,7 +6,7 @@ More on how other games keep hundreds of levels varied, and what that means for 
 
 What can make the picture better without costing frames on old iPads, tried out and measured: [research/visual-upgrade.md](research/visual-upgrade.md) (2026-12-22, five of six chosen, build packages inside).
 
-What helps a child of 7 to think and enjoy it, how much thinking our levels ask, and six proposals: [research/kids-fun.md](research/kids-fun.md) (2026-12-22, not chosen yet).
+What helps a child of 7 to think and enjoy it, how much thinking our levels ask, and six proposals: [research/kids-fun.md](research/kids-fun.md) (2026-12-22). All six were chosen; the packages are in [fun-plan.md](fun-plan.md).
 
 Which music fits the rooms, eight generated tracks compared with our own engine, and the packages to build it: [research/background-music.md](research/background-music.md) (2026-12-22, chosen, not built).
 

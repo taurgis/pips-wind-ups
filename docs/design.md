@@ -10,13 +10,14 @@ Players are about 7. They play on a phone or tablet, often without reading much.
 | Theme and look | Wind-up toys, in 3D, in the soft-toy style of Pip's Pocket Forts |
 | First version | 40 levels in 5 rooms of 8. The first 10 are built first and tested with a child |
 | After that (chosen 2026-12-22) | About 200 levels, with four new ideas: jumping frog, alarm clock, music box and jack-in-the-box, plus mats with a shape. Not built yet: [level-plan.md](level-plan.md), why: [research/level-variety.md](research/level-variety.md) |
+| More to think about and to choose (chosen 2026-12-22) | Levels that need two taps ahead, a road that lights up under the finger, help in steps, an optional wish on a solved mat, two mats to choose from, a calm end after each room, and later making your own mat. Not built yet: [fun-plan.md](fun-plan.md), why: [research/kids-fun.md](research/kids-fun.md) |
 | Dead end | Pip says so at once and offers a step back |
 | Reward | A toy shelf that fills up. No stars, no score |
 | Crash reports | Off by default. An adult can turn them on |
 | Languages | All 16 of Pip's Pocket Forts: nl, fr, de, en, es, pt, it, pl, tr, id, ru, ar, hi, zh-Hans, ja, ko |
 | Money and data | No ads, tracking, accounts or purchases |
 
-Not in the first version: a daily level, stickers or medals, a level editor, a score, multiplayer, app stores.
+Not in the first version: a daily level, stickers or medals, a level editor (now planned for later, as "make your own mat"), a score, multiplayer, app stores.
 
 ## 2. The idea in one picture
 

@@ -2,7 +2,7 @@
 
 Fifteen packages. Each is one thread and can be built from this repository alone. There are no pull requests: every thread pushes to `develop`, as described in `CLAUDE.md`.
 
-**The next step, from 40 to 200 levels, has its own plan with packages L1 to L9: [level-plan.md](level-plan.md).**
+**The next step, from 40 to 200 levels, has its own plan with packages L1 to L9: [level-plan.md](level-plan.md). What makes it more fun and worth thinking about, packages F1 to F6: [fun-plan.md](fun-plan.md).**
 
 ## 1. Order
 

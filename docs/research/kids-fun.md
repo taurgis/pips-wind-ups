@@ -1,6 +1,6 @@
 # Fun and thinking: what helps a child of 7, and what Wind-Ups can do with it
 
-Researched and measured on 2026-12-22. **Nothing here is built, and the owner has not chosen yet** (section 6 holds the proposals).
+Researched and measured on 2026-12-22. **The owner chose all six proposals of section 6 on 2026-12-22**, making a mat last, after level 80. The build packages are in [fun-plan.md](../fun-plan.md); where the two differ, that one counts. Nothing is built yet.
 
 **How to read this.** *Measured with children* is a study with the age it names. *Advice* comes from makers and organisations. *Measured here* was run with the tools in [`docs/reference/kids-fun/`](../reference/kids-fun/). *Inferred* is our own conclusion. Most sources were read as a machine summary of the page or paper, so check a figure at its source before quoting it elsewhere. No study tested this game. No child has played it either.
 
@@ -117,7 +117,7 @@ So a child without a plan soon has a mat that works, and Pip can nearly always p
 
 ## 6. Proposals
 
-Texts are counted per key; each key means 16 languages. The names F1 to F6 are for the build packages, to be written after the choice.
+Texts are counted per key; each key means 16 languages. F1 to F6 are also the names of the build packages.
 
 ### F1. Levels where two steps ahead pays
 **Why.** Section 4, and Paz: this age can look two steps ahead. **The child sees** the same game, now and then with a small mat that surprises.
@@ -161,10 +161,10 @@ In the same moment, small surprises in the empty room: three things per room tha
 
 ## 7. What this means for the packages already planned
 
-| Package | Change if chosen |
+| Package | Change |
 | --- | --- |
 | L1 rules | None. It can start |
-| L2 tools | Wait for the choice. F1 adds "taps ahead" to the ranges and the card |
+| L2 tools | F1 adds "taps ahead" to the ranges and the card |
 | L7a-d levels | Two levels per set that need two ahead; one wish per level |
 | DS2 quick taps | Tell it about F2: drive when the finger lifts |
 | DS4 reward card | F3 (wish on Again), F4 (two mats), F5 (last card of a room) use the same card. Build DS4 first |

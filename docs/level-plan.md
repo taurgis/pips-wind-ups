@@ -2,7 +2,7 @@
 
 Written on 2026-12-22. Why it looks like this, and the exact rules of the new toys: [research/level-variety.md](research/level-variety.md). **The owner chose the four new ideas on 2026-12-22.** The other choices below are proposals that can still change.
 
-**Before L2 starts:** [research/kids-fun.md](research/kids-fun.md) proposes to add "how many taps ahead" to the ranges, because one rule of thumb solves nearly all drafts. The owner has not chosen yet. L1 is not affected.
+**Changed on 2026-12-22, after the owner's choice:** levels must now and then ask for two taps ahead (F1 below), because one rule of thumb solves nearly all drafts: [research/kids-fun.md](research/kids-fun.md). The other packages of that choice, F2 to F6, are in [fun-plan.md](fun-plan.md). L2, L5, L6, L7 and L8 changed with it.
 
 Each package in section 6 is one thread. Work as described in `CLAUDE.md`: push to `develop`, no pull request, report in `docs/progress/<package>.md`. Every package also corrects the documents its change makes untrue, in the same push.
 
@@ -85,16 +85,32 @@ Each role asks for this. "Win" is the chance that random tapping clears the leve
 
 On a shaped mat, one toy less for every two missing tiles. The trial of the research filled every place with these ranges, all in rhythm A; rhythm B uses the same recipes in another order, except its treat on 5x6 (new, not tried).
 
+### Two taps ahead (F1)
+The win chance says how far guessing gets, not how much thinking a level takes. So there is a second number: how often a player wins who looks one or two taps ahead and avoids the trouble they see coming (a sleeper that dozes off again, a toy put to sleep, a mat where nothing can drive). `docs/reference/kids-fun/planner.mjs` has the working prototype; it takes 0.2 seconds for all 200 levels.
+
+| Role | Looking one ahead wins | Looking two ahead wins |
+| --- | --- | --- |
+| Small and sly, sets 6 to 25 | at most 65% | at least 95% |
+| Peak, sets 9 to 25 | at most 65% | at least 95% |
+| Breather, Use | always | always |
+| Stretch, Twist, Peak in sets 6 to 8 | no rule | at least 95% |
+
+- Sets 6 to 8 have one such level each, as a gentle start. After that two per set, never next to each other.
+- In the trial every small and every peak place could be filled. The peaks of sets 6 to 9 and 11 to 14 were rare (1 to 6 finds in 25 seconds), so the finder needs a few minutes there. The trial had every set in rhythm A.
+- In Stretch and Peak at most about half of the taps come after the last moment that something can go wrong. This is a wish, not a rule for the checker.
+- A draft that does not fit its place under these rules moves to another place or is replaced.
+
 These ranges replace the table of rooms in `design.md` section 4 for levels 41 to 200 only.
 
 ## 3. What makes a level good enough
 
 `npm run levels check` refuses a level unless:
 1. everything that holds today holds (three directions, no empty sides, at most six toys that can go at the start, sleepers can be woken, plates turn a toy);
-2. it is in the range of its role;
+2. it is in the ranges of its role, both tables of section 2;
 3. its new idea matters: a frog jumps over a toy that stands there at the start; a clock wakes at least two sleepers; except for Show and Treat, a music box or a jack causes at least one possible dead end;
 4. it is not too alike: the three rules in section 4 of the research;
-5. it has at most seven kinds of toys (drawing cost) and 14 toys.
+5. it has at most seven kinds of toys (drawing cost) and 14 toys;
+6. its `dots` are what the measure of F1 says (1 cannot go wrong, 2 one tap ahead always wins, 3 more), and its `wish`, if it has one, can be granted.
 
 And a person or thread looks at each one. By eye: does it have a recognisable shape or a joke? Is the first tap of a Show level near the middle? Can you say in one sentence what is special? **That sentence goes into the level data as a comment.** If the sentence is the same as for a level nearby, take another layout.
 
@@ -157,9 +173,9 @@ The names CS, P, G, DS, SET-P and ST-S are the fix packages of `docs/audit/`; V-
 | L3 | L | CS3, GA, GB with DS3, GC, V-A | |
 | L4 | L | CS5, GB with DS3, P1, P2, DS2, DS6, V-C | L1, L3 |
 | L5 | L, may be two threads | CS3, GA, GC, P1, V-B | |
-| L6 | M | CS2, CS4, DS1, DS4, DS6, ST-S1 | |
+| L6 | M | CS2, CS4, DS1, DS4, DS6, ST-S1 | F5, F4, F3 (fun-plan.md) |
 | L7a-d | M each | | L2 |
-| L8 | M | DS5, SET-P3, SND-1, SND-2, SND-3 (`docs/audit/sound.md`) | L4, L5, L6, L7a |
+| L8 | M | SET-P3, SND-1, SND-2, SND-3 (`docs/audit/sound.md`) | L4, L5, L6, L7a, and F2b, F3, F4 (fun-plan.md) |
 | L9 | M | P4 | L8, L7b, L7c, L7d |
 
 CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: they touch every file.
@@ -177,15 +193,18 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** levels 1 to 40 give the same win chance, taps and chain as before, and the same outcomes tap by tap; all 160 drafts in `docs/reference/level-variety/drafts.json` give the answers written there; 1,000 random games with the new toys undo to the exact earlier position; a test plays chains in a random order and finds no difference; the most positions the solver visits in any draft is reported.
 
 ### L2 Tools: ranges, level card, finder
-**Read** sections 2 and 3, research section 4.
-**Owns** `tools/levels.mjs`, `tools/levels/`, `src/levels/index.js`, empty `src/levels/set-06.js` to `set-25.js`, `tests/tools/`, the set and room of a level in `src/shared/` (made by CS4).
+**Read** sections 2 and 3, research section 4, sections 4 and 5 of `research/kids-fun.md`, and what `progress/L1.md` says for L2.
+**Owns** `tools/levels.mjs`, `tools/levels/`, new `src/core/wish.js`, `src/contracts.js` for two fields, the `dots` line in `src/levels/room-*.js`, `src/levels/index.js`, empty `src/levels/set-06.js` to `set-25.js`, `tests/tools/`, the set and room of a level in `src/shared/` (made by CS4).
 - A level has a `set` (1 to 25, from its number) and a `room` (1 to 10, the scenery). One table says which set uses which room, rhythm and light. Rooms 1 to 5 keep their files.
 - `rangeFor` knows roles and pages. Levels 1 to 40 keep today's ranges.
 - `check` enforces section 3 and explains a refusal: `level 63: too like 58: same mat, ideas, toys, sleepers, trains, start, chain, cause`.
 - `find -- --level 63` uses the bundle and range of that place and leaves out layouts too like existing levels. `show` draws the new toys. `check --draft` also reads sets that are not in the game yet.
+- **F1:** `ahead.mjs` measures looking 0, 1 and 2 taps ahead, on the game's own solver. It is in `check`, `find` and `show`, and on the level card.
+- **`Level.dots`** 1, 2 or 3, in the data of every level, 1 to 40 too; `check` refuses a wrong one. Nothing else in levels 1 to 40 changes.
+- **`Level.wish`** `{ toy, keys }` or `{ parade }`, optional. `core/wish.js` tells from the positions so far how many keys are left and whether the wish is open, granted or missed. `npm run levels wishes -- 63` lists what is possible, with the chance of a guess and of the rule of thumb; `docs/reference/kids-fun/wishes.mjs` has the working prototype. F3 puts the wishes into levels 1 to 40.
 - `tests/levels/levels-11-40.test.js` says "five rooms of eight": limit that to page 1.
 
-**Done when** `check` is green for 1 to 40 and refuses a copy of level 20 placed at 63, with the reason; `find` gives five layouts for every place 41 to 200, both rhythms, within a minute per place.
+**Done when** `check` is green for 1 to 40 and refuses a copy of level 20 placed at 63, with the reason; `find` gives five layouts for every place 41 to 200, both rhythms, within a minute per place, and at least three within five minutes for the places that need two taps ahead; looking ahead and the wishes give the numbers of the prototypes for levels 1 to 40 and the drafts (dots 1 to 40: 11 with one, 25 with two, 4 with three).
 
 ### L3 The look of the new toys, the box and shaped mats
 **Read** `design.md` section 7, the graphics audit, research section 5.
@@ -210,6 +229,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 ### L5 Five rooms and evening light
 **Owns** new files in `src/render/rooms/`, `rooms/index.js`, `tests/render/rooms/`.
 - Pond, clockmaker, toy shop, bedroom, fairground, made with the kit of CS3. Each has its own chest, colour and one thing to smile at.
+- Three things in every room stand free of the chest, the mat and the low card, and are easy to recognise. They become the surprises of F5b in [fun-plan.md](fun-plan.md); here they are ordinary props.
 - A second and third visit: other light and two or three other props, as values and not as a copied file. The evening light itself comes from V-B.
 - The board keeps the room it built last (`render/scene/scenery.js`). Its key is the room object and every argument of `build`, so give each light and each set of missing tiles its own room object, the same one every time, or pass them to `build`.
 
@@ -218,6 +238,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 ### L6 Pages for rooms and shelf
 **Owns** `src/ui/home/`, `src/render/shelf/`, `src/app/{shelf,menus}.js`, `src/ui/play/card.js`, their tests.
 - Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The same arrows on the shelf.
+- Which levels are open and which is next: the rule F4 made in `ui/home/progress.js`. Pages change nothing about it. The page that opens is the one with Next.
 - The card of level 40 goes on to 41 when it exists. "Everything tidied up!" only after the last level of the game.
 - Which toy each level gives, with finish. Room pictures for the five new rooms.
 - A page that has no levels yet is not shown.
@@ -227,12 +248,14 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 ### L7a, L7b, L7c, L7d The levels, one page each
 **Read** sections 1 to 3, research sections 4 to 6, `docs/progress/C4.md` for how the present ones were made.
 **Owns** its own five `src/levels/set-NN.js` and `tests/levels/set-NN.test.js`.
+- For the places that need two taps ahead, most drafts do not fit. Take `docs/reference/kids-fun/look-drafts.json` or `find`. That file was not checked for likeness or looked at.
+- Give each level a `wish` where one exists: "first" with 3 or 4 keys, else a parade. Show and Breather levels may do without.
 - Start from the drafts or from `find`, then choose and adjust by eye. Drafts 121 and 135 are too like 140 and 188, and 148 is too like level 4 (more than 55% of the tiles): replace them. The Show levels of sets 6, 8, 10, 12 and 15 are made by hand, with `hand` and, except for set 10, `teach`.
 - Colours so that toys that touch differ. The room's own toy in every level of its set.
 - One comment line per level: what is special here.
 - The four can work at the same time. After each rebase run the check again: a level of another page may be too alike. The one who pushes second changes theirs.
 
-**Done when** `check --draft` is green; tests prove the lesson of each Show level and that each set has its ideas; the report has the table of C4 plus the sentence per level; every level was looked at (after L3 and L4 in the game, before that with `show`).
+**Done when** `check --draft` is green; tests prove the lesson of each Show level and that each set has its ideas; the report has the table of C4 plus the sentence per level; every wish can be granted; every level was looked at (after L3 and L4 in the game, before that with `show`).
 
 ### L8 Texts, sound, and page 2 live
 **Owns** `messages*.js` in `ui/play/` and `ui/home/`, `src/audio/`, `ui/play/coach.js` for the choice of line, `tests/e2e/`.

@@ -231,6 +231,7 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file's findings named here, an
 - **Done when** no `#1c2b4a` is left in `src/ui/`, `index.html` or `public/favicon.svg` (`extras/plates.js` has one too: leave it to the graphics thread); German and Polish still fit on 320x568 on the play screen, the card, rooms and shelf; the game makes no request to another host; the first download is reported before and after; no text jumps out of its box when the font arrives.
 
 ### DS2: no tap wasted, nothing lost (findings 1 and 3)
+Build it as described. F2a in [fun-plan.md](../fun-plan.md) comes after it and lets a toy drive when the finger lifts.
 **Size** S.
 - **Owns** `src/app/game.js`, `src/contracts.js`, `src/render/scene/BoardScene.js` (one method), `tests/app/`, `tests/e2e/`.
 - **Done when** a test taps three free toys 120 ms apart in level 1 and the chest reaches 3/4; Start over followed by Step back restores the position; Home followed by Play does too; from a dead end both give a solvable position; a solved level starts fresh.
@@ -243,11 +244,13 @@ GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
 - **Also done when** a test over all 40 levels and the five sizes in the table of finding 4 finds no toy body above the bottom of the labels; in level 40 at 375x667 someone who does not know the level can point out the two deep sleepers; no chevron hides a plate's arrow.
 
 ### DS4: a reward worth having (findings 2 and 10)
+Three packages of [fun-plan.md](../fun-plan.md) build on this card: F5 replaces it after the eighth level of a room, F4 adds a second mat to choose, F3 a wish on Again. So keep the plank in a file of its own, and leave room for two small buttons side by side below Next.
 **Size** M.
 - **Owns** `src/ui/play/card.js`, `play.css`, `src/app/{game,shelf}.js`, `src/contracts.js`, `src/ui/home/shelf.js`, `tests/app/shelf.test.js`, `tests/ui/play/`.
 - **Done when** the card shows the room's plank with the new toy landing on it; levels 8, 16, 24 and 32 celebrate the full plank and show the next room's icon; Next works from the first frame; the card fits without scrolling at 320x568 and 667x375, also in German; the time until the card appears is not longer than before.
 
 ### DS5: Pip as a helper (findings 5 and 8)
+**No thread of its own any more** (2026-12-22): it is built inside F2b of [fun-plan.md](../fun-plan.md), which lets Pip help in three steps. What stands here still counts there.
 **Size** M.
 - **Owns** `src/ui/play/{index,coach,place}.js`, `play.css`, `tests/ui/play/`.
 - **Done when** a tap on Pip answers in every state of the coach, in tests; a hint is never given earlier than the finding says; the bubble leaves the chest free at 1024x768; right to left and left-handed look right.
