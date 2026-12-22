@@ -148,6 +148,8 @@ Stop drawing when the page is hidden or a dialog covers the board.
 
 **A phone on its side** (landscape, at most 500 px high) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`.
 
+**Look shared with the Pip series** (`ui/base/`). Ink `#173f45`. Headings, numbers and large buttons use Bricolage Grotesque (`--display`, `fonts.css`): its Latin and extended Latin files, stored with the game. All other text, and every text in Russian, Arabic, Hindi, Chinese, Japanese and Korean, uses the device's own font. A button sinks and springs back. The focus ring is ink with a yellow edge and shows from the first key press.
+
 **Touch.** On a 375x667 screen a 5x7 mat must have tiles at least 60 px wide and 50 px high; on 320x568, 50 by 42. The example reached 56 by 47 because its buttons and speech bubble took too much height, so Pip's bubble sits beside him and the bottom bar is one row. A tap picks the toy under the finger; if there is none, the nearest toy within 0.6 of a tile. It never jumps to another toy because that one can go. Buttons are at least 64 px, and nothing is smaller than 44 px.
 
 **Size.** First download at most 1.5 MB compressed, crash-report code excluded.

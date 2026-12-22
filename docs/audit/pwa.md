@@ -179,6 +179,8 @@ iOS 27 is out; no source found describes a change to installing in it.
 
 ## Appendix: starting drawing for the icon
 
+The ink of the game is `#173f45` since DS1 (`f27a056`); use it where the drawing below has `#1c2b4a`. The PNG icons in `public/icons/` were not redrawn.
+
 Full-bleed, for `apple-touch-icon`. The face is Forts' own (`docs/reference/app-icon.svg`), in Wind-Ups' ink colour. Round the corners for the normal icon and shrink the drawing for the maskable one.
 
 ```svg

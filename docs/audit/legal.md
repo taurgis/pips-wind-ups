@@ -19,7 +19,7 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 | 3 | Reading aloud can use a voice on a server | Both | The privacy text must be true | Soon. Wind-Ups fixed in `dc5d75f`, Forts open |
 | 4 | No privacy statement that anyone can open | Both | Forts required, Wind-Ups sensible | Soon |
 | 5 | The default branch has no licence, and the README does not mention one | Wind-Ups | Sensible | Soon. README fixed in `ccbb1e3`, default branch open (owner) |
-| 6 | The heading font needs its licence in the same push | Wind-Ups | Required, once the font is added | With DS1 |
+| 6 | The heading font needs its licence in the same push | Wind-Ups | Required, once the font is added | Done in `f27a056` (DS1) |
 | 7 | Old computer-spoken recordings are still in the git history | Forts | Owner | Can wait |
 | 8 | An app store asks for more | Both | Required there | Before a store release |
 
@@ -55,11 +55,11 @@ This is research by an AI, not legal advice. "Owner" marks a choice only the own
 | Music | Composed by code from keys and chords. No melody is written out | No problem found |
 | Effects and Pip's voice | Made by code | No problem found |
 | Reading aloud | The voice of the player's device, live. Nothing is recorded or shipped | No licence question; see section 3 for privacy |
-| Font in Wind-Ups today | The device's own | Nothing needed |
+| Font in Wind-Ups today | The device's own for running text; since `f27a056`, Bricolage Grotesque (Latin and extended Latin files) for headings, numbers and large buttons | Named with its licence in the notices |
 
 "No problem found" rests on the code, its comments and the history. No reverse image or melody search was done.
 
-**The heading font from Forts** (Bricolage Grotesque, proposed in `design.md`) is under the SIL Open Font License 1.1. It may be bundled and cut down to fewer characters. Its copyright line reserves no font name, so a smaller version may keep the name. In the same push, `public/THIRD_PARTY_NOTICES.txt` needs the font's copyright line and licence text, and its opening line "It uses system fonts" has to change. The licence gate already looks for font files and fails when the section is missing.
+**The heading font from Forts** (Bricolage Grotesque, proposed in `design.md`) is under the SIL Open Font License 1.1. It may be bundled and cut down to fewer characters. Its copyright line reserves no font name, so a smaller version may keep the name. In the same push, `public/THIRD_PARTY_NOTICES.txt` needs the font's copyright line and licence text, and its opening line "It uses system fonts" has to change. The licence gate already looks for font files and fails when the section is missing. **Done** in `f27a056` (DS1): the section is there and the opening line is changed.
 
 ## 3. Privacy
 

@@ -166,7 +166,7 @@ For whoever works on the code, the browser test holds back each deploy by about 
 - Drawing stops when the page is hidden and behind the start screen and settings; the settings measured 0 draw calls.
 - Toys share one mesh per kind and shapes stay in memory between levels. Heap and geometry count stay flat over 160 loads.
 - Muted or hidden, the sound sleeps and schedules nothing, the same as Forts.
-- It uses the system font, so there is no font to download and no text that jumps.
+- It uses the system font, so there is no font to download and no text that jumps. (Since `f27a056`, DS1, headings and large buttons have their own face: 60 KB more, stored with the game. No box changes height when it arrives.)
 - `npm run verify` takes about 16 s on this machine, 10 s of it tests.
 
 ## Fix packages

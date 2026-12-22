@@ -48,7 +48,7 @@ Packages in the same wave can share one branch because they own different files 
 2. One workflow on every push to `develop`: run the checks, and deploy to Pages only if they pass. Every push that changes more than documents gets its own check result; publishes run one at a time, and an older version is never published after a newer one. Until the owner has turned Pages on, a skipped or failed deploy must not make the checks red.
 3. `src/contracts.js` with the types from section 2, and a stub for every module in the table that meets its interface.
 4. `src/main.js` (under 200 lines) and `src/app/`: start, game and solved screens, frame loop, pausing when hidden, start-up error message, recovery after a lost WebGL context. A stub level with two toys drawn as boxes can be played through the stubs.
-5. `src/ui/base/`: colour and spacing variables, safe areas, buttons, dialog, focus ring, calm-motion class. System fonts per script as in Pocket Forts' `docs/research/languages.md` section 5.
+5. `src/ui/base/`: colour and spacing variables, safe areas, buttons, dialog, focus ring, calm-motion class. System fonts per script as in Pocket Forts' `docs/research/languages.md` section 5. Since fix DS1, headings, numbers and large buttons in Latin script use Bricolage Grotesque (`architecture.md` section 4).
 6. `src/i18n/`: 16 languages, detection, plurals, right-to-left, fallback to English and then Dutch.
 7. Tests for the import rules, the 400-line limit, and buttons under 44 px in any CSS file.
 **Done when.** `npm run verify` passes on a clean clone. The stub level can be solved in a 375x667 browser. Every module in the table exists. The app starts without errors with the network off after one visit.

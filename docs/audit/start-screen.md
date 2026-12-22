@@ -88,6 +88,8 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `render/shelf/shelfScene.js`. **Size** S. **Risk** low. Add a test that the rug lies inside the canvas.
 
 ### 9. A blue ring around Play before anyone touched anything
+**Fixed** in `f27a056` (DS1), for the whole game: the ring shows from the first key press (`ui/base/focus-ring.js`), so `ui/home/` needs no change for it. It is now ink with a yellow edge. The text below is the state at 82073a9.
+
 **Evidence.** The game puts the focus on Play when it opens, and Chromium then draws the keyboard ring. It is gone after the first touch. *Inferred:* Safari does the same. Pocket Forts has it around its headline.
 **Fix.** Keep the focus, because the keyboard test needs it. Hide the ring on the start screen until the first `keydown`, with a class on the start screen that `ui/home/index.js` removes. The ring must appear at once on the first key press.
 **Files.** `ui/home/index.js`, `home.css`. **Size** S. **Risk** low.

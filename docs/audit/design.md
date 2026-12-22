@@ -150,6 +150,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 11. Buttons that are hard to see or to hit
 
+**Fixed** in `f27a056` (DS1): a button that cannot be used is solid paper with soft ink and no shadow; Home is 52 px on a phone and takes a tap 64 px wide; Again is 56 px high. The text below is the state at 82073a9.
+
 **Ran.**
 - Step back, when it cannot be used, is see-through (`opacity: 0.45`). In the attic, garden and kitchen the scenery shows through the word (levels 24, 25, 33 and 40).
 - On a phone, Home is 44 x 44 px, the smallest button on the screen, and Again on the card is 44 px high. The rule for a child's button here is 64 px. Forts has 46 px for the same button.
@@ -179,6 +181,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 ## The Pip series: what to share and what to keep
 
 The two games already look related: cream paper, thick dark outline, hard shadow below, rounded corners, line icons with round ends. They differ in details that look accidental.
+
+**Since DS1** (`f27a056`) Wind-Ups has the ink, the heading font, the spring on a press, the focus ring and the arrow at the end of Next. Still open from this table: the card that opens (DS4), one line weight for icons, and Pip as a button (DS5). The column "Wind-Ups now" is the state at 82073a9.
 
 | Pattern | Forts | Wind-Ups now | Advice |
 | --- | --- | --- | --- |
@@ -220,6 +224,7 @@ The two games already look related: cream paper, thick dark outline, hard shadow
 Each is one Sonnet thread. Read `CLAUDE.md`, this file's findings named here, and nothing else from this audit. Push to `develop`, no pull request. Every package ends with `npm run verify` and `npm run e2e` green, and screenshots at 375x667 and 768x1024, in the conversation and not in the repository. Everything that moves needs a calm-motion version. No new texts.
 
 ### DS1: series look (findings 11 and the table above)
+**Done** in `f27a056`; report in `docs/progress/fix-DS1.md`.
 **Size** M.
 - **Owns** `src/ui/base/{variables,base,buttons,dialog}.css`, `src/ui/play/play.css`, `index.html` (colour of the loading screen), `public/favicon.svg`, `package.json` and the licence list for the font, `tests/tooling/button-size.test.js`.
 - **Steps** ink colour; two Bricolage files for headings, numbers and large buttons; spring on press; focus ring; solid disabled button; sizes of Home and Again; arrow at the end of Next (CSS only, `card.js` stays as it is).
