@@ -159,7 +159,8 @@ function boot() {
   state.apply();
   showHome();
   loop.start();
-  document.getElementById('loading')?.classList.add('is-hidden');
+  // It fades away, except with calm motion (index.html, ui/base/base.css).
+  document.getElementById('loading')?.classList.add('is-done');
   warmUp.start();
   attachTestHook({
     screenOf: (what) => stage.board.screenOf(what),

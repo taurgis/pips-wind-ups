@@ -1,0 +1,12 @@
+/* The name in a heading is as high as a line of the heading's own size, so that
+ * each screen's sizes hold for it too. It reads from left to right in every
+ * language, as a name. */
+.wordmark { display: flex; justify-content: center; align-items: center; gap: 0.2em; direction: ltr; line-height: 0; }
+.wordmark-key { flex: none; width: 1.35em; height: 1.1em; }
+.wordmark-name { flex: 0 1 auto; min-width: 0; width: 5.275em; height: 1.25em; }
+/* For a screen reader only. */
+.brand-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* Above a message that stops the game. */
+.brand-emblem { flex: none; width: 80px; height: 134px; }
+@media (max-height: 420px) { .brand-emblem { width: 48px; height: 80px; } }

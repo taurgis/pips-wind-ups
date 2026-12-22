@@ -51,8 +51,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,txt}'],
-        // Install icons are only fetched at install time.
-        globIgnores: ['**/node_modules/**/*', '**/icons/**'],
+        // Install icons and launch images are only fetched when the game is put on the device.
+        globIgnores: ['**/node_modules/**/*', '**/icons/**', '**/splash/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
