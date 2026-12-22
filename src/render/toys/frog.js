@@ -6,6 +6,9 @@
 import { blob, merge, soft, tube, CLAY } from '../engine/geo.js';
 import { CREAM, INK } from './palette.js';
 
+/** The legs are a shade darker than the lit side of the body, or they look like glass. */
+const LEG = CLAY.dark.clone().lerp(CLAY.light, 0.3);
+
 /** A limb or a line along a path, round, thinner towards its end. */
 function limb(detail, path, from, to, colour, tint) {
   return tube({
@@ -17,14 +20,14 @@ function limb(detail, path, from, to, colour, tint) {
 
 function backLeg(detail, s) {
   const toes = detail.level > 1
-    ? [-1, 0, 1].map((n) => blob({ c: [s * 0.35 + n * 0.05, 0.035, 0.15 - Math.abs(n) * 0.03], r: [0.033, 0.032, 0.045], seg: detail.tiny }, CLAY, 0.6))
-    : detail.level ? [blob({ c: [s * 0.35, 0.035, 0.14], r: [0.08, 0.032, 0.055], seg: detail.tiny }, CLAY, 0.6)] : [];
+    ? [-1, 0, 1].map((n) => blob({ c: [s * 0.35 + n * 0.05, 0.035, 0.15 - Math.abs(n) * 0.03], r: [0.033, 0.032, 0.045], seg: detail.tiny }, LEG, 0.9))
+    : detail.level ? [blob({ c: [s * 0.35, 0.035, 0.14], r: [0.08, 0.032, 0.055], seg: detail.tiny }, LEG, 0.9)] : [];
   return [
     // Thigh up to the knee, shin down to the heel.
-    limb(detail, [[s * 0.16, 0.17, -0.16], [s * 0.27, 0.34, -0.14], [s * 0.35, 0.45, -0.19]], 0.12, 0.075, CLAY.light, 1),
-    limb(detail, [[s * 0.35, 0.46, -0.19], [s * 0.4, 0.27, -0.27], [s * 0.35, 0.07, -0.29]], 0.08, 0.05, CLAY.light, 0.85),
+    limb(detail, [[s * 0.16, 0.17, -0.16], [s * 0.27, 0.34, -0.14], [s * 0.35, 0.45, -0.19]], 0.12, 0.075, LEG, 1),
+    limb(detail, [[s * 0.35, 0.46, -0.19], [s * 0.4, 0.27, -0.27], [s * 0.35, 0.07, -0.29]], 0.08, 0.05, LEG, 0.9),
     // The long foot on the mat.
-    blob({ c: [s * 0.35, 0.045, -0.08], r: [0.072, 0.045, 0.23], seg: detail.small }, CLAY, 0.6),
+    blob({ c: [s * 0.35, 0.045, -0.08], r: [0.072, 0.045, 0.23], seg: detail.small }, LEG, 0.9),
     ...toes,
   ];
 }
@@ -45,8 +48,8 @@ function body(detail) {
   ];
   for (const s of [-1, 1]) {
     // Battery saver leaves the hands to stand for the short front legs.
-    if (detail.level) parts.push(limb(detail, [[s * 0.15, 0.22, 0.15], [s * 0.2, 0.1, 0.2], [s * 0.2, 0.04, 0.28]], 0.055, 0.04, CLAY.light, 0.85));
-    parts.push(blob({ c: [s * 0.2, 0.035, 0.31], r: [0.075, 0.035, 0.06], seg: detail.tiny }, CLAY, 0.6));
+    if (detail.level) parts.push(limb(detail, [[s * 0.15, 0.22, 0.15], [s * 0.2, 0.1, 0.2], [s * 0.2, 0.04, 0.28]], 0.055, 0.04, LEG, 0.9));
+    parts.push(blob({ c: [s * 0.2, 0.035, 0.31], r: [0.075, 0.035, 0.06], seg: detail.tiny }, LEG, 0.9));
   }
   return merge(parts);
 }
