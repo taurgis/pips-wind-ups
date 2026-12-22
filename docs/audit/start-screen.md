@@ -120,7 +120,7 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 Order: S1, then S2 and S3 side by side. S2 and S3 share only `home.css` and one line in `start.js`; whoever is second rebases.
 
 ### S1 Layout and top row (findings 1, 2, 5, 6, 7, 9)
-1. Top row in `start.js`: globe; then speaker and gear, in a container that keeps the class `home-row` with the gear as second button. `tests/e2e/` finds the settings by `.home-row .btn:nth-child(2)` in three places.
+1. Top row in `start.js`: globe; then speaker and gear, in a container that keeps the class `home-row` with the gear as second button. `tests/e2e/` found the settings by `.home-row .btn:nth-child(2)`; since code structure fix CS1 (`d490b40`) it uses `data-key="settings"`, so keep that name and the class is free.
 2. While `soundChosen` is false the speaker carries `prompts.sound` as text, on paper colour with a gentle wiggle (none with calm motion). Not yellow, unlike the mock-up: only Play is yellow. `HomeCallbacks.getState()` needs `soundChosen`.
 3. Remove `sound` and `closeSound` from `ui/prompts/`, their CSS, `has-question`, and the observer in `ui/home/index.js`. Remove `prompts.yes` and `prompts.no` in all languages if nothing uses them any more.
 4. Landscape at every height: two columns, Pip left over the full height. Portrait stays one column.

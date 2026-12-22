@@ -58,6 +58,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 ### S1. The sum can be guessed without end, and one kind of question is too easy
 **High. Size S. Low risk.**
 
+**Partly fixed** in `d490b40` (code structure fix CS1): the count and the pause are kept between dialogs, with the tested functions, and `tests/ui/base/gate.test.js` covers three openings. So the first and third point below are solved. The easy question, the new question on each opening and the input during the pause are still open.
+
 - The count of wrong answers starts at zero each time the dialog opens (`src/ui/base/gate.js`, `let wrong = 0` inside `openGate`). Measured: two wrong answers, close, open again, ten times over. That gave 20 wrong answers and no pause. Forts keeps the count (`src/ui/ui.js:51`, `:1130`) and paused after 3 with the same steps.
 - Closing and opening also gives a new question. `src/ui/base/parental-gate.js` asks "type the number forty-two" in 15% of cases (`roll < 0.85`). A child who can read number words up to 100 can answer that. Many children of 7 can (inferred, not tested). After five openings the chance of having seen that kind is 56%, after ten 80%.
 - `registerAttempt`, `createGateState` and `lockSecondsLeft` are copied from Forts and tested in `tests/ui/base/parental.test.js`, but nothing in `src/` calls them. The test "three wrong answers lock the gate" proves something the game does not do.

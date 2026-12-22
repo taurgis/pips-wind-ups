@@ -8,7 +8,7 @@ The structure is sound and should stay. Rules, picture, interface and browser co
 
 What needs work sits **between** the packages. Each owner could edit only their own files, so the connections were made with whatever was allowed: reading each other's CSS classes, repeating each other's constants, waiting for a `setTimeout`. The code that connects everything, `src/app/`, has almost no unit tests.
 
-Two faults came out of this audit:
+Two faults came out of this audit (both fixed since, by CS1):
 
 - **The wait after wrong answers at the grown-ups' sum can be avoided.** Two wrong answers, close, open again: the count starts over (finding 1).
 - **One failing animation or sound blocks the level** until Step back or Start over (finding 2).
@@ -25,6 +25,8 @@ Do packages CS1 to CS3 before the fixes from the other audits. They touch the sa
 
 ### 1. The grown-ups' sum forgets wrong answers when it closes
 
+**Fixed** in `d490b40` (CS1): the count and the wait are kept between dialogs. The text below is the state at 82073a9.
+
 **Ran.** In Chromium: open the sum, two wrong answers, close, five times over. Ten wrong answers and never a wait. After three in one dialog the wait does work.
 
 - `src/ui/base/gate.js:15` keeps `blockedUntil` between dialogs, on purpose. `:23` keeps `wrong` inside `openGate`, so every opening starts at zero.
@@ -34,6 +36,8 @@ Do packages CS1 to CS3 before the fixes from the other audits. They touch the sa
 **Files** `ui/base/gate.js`, new `tests/ui/base/gate.test.js`. **Size** S. **Risk** low.
 
 ### 2. A failing animation or sound blocks the level
+
+**Fixed** in `d490b40` (CS1), with the four steps below. `acts.js` was left as it is: a failed hop or wake can also reach `unhandledrejection` once.
 
 **Ran**, with a build in which `board.play` rejects once: `busy` stayed true, the next two taps did nothing, the counter stayed at 0/4, and the error was unhandled. I have not seen it happen by itself.
 
@@ -51,6 +55,8 @@ Do packages CS1 to CS3 before the fixes from the other audits. They touch the sa
 **Files** `app/game.js`, `render/scene/timeline.js`, tests. **Size** S. **Risk** low.
 
 ### 3. The code that connects everything has no unit tests
+
+**Fixed** in `d490b40` (CS1): `tests/app/` has the tests named below, and `createGame` takes `createUi`.
 
 **Ran** `fallow health --coverage-gaps`: 40 files that no unit test reaches. Among them all of `src/app/` except `shelf.js`, `main.js`, `polyfills.js` and `render/engine/Engine.js`. `ui/home/index.js`, `ui/play/index.js` and `ui/prompts/index.js` are only reached by the browser test.
 
@@ -97,6 +103,8 @@ Forts passes this on as named events with a written list (`Forts: src/ui/feature
 **Files** `ui/base/{dialog,calm,messages}.js`, `ui/home/{index,stage}.js`, `ui/prompts/{index,messages}.js`, `ui/settings/{child,messages}.js`, `ui/play/index.js`, `app/{menus,game}.js`, `contracts.js`, `imports.test.js`. **Size** M. **Risk** medium: focus and the sound question on the start screen. The browser test covers both.
 
 ### 5. The browser test holds the layout in place
+
+**Fixed** in `d490b40` (CS1): the browser tests select on `data-key`; the names are in `docs/progress/fix-CS1.md`.
 
 **Seen.** `ui/home/start.js:39` says "Settings stays the second button of this row: the browser test counts on it". The tests use `.home-row .btn:nth-child(2)` (`play.e2e.mjs:149`, `screens.e2e.mjs:93,107`), `.prompt-sound .btn:first-of-type` (`play.e2e.mjs:63`), `.home .btn--primary` (11 times in `play.e2e.mjs`) and `.play-bottom .btn.is-glowing` (`:43-49`).
 
