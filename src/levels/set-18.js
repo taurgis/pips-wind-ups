@@ -1,7 +1,7 @@
 /**
  * Set 18, levels 137-144: Playroom (room 1), third visit, rhythm B, page 4 (package L7c).
  * Old ideas in new pairs: the music box, frogs, shaped mats and the jack.
- * Not in the game yet: `index.js` takes a page in when it goes live.
+ * In the game since page 4 went live (`index.js`).
  * `npm run levels find -- --level 137` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}

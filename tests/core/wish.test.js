@@ -121,6 +121,8 @@ test('every wish of the game can be granted, missed, taken back and granted agai
     1, 2, 4, 5, 6, 25,
     41, 45, 49, 55, 57, 61, 65, 66, 69, 71, 73, 77,
     81, 87, 89, 93, 97, 103, 105, 109, 113, 119,
+    121, 125, 129, 135, 137, 141, 145, 151, 153, 156, 157,
+    161, 169, 177, 185, 193, 199,
   ]);
   for (const level of wished) {
     const way = granting(level);

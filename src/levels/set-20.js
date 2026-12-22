@@ -1,7 +1,7 @@
 /**
  * Set 20, levels 153-160: Bathroom (room 2), third visit, rhythm B, page 4 (package L7c).
  * Old ideas in new pairs: the jack, the frog and the alarm clock.
- * Not in the game yet: `index.js` takes a page in when it goes live.
+ * In the game since page 4 went live (`index.js`).
  * `npm run levels find -- --level 153` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}

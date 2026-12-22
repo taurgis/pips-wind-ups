@@ -15,8 +15,8 @@ function load(data) {
   return loadStore();
 }
 
-test('the game has three pages of levels, numbered without a gap', () => {
-  assert.deepEqual(LEVELS.map((level) => level.id), upTo(120));
+test('the game has five pages of levels, numbered without a gap', () => {
+  assert.deepEqual(LEVELS.map((level) => level.id), upTo(200));
 });
 
 test('a save with 1 to 40 solved goes on at level 41 and keeps its toys', () => {
@@ -38,6 +38,6 @@ test('a save with 1 to 12 solved goes on where it was, with page 2 still shut', 
   assert.deepEqual(chooseMats(LEVELS, old.solved), { next: 13, other: 14 });
   assert.equal(shelfPage(old).rooms.length, 1);
   const states = setSlots(LEVELS, old.solved).flat().map((slot) => slot.state);
-  assert.equal(states.length, 120);
+  assert.equal(states.length, 200);
   assert.ok(states.slice(40).every((state) => state === 'locked'));
 });

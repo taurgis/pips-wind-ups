@@ -8,7 +8,7 @@ A 3D puzzle game for children of about 7. The play mat is full of wind-up toys. 
 | --- | --- | --- |
 | ![The start screen with Pip and the Play button](docs/screenshots/start.jpg) | ![A level in the garden, where friends are tied with a ribbon](docs/screenshots/level.jpg) | ![The shelf with the toys of tidied rooms and clever moments](docs/screenshots/shelf.jpg) |
 
-**Status:** levels 1 to 120, fifteen sets of eight in ten rooms, in 16 languages, online at <https://taurgis.github.io/pips-wind-ups/> and offline after one visit. Still unproven: how it runs on a real iPhone or iPad, how it sounds, what a child makes of it ([docs/playtest.md](docs/playtest.md)) and whether the translations read well. [docs/progress/D2.md](docs/progress/D2.md) lists what was checked.
+**Status:** all 200 levels, twenty-five sets of eight in ten rooms, in 16 languages, online at <https://taurgis.github.io/pips-wind-ups/> and offline after one visit. Still unproven: how it runs on a real iPhone or iPad, how it sounds, what a child makes of it ([docs/playtest.md](docs/playtest.md)) and whether the translations read well. [docs/progress/D2.md](docs/progress/D2.md) lists what was checked.
 
 ```bash
 npm install
