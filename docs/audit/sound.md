@@ -131,7 +131,7 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 ### 6. The sound can stay away or come in a clump
 **Medium. Size S. Low risk.**
 
-**Fixed** by SND-1 in `64f7593`, as described below. Tested with a stand-in context; not on an iPhone.
+**Fixed** by SND-1 in `c2d4f33`, as described below. Tested with a stand-in context; not on an iPhone.
 
 - **Clump.** `sfx` does not look whether the context runs (`src/audio/index.js:173`); `pipSay` does. Ran: with a sleeping context, seven effects over 1.75 s were all planned within the same 0.6 s and wait to sound together. *Inferred:* on an iPhone this can happen at the first taps after coming back to the game.
 - **Lost first line.** *Inferred:* when Play is the first touch, the context is still waking when level 1 opens, so Pip's first line is dropped.
@@ -158,7 +158,7 @@ Play the bell one octave above the marimba. Tried: the notes then stay within ab
 
 ### 9. Smaller points
 - **Pip is soft.** *Fixed in `208bf70` (SND-1): peak 0.6, so -27 for a line and -19 at a dead end.* An ordinary line has a punch of -30.6. It stands clear of the music in the higher tones, so it is quiet, not lost. When the effects go down (finding 1) he must not go with them: raise `peak` in `playPipPlan` from 0.3 to about 0.6. Tried: -27 for a line, -19 at a dead end.
-- **Music at 0 still costs work.** *Fixed in `64f7593` (SND-1): nothing is composed while music or everything is at 0.* The engine keeps composing and playing at volume 0. Once the volume page exists, stop the scheduler at 0.
+- **Music at 0 still costs work.** *Fixed in `c2d4f33` (SND-1): nothing is composed while music or everything is at 0.* The engine keeps composing and playing at volume 0. Once the volume page exists, stop the scheduler at 0.
 - **`tools/sounds.html`** needs the new names, kinds and slider positions. *The slider positions are done (`208bf70`); names and kinds come with SND-2.*
 
 ## Leave as it is

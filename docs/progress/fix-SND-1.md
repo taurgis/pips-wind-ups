@@ -2,7 +2,7 @@
 
 Status: done
 
-Findings 1, 6 and 9 of [the sound audit](../audit/sound.md). Code in `6b878a3`, `208bf70` and `64f7593`.
+Findings 1, 6 and 9 of [the sound audit](../audit/sound.md). Code in `6b878a3`, `208bf70` and `c2d4f33`.
 
 ## What changed
 
