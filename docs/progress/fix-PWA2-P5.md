@@ -30,3 +30,9 @@ Findings 5 and 8 of `docs/audit/pwa.md` (`60eb177`) and finding 7 of `docs/audit
 ## Changes needed in files of others
 
 - `tests/e2e/` was in use by another thread, so the blocked script has no browser test. One that answers 404 for `assets/three-*.js` and waits for `#reload` would guard it.
+
+## Would also suit Pocket Forts
+
+- The load message with Reload: the PWA audit saw the same endless spinner there. Its `public/unsupported.js` is the same kind of file, so it carries over almost as it is.
+- Leaving out the crash code without a DSN: the same one condition. It only changes builds that have no DSN.
+- Not the swipe fix: Forts already sets `overscroll-behavior: none`.
