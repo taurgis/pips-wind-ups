@@ -9,6 +9,7 @@ import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
+import { frontToys } from './progress.js';
 import { createRooms } from './rooms.js';
 import { createShelf } from './shelf.js';
 import { createStage } from './stage.js';
@@ -51,6 +52,29 @@ export function createHome(root, callbacks) {
     }, [icon('back', 'home')]);
   }
 
+  /** Pip and his toys in the canvas of the start screen: a tap winds up what it hits. */
+  function showCorner() {
+    const toys = frontToys(callbacks.getState().shelf);
+    const { node, stage: area } = screen;
+    // The wall meets the floor where the picture has it.
+    const placed = (view) => node.style.setProperty('--floor', `${Math.round(area.offsetTop + view.floor)}px`);
+    const canvas = stage.mount(area, (view) => view.showPip(toys), placed);
+    if (!canvas) return;
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.removeAttribute('tabindex');
+    canvas.removeAttribute('role');
+    canvas.removeAttribute('aria-label');
+    canvas.onkeydown = null;
+    canvas.onclick = (event) => {
+      const box = canvas.getBoundingClientRect();
+      const key = stage.pick(event.clientX - box.left, event.clientY - box.top);
+      const toy = toys.find((entry) => entry.key === key);
+      // Pip too: he jumps, and with calm motion there is still the sound.
+      stage.dance(toy?.key);
+      callbacks.onSfx('wind', toy && { kind: toy.kind });
+    };
+  }
+
   function open(name = 'start', from = null) {
     clear();
     if (name === 'start') leave();
@@ -68,17 +92,7 @@ export function createHome(root, callbacks) {
     showing = name;
 
     if (name === 'shelf') screen.draw();
-    else if (name === 'start') {
-      const canvas = stage.mount(screen.stage, (view) => view.showPip());
-      if (canvas) {
-        canvas.setAttribute('aria-hidden', 'true');
-        canvas.removeAttribute('tabindex');
-        canvas.removeAttribute('role');
-        canvas.removeAttribute('aria-label');
-        canvas.onkeydown = null;
-        canvas.onclick = () => stage.dance();
-      }
-    }
+    else if (name === 'start') showCorner();
     const focus = name === 'start' ? screen.focus[from] ?? screen.focus.play : screen.focus;
     // Behind a dialog the focus stays where it is.
     if (!isDialogOpen()) focus.focus();

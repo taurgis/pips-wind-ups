@@ -1,5 +1,5 @@
 /**
- * @file The one canvas for Pip on the start screen and the toys on the shelf.
+ * @file The one canvas for Pip and his toys on the start screen, and the toys on the shelf.
  * It is made once and moves between the screens, and it is drawn only while one
  * of them is up with nothing over it: every frame while Pip jumps or a toy
  * dances, 30 times a second otherwise, and only when the picture changed.
@@ -19,13 +19,21 @@ export function createStage(createShelfView) {
   let failed = false;
   let frame = 0;
   let size = '';
+  /** Told when the picture was laid out anew, or moved on the page. */
+  let placed = null;
+  let top = null;
   const pace = createPace();
 
   function fit() {
     const next = `${canvas.clientWidth}x${canvas.clientHeight}`;
-    if (next === size) return;
-    size = next;
-    view.resize();
+    const resized = next !== size;
+    if (resized) {
+      size = next;
+      view.resize();
+    }
+    const at = canvas.parentElement?.offsetTop ?? null;
+    if (placed && (resized || at !== top)) placed(view);
+    top = at;
   }
 
   function tick(now) {
@@ -56,6 +64,7 @@ export function createStage(createShelfView) {
     window.cancelAnimationFrame(frame);
     frame = 0;
     canvas?.remove();
+    placed = null;
   }
 
   return {
@@ -63,15 +72,17 @@ export function createStage(createShelfView) {
      * Put the canvas in `parent` and draw it from now on.
      * @param {HTMLElement} parent already on the page
      * @param {(view: any) => void} setup says what to show
+     * @param {(view: any) => void} [onPlaced] told when the picture was laid out
      * @returns {HTMLCanvasElement | null}
      */
-    mount(parent, setup) {
+    mount(parent, setup, onPlaced) {
       stop();
       create();
       if (!view) return null;
       parent.append(canvas);
       view.setCalm(isCalm());
       setup(view);
+      placed = onPlaced ?? null;
       size = '';
       fit();
       pace.reset(window.performance.now());
@@ -79,6 +90,7 @@ export function createStage(createShelfView) {
       return canvas;
     },
     dance: (key) => view?.dance(key),
+    pick: (x, y) => view?.pick(x, y) ?? null,
     stop,
   };
 }

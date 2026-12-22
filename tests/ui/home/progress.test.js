@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import messages from '../../../src/ui/home/messages.js';
-import { beforeSets, chooseMats, nextLevel, openLevels, setOfLevel, setSlots } from '../../../src/ui/home/progress.js';
+import {
+  beforeSets, chooseMats, frontToys, nextLevel, openLevels, setOfLevel, setSlots,
+} from '../../../src/ui/home/progress.js';
 
 const levels = (count) => Array.from({ length: count }, (_, i) => ({ id: i + 1, room: Math.floor(i / 8) + 1 }));
 const states = (slots) => slots.flat().map((slot) => slot.state);
@@ -103,4 +105,29 @@ test('the whole game can be played without ever solving level 13', () => {
 test('the rooms show both open mats', () => {
   const rooms = setSlots(levels(40), [...upTo(12), 14]);
   assert.deepEqual(rooms.flat().filter((slot) => slot.state === 'open').map((slot) => slot.id), [13, 15]);
+});
+
+const toy = (key, kind = 'duck', color = 0) => ({ key, kind, color });
+const front = (patch) => frontToys({ rooms: [], moments: [], before: [], newest: null, ...patch });
+const keys = (toys) => toys.map((entry) => entry.key);
+
+test('a new player has a robot, a mouse and a train beside Pip', () => {
+  assert.deepEqual(front({}).map((entry) => entry.kind), ['robot', 'mouse', 'train']);
+});
+
+test('beside Pip stand the toy earned last, then the latest moments and rooms', () => {
+  const shelf = {
+    rooms: [toy('set:1'), toy('set:2')], moments: [toy('think'), toy('again')], before: [toy('level:9')], newest: 'set:1',
+  };
+  assert.deepEqual(keys(front(shelf)), ['set:1', 'again', 'think']);
+  assert.deepEqual(keys(front({ ...shelf, newest: null })), ['again', 'think', 'set:2']);
+});
+
+test('toys from before fill up, and then a starter of which there is none yet', () => {
+  assert.deepEqual(keys(front({ rooms: [toy('set:1')], before: [toy('level:11'), toy('level:12')] })), ['set:1', 'level:12', 'level:11']);
+  const one = front({ rooms: [toy('set:1', 'robot')], newest: 'set:1' });
+  assert.deepEqual(one.map((entry) => entry.kind), ['robot', 'mouse', 'train']);
+  assert.deepEqual(keys(one).slice(0, 1), ['set:1']);
+  const two = front({ moments: [toy('hush', 'mouse', 2)], rooms: [toy('set:3', 'teapot', 4)] });
+  assert.deepEqual(two.map((entry) => entry.kind), ['mouse', 'teapot', 'robot']);
 });

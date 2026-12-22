@@ -1,6 +1,6 @@
 /**
- * @file The start screen: Pip, the name, one large Play button and the small
- * ones. The top row is the same as in Pip's Pocket Forts: the language, then
+ * @file The start screen: Pip in his corner of the room the child is in, the
+ * name, one large Play button and the small ones. The top row is the same as in Pip's Pocket Forts: the language, then
  * sound and settings. Until it is answered, the sound button asks about sound.
  * After a tidied room it is evening here until Play is tapped.
  */
@@ -33,6 +33,8 @@ export function createStart({ callbacks, go }) {
   const next = nextLevel(levels, solved);
   // With every level solved there is no next one: the child picks.
   const allDone = levels.every((level) => solved.includes(level.id));
+  // Behind Pip: the room of the next level, or of the last one when all are solved.
+  const { room } = allDone ? levels.at(-1) : levels.find((level) => level.id === next);
 
   const play = el('button', {
     class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => (allDone ? go('rooms') : callbacks.onPlay(next)),
@@ -87,7 +89,7 @@ export function createStart({ callbacks, go }) {
   }
 
   const stage = el('div', { class: 'home-stage' });
-  const node = el('main', { class: `home home--start${evening ? ' home--evening' : ''}` }, [
+  const node = el('main', { class: `home home--start home-room--${room}${evening ? ' home--evening' : ''}` }, [
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
     // The name is drawn, the same on every device; its words are for a screen reader.
     el('h1', { class: 'home-title' }, [

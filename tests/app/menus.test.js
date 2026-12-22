@@ -21,7 +21,7 @@ function setUp(context, changes = {}) {
   let menus = null;
   const state = {
     save: {
-      solved: [], muted: true, soundChosen: true, crashReports: false, crashPromptDismissed: false,
+      solved: [], feats: [], kept: [], newest: null, muted: true, soundChosen: true, crashReports: false, crashPromptDismissed: false,
       parental: { limitMin: 0, breakEvery: 0 }, ...changes,
     },
     change(patch) {

@@ -1,6 +1,6 @@
 /**
  * @file What the start screen, the rooms and the toys from before show, worked out from the
- * levels and the solved level numbers. No DOM.
+ * levels, the solved level numbers and the shelf. No DOM.
  */
 
 import { LEVELS_PER_SET, SETS_PER_PAGE, SET_COUNT, levelAt, setOf } from '../../shared/campaign.js';
@@ -85,4 +85,30 @@ export function beforeSets(before) {
     { length: LEVELS_PER_SET },
     (__, place) => before.find((toy) => toy.level === levelAt(set + 1, place)) ?? null,
   ));
+}
+
+/** Who keeps Pip company before there is anything of the child's own. */
+const STARTERS = Object.freeze([
+  { key: 'start:robot', kind: 'robot', color: 0 },
+  { key: 'start:mouse', kind: 'mouse', color: 1 },
+  { key: 'start:train', kind: 'train', color: 2 },
+]);
+const BESIDE_PIP = 3;
+
+/**
+ * The three toys beside Pip: the last ones on the shelf, the one earned last in
+ * front, then toys from before, then a robot, a mouse and a train of which the
+ * child has none yet. The save keeps no order between rooms and moments, so
+ * after the newest come the moments and then the rooms, each last first.
+ *
+ * @param {import('../../contracts.js').ShelfPage} shelf
+ * @returns {import('../../contracts.js').FrontToy[]}
+ */
+export function frontToys({ rooms, moments, before, newest }) {
+  const earned = [...rooms, ...moments].reverse();
+  const last = earned.find((toy) => toy.key === newest);
+  const own = [...(last ? [last] : []), ...earned.filter((toy) => toy !== last), ...[...before].reverse()]
+    .slice(0, BESIDE_PIP);
+  const company = STARTERS.filter((starter) => !own.some((toy) => toy.kind === starter.kind));
+  return [...own, ...company].slice(0, BESIDE_PIP).map(({ key, kind, color }) => ({ key, kind, color }));
 }
