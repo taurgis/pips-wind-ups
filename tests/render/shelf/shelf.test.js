@@ -121,6 +121,22 @@ test('with calm motion a wound toy stays in place', () => {
   assert.deepEqual(firstToy(view), rest);
 });
 
+test('the rug under Pip lies whole inside the canvas, however it is shaped', () => {
+  for (const [width, height] of [[343, 293], [262, 355], [320, 214], [520, 768], [520, 260], [200, 600]]) {
+    const view = createShelfScene();
+    view.resize(width, height);
+    view.showPip();
+    const rug = view.scene.children.find((child) => child.geometry?.type === 'CircleGeometry');
+    view.scene.updateMatrixWorld();
+    view.camera.updateMatrixWorld();
+    const points = rug.geometry.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      const at = new Vector3().fromBufferAttribute(points, i).applyMatrix4(rug.matrixWorld).project(view.camera);
+      assert.ok(Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1, `${width}x${height}: ${at.x.toFixed(3)}, ${at.y.toFixed(3)}`);
+    }
+  }
+});
+
 test('Pip sits in his canvas and moves unless motion is calm', () => {
   const view = createShelfScene();
   view.resize(320, 260);

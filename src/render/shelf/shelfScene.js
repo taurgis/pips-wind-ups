@@ -28,7 +28,7 @@ const WIND_S = 0.55;
 const DANCE_S = 1.7;
 const JUMP_S = 1.3;
 /** Pip with ears and tail, in his own units, and room above him to jump. */
-const PIP_SIZE = { width: 1.7, height: 2.5 };
+const PIP_SIZE = { width: 1.7, height: 2.58 };
 const RUG = '#f7b7a3';
 
 export function createShelfScene() {
@@ -144,7 +144,8 @@ export function createShelfScene() {
 
   function placePip() {
     const scale = Math.min(width / PIP_SIZE.width, height / PIP_SIZE.height);
-    const feet = (height + scale * PIP_SIZE.height) / 2 - scale * 0.2;
+    // Under his feet there is room for the rug, which reaches 0.8 x sin(TILT) = 0.26.
+    const feet = (height + scale * PIP_SIZE.height) / 2 - scale * 0.28;
     pip.group.position.set(...view.place(width / 2, feet));
     pip.group.scale.setScalar(scale);
     pip.group.rotation.y = 0.25;
