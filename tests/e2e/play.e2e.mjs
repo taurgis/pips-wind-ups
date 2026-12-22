@@ -1,9 +1,10 @@
 /**
- * The game from start to finish in a real browser, on the production build:
- * `npm run e2e` (it needs `npx playwright install chromium` once). Upright all
- * levels in one go; on its side the first room, then what each later room adds,
- * the new toys and the fullest mats. CI cuts this into parts (`parts.mjs`): a later part
- * starts from the save that the levels before it would have left.
+ * The game in a real browser, on the production build: `npm run e2e` (it needs
+ * `npx playwright install chromium` once). Upright the first room and then the
+ * Show, Peak and Treat of each set, or every level with PIP_ALL=true; on its side
+ * the first room, then what each later room adds, the new toys and the fullest
+ * mats. CI cuts this into parts (`parts.mjs`): a run that does not start at
+ * level 1 starts from the save that the levels before it would have left.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ import {
   answerGate, expectGate, levelTitle, openDevice, PART, pressPlay, SCREENS, shot, solve, storedSave, tapToy, testInTurn,
   useGame, withSave,
 } from './helpers.mjs';
-import { cut } from './parts.mjs';
+import { chosen, cut, inOneGo } from './parts.mjs';
 
 const game = useGame();
 
@@ -35,10 +36,11 @@ async function deadEnd(page, session, name) {
   await page.waitForSelector('[data-key="undo"].is-glowing', { state: 'detached' });
 }
 
-const PLANS = { portrait: LEVELS, landscape: LEVELS.slice(0, 10) };
+const PLANS = { portrait: process.env.PIP_ALL === 'true' ? LEVELS : chosen(LEVELS), landscape: LEVELS.slice(0, 10) };
 /** The first level of rooms 3, 4 and 5 and two of the fullest mats; on page 2 the first
- *  frog, alarm clock and shaped mat, and the Z of thirteen toys. */
-const SIDEWAYS_ALSO = [17, 25, 33, 39, 40, 41, 56, 57, 73];
+ *  frog, alarm clock and shaped mat, and the Z of thirteen toys; further on the first
+ *  music box and jack-in-the-box, the big top, a mat of fourteen and the last level. */
+const SIDEWAYS_ALSO = [17, 25, 33, 39, 40, 41, 56, 57, 73, 89, 113, 118, 134, 200];
 
 const ids = (levels) => levels.map((level) => level.id);
 const openLevel = (page, id) => page.waitForFunction(
@@ -46,13 +48,12 @@ const openLevel = (page, id) => page.waitForFunction(
   id,
 );
 
-for (const [name, plan] of Object.entries(PLANS)) {
-  const levels = cut(plan, PART.total)[PART.index - 1];
-  if (levels.length === 0) continue;
-  const start = plan.indexOf(levels[0]);
-  const end = start + levels.length;
+/** One run of levels, from the save before it to the way into the level after it. */
+function playRun(name, levels) {
+  const start = levels[0].id - 1;
+  const end = levels.at(-1).id;
 
-  test(`levels ${levels[0].id} to ${levels.at(-1).id} in one go, ${name}`, { timeout: 120_000 + levels.length * 40_000 }, async () => {
+  test(`levels ${levels[0].id} to ${end} in one go, ${name}`, { timeout: 120_000 + levels.length * 40_000 }, async () => {
     const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS[name]);
 
     if (start === 0) {
@@ -62,7 +63,7 @@ for (const [name, plan] of Object.entries(PLANS)) {
       // The button wiggles only its drawing, so a plain tap reaches it.
       if (name === 'portrait') await page.click('.home [data-key="sound"]');
     } else {
-      await withSave(page, { solved: ids(plan.slice(0, start)), soundChosen: true, muted: name !== 'portrait' });
+      await withSave(page, { solved: ids(LEVELS.slice(0, start)), soundChosen: true, muted: name !== 'portrait' });
     }
     await pressPlay(page);
 
@@ -81,15 +82,15 @@ for (const [name, plan] of Object.entries(PLANS)) {
         await page.waitForFunction(() => window.__pip);
         assert.equal(await page.$('.home-sound.is-asking'), null, 'sound is not asked twice');
         await pressPlay(page);
-      } else if (level !== plan.at(-1)) {
+      } else if (level.id < LEVELS.length) {
         await page.click('[data-key="next"]');
       }
     }
-    // Where the next part takes over, the way into its first level is still walked here.
-    if (end < plan.length) await openLevel(page, plan[end].id);
+    // Where a run ends, the way into the level after it is still walked here.
+    if (end < LEVELS.length) await openLevel(page, end + 1);
 
     const save = await storedSave(page);
-    assert.deepEqual(save.solved, ids(plan.slice(0, end)));
+    assert.deepEqual(save.solved, ids(LEVELS.slice(0, end)));
     assert.equal(save.muted, name !== 'portrait');
 
     if (end === LEVELS.length) {
@@ -110,7 +111,11 @@ for (const [name, plan] of Object.entries(PLANS)) {
   });
 }
 
-for (const id of SIDEWAYS_ALSO) {
+for (const [name, plan] of Object.entries(PLANS)) {
+  inOneGo(cut(plan, PART.total)[PART.index - 1]).forEach((levels) => playRun(name, levels));
+}
+
+for (const id of SIDEWAYS_ALSO.filter((id) => id <= LEVELS.length)) {
   testInTurn(`on its side: level ${id}, for what its room adds or its full mat`, { timeout: 180_000 }, async () => {
     // A device per level: a game that was played would write its own save back on reload.
     const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.landscape);

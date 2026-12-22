@@ -44,24 +44,24 @@ export default [
     dots: 2,
     wish: { parade: 4 },
   },
-  // A checked tablecloth: the one right start makes four leave at once, over a box that changes.
+  // 171: knife and fork crossed, with a plate and a jack where they meet.
   {
     id: 171,
     room: 3,
     cols: 4,
     rows: 4,
     toys: [
-      { kind: 'teapot', at: [0, 0], dir: 'U', color: 3, sleep: 1 },
-      { kind: 'teapot', at: [2, 0], dir: 'D', color: 4, sleep: 1 },
-      { kind: 'mouse', at: [3, 1], dir: 'L', color: 5 },
-      { kind: 'robot', at: [0, 2], dir: 'U', color: 0 },
-      { kind: 'teapot', at: [1, 3], dir: 'U', color: 1, sleep: 1 },
-      { kind: 'mouse', at: [3, 3], dir: 'D', color: 2 },
+      { kind: 'robot', at: [0, 0], dir: 'R', color: 5 },
+      { kind: 'teapot', at: [3, 0], dir: 'U', color: 2, sleep: 1 },
+      { kind: 'teapot', at: [1, 1], dir: 'R', color: 0 },
+      { kind: 'teapot', at: [2, 2], dir: 'L', color: 1, sleep: 1 },
+      { kind: 'robot', at: [0, 3], dir: 'U', color: 3 },
+      { kind: 'mouse', at: [3, 3], dir: 'D', color: 4 },
     ],
-    plates: [{ at: [1, 1], dir: 'U' }],
-    jacks: [{ at: [2, 2], up: false }],
+    plates: [{ at: [2, 1], dir: 'U' }],
+    jacks: [{ at: [1, 2], up: false }],
     dots: 3,
-    wish: { parade: 4 },
+    wish: { toy: 4, keys: 3 },
   },
   // A clock face with two trains as its hands and the alarm clock in the middle.
   {

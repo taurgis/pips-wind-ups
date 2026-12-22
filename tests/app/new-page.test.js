@@ -1,4 +1,4 @@
-/** Page 2 goes live: a child who played levels 1 to 40 goes on by itself and keeps everything. */
+/** New pages go live: a child who finished the pages before goes on by itself and keeps everything. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shelfPage } from '../../src/app/shelf.js';
@@ -15,8 +15,8 @@ function load(data) {
   return loadStore();
 }
 
-test('the game has two pages of levels, numbered without a gap', () => {
-  assert.deepEqual(LEVELS.map((level) => level.id), upTo(80));
+test('the game has three pages of levels, numbered without a gap', () => {
+  assert.deepEqual(LEVELS.map((level) => level.id), upTo(120));
 });
 
 test('a save with 1 to 40 solved goes on at level 41 and keeps its toys', () => {
@@ -38,6 +38,6 @@ test('a save with 1 to 12 solved goes on where it was, with page 2 still shut', 
   assert.deepEqual(chooseMats(LEVELS, old.solved), { next: 13, other: 14 });
   assert.equal(shelfPage(old).rooms.length, 1);
   const states = setSlots(LEVELS, old.solved).flat().map((slot) => slot.state);
-  assert.equal(states.length, 80);
+  assert.equal(states.length, 120);
   assert.ok(states.slice(40).every((state) => state === 'locked'));
 });

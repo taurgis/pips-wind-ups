@@ -1,6 +1,6 @@
 /**
  * Set 13, levels 97-104: Garden (room 4), second visit, rhythm A, page 3 (package L7b).
- * Not in the game yet: `index.js` takes a page in when it goes live.
+ * In the game since page 3 went live (`index.js`).
  * `npm run levels find -- --level 97` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}
@@ -123,7 +123,7 @@ export default [
       { kind: 'robot', at: [2, 6], dir: 'D', color: 2, pair: 11 },
     ],
     dots: 3,
-    wish: { toy: 0, keys: 4 },
+    wish: { parade: 3 },
   },
   // 103: a sundial: the alarm clock in the middle of the hours.
   {

@@ -130,8 +130,8 @@ And a person or thread looks at each one. By eye: does it have a recognisable sh
 
 **Test time.** `npm run levels check` stays under a few seconds. The browser test does not scale: 40 levels took 621 seconds in CI, so 200 would take about 52 minutes in one row. Therefore:
 - Every level: solved in Node through the rules **and** through the real board without a screen, as `tests/render/scene/play.test.js` does for the reference levels.
-- In the browser on every push: Show, Peak and Treat of each set, 75 levels in five parts of about four minutes (inferred from 15.5 seconds per level).
-- In the browser by hand (`workflow_dispatch`), and before a new page goes live: all 200, in ten parts.
+- In the browser on every push: the first set in full and then Show, Peak and Treat of each set, 80 levels at 200, in five parts (`tests/e2e/parts.mjs`).
+- In the browser by hand (`workflow_dispatch` with `all`, or `PIP_ALL=true npm run e2e`), and before a new page goes live: all of them, in ten parts.
 
 ## 5. New texts
 

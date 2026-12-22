@@ -67,6 +67,14 @@ test('a parade has no keys and is missed only when too few toys are left', () =>
   assert.deepEqual(late.judge.judge(late.trail), { keys: null, state: 'missed' });
 });
 
+/** One tap back in a search. Not `session.undo`, which from a dead end goes back further than one. */
+function back(session, trail, taps) {
+  taps.pop();
+  session.restart();
+  taps.forEach((toy) => session.tap(toy));
+  trail.length = taps.length + 1;
+}
+
 /** The taps that grant the wish: the solver's way on wherever the wish can still come true. */
 function granting(level) {
   const { session, judge, trail } = playing(level, level.wish);
@@ -76,9 +84,7 @@ function granting(level) {
     trail.push(session.position);
     taps.push(toy);
     if (judge.judge(trail).state === 'granted' || (judge.canGrant(trail) && search())) return true;
-    session.undo();
-    trail.length = session.taps + 1;
-    taps.pop();
+    back(session, trail, taps);
     return false;
   });
   assert.ok(search(), `level ${level.id}: the wish can be granted`);
@@ -101,9 +107,7 @@ function missing(level) {
       seen.add(key);
       if (search()) return true;
     }
-    session.undo();
-    trail.length = session.taps + 1;
-    taps.pop();
+    back(session, trail, taps);
     return false;
   });
   return search() ? taps : null;
@@ -116,6 +120,7 @@ test('every wish of the game can be granted, missed, taken back and granted agai
   assert.deepEqual(LEVELS.filter((level) => !level.wish).map((level) => level.id), [
     1, 2, 4, 5, 6, 25,
     41, 45, 49, 55, 57, 61, 65, 66, 69, 71, 73, 77,
+    81, 87, 89, 93, 97, 103, 105, 109, 113, 119,
   ]);
   for (const level of wished) {
     const way = granting(level);

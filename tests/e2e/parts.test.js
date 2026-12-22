@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LEVELS } from '../../src/levels/index.js';
-import { cut, readPart } from './parts.mjs';
+import { chosen, cut, inOneGo, readPart } from './parts.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 
@@ -17,6 +17,21 @@ test('the parts together play every level once, in order', () => {
 test('four parts take about as long as each other', () => {
   const toys = cut(LEVELS, 4).map((run) => run.reduce((sum, level) => sum + level.toys.length, 0));
   assert.ok(Math.max(...toys) - Math.min(...toys) <= 16, `toys per part: ${toys.join(', ')}`);
+});
+
+test('a push plays the first room and the Show, Peak and Treat of every later set', () => {
+  const played = chosen(LEVELS);
+  const sets = Math.ceil(LEVELS.length / 8);
+  assert.equal(played.length, 8 + 3 * (sets - 1));
+  for (let set = 1; set < sets; set++) {
+    const own = played.filter((level) => Math.ceil(level.id / 8) === set + 1);
+    assert.equal(own.length, 3, `set ${set + 1}`);
+    assert.deepEqual([own[0].id, own[2].id], [set * 8 + 1, set * 8 + 8]);
+  }
+  const runs = inOneGo(played);
+  assert.deepEqual(runs.flat(), played);
+  for (const run of runs) run.forEach((level, at) => assert.equal(level.id, run[0].id + at));
+  assert.deepEqual(runs[0].map((level) => level.id), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
 test('a part that does not exist fails instead of testing nothing', () => {

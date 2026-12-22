@@ -8,8 +8,8 @@ on:
     paths-ignore: ['docs/*.md', 'docs/audit/**', 'docs/progress/**', 'docs/screenshots/**']
   workflow_dispatch:
     inputs:
-      unbroken:
-        description: Play all levels in one go instead of in parts
+      all:
+        description: Play every level in the browser, in ten parts (before a new page of levels goes live)
         type: boolean
         default: false
 
@@ -55,16 +55,16 @@ jobs:
         with:
           path: dist
 
-  # The game played through all 40 levels in a real browser, on the production
-  # build, cut into parts that run side by side (tests/e2e/parts.mjs). More
-  # levels: add numbers to the list below, nothing else.
+  # The game in a real browser, on the production build, cut into parts that run
+  # side by side (tests/e2e/parts.mjs). A push plays a choice of the levels, a
+  # run by hand can play all of them (docs/level-plan.md section 4).
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.unbroken && 120 || 30 }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.unbroken && '[1]' || '[1, 2, 3, 4]') }}
+        part: ${{ fromJSON(inputs.all && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]' || '[1, 2, 3, 4, 5]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -77,6 +77,7 @@ jobs:
         env:
           PIP_PART: ${{ matrix.part }}
           PIP_PARTS: ${{ strategy.job-total }}
+          PIP_ALL: ${{ inputs.all }}
 
   deploy:
     needs: [checks, e2e]

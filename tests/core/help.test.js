@@ -55,14 +55,16 @@ function firstAway(level, taps) {
   return -1;
 }
 
-test('in every position with a wrong choice, in levels 1 to 40, there is a sleeper to ask about', () => {
+test('in every position with a wrong choice and somebody asleep (always, in levels 1 to 40), there is a sleeper to ask about', () => {
   let asked = 0;
   for (const level of LEVELS) {
     const { compiled, list } = positions(level);
     for (const { taps, wrong } of list) {
       if (!wrong) continue;
-      asked += 1;
       const session = sessionAfter(level, taps);
+      // With the later toys a choice can be wrong while nobody sleeps: nothing to ask about then.
+      if (level.id > 40 && !asleepIn(compiled, session.position)) continue;
+      asked += 1;
       const facts = session.help();
       assert.ok(facts, `level ${level.id} after ${taps}: nothing to ask`);
       assert.ok((asleepIn(compiled, session.position) >> facts.sleeper) & 1, `level ${level.id}: toy ${facts.sleeper} does not sleep`);

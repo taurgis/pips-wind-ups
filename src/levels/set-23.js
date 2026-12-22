@@ -69,23 +69,23 @@ export default [
     dots: 2,
     wish: { toy: 4, keys: 3 },
   },
-  // The ticket booth: three taps, and a box that is open only on the right turn.
+  // 180: a balloon on a string, with the jack as its knot.
   {
     id: 180,
     room: 10,
     cols: 4,
     rows: 4,
     toys: [
-      { kind: 'mouse', at: [0, 0], dir: 'U', color: 0, sleep: 1 },
-      { kind: 'robot', at: [2, 0], dir: 'D', color: 1 },
-      { kind: 'robot', at: [0, 2], dir: 'D', color: 2 },
-      { kind: 'mouse', at: [2, 2], dir: 'L', color: 3, sleep: 2 },
-      { kind: 'mouse', at: [1, 3], dir: 'U', color: 4, sleep: 1 },
-      { kind: 'mouse', at: [3, 3], dir: 'U', color: 5 },
+      { kind: 'mouse', at: [1, 0], dir: 'R', color: 5 },
+      { kind: 'mouse', at: [2, 0], dir: 'U', color: 1 },
+      { kind: 'mouse', at: [0, 1], dir: 'L', color: 4 },
+      { kind: 'mouse', at: [3, 1], dir: 'U', color: 0, sleep: 2 },
+      { kind: 'robot', at: [1, 2], dir: 'D', color: 3, sleep: 1 },
+      { kind: 'robot', at: [2, 2], dir: 'U', color: 2 },
     ],
-    jacks: [{ at: [1, 1], up: false }],
+    jacks: [{ at: [1, 3], up: false }],
     dots: 3,
-    wish: { toy: 1, keys: 3 },
+    wish: { toy: 3, keys: 3 },
   },
   // A high striker: clear the pole and the frog at the bottom can hop all the way up.
   {

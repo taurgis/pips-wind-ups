@@ -64,24 +64,23 @@ export default [
     dots: 2,
     wish: { toy: 1, keys: 4 },
   },
-  // Stairs on a tiny mat: two taps do it all, but only if the bottom step goes first.
+  // 164: a little house with its roof corners cut off, and two friends on the roof.
   {
     id: 164,
     room: 8,
     cols: 4,
     rows: 4,
     toys: [
-      { kind: 'robot', at: [0, 3], dir: 'R', color: 2, pair: 1 },
-      { kind: 'robot', at: [0, 2], dir: 'R', color: 2, pair: 0 },
-      { kind: 'mouse', at: [3, 0], dir: 'U', color: 3, sleep: 1 },
-      { kind: 'mouse', at: [3, 1], dir: 'L', color: 4, sleep: 1 },
-      { kind: 'mouse', at: [2, 0], dir: 'R', color: 5 },
-      { kind: 'mouse', at: [1, 0], dir: 'R', color: 0, sleep: 1 },
-      { kind: 'robot', at: [1, 1], dir: 'L', color: 1 },
+      { kind: 'mouse', at: [1, 0], dir: 'D', color: 3, pair: 1 },
+      { kind: 'mouse', at: [2, 0], dir: 'D', color: 3, pair: 0 },
+      { kind: 'mouse', at: [0, 1], dir: 'R', color: 0, sleep: 1 },
+      { kind: 'robot', at: [3, 1], dir: 'U', color: 5 },
+      { kind: 'mouse', at: [0, 2], dir: 'U', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [3, 2], dir: 'L', color: 2, sleep: 1 },
     ],
-    holes: [[0, 0]],
+    holes: [[0, 0], [3, 0]],
     dots: 3,
-    wish: { toy: 4, keys: 3 },
+    wish: { parade: 5 },
   },
   // An hourglass with the music box in its narrow waist, right where everyone comes past.
   {
