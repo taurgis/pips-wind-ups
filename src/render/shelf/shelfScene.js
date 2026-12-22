@@ -106,7 +106,8 @@ export function createShelfScene() {
 
   function addPip() {
     if (pip) return;
-    pip = createPip({ preset: 'balanced' });
+    // Nothing else casts or competes here, so he can be his roundest.
+    pip = createPip({ preset: 'high' });
     pip.setCalm(calm);
     const disc = new CircleGeometry(1, 40).rotateX(-Math.PI / 2);
     rug = new Mesh(disc, new MeshBasicMaterial({ color: RUG, toneMapped: false }));

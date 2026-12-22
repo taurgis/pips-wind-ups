@@ -20,7 +20,7 @@ function volume(geometry) {
 }
 
 test('every shape is wound outwards at every quality', () => {
-  for (const detail of [...Object.values(DETAIL), ROUND, PIP_DETAIL]) {
+  for (const detail of [...Object.values(DETAIL), ROUND, ...Object.values(PIP_DETAIL)]) {
     const tail = tube({
       path: [[0, 0, 0], [0.2, 0.1, 0.1], [0.4, 0.3, 0.1]],
       steps: detail.tube[0], sides: detail.tube[1], radius: () => 0.08,

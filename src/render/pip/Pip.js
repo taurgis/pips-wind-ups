@@ -4,7 +4,7 @@
  */
 
 import { Bone, Group, Skeleton, SkinnedMesh, Vector3 } from 'three';
-import { DETAIL, PIP_DETAIL } from '../engine/geo.js';
+import { PIP_DETAIL } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
 import { BONES, KEY_LEAN, pipGeometry, SIZE } from './pipModel.js';
 import { POSES } from './poses.js';
@@ -31,7 +31,7 @@ function buildBones() {
 
 /** @param {{ preset?: import('../../contracts.js').QualityPreset }} [options] */
 export function createPip({ preset = 'balanced' } = {}) {
-  const geometry = pipGeometry(preset === 'saver' ? DETAIL.saver : PIP_DETAIL);
+  const geometry = pipGeometry(PIP_DETAIL[preset]);
   const bones = buildBones();
   const list = BONES.map(({ name }) => bones[name]);
 
