@@ -94,11 +94,7 @@ function boot() {
     const board = createBoard(openEngine());
     const game = createGame({
       root, board, audio, reader, levels: LEVELS, roomFor,
-      onSolved(levelId) {
-        if (state.save.solved.includes(levelId)) return false;
-        state.change({ solved: [...state.save.solved, levelId] });
-        return true;
-      },
+      onSolved: (levelId, moments) => state.solved(levelId, moments),
       restNow: () => playTime.levelDone(),
       leftHanded: () => state.save.leftHanded,
       onHome: leaveGame,

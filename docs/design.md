@@ -56,6 +56,8 @@ The order in which woken toys leave never changes the result (checked on 54,949 
 
 **Solved** when every toy is in the chest. **Dead end** when no order of taps can still solve the level; the solver knows this exactly.
 
+**Achievements** are followed for one visit to a level, from opening it until it is solved or another one opens, and saved (rules: [fun-plan.md](fun-plan.md), R1). Nothing shows them until DS4.
+
 **Undo** goes back one tap, without limit. After a dead end it goes back to the last position that can still be solved, however many taps ago that was.
 
 Start over and Home are easy to hit by accident, so both can be taken back without a question. After Start over, Step back brings the toys back as long as none has driven. After Home, the same level goes on where it was; one level is kept, until the app is closed. A position that comes back is never a dead end, and a solved level starts fresh.

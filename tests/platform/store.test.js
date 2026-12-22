@@ -45,6 +45,7 @@ test('a missing save gives the defaults and writes nothing', () => {
   const storage = installStorage();
   assert.deepEqual(loadStore(), {
     solved: [],
+    feats: [],
     muted: true,
     soundChosen: false,
     mix: { master: 1, music: 1, sfx: 0.8 },
@@ -66,6 +67,7 @@ test('every field survives saving and loading', () => {
   installStorage();
   const save = {
     solved: [1, 2, 5],
+    feats: ['think', 'again'],
     muted: false,
     soundChosen: true,
     mix: { master: 0.5, music: 0, sfx: 1 },
@@ -205,7 +207,7 @@ test('the store says whether the browser keeps the progress', () => {
 
 test('export and import make a round trip, and other text changes nothing', () => {
   installStorage();
-  saveStore(withSolved([1, 2]));
+  saveStore({ ...withSolved([1, 2]), feats: ['again', 'think'] });
   const text = exportSave();
   const storage = installStorage();
   for (const wrong of ['', 'not json', '{"solved":', '{"beaten":[1]}', FORTS['pip-pocket-forts.v2']]) {
@@ -213,6 +215,7 @@ test('export and import make a round trip, and other text changes nothing', () =
   }
   assert.equal(storage.map.size, 0);
   assert.deepEqual(importSave(`  ${text}\n`).save.solved, [1, 2]);
+  assert.deepEqual(loadStore().feats, ['again', 'think']);
   assert.deepEqual(loadStore().solved, [1, 2]);
 });
 
@@ -231,12 +234,14 @@ test('reset takes the progress and leaves the choices and the play time', () => 
   const save = {
     ...loadStore(),
     solved: [1, 2],
+    feats: ['think'],
     leftHanded: true,
     parental: { limitMin: 15, breakEvery: 0 },
     playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
   };
   const next = resetProgress(save);
   assert.deepEqual(next.solved, []);
+  assert.deepEqual(next.feats, []);
   assert.deepEqual(loadStore(), next);
   assert.equal(loadStore().playToday.seconds, 600);
 });
@@ -263,7 +268,20 @@ test('a save written before the shared facts still loads, with its progress and 
   assert.deepEqual(save.parental, { limitMin: 30, breakEvery: 5 });
   assert.deepEqual(save.playToday, { day: '2026-12-21', seconds: 125, bonus: 15, levels: 2, sinceBreak: 2 });
   assert.deepEqual(save.mix, { master: 1, music: 1, sfx: 0.8 }, 'the old volumes are not read');
-  // The same save, with the sliders of today in place of the old `volumes`.
-  const after = '{"version":1,"checksum":"1db020ca","data":{"solved":[1,2,3,9],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
+  // The same save, with the sliders of today in place of the old `volumes`, and no clever moment yet.
+  const after = '{"version":1,"checksum":"c44fac05","data":{"solved":[1,2,3,9],"feats":[],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
   assert.equal(exportSave(save), after);
+});
+
+test('only known clever moments are kept, each once, in the order they came', () => {
+  for (const [feats, kept] of [
+    [['again', 'nothing', 'think', 'again', 7, null, '__proto__'], ['again', 'think']],
+    ['think', []],
+    [{ think: true }, []],
+    [undefined, []],
+  ]) {
+    installStorage({ [KEY]: JSON.stringify({ solved: [3], feats }) });
+    assert.deepEqual(loadStore().feats, kept, JSON.stringify(feats));
+    assert.deepEqual(loadStore().solved, [3], 'the progress stays');
+  }
 });

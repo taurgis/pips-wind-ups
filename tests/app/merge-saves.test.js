@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mergeSaves } from '../../src/app/merge-saves.js';
 
 const today = (day, patch = {}) => ({ day, seconds: 0, bonus: 0, levels: 0, sinceBreak: 0, ...patch });
-const save = (patch = {}) => ({ solved: [], muted: true, playToday: today('2026-12-22'), ...patch });
+const save = (patch = {}) => ({ solved: [], feats: [], muted: true, playToday: today('2026-12-22'), ...patch });
 
 test('nothing changed here: the other tab’s save comes over whole', () => {
   const base = save({ solved: [1, 2] });
@@ -23,4 +23,12 @@ test('a break reminder given here starts the count again', () => {
   const at = (sinceBreak, levels) => save({ playToday: today('2026-12-22', { sinceBreak, levels }) });
   assert.equal(mergeSaves(at(4, 4), at(0, 5), at(4, 6)).playToday.sinceBreak, 0);
   assert.equal(mergeSaves(at(4, 4), at(0, 5), at(4, 6)).playToday.levels, 7);
+});
+
+test('clever moments of both tabs stay, what this one added on top', () => {
+  const base = save({ feats: ['think'] });
+  const ours = save({ feats: ['think', 'plan', 'again'] });
+  const theirs = save({ feats: ['think', 'again', 'jack'] });
+  assert.deepEqual(mergeSaves(base, ours, theirs).feats, ['think', 'again', 'jack', 'plan']);
+  assert.deepEqual(mergeSaves(base, base, save({ feats: [] })).feats, [], 'starting again there is not undone');
 });

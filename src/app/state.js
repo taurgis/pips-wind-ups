@@ -4,10 +4,23 @@
  * Another tab may store it too: its save is taken over, never written over.
  */
 
+import { earn } from '../core/feats.js';
 import { loadStore, readStored, saveStore, watchStore } from '../platform/store.js';
+import { LEVELS_PER_SET, levelAt, setOf } from '../shared/campaign.js';
 import { connectCrashReports } from './crash.js';
 import { mergeSaves } from './merge-saves.js';
 import { applyPreferences } from './preferences.js';
+
+/** The set that solving `levelId` completes, or null. A level may have been passed over. */
+function completedSet(solved, levelId) {
+  const set = setOf(levelId);
+  const done = (place) => {
+    const id = levelAt(set, place);
+    return id === levelId || solved.includes(id);
+  };
+  if (solved.includes(levelId)) return null;
+  return Array.from({ length: LEVELS_PER_SET }, (_, place) => done(place)).every(Boolean) ? set : null;
+}
 
 /**
  * @param {Parameters<typeof applyPreferences>[2]} parts
@@ -64,6 +77,13 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
     onTakenOver?.();
   }
 
+  /** Store these fields and apply them at once. */
+  function change(patch) {
+    save = { ...save, ...patch };
+    if (write()) takeOver();
+    else apply();
+  }
+
   watchStore(() => {
     if (catchUp()) takeOver();
   });
@@ -71,11 +91,24 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
   return {
     get save() { return save; },
     apply,
-    /** Store these fields and apply them at once. */
-    change(patch) {
-      save = { ...save, ...patch };
-      if (write()) takeOver();
-      else apply();
+    change,
+    /**
+     * A level is solved: store that, and the one thing it brings.
+     *
+     * @param {number} levelId
+     * @param {string[]} moments what `core/feats.js` saw in this visit
+     * @returns {{ isNew: boolean, earned: import('../contracts.js').Earned | null }}
+     */
+    solved(levelId, moments) {
+      // Another tab may have solved the rest of the set, or had the moment already.
+      if (catchUp()) takeOver();
+      const isNew = !save.solved.includes(levelId);
+      const earned = earn({ set: completedSet(save.solved, levelId), moments, feats: save.feats });
+      const patch = {};
+      if (isNew) patch.solved = [...save.solved, levelId];
+      if (earned && 'feat' in earned) patch.feats = [...save.feats, earned.feat];
+      if (Object.keys(patch).length) change(patch);
+      return { isNew, earned };
     },
     /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
     keep(patch) {

@@ -73,6 +73,7 @@ Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-pl
 - A replayed level counts too, or a child who has finished everything could earn nothing.
 - **At most one achievement after a level.** The solved level completes its set: that is the one, and a moment of the same visit is not stored, so it gets another chance. Otherwise the first in the table that is not in the save yet. Everything after that is silent: no counter, no second time.
 - `ui.solved` gets `earned`: `{ set }`, `{ feat }` or null. A set is complete when all eight levels are solved, in any order, because F4 lets a child pass one over.
+- **Built** on 2026-12-22 ([progress/R1.md](progress/R1.md)). `jack`, `hush` and `own` are in `core/feats.js` already, so L9 and F6b add no rule; F3 adds its two. "From" in the table says when a child can first meet a moment.
 - **Save** `feats: string[]`, known names only, in the order they were earned. In `merge-saves.js` it follows the rule of `solved`: what this tab added is laid on top.
 - Until DS4 is in, the card shows what it shows today. A moment earned in between is on the shelf when DS4 arrives.
 

@@ -9,8 +9,12 @@
  * Start over and Home are easy to hit by accident, so neither loses the level
  * at once: Step back brings back what Start over took away, and after Home the
  * level goes on where it was.
+ *
+ * What the child achieved is followed for one visit (`core/feats.js`): Start
+ * over and Home make no dead end forgotten.
  */
 
+import { createVisit } from '../core/feats.js';
 import { createSession } from '../core/session.js';
 import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
@@ -54,7 +58,8 @@ function guard(action) {
  * @param {import('../contracts.js').Reader} deps.reader
  * @param {import('../contracts.js').Level[]} deps.levels
  * @param {(room: number) => import('../contracts.js').Room} deps.roomFor
- * @param {(levelId: number) => boolean} deps.onSolved stores it; true when it is new
+ * @param {(levelId: number, moments: string[]) => { isNew: boolean, earned: import('../contracts.js').Earned | null }} deps.onSolved
+ *   stores it, and the one thing it earned (`app/state.js`)
  * @param {() => boolean} deps.restNow asked after a solved level: is it time to rest?
  * @param {() => boolean} deps.leftHanded the buttons stand at the other side
  * @param {() => void} deps.onHome
@@ -68,14 +73,17 @@ export function createGame({
   let session = null;
   /** The session that Start over replaced, until a toy drives: Step back brings it back. */
   let before = null;
-  /** `{ session, before }` of the last unsolved level that was left, in memory only. */
+  /** `{ level, feats, result }`: the visit to a level; `result` is what solving it brought. */
+  let visit = null;
+  /** `{ session, before, visit }` of the last unsolved level that was left, in memory only. */
   let kept = null;
   let busy = false;
   /** Toys tapped while the board plays, the first one next. */
   let waiting = [];
   let recorded = false;
-  let isNew = false;
   let run = 0;
+
+  const newVisit = () => ({ level, feats: createVisit(level), result: null });
 
   const following = () => levels[levels.indexOf(level) + 1] ?? null;
 
@@ -91,7 +99,12 @@ export function createGame({
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     leftHanded,
-    getHint: () => session.hint(),
+    // Pip asks for a toy only to point his hand at it.
+    getHint() {
+      const toy = session.hint();
+      if (toy !== null) visit.feats.pointed();
+      return toy;
+    },
     locate: (toy) => board.screenOf(toy),
     onPipSay(text, mood) {
       guard(() => audio.pipSay(text, mood));
@@ -144,6 +157,9 @@ export function createGame({
     const resumed = kept?.session.level === level ? kept : null;
     if (resumed) kept = null;
     ({ session, before } = resumed ?? { session: createSession(level), before: null });
+    // The same visit while its position comes back, or no other level has opened.
+    const same = visit?.level === level && !visit.result;
+    visit = resumed?.visit ?? (same ? visit : newVisit());
     leaveDeadEnd();
     recorded = false;
     board.setInsets(readInsets());
@@ -156,14 +172,18 @@ export function createGame({
     refresh();
   }
 
+  /** A visit earns once: solved again after Step back, it shows the same. */
   function record() {
     recorded = true;
-    isNew = onSolved(level.id);
+    const first = !visit.result;
+    const result = onSolved(level.id, first ? visit.feats.moments() : []);
+    if (first) visit.result = result;
   }
 
   function finish() {
     const toy = shelfToy(level.id);
     record();
+    const { isNew, earned } = visit.result;
     const rest = restNow();
     sfx('solved');
     // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
@@ -175,7 +195,7 @@ export function createGame({
     const card = () => {
       // Step back, Start over or Home in the meantime: the card is no longer wanted.
       if (mine !== run) return;
-      ui.solved({ toy, picture, isNew, last: !following(), rest });
+      ui.solved({ toy, picture, isNew, earned, last: !following(), rest });
     };
     window.setTimeout(card, isCalm() ? 0 : CHEER_MS);
   }
@@ -187,6 +207,7 @@ export function createGame({
       return;
     }
     const outcome = session.tap(i);
+    visit.feats.tapped(outcome);
     ui.tapped(i, outcome.type);
     // A waiting toy may have left in the meantime, woken by the one before it.
     if (outcome.type === 'ignored') {
@@ -246,6 +267,11 @@ export function createGame({
       before = session.solved ? null : session;
       session = createSession(level);
     }
+    // Start over right after the last toy is a new go.
+    if (visit.result) {
+      visit = newVisit();
+      recorded = false;
+    }
     sfx('button');
     ui.start(level);
     refresh();
@@ -259,7 +285,7 @@ export function createGame({
       // Left while the last toy was still on its way: the level is solved all the same.
       if (session?.solved && !recorded) record();
       // A solved level starts fresh; one that was only looked at leaves the kept one alone.
-      else if (session && !session.solved && (session.taps || before)) kept = { session, before };
+      else if (session && !session.solved && (session.taps || before)) kept = { session, before, visit };
       session = null;
       before = null;
       level = null;

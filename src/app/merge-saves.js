@@ -22,9 +22,12 @@ function mergeToday(base, ours, theirs) {
   };
 }
 
+/** What this tab added to a list since `base`, and `theirs` does not hold yet. */
+const added = (base, ours, theirs) => ours.filter((item) => !base.includes(item) && !theirs.includes(item));
+
 /**
- * A level counts as added here only when `base` did not have it, so that
- * starting again in the other tab is not undone.
+ * A level or a clever moment counts as added here only when `base` did not have
+ * it, so that starting again in the other tab is not undone.
  *
  * @param {Object} base the save as this tab last read or wrote it
  * @param {Object} ours the save in this tab
@@ -36,8 +39,8 @@ export function mergeSaves(base, ours, theirs) {
   for (const [field, value] of Object.entries(ours)) {
     if (!same(value, base[field])) merged[field] = value;
   }
-  const added = ours.solved.filter((id) => !base.solved.includes(id));
-  merged.solved = [...new Set([...theirs.solved, ...added])].sort((a, b) => a - b);
+  merged.solved = [...theirs.solved, ...added(base.solved, ours.solved, theirs.solved)].sort((a, b) => a - b);
+  merged.feats = [...theirs.feats, ...added(base.feats, ours.feats, theirs.feats)];
   if (!same(ours.playToday, base.playToday)) merged.playToday = mergeToday(base.playToday, ours.playToday, theirs.playToday);
   return merged;
 }

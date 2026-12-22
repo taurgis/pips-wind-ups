@@ -166,3 +166,49 @@ test('a text that cannot be trusted is not taken over', () => {
   browser.window.dispatch('storage', { key: 'pip-pocket-forts.v2' });
   assert.equal(here.seen.takenOver, 0);
 });
+
+const earlier = (solved, feats = []) => saveStore({ ...loadStore(), solved, feats });
+
+test('the eighth level of a set tidies it, in any order, and once', () => {
+  installBrowser();
+  earlier([1, 2, 3, 4, 6, 7, 8]);
+  const { state } = openTab();
+  assert.deepEqual(state.solved(5, []), { isNew: true, earned: { set: 1 } });
+  assert.deepEqual(state.solved(5, []), { isNew: false, earned: null });
+  assert.deepEqual(state.solved(9, []), { isNew: true, earned: null });
+  assert.deepEqual(loadStore().solved, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(loadStore().feats, []);
+});
+
+test('a tidied set goes first, and the moment waits for its next chance', () => {
+  installBrowser();
+  earlier(range(9, 15));
+  const { state } = openTab();
+  assert.deepEqual(state.solved(16, ['think', 'again']), { isNew: true, earned: { set: 2 } });
+  assert.deepEqual(state.save.feats, []);
+  assert.deepEqual(state.solved(17, ['think', 'again']).earned, { feat: 'think' });
+  assert.deepEqual(state.solved(17, ['think', 'again']).earned, { feat: 'again' }, 'a replayed level counts too');
+  assert.equal(state.solved(18, ['think', 'again']).earned, null);
+  assert.deepEqual(loadStore().feats, ['think', 'again']);
+});
+
+test('what was earned in the other tab is not earned again, and both stay', () => {
+  installBrowser();
+  const here = openTab();
+  const there = openTab();
+  there.state.solved(1, ['again']);
+  there.state.solved(2, ['plan']);
+  assert.deepEqual(here.state.solved(3, ['again', 'think']).earned, { feat: 'think' });
+  assert.deepEqual(loadStore().feats, ['again', 'plan', 'think']);
+  assert.deepEqual(loadStore().solved, [1, 2, 3]);
+  assert.ok(here.seen.takenOver > 0);
+});
+
+test('starting again takes the clever moments too', () => {
+  installBrowser();
+  const { state } = openTab();
+  state.solved(7, ['think']);
+  state.replace(resetProgress(state.save));
+  assert.deepEqual(loadStore().feats, []);
+  assert.deepEqual(state.solved(7, ['think']).earned, { feat: 'think' });
+});

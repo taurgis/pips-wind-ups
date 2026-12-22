@@ -7,6 +7,7 @@
  * A field that is not listed in `sanitize()` is not stored.
  */
 
+import { FEATS } from '../core/feats.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
 import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
@@ -19,7 +20,8 @@ const HIGHEST_LEVEL = 999;
 
 /**
  * @typedef {Object} Save
- * @property {number[]} solved solved level numbers; the next level and the shelf follow from it
+ * @property {number[]} solved solved level numbers; the next level, the tidied sets and the shelf follow from it
+ * @property {string[]} feats the clever moments the child has had (`FEATS` in `core/feats.js`), in the order of the first time
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -76,10 +78,12 @@ function playToday(input) {
 function sanitize(input) {
   const raw = isObject(input) ? input : {};
   const levels = Array.isArray(raw.solved) ? raw.solved : [];
+  const feats = Array.isArray(raw.feats) ? raw.feats : [];
   const chosen = raw.localeChosen === true && LOCALE_IDS.includes(raw.locale);
   return {
     solved: [...new Set(levels.filter((id) => Number.isInteger(id) && id >= 1 && id <= HIGHEST_LEVEL))]
       .sort((a, b) => a - b),
+    feats: [...new Set(feats.filter((name) => FEATS.includes(name)))],
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
     mix: mix(raw.mix),
@@ -228,7 +232,7 @@ export function importSave(text) {
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [] };
+  const next = { ...save, solved: [], feats: [] };
   saveStore(next);
   return next;
 }

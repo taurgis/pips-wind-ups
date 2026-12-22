@@ -1,0 +1,108 @@
+/**
+ * The game screen as the tests of app/game.js set it up: the real rules, and
+ * stand-ins for the board, the sound and the play screen.
+ */
+import { createGame } from '../../src/app/game.js';
+import { createSession } from '../../src/core/session.js';
+import { LEVELS } from '../../src/levels/index.js';
+import { installBrowser, settle } from './fake-browser.js';
+
+export const LEVEL = LEVELS[0];
+
+/** Taps that solve the level from its start, read from the rules. */
+export function solution(level) {
+  const session = createSession(level);
+  const taps = [];
+  while (!session.solved) {
+    taps.push(session.hint());
+    session.tap(taps.at(-1));
+  }
+  return taps;
+}
+
+/** The toys of `level` that drive from the start, in the order of the level. */
+export const free = (level) => createSession(level).canGo();
+
+/** A first tap that leaves `level` without a solution. */
+export const wrongTap = (level) => free(level).find((toy) => {
+  const trial = createSession(level);
+  trial.tap(toy);
+  return trial.stuck;
+});
+
+export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
+
+/**
+ * The game on a board whose animations end when the test says so.
+ * @param {{ broken?: boolean, portrait?: () => any, solved?: (id: number, moments: string[]) => any }} [options]
+ *   `broken`: every sound throws; `solved` stands in for `app/state.js`
+ */
+export function setUp({ broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }) } = {}) {
+  const browser = installBrowser();
+  const seen = {
+    plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
+    busy: false,
+  };
+  let callbacks = null;
+  const sound = (name) => {
+    seen.sounds.push(name);
+    if (broken) throw new Error(`no sound ${name}`);
+  };
+  const game = createGame({
+    root: browser.document.body,
+    board: {
+      load() {},
+      setInsets() {},
+      pipMood() {},
+      screenOf: () => ({ x: 0, y: 0 }),
+      portrait,
+      nod: (toy, place) => seen.nods.push([toy, place]),
+      show: (position) => seen.shown.push({ ...position }),
+      play(outcome, onCue) {
+        return new Promise((resolve, reject) => seen.plays.push({ outcome, onCue, resolve, reject }));
+      },
+    },
+    audio: { sfx: sound, scene: sound, pipSay: sound },
+    reader: { speak() {}, stop() {}, canSpeak: () => false },
+    levels: LEVELS,
+    roomFor: () => null,
+    onSolved(levelId, moments) {
+      seen.solved.push(levelId);
+      seen.moments.push(moments);
+      return solved(levelId, moments);
+    },
+    restNow: () => false,
+    onHome() {},
+    onShelf() {},
+    createUi(_root, given) {
+      callbacks = given;
+      return {
+        start: (level) => seen.started.push(level),
+        sync: (state) => seen.synced.push(state),
+        tapped: (toy) => seen.tapped.push(toy),
+        busy: (next) => { seen.busy = next; },
+        solved: (card) => seen.cards.push(card),
+        pipAt() {},
+        update() {},
+        close() {},
+      };
+    },
+  });
+  game.start(LEVEL.id);
+  /** Let the board finish until no tap waits any more. */
+  async function drain() {
+    while (game.busy) {
+      seen.plays.at(-1).resolve();
+      await settle();
+    }
+  }
+  return {
+    browser, game, seen, drain,
+    ui: () => callbacks,
+    /** The board finishes the animation it was given last. */
+    async finish() {
+      seen.plays.at(-1).resolve();
+      await settle();
+    },
+  };
+}
