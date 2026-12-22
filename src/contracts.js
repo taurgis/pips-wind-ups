@@ -232,6 +232,9 @@ export const TEACH_KEYS = Object.freeze([
  * that the browser would not store. `storageWorks` is false when progress is not being kept.
  * `hasVoice` says whether the device can read the language on screen aloud, and `onVoices`
  * tells when that may have changed. `onSfx` lets a volume be heard.
+ * `installWay` is how a grown-up can put the game on this device, `onInstall` shows the
+ * browser's own question (for 'prompt' only), `offlineReady` is true once the game plays
+ * without internet, and `onInstallChange` tells when either may have changed.
  * The dialog itself is already on the back button; `onLayer` is for screens inside it.
  */
 /** @typedef {{
@@ -246,9 +249,20 @@ export const TEACH_KEYS = Object.freeze([
  *   hasVoice(): boolean,
  *   onVoices(listener: () => void): void,
  *   onSfx(name: SoundName): void,
+ *   installWay(): InstallWay,
+ *   offlineReady(): boolean,
+ *   onInstall(): void,
+ *   onInstallChange(listener: () => void): void,
  *   onLayer(kind: string, onBack: () => void): () => void,
  *   onClose(): void
  * }} SettingsCallbacks */
+
+/**
+ * How the game can be put on this device, as `platform/install.js` sees it: the browser
+ * offered to ('prompt'), by hand in the share menu ('ios'), by the browser's own menu
+ * if it can ('browser'), or it is already there ('installed').
+ */
+/** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
 
 /** @typedef {{ open(name: string, options?: { part?: string }): void, close(): void }} Screen */
 
