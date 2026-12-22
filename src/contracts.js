@@ -127,6 +127,7 @@ export const TEACH_KEYS = Object.freeze([
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
  * `pick` returns the toy under a viewport point, or -1.
  * `portrait` returns a picture of a toy for the solved card, or null.
+ * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
  * `lively` is true while something moves or has just changed: every frame is drawn then.
  * Otherwise it is 30 pictures a second, and none when `calm`, so nothing else may move.
  * `stir` asks for every frame for some seconds (one without an argument).
@@ -141,6 +142,7 @@ export const TEACH_KEYS = Object.freeze([
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
  *   portrait(kind: string, color?: number): HTMLElement | null,
+ *   nod(i: number, place?: number): void,
  *   pipMood(mood: PipMood): void,
  *   update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void,
