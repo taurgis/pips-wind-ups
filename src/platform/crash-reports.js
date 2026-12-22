@@ -3,6 +3,7 @@
  *
  * - Off until an adult turns them on. A build without a DSN has no switch.
  * - The SDK is not in the main bundle: it is loaded only after that yes.
+ *   A build without a DSN does not carry it at all.
  * - Errors only: no tracing, logs, replay, sessions or feedback.
  * - No personal or device data, and every event is scrubbed before it leaves.
  * - Turning them off stops sending at once.
@@ -44,6 +45,10 @@ export function isGameCrash(error, filename = '', origin = '') {
 /** The parts of Sentry's default set that are kept: no URL, browser or session data. */
 const KEEP = new Set(['InboundFilters', 'FunctionToString', 'GlobalHandlers', 'LinkedErrors', 'Dedupe']);
 
+// Vite replaces the DSN at build time, so without one the import, and with it the
+// SDK's file, is left out of the build.
+const importSdk = import.meta.env?.VITE_SENTRY_DSN ? () => import('./crash-sdk.js') : undefined;
+
 /**
  * @param {{ dsn?: string, release?: string, environment?: string,
  *           loadSdk?: () => Promise<any> }} [config] the game uses the one instance below
@@ -52,7 +57,7 @@ export function createCrashReports({
   dsn = '',
   release = undefined,
   environment = 'production',
-  loadSdk = () => import('./crash-sdk.js'),
+  loadSdk = importSdk,
 } = {}) {
   let enabled = false;
   let loading = null;
