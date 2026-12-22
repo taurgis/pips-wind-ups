@@ -9,7 +9,7 @@ Players are about 7. They play on a phone or tablet, often without reading much.
 | Type of game | Clear the jam: tap pieces so they leave, in the right order |
 | Theme and look | Wind-up toys, in 3D, in the soft-toy style of Pip's Pocket Forts |
 | First version | 40 levels in 5 rooms of 8. The first 10 are built first and tested with a child |
-| After that (chosen 2026-12-22) | About 200 levels, with four new ideas: jumping frog, alarm clock, music box and jack-in-the-box, plus mats with a shape. Not built yet: [level-plan.md](level-plan.md), why: [research/level-variety.md](research/level-variety.md) |
+| After that (chosen 2026-12-22) | About 200 levels, with four new ideas: jumping frog, alarm clock, music box and jack-in-the-box, plus mats with a shape. The rules, the looks, the rooms and the moves on the mat are built; the new levels are not in the game yet: [level-plan.md](level-plan.md), why: [research/level-variety.md](research/level-variety.md) |
 | More to think about and to choose (chosen 2026-12-22) | Levels that need two taps ahead, a road that lights up under the finger, help in steps, an optional wish on a solved mat, two mats to choose from, a calm end after each room, and later making your own mat. Built, each with a report in [progress/](progress/): the road under the finger (F2a), help in steps (F2b), the calm end after a room (F5), two mats to choose from (F4) and the wish on a solved mat (F3). Not in the game yet: the levels that need two taps ahead, and making your own mat. Packages: [fun-plan.md](fun-plan.md), why: [research/kids-fun.md](research/kids-fun.md) |
 | Dead end | Pip says so at once and offers a step back |
 | Reward | A toy shelf. A toy only for a real achievement, a tidied room or the first time of a clever moment, about one in six levels (since 2026-12-22, DS4 in [fun-plan.md](fun-plan.md)). No stars, no score. Why: [research/kids-fun.md](research/kids-fun.md), section 11 |
@@ -64,7 +64,7 @@ The order in which woken toys leave never changes the result (checked on 54,949 
 | Friends | Two toys joined by a ribbon | Tapping either one sends both. Both roads must be clear, otherwise neither goes. They are always awake. Their roads never touch each other |
 | Deep sleeper | A sleeper with two nightcaps | The first toy that passes knocks off one cap, and that stays off. The second wakes it like a normal sleeper. Two toys in one chain count as two |
 
-**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/` and have their looks (section 7), but the board does not play their moves yet, and the levels that use them are not in the game yet. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
+**Four later toys and shaped mats** (from level 41, chosen 2026-12-22). The frog, the alarm clock, the music box, the jack-in-the-box and missing tiles are in `src/core/`, have their looks and their moves on the mat (section 7); the levels that use them are not in the game yet. Their exact rules are in [research/level-variety.md](research/level-variety.md) section 5. With a box, a dead end can come without a sleeper.
 
 **Solved** when every toy is in the chest. **Dead end** when no order of taps can still solve the level; the solver knows this exactly.
 
@@ -160,6 +160,10 @@ After a crash, in a build that can send reports, a question over the start scree
 - Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds. The toys are shiny tin, with a crisp streak of light and bands on their brass keys; eyes, cloth, Pip and the room are matt, so the toys stand out.
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
 - A toy with a rule of its own says so by its shape: the frog has long back legs with the knees out to both sides, the alarm clock two bells and a hammer, the music box a dancer and two notes on its lid. The jack-in-the-box is no toy: shut, it is a flat lid with a star; out, a low open box with a tall figure on a spring that fills the tile with its arms.
+- **The frog jumps** from landing to landing, high over what stands between; its chevron lies on the tile where it lands, and it hops along the edge to the chest.
+- **The alarm clock rings** as it leaves: it shakes, and every sleeper wakes in a wave from near to far, within a third of a second. It rings in a chain too.
+- **The music box** leaves notes behind it, sends one to each toy it passes, and a nightcap drops onto that toy, which lies down on a cushion.
+- **The boxes of the jack-in-the-box** all change together in 0.3 s when the chain has ended: up they spring, down they sink to their lids. The next tap does not wait for it. A toy that bumps into one makes it wobble; in a dead end with nobody asleep, the box in the way wobbles in a ring of light.
 - A shaped mat has a thick edge that follows its tiles, also into notches and round holes. In a hole the floor lies in shade, so that it never looks like a tile.
 - On the shelf, the toy of a room that came back has cream spots or stripes (darker ones on a pale colour). No toy on the mat has them.
 - Sleeping shows in closed eyes, a dimmer colour, a nightcap, a cushion and "zzz". Deep sleepers have two caps and a second border around the cushion.
@@ -170,12 +174,12 @@ After a crash, in a build that can send reports, a question over the start scree
 - A level arrives: the toys pop onto the mat in a wave of at most 0.45 s, then come the hand and Pip's line. A tap during the wave counts. In a room the child was not just in, Pip hops once. Start over and Step back bring no wave.
 - On an Android phone a toy that lands in the chest is felt as a short buzz, and the one that fills it as a longer one. An iPhone or iPad cannot.
 - Every toy that lands in the chest plays the next note of one tune that runs through the whole level. It is counted back from the end, so the last toy lands on the octave and the winning sound takes over. Step back takes the tune back.
-- Each kind of toy has its own short voice on top of the clockwork as it drives off and when it winds up on the card, the shelf or the start screen. In a chain only the tapped toy calls.
+- Each kind of toy has its own short voice on top of the clockwork as it drives off and when it winds up on the card, the shelf or the start screen. In a chain only the tapped toy calls, and the alarm clock.
 - Pip takes turns with the sounds that tell something (a snore, falling asleep, a dead end, winning): he starts when they end, at most a second later.
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.
 - Off means off, for music, effects, Pip and reading aloud.
 - Every button answers with one soft wooden note. Step back, Start over and the sound switches have their own answer; the read-aloud buttons and the sum for grown-ups add none.
-- Calm motion, from the system setting or the game's own switch, removes hops, the crouch and stretch, the drive along the edge, dust, confetti, swaying, the wave of a new level and the buzz. A drive stays, because it shows what happened.
+- Calm motion, from the system setting or the game's own switch, removes hops, the crouch and stretch, the drive along the edge, dust, confetti, swaying, the wave of a new level and the buzz. A drive stays, because it shows what happened, and so does the frog's arc, without the crouch. The boxes then change at once, the clock wakes everyone at once without shaking, and one note stands over a toy that falls asleep.
 
 ## 8. The child test
 

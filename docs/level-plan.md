@@ -221,6 +221,8 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** the budget test covers 16 toys of seven kinds with two jacks in all three qualities; gallery pictures at both sizes are shown in the conversation; every shape is drawn.
 
 ### L4 The board plays the new rules
+**Done** on 2026-12-22: [progress/L4.md](progress/L4.md).
+
 **Owns** `src/render/scene/` (except `extras/jacks.js`), `tests/render/scene/`, `src/app/game.js` for the cues.
 - Motion from the *Outcome*: jumping in arcs, ringing with all sleepers waking in a quick wave, notes and a nightcap that lands on a toy, boxes that change together after the chain.
 - Who sleeps comes from the position, no longer only from `toy.sleep`: chevrons, taps, undo and `show` must agree.
