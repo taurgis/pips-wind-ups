@@ -1,13 +1,65 @@
 /**
- * @file STAND-IN for package C3: the ribbon between two friends, a row of little
- * links that sags to the mat and ends in a knot on each toy.
+ * @file The ribbon between two friends: a satin band with darker edges that hangs
+ * from toy to toy, with a bow half way. Every ribbon of a level is drawn with two
+ * instanced meshes: the pieces of the bands, and the bows.
  */
 
-import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
+import {
+  BoxGeometry, BufferAttribute, Color, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry,
+  Quaternion, TorusGeometry, Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const LINKS = 12;
+const LINKS = 10;
 /** Friends that drive apart let go of the ribbon. */
 const SNAP = 2.6;
+
+const SATIN = '#ff4f8b';
+const SHINE = '#ff8fb5';
+/** Dark enough to show the band on a pale mat, also without colour. */
+const EDGE = '#a8215c';
+
+/** One colour for a whole shape, without the attributes merging cannot use. */
+function coloured(geometry, hex) {
+  geometry.deleteAttribute('uv');
+  geometry.deleteAttribute('normal');
+  const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+  if (flat !== geometry) geometry.dispose();
+  const rgb = new Color(hex);
+  const colours = new Float32Array(flat.attributes.position.count * 3);
+  for (let i = 0; i < colours.length; i += 3) rgb.toArray(colours, i);
+  flat.setAttribute('color', new BufferAttribute(colours, 3));
+  return flat;
+}
+
+function join(parts) {
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  return merged;
+}
+
+const bar = (w, h, d, x, y, hex) => coloured(new BoxGeometry(w, h, d).translate(x, y, 0), hex);
+
+/** A piece of band, 1 long along z and 1 wide. */
+const band = () => join([
+  bar(0.74, 0.8, 1, 0, 0, SATIN),
+  bar(0.13, 1, 1, -0.435, 0, EDGE),
+  bar(0.13, 1, 1, 0.435, 0, EDGE),
+]);
+
+/** A bow lying flat: two loops to the sides, two tails and a knot. */
+function bow() {
+  const loop = (s, radius, tube, y, hex) => coloured(
+    new TorusGeometry(radius, tube, 4, 10).rotateX(Math.PI / 2).scale(1.25, 1, 0.8).translate(s * 0.125, y, 0), hex,
+  );
+  const tail = (s) => coloured(
+    new BoxGeometry(0.075, 0.035, 0.22).translate(0, 0, 0.11).rotateY(s * 0.6).translate(0, -0.01, 0.02), SATIN,
+  );
+  return join([
+    ...[-1, 1].flatMap((s) => [loop(s, 0.095, 0.042, 0, EDGE), loop(s, 0.095, 0.028, 0.02, SATIN), tail(s)]),
+    coloured(new OctahedronGeometry(0.085, 1).scale(1, 0.8, 1).translate(0, 0.02, 0), SHINE),
+  ]);
+}
 
 /** @param {import('../../../contracts.js').Level} level */
 export function createRibbons(level) {
@@ -17,11 +69,16 @@ export function createRibbons(level) {
   });
   if (!pairs.length) return null;
 
-  const geometry = new BoxGeometry(1, 1, 1);
-  const material = new MeshBasicMaterial({ color: '#ff4f8b', toneMapped: false });
+  const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const geometry = band();
   const mesh = new InstancedMesh(geometry, material, pairs.length * LINKS);
   mesh.name = 'ribbons';
   mesh.frustumCulled = false;
+  const bowGeometry = bow();
+  const bows = new InstancedMesh(bowGeometry, material, pairs.length);
+  bows.name = 'bows';
+  bows.frustumCulled = false;
+  mesh.add(bows);
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -30,20 +87,28 @@ export function createRibbons(level) {
   const along = new Vector3();
   const middle = new Vector3();
   const size = new Vector3();
+  const one = new Vector3(1, 1, 1);
   const FORWARD = new Vector3(0, 0, 1);
+  const UP = new Vector3(0, 1, 0);
 
-  const point = (out, a, b, k) => out.set(
-    a.x + (b.x - a.x) * k,
-    // Tied on top of the toys, sagging a little in between.
-    0.68 + a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 0.14,
-    a.z + (b.z - a.z) * k,
-  );
+  /** The band at `k` between two toys: tied on top, sagging, with a loose wave in it. */
+  function point(out, a, b, k) {
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const wave = (Math.sin(k * Math.PI * 2) * 0.11) / (Math.hypot(dx, dz) || 1);
+    return out.set(
+      a.x + dx * k - dz * wave,
+      0.68 + a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 0.17,
+      a.z + dz * k + dx * wave,
+    );
+  }
 
   return {
     mesh,
     /** @param {{ x: number, y: number, z: number, scale: number }[]} toys */
     update(toys) {
       let count = 0;
+      let tied = 0;
       for (const [i, j] of pairs) {
         const a = toys[i];
         const b = toys[j];
@@ -54,20 +119,28 @@ export function createRibbons(level) {
           point(to, a, b, (n + 1) / LINKS);
           const length = along.subVectors(to, from).length();
           turn.setFromUnitVectors(FORWARD, along.normalize());
-          // A knot on each toy and a bow half way, so it reads as one ribbon.
           const knot = n === 0 || n === LINKS - 1;
-          const bow = n === LINKS / 2 - 1 || n === LINKS / 2;
-          size.set(bow ? 0.34 : knot ? 0.22 : 0.15, knot ? 0.14 : 0.07, length * 1.08);
+          size.set(knot ? 0.2 : 0.14, knot ? 0.08 : 0.045, length * 1.14);
           mesh.setMatrixAt(count++, matrix.compose(middle.addVectors(from, to).multiplyScalar(0.5), turn, size));
         }
+        // The loops of the bow lie across the band.
+        point(middle, a, b, 0.5);
+        turn.setFromAxisAngle(UP, Math.atan2(b.x - a.x, b.z - a.z));
+        middle.y += 0.04;
+        bows.setMatrixAt(tied++, matrix.compose(middle, turn, one));
       }
       mesh.count = count;
+      bows.count = tied;
+      // A hidden parent would hide the bows too, and there are none without bands.
       mesh.visible = count > 0;
       mesh.instanceMatrix.needsUpdate = true;
+      bows.instanceMatrix.needsUpdate = true;
     },
     dispose() {
       geometry.dispose();
+      bowGeometry.dispose();
       material.dispose();
+      bows.dispose();
       mesh.dispose();
     },
   };

@@ -27,7 +27,7 @@ import { KINDS } from './kinds.js';
 import { TOY_COLOURS } from './palette.js';
 import { cushion, EYE, eyeOpen, eyeShut, key, letterZ, nightcap } from './parts.js';
 
-const CAP_COLOURS = ['#8f6fe0', '#ff6f61'].map((hex) => new Color(hex));
+const CAP_COLOURS = ['#8f6fe0', '#ffc2d1'].map((hex) => new Color(hex));
 
 const matrix = new Matrix4();
 const local = new Matrix4();

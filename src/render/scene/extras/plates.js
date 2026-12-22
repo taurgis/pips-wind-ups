@@ -1,22 +1,50 @@
 /**
- * @file STAND-IN for package C3: a turning plate is a flat round dish with a big
- * arrow. All plates are one instanced mesh.
+ * @file The turning plate: a dinner plate with a blue rim and a big dark arrow.
+ * A toy that drives onto it leaves the way the arrow points. All plates of a
+ * level are one instanced mesh.
+ *
+ * The well stays under the height of the tile lights of the board, so a lit
+ * tile still shows on a plate; only the rim stands above it.
  */
 
-import { InstancedMesh, Matrix4 } from 'three';
-import { cyl, DETAIL, merge, slab } from '../../engine/geo.js';
+import { CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
+import { cyl, merge, paint, ring, slab, soft } from '../../engine/geo.js';
 import { plainMaterial } from '../../engine/materials.js';
 import { TURN } from '../../toys/palette.js';
 import { spotOf } from '../grid.js';
 
+const RIM = '#2f6fd6';
+const CHINA = '#fffbf1';
+const ARROW = '#1c2b4a';
+const SIDES = 20;
+
+/** A flat round disc without a bottom face. */
+function disc(radius, y, colour) {
+  const geometry = new CylinderGeometry(radius, radius, y, SIDES, 1);
+  geometry.deleteAttribute('uv');
+  geometry.translate(0, y / 2, 0);
+  return paint(geometry, colour);
+}
+
 /** Flat on the mat, the arrow pointing to +z. */
 function dish() {
-  const sides = DETAIL.balanced.sides + 6;
+  const rim = ring({ c: [0, 0, 0], radius: 0.425, tube: 0.045, rot: [Math.PI / 2, 0, 0], seg: [5, SIDES] }, soft(RIM));
+  rim.scale(1, 0.8, 1);
+  rim.translate(0, 0.008, 0);
+  // Little white dots around the rim, as on a real plate.
+  const dots = Array.from({ length: 8 }, (_, i) => {
+    const angle = ((i + 0.5) / 8) * Math.PI * 2;
+    return cyl({ c: [Math.sin(angle) * 0.425, 0.044, Math.cos(angle) * 0.425], r: 0.022, len: 0.006, sides: 6 }, CHINA);
+  });
   return merge([
-    cyl({ c: [0, 0.012, 0], r: 0.45, len: 0.024, sides }, '#3a86ff'),
-    cyl({ c: [0, 0.028, 0], r: 0.37, len: 0.012, sides }, '#fffbf1'),
-    slab({ c: [0, 0.04, -0.1], size: [0.15, 0.014, 0.34] }, '#1c2b4a'),
-    cyl({ c: [0, 0.04, 0.17], r: 0.21, len: 0.014, sides: 3 }, '#1c2b4a'),
+    disc(0.425, 0.006, CHINA),
+    disc(0.34, 0.0075, '#cfe0f7'),
+    disc(0.31, 0.009, CHINA),
+    rim,
+    ...dots,
+    slab({ c: [0, 0.0105, -0.12], size: [0.15, 0.003, 0.32] }, ARROW),
+    // Three sides make the head; its first corner looks to +z.
+    cyl({ c: [0, 0.0105, 0.11], r: 0.215, len: 0.003, sides: 3 }, ARROW),
   ]);
 }
 

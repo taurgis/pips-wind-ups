@@ -21,7 +21,7 @@ const BUDGET = {
 const BOARD_CALLS = 8;
 const BOARD_TRIANGLES = 4000;
 
-const KINDS = ['robot', 'mouse', 'train'];
+const KINDS = ['robot', 'mouse', 'train', 'duck', 'teapot', 'ladybird', 'horse'];
 
 /** What a renderer would be asked to draw at this quality. */
 function workload(roots, preset) {
@@ -72,12 +72,10 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
   });
 
   test(`${preset}: the fullest level stays in budget, with room for the board`, (t) => {
-    // The mouse and the train are the costly ones: 16 of each mix.
+    // Every kind at once costs the most draw calls; 16 of one kind the most triangles.
     const mixes = [
-      Array.from({ length: 16 }, (_, i) => KINDS[i % 3]),
-      Array(16).fill('robot'),
-      Array(16).fill('mouse'),
-      Array(16).fill('train'),
+      Array.from({ length: 16 }, (_, i) => KINDS[i % KINDS.length]),
+      ...KINDS.map((kind) => Array(16).fill(kind)),
     ];
     const room = playroom.build(5, 7, preset);
     const pip = createPip({ preset });
@@ -92,7 +90,7 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
 }
 
 test('the draw calls do not grow with the number of toys', () => {
-  const calls = (count) => workload([fullBatch('high', Array.from({ length: count }, (_, i) => KINDS[i % 3])).root], 'high').calls;
+  const calls = (count) => workload([fullBatch('high', Array.from({ length: count }, (_, i) => ['robot', 'mouse', 'train'][i % 3])).root], 'high').calls;
   assert.equal(calls(16), calls(3));
 });
 
