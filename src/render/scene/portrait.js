@@ -4,6 +4,7 @@ import { Color, PerspectiveCamera, Scene } from 'three';
 import { lengthOf } from '../../core/toys.js';
 import { addLights } from '../engine/lights.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
+import { glance } from './prepare.js';
 
 const SIZE = 192;
 const PAPER = '#fffbf1';
@@ -24,7 +25,40 @@ function createStage(preset) {
 export function createPortraits(engine) {
   let stage = null;
 
+  /** Put the toy on the stage, built at the board's quality. */
+  function pose(kind, color) {
+    stage ??= createStage(engine.preset);
+    const { batch, camera } = stage;
+    batch.setPreset(engine.preset);
+    const [toy] = batch.setToys([{ kind, color }]);
+    toy.turn = 0.6;
+    batch.update(0);
+    const tall = lengthOf(kind) > 1 ? 2.1 : 1.2;
+    const distance = tall / 2 / Math.tan((4 * Math.PI) / 180);
+    camera.position.set(0, 0.45 + distance * 0.5, distance * 0.87);
+    camera.lookAt(0, 0.45, 0);
+    return stage;
+  }
+
   return {
+    /**
+     * What the first picture costs once, ahead of time: two steps, see prepare.js.
+     * @param {string} kind
+     * @param {number} [color]
+     * @yields {() => unknown} a step
+     */
+    *warm(kind, color) {
+      const { renderer } = engine;
+      if (!renderer) return;
+      yield () => {
+        const { scene, camera } = pose(kind, color);
+        return renderer.compileAsync(scene, camera);
+      };
+      yield () => {
+        const { scene, camera } = pose(kind, color);
+        glance(renderer, scene, camera);
+      };
+    },
     /**
      * Draws the toy in a corner of the game canvas, copies it, and draws the
      * board over it again, all before the browser shows a frame.
@@ -42,16 +76,7 @@ export function createPortraits(engine) {
       const context = picture.getContext('2d');
       if (!context) return null;
 
-      stage ??= createStage(engine.preset);
-      const { batch, scene, camera } = stage;
-      batch.setPreset(engine.preset);
-      const [toy] = batch.setToys([{ kind, color }]);
-      toy.turn = 0.6;
-      batch.update(0);
-      const tall = lengthOf(kind) > 1 ? 2.1 : 1.2;
-      const distance = tall / 2 / Math.tan((4 * Math.PI) / 180);
-      camera.position.set(0, 0.45 + distance * 0.5, distance * 0.87);
-      camera.lookAt(0, 0.45, 0);
+      const { scene, camera } = pose(kind, color);
 
       const side = Math.min(SIZE, engine.width, engine.height);
       const ratio = renderer.getPixelRatio();

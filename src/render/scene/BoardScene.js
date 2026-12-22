@@ -21,6 +21,7 @@ import { halfOf, homeOf, spotOf } from './grid.js';
 import { createHighlights } from './highlights.js';
 import { neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
+import { firstPicture } from './prepare.js';
 import { createRoomKeeper, discard } from './scenery.js';
 import { createTimeline } from './timeline.js';
 
@@ -194,33 +195,51 @@ export function createBoard(engine) {
   const ray = new Raycaster();
   const pointer = new Vector2();
 
+  function load(next, position, room) {
+    halt();
+    effects.clear();
+    lights.clear();
+    clearScenery();
+    level = next;
+    marked = -1;
+    expected = null;
+    fitted = '';
+    anchors = room.anchors?.(level.cols, level.rows) ?? defaultAnchors(level.cols, level.rows);
+    engine.setBackground(room.background);
+    cast.setPreset(engine.preset);
+    pip.setPreset(engine.preset);
+    cast.load(level, anchors.mouth);
+    rooms.show(room, level.cols, level.rows, engine.preset);
+    ribbons = createRibbons(level);
+    scenery = [buildPlates(level), ribbons?.mesh].filter(Boolean);
+    for (const object of scenery) root.add(object);
+    pip.place(anchors.pip);
+    show(position, []);
+    cast.update(0, calm);
+    refit();
+    stir();
+  }
+
+  /**
+   * See `Board` in contracts.js.
+   * @yields {() => unknown} a step
+   */
+  function* prepare(next, position, can, room, card) {
+    // The room is the largest single piece, so it has a step of its own.
+    yield () => rooms.show(room, next.cols, next.rows, engine.preset);
+    yield () => {
+      load(next, position, room);
+      show(position, can);
+    };
+    yield* firstPicture(engine);
+    yield* portraits.warm(card.kind, card.color);
+  }
+
   return {
-    load(next, position, room) {
-      halt();
-      effects.clear();
-      lights.clear();
-      clearScenery();
-      level = next;
-      marked = -1;
-      expected = null;
-      fitted = '';
-      anchors = room.anchors?.(level.cols, level.rows) ?? defaultAnchors(level.cols, level.rows);
-      engine.setBackground(room.background);
-      cast.setPreset(engine.preset);
-      pip.setPreset(engine.preset);
-      cast.load(level, anchors.mouth);
-      rooms.show(room, level.cols, level.rows, engine.preset);
-      ribbons = createRibbons(level);
-      scenery = [buildPlates(level), ribbons?.mesh].filter(Boolean);
-      for (const object of scenery) root.add(object);
-      pip.place(anchors.pip);
-      show(position, []);
-      cast.update(0, calm);
-      refit();
-      stir();
-    },
+    load,
     play,
     show,
+    prepare,
     pick(x, y) {
       if (!level) return -1;
       refit();

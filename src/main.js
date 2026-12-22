@@ -25,6 +25,7 @@ import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
 import { attachTestHook } from './app/test-hook.js';
+import { createWarmUp, prepareNext } from './app/warm-up.js';
 
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
@@ -41,6 +42,7 @@ function boot() {
   const parts = { audio, board };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
+  const warmUp = createWarmUp(() => prepareNext(board, LEVELS, state.save.solved, roomFor));
 
   const loop = createLoop({
     motion: () => board,
@@ -61,6 +63,7 @@ function boot() {
     state: () => state,
     playing: () => playing,
     onPlay(levelId) {
+      warmUp.stop();
       playing = true;
       loop.cover('home', false);
       input.setEnabled(true);
@@ -125,6 +128,7 @@ function boot() {
   showHome();
   loop.start();
   document.getElementById('loading')?.classList.add('is-hidden');
+  warmUp.start();
   attachTestHook({
     screenOf: board.screenOf,
     busy: () => game.busy,
