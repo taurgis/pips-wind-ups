@@ -35,8 +35,7 @@
 //   a 'clock' wakes every sleeper as it leaves, a 'music' box puts toys to sleep.
 // jacks: a box that is up blocks the road. After every tap that makes something leave, all change.
 // holes: missing tiles of a shaped mat. A road ends where the mat ends, also in the middle.
-// teach: message key of Pip's line at the start, one of TEACH_KEYS.
-// hand: toys the hand points at, in order.
+// teach: message key of Pip's line at the start, one of TEACH_KEYS. hand: toys the hand points at, in order.
 
 /** Every `teach` key. `ui/play/messages.js` holds a text for each. */
 export const TEACH_KEYS = Object.freeze([
@@ -51,8 +50,7 @@ export const TEACH_KEYS = Object.freeze([
   'play.teach.plate', // level 17: a plate turns a toy
   'play.teach.pair', // level 25: friends leave together
   'play.teach.deep', // level 33: a deep sleeper needs two visits
-  'play.teach.frog', 'play.teach.clock', // levels 41 and 57: the frog, the alarm clock
-  'play.teach.music', 'play.teach.jack', // levels 89 and 113: the music box, the jack-in-the-box
+  'play.teach.frog', 'play.teach.clock', 'play.teach.music', 'play.teach.jack', // levels 41, 57, 89, 113
 ]);
 
 /* ---------------------------------------------------------------- the rules */
