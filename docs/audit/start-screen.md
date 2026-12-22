@@ -23,7 +23,7 @@ The route is good and must stay: one large button, one tap to the first level, n
 | Buttons | Dark edge, round corners, solid shadow that presses in | The same | Already right |
 | Sound | Off at first, one friendly invitation | The same | Already right |
 
-Since ST-S1 (`4465066`) the top row, the gear and the level on Play are as in the rule, and DS1 (`f27a056`) gave headings the series' font. The "Wind-Ups now" column is the state at 82073a9.
+Since ST-S1 (`4465066`) the top row, the gear and the level on Play are as in the rule, and DS1 (`f27a056`) gave headings the series' font. Since ST-S3 (`f033dcc`) the loading screen, the name and the app icon are as in the rule too. The "Wind-Ups now" column is the state at 82073a9.
 
 ## What stays Wind-Ups' own
 
@@ -69,6 +69,8 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `render/shelf/shelfScene.js`, `ui/home/index.js`, `stage.js`, `home.css`, `contracts.js` (`showPip`), `docs/architecture.md`, `tests/render/shelf/shelf.test.js`. **Size** M. **Risk** medium: keep toys clear of Pip's tail and jump, stay inside the Balanced budget (60 draw calls), and `pick` must tell Pip from a toy.
 
 ### 4. Nothing before or around the name says "Pip"
+**Fixed** in `f033dcc` (ST-S3). The name is drawn in capitals, as Pocket Forts writes its own, and the loading screen shows Pip with his key (the app icon) instead of the key alone. The head is in `tools/brand/art.mjs`, the drawing on screens in `ui/base/brand.js`, not in `ui/home/wordmark.js`. The text below is the state at 82073a9.
+
 **Evidence.** Loading is a ring on beige, without name or fox, and it cuts off hard. Pocket Forts shows its emblem, Pip, the name and a bar, and fades in 0.35 s. The name in Wind-Ups is a plain `h1` in the device's font, so it differs per device and even per language: Japanese and Korean gave it other letters in my run. The ring kept turning with "reduce motion" on.
 **Fix.** One wordmark as an inline SVG with the letters as outlines: a small "Pip's" above a large "Wind-Ups" in Bricolage Grotesque at weight 850, with Pocket Forts' yellow line under it and the wind-up key as emblem. Outlines mean no font to download. The name is the same in all 16 languages, so no translation. Use it on the start screen (keep the `h1` with its text for screen readers) and on the loading screen, where Pip's head sits under a turning key. Pip's head can come from the `pip-fox` symbol in Pocket Forts' `index.html` (MIT, same author). Stop the key with `prefers-reduced-motion`, fade out in 0.3 s except with calm motion.
 **Files.** `index.html`, new `ui/home/wordmark.js`, `ui/home/start.js`, `home.css`, one line in `main.js`. **Size** M. **Risk** low. Keep the ids `loading` and `unsupported`: `tools/compat-lint.mjs` checks them. The font is under the OFL; check whether a line in the notices is wanted.
@@ -114,11 +116,15 @@ Pip's area on a first visit is 129 px high at 320x568 (231 px for a returning pl
 **Files.** `ui/home/index.js`. **Size** S. **Risk** none. Combine with finding 3.
 
 ### 11. The app icon shows no Pip
+**Fixed** in `f033dcc` (with PWA-4): Pip with his scarf and the key above his head, on mint. The text below is the state at 82073a9.
+
 **Evidence.** Pocket Forts' icon has Pip's head in front of a fort; Wind-Ups' has only a yellow key on mint. Side by side on a home screen they do not look related.
 **Fix.** The same Pip head in front of the key, on the mint ground. Same place and size as in Pocket Forts, and inside the safe zone of the maskable version.
 **Files.** `public/favicon.svg`, `public/icons/*`. **Size** S. **Risk** low. These files belong to the PWA topic; the drawing from finding 4 can be reused.
 
 ### 12. The start-up error is bare
+**Fixed** in `f033dcc` (ST-S3): Pip with his key stands above the text, also on the "needs an update" and "could not load" screens. The text below is the state at 82073a9.
+
 **Evidence.** With WebGL blocked on the page there is one line of text and a Reload button. Pocket Forts shows its emblem and a real heading.
 **Fix.** Put the emblem with Pip's head above the text. No new text.
 **Files.** `ui/base/notice.js`, `base.css`. **Size** S. **Risk** low. Lowest priority: few will see it.

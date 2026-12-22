@@ -75,11 +75,15 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Files.** `public/unsupported.js`, `tests/tooling/unsupported.test.js`, a browser test. **Size** S. **Risk** low.
 
 ### 6. The icon does not look like a Pip game
+**Fixed** in `f033dcc` (PWA-4, icon part): the rule below, with Pip's scarf added. `npm run images` redraws every icon from `tools/brand/art.mjs`. The text below is the state at 82073a9.
+
 **Evidence.** `public/icons/` holds a brass key on mint: no Pip, few details. Forts shows Pip's face in front of his fort. Next to each other nothing says they belong together, and a seven-year-old finds a game by its picture.
 **Fix.** One rule for the series: **Pip's face from the front, plus the one object of that game, thick outline, one flat background colour per game.** For Wind-Ups that is Pip with the key above his head on mint, which also matches the key on Pip's back in the game. A starting drawing is in the appendix.
 **Files.** `public/icons/*`, `public/favicon.svg`, new sources and a small generator in `tools/`. **Size** S. **Risk** low: installed copies may keep the old icon for a while, on iOS probably until the app is added again (inferred).
 
 ### 7. A white flash when the iOS app starts
+**Fixed** in `f033dcc` (PWA-4, launch images): 24 screens, upright and on their side, iPhone Duo included. Each image is a picture of the loading screen. Still to try on a real iPhone or iPad. The text below is the state at 82073a9.
+
 **Evidence.** `index.html` has no `apple-touch-startup-image`; Forts has sixteen. Docs: iOS does not make a launch screen from the manifest, and without an image it is white. The game's own loading screen is cream.
 **Fix.** Generate launch images in `#f6e2bd` with the new icon, upright and on its side, because children often hold an iPad sideways. Take Forts' sizes and add newer devices from Apple's current list. Keep them out of the precache, as Forts does (`vite.config.js`, `globIgnores`).
 **Files.** `index.html`, `vite.config.js`, `public/splash/`, the generator. **Size** S-M. **Risk** low. **Device:** whether the image fits, and a remaining white frame that WebKit has an open bug about.
@@ -140,7 +144,7 @@ Each ends with `npm run verify` and `npm run e2e` green, a push to `develop` and
 | **PWA-1 Safe updates and saves** | 3, 4, 9, 11 | `src/platform/{pwa-core,store}.js`, `src/app/{state,menus}.js`, `src/main.js`, `tests/platform/`, new `tests/e2e/pwa.e2e.mjs`, `docs/architecture.md` | M | After CS4 of the code structure audit, which rewrites `state.js` and `menus.js`. If CS4 is dropped: first |
 | **PWA-2 Start and swipe** | 5, 8 | `public/unsupported.js`, `src/ui/base/base.css`, `tests/tooling/unsupported.test.js` | S | Any time |
 | **PWA-3 Installing** | 1, 2 | `src/platform/install.js` (new), `src/platform/pwa*.js`, `src/main.js`, `src/app/menus.js`, `src/contracts.js`, `src/ui/settings/`, tests | M | After PWA-1 and the settings fixes (CS2 is then already in) |
-| **PWA-4 Icon and launch screen** | 6, 7, 10 | `public/icons/`, `public/favicon.svg`, `public/splash/`, `public/screenshots/`, `index.html`, `vite.config.js`, `tools/`, `tests/tooling/manifest.test.js` | M | Icon and launch images any time; screenshots last of all |
+| **PWA-4 Icon and launch screen** (6 and 7 done in `f033dcc`; 10 open) | 6, 7, 10 | `public/icons/`, `public/favicon.svg`, `public/splash/`, `public/screenshots/`, `index.html`, `vite.config.js`, `tools/`, `tests/tooling/manifest.test.js` | M | Icon and launch images any time; screenshots last of all |
 
 **Done when**
 - **PWA-1.** The new browser test covers finding 11 and fails on today's code for finding 3. A unit test shows no automatic reload while visible, one that a tap still reloads within 2.5 s, and one that a second tab's levels survive a change here. Starting again in one tab is not undone by the other. `docs/architecture.md` has the `VERSION` rule.

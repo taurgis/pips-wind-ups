@@ -120,6 +120,7 @@ A package edits only its own rows. A0 creates every module in the table as a sma
 | `tests/e2e/`, `docs/playtest.md` | The browser test (`npm run e2e`) and the child test sheet | B4, then D2 |
 | `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
 | `src/shared/`, `tests/shared/` | Facts that more than one part needs: sets and rooms, play limits, setting names and defaults | fix CS4 |
+| `tools/brand/`, `ui/base/brand.js` | The drawing of the game: Pip with his key, the name and their colours. `npm run images` writes the icons, the launch images and the drawings in `index.html` from `art.mjs`; screens point at those drawings. A test fails when they differ | fix ST-S3 |
 | `tools/privacy/` | The privacy page: its texts, and the build step that makes `privacy.html` with only what that build does (no crash reports without a DSN) | fix LEG-1 |
 | `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
 | `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
