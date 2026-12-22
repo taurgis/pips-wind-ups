@@ -193,9 +193,14 @@ export const TEACH_KEYS = Object.freeze([
 /** The toy an achievement puts on the shelf, as the card shows it. `line` is a message key. */
 /** @typedef {{ picture: HTMLElement | null, line: string, nextRoom: number | null }} Prize */
 
+/** What follows a solved level: today's time is used up, it is time for a short break, or neither. */
+/** @typedef {'limit'|'break'|null} Rest */
+
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
  * The play screen decides when Pip helps: it asks `getHint` for a toy and `locate` for its place.
+ * `onMoreTime` asks a grown-up's sum; `granted` runs only after the right answer, with the time
+ * added. `pipSaysAfter` says a line once, after a dead end or a first-time hint has had its turn.
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onNext(): void, onAgain(): void, onHome(): void,
@@ -204,6 +209,7 @@ export const TEACH_KEYS = Object.freeze([
  *   canReadAloud(): boolean,
  *   leftHanded(): boolean,
  *   getHint(): number | null,
+ *   onMoreTime(granted: () => void): void,
  *   locate(what: number | 'pip' | 'chest'): Point,
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
@@ -213,10 +219,11 @@ export const TEACH_KEYS = Object.freeze([
  *   sync(state: { inChest: number, total: number, canUndo: boolean, stuck: boolean }): void,
  *   tapped(toy: number, type: Outcome['type']): void,
  *   pipSays(key: string, mood?: PipMood): void,
+ *   pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: Point): void,
  *   hand(point: Point | null): void,
  *   busy(playing: boolean): void,
- *   solved(result: { isNew: boolean, last: boolean, rest: boolean,
+ *   solved(result: { isNew: boolean, last: boolean, rest: Rest,
  *                    earned: Earned|null, prize: Prize|null }): void,
  *   update(dt: number): void,
  *   close(): void
