@@ -10,6 +10,14 @@ import { homeOf } from './grid.js';
 
 /** How large a toy is once it lies in the chest. */
 export const BOXED = 0.42;
+/** At rest, one toy that can go gives a small hop after this long, then the next one after as long. */
+export const HOP_AFTER = 4;
+const HOP_SECONDS = 0.5;
+const HOP_HIGH = 0.1;
+/** A toy that drops into the chest is flat for this long, */
+const LANDING = 0.12;
+/** and this much. */
+const FLAT = 0.2;
 
 /** Where toy `i` lies in the chest: two loose rows, so the heap grows as the child plays. */
 export function heapSpot(mouth, i, long = false) {
@@ -41,6 +49,51 @@ export function createCast(preset) {
   const leaving = new Set();
   let free = new Set();
   let time = 0;
+  /** The toy that hops at rest (-1: none), the one before it, and how long nothing has happened. */
+  let hopper = -1;
+  let hopped = -1;
+  let waited = 0;
+  /** A finger or Pip's question has lit the mat: nothing hops then. */
+  let held = false;
+  /** Toys that have just dropped into the chest, and for how long. */
+  const landing = new Map();
+
+  /** Put the hopping toy down, and count anew. A toy that an act moves is left to the act. */
+  function settle() {
+    if (hopper >= 0 && !acting.has(hopper)) Object.assign(batch.toys[hopper], { y: 0, squash: 0 });
+    hopper = -1;
+    waited = 0;
+  }
+
+  /** One free toy at a time gives two little bounces, each in its turn, never a sleeper. */
+  function hopAtRest(dt) {
+    waited += dt;
+    if (hopper < 0) {
+      if (waited < HOP_AFTER) return;
+      const ready = [...free].filter((i) => !((gone >> i) & 1) && !batch.toys[i].zzz).sort((a, b) => a - b);
+      if (!ready.length) return;
+      hopper = ready.find((i) => i > hopped) ?? ready[0];
+      hopped = hopper;
+      waited = 0;
+      return;
+    }
+    const k = waited / HOP_SECONDS;
+    if (k >= 1) {
+      settle();
+      return;
+    }
+    const up = Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k / 2);
+    Object.assign(batch.toys[hopper], { y: up * HOP_HIGH, squash: -up * 0.07 });
+  }
+
+  function flatten(dt) {
+    for (const [i, before] of landing) {
+      const since = before + dt;
+      batch.toys[i].squash = since < LANDING ? Math.sin((since / LANDING) * Math.PI) * FLAT : 0;
+      if (since < LANDING) landing.set(i, since);
+      else landing.delete(i);
+    }
+  }
 
   /** Put toy `i` where `position` says it is, at rest. */
   function rest(i, position) {
@@ -68,6 +121,9 @@ export function createCast(preset) {
       level = next;
       mouth = chest;
       batch.setToys(level.toys);
+      hopper = -1;
+      hopped = -1;
+      landing.clear();
     },
     /** Snap every toy to `position`. @param {number[]} canGo the toys that can drive */
     show(position, canGo) {
@@ -75,12 +131,27 @@ export function createCast(preset) {
       leaving.clear();
       free = new Set(canGo);
       gone = position.gone;
+      hopper = -1;
+      waited = 0;
+      held = false;
+      // A toy that Step back takes out of the chest has not landed.
+      for (const i of landing.keys()) if (!((gone >> i) & 1)) landing.delete(i);
       batch.toys.forEach((_, i) => rest(i, position));
     },
     /** Indices of the toys that stand on the mat and can be tapped. */
     standing: () => batch.toys.map((_, i) => i).filter((i) => !((gone >> i) & 1) && !leaving.has(i)),
+    settle,
+    /** Toy `i` has just dropped into the chest. */
+    land: (i) => landing.set(i, 0),
+    /** No hop while the mat is lit. @param {boolean} next */
+    hold(next) {
+      held = next;
+      if (held) settle();
+    },
+    /** A toy hops or lands: every frame is drawn meanwhile. */
+    get moving() { return hopper >= 0 || landing.size > 0; },
     /**
-     * Sleepers breathe, the keys of free toys turn.
+     * Sleepers breathe, the keys of free toys turn, and after a while one hops.
      * @param {number} dt @param {boolean} calm
      */
     update(dt, calm) {
@@ -90,6 +161,11 @@ export function createCast(preset) {
         toy.squash = toy.zzz && !calm ? Math.sin(time * 2 + i) * 0.03 : 0;
         if (!calm && free.has(i)) toy.keyTurn += dt * 2.2;
       });
+      if (calm) landing.clear();
+      // At rest only: not while a toy drives, bumps or shakes.
+      if (calm || held || acting.size || leaving.size) settle();
+      else hopAtRest(dt);
+      flatten(dt);
       // Without a time the letters z stand still.
       batch.update(calm ? 0 : time);
     },

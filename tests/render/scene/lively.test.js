@@ -15,11 +15,15 @@ const LEVEL = {
   ],
 };
 
-async function resting(calm = false) {
+/**
+ * A board at rest. No toy is given as free, unless asked: a free one hops after a
+ * while, which has tests of its own (life.test.js).
+ */
+async function resting(calm = false, free = false) {
   const session = createSession(LEVEL);
   const { engine, board } = makeBoard(LEVEL);
   board.setCalm(calm);
-  board.show(session.position, session.canGo());
+  board.show(session.position, free ? session.canGo() : []);
   await step(board, 1.2);
   assert.equal(board.lively, false);
   return { session, engine, board };
@@ -37,7 +41,7 @@ for (const calm of [false, true]) {
     const { session, board } = await resting(calm);
     const changes = {
       load: () => board.load(LEVEL, session.position, playroom),
-      show: () => board.show(session.position, session.canGo()),
+      show: () => board.show(session.position, []),
       mark: () => board.mark([1, 0]),
       'mark off': () => board.mark(null),
       'rotation': () => board.setInsets({ ...INSETS, bottom: 0, right: 120 }),
@@ -69,7 +73,7 @@ for (const calm of [false, true]) {
       const outcome = session.tap(toy);
       const play = board.play(outcome);
       await finish(board, play, () => assert.equal(board.lively, true, outcome.type));
-      board.show(session.position, session.canGo());
+      board.show(session.position, []);
       // The tile lights and Pip's pose outlast the move itself.
       await step(board, 4.5);
       assert.equal(board.lively, false, outcome.type);
@@ -78,9 +82,10 @@ for (const calm of [false, true]) {
 }
 
 test('toys that breathe and keys that turn are no reason to draw every frame', async () => {
-  const { engine, board } = await resting();
+  const { engine, board } = await resting(false, true);
   const before = toysOf(engine).map((toy) => toy.keyTurn);
-  await step(board, 3);
+  // Just short of the first hop.
+  await step(board, 2.5);
   assert.notDeepEqual(toysOf(engine).map((toy) => toy.keyTurn), before, 'they do move');
   assert.equal(board.lively, false);
 });

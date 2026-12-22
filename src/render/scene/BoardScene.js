@@ -119,6 +119,7 @@ export function createBoard(engine) {
       return Math.abs(toy.cushion.x - spot.x) < 0.75 && Math.abs(toy.cushion.z - spot.z) < 0.75;
     });
     roads.show(level, view, cushioned);
+    cast.hold(Boolean(view));
     stir();
   }
 
@@ -358,7 +359,7 @@ export function createBoard(engine) {
       return marked >= 0 && cast.standing().includes(marked) ? marked : -1;
     },
     get lively() {
-      return lingering > 0 || playing || timeline.busy || effects.busy || lights.lit > 0 || pip.busy;
+      return lingering > 0 || playing || timeline.busy || effects.busy || cast.moving || lights.lit > 0 || pip.busy;
     },
     get calm() { return calm; },
     stir,

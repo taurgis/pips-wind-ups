@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { createSession } from '../../../src/core/session.js';
+import { MAX_DUST } from '../../../src/render/scene/effects.js';
 import { fakeEngine, finish, INSETS, makeBoard, object, step } from './fake-engine.js';
 
 /** 16 toys on the largest mat; the first row are deep sleepers. */
@@ -128,7 +129,7 @@ function boardMeshes(engine) {
   return own.map((name) => object(engine, name)).filter((mesh) => mesh?.visible);
 }
 
-test('the board itself stays within 8 draw calls and 4,000 triangles', async () => {
+test('the board itself stays within 8 draw calls and 4,000 triangles', async (t) => {
   const level = {
     ...FULL,
     toys: FULL.toys.map((toy, i) => (i === 5 || i === 6 ? { ...toy, sleep: undefined, pair: 11 - i } : toy)),
@@ -146,11 +147,14 @@ test('the board itself stays within 8 draw calls and 4,000 triangles', async () 
     const count = mesh.isInstancedMesh ? mesh.count : 1;
     triangles += ((mesh.geometry.index ?? mesh.geometry.attributes.position).count / 3) * count;
   }
-  // Sparks and "!" only live during a move; count them at their fullest.
+  // Sparks, "!" and dust only live during a move; count them at their fullest.
   const sparks = object(engine, 'sparks');
   const bangs = object(engine, 'bangs');
-  calls += [sparks, bangs].filter((mesh) => !mesh.visible).length;
-  triangles += (sparks.geometry.attributes.position.count / 3) * 90 + (bangs.geometry.index.count / 3) * 8;
+  const dust = object(engine, 'dust');
+  calls += [sparks, bangs, dust].filter((mesh) => !mesh.visible).length;
+  triangles += (sparks.geometry.attributes.position.count / 3) * 90 + (bangs.geometry.index.count / 3) * 8
+    + (dust.geometry.index.count / 3) * MAX_DUST;
+  t.diagnostic(`${calls} draw calls, ${triangles} triangles`);
   assert.ok(calls <= 8, `${calls} draw calls`);
   assert.ok(triangles <= 4000, `${triangles} triangles`);
 });

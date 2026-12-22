@@ -1,11 +1,12 @@
 /**
- * @file Sparks, confetti and the "!" above a toy that wakes up. Two instanced
- * meshes, whatever happens. Nothing here is needed to follow the rules.
+ * @file Sparks, confetti, the dust behind a driving toy and the "!" above a toy
+ * that wakes up. Three instanced meshes, whatever happens. Nothing here is needed
+ * to follow the rules.
  */
 
 import {
-  Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry,
-  Quaternion, BoxGeometry, Vector3, Euler,
+  BoxGeometry, BufferAttribute, CircleGeometry, Color, Euler, Group, InstancedMesh, Matrix4,
+  MeshBasicMaterial, OctahedronGeometry, Quaternion, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintAll } from '../engine/geo.js';
@@ -17,6 +18,24 @@ const MAX_SPARKS = 90;
 export const HANDFUL = 18;
 const MAX_BANGS = 8;
 const BANG_SECONDS = 0.9;
+export const MAX_DUST = 24;
+/** A puff of dust is this light in the middle and this dark at its rim, so it looks round without any light. */
+const DUST = ['#f3e8d3', '#c4ab88'];
+/** A flat puff leans back this far, towards the camera, so that it looks round. */
+const FACING = -0.7;
+
+/** A round puff of ten triangles. */
+function dustGeometry() {
+  const geometry = new CircleGeometry(0.14, 10);
+  geometry.deleteAttribute('uv');
+  const [middle, rim] = DUST.map((hex) => new Color(hex));
+  const points = geometry.attributes.position;
+  const colours = new Float32Array(points.count * 3);
+  // The first point of a circle is its middle.
+  for (let i = 0; i < points.count; i++) (i ? rim : middle).toArray(colours, i * 3);
+  geometry.setAttribute('color', new BufferAttribute(colours, 3));
+  return geometry;
+}
 
 function bar(width, height, y, z, colour) {
   const geometry = new BoxGeometry(width, height, 0.04);
@@ -52,8 +71,13 @@ export function createEffects() {
   const markGeometry = bangGeometry();
   const markMaterial = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const bangs = pool('bangs', markGeometry, markMaterial, MAX_BANGS);
+  const puffGeometry = dustGeometry();
+  // `transparent` although it is solid: then it uses the chevrons' program, which the
+  // first picture of a level has built, and the first drive does not wait for one.
+  const puffMaterial = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true });
+  const puffs = pool('dust', puffGeometry, puffMaterial, MAX_DUST);
   const root = new Group();
-  root.add(sparks, bangs);
+  root.add(sparks, bangs, puffs);
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -63,7 +87,23 @@ export function createEffects() {
   const colour = new Color();
   let particles = [];
   let marks = [];
+  let clouds = [];
   let calm = false;
+
+  /** Each puff drifts back and slows down, swells at once and then shrinks away. */
+  function drawDust() {
+    turn.setFromEuler(euler.set(FACING, 0, 0));
+    clouds.forEach((p, i) => {
+      const k = p.time / p.seconds;
+      const drift = p.time * (1 - k * 0.5);
+      at.set(p.x + p.vx * drift, 0.14 + p.time * 0.45, p.z + p.vz * drift);
+      size.setScalar(p.size * (k < 0.3 ? 0.5 + (k / 0.3) * 0.5 : 1 - ((k - 0.3) / 0.7) ** 2));
+      puffs.setMatrixAt(i, matrix.compose(at, turn, size));
+    });
+    puffs.count = clouds.length;
+    puffs.visible = puffs.count > 0;
+    puffs.instanceMatrix.needsUpdate = true;
+  }
 
   function draw() {
     const shown = particles.filter((p) => p.time >= 0).slice(0, MAX_SPARKS);
@@ -97,7 +137,21 @@ export function createEffects() {
 
   return {
     root,
-    get busy() { return particles.length + marks.length > 0; },
+    get busy() { return particles.length + marks.length + clouds.length > 0; },
+    /** Dust kicked up at a point by a toy that drives towards `heading` (rotation.y). */
+    dust({ x, z }, heading, count, speed) {
+      if (calm) return;
+      for (let i = 0; i < count; i++) {
+        const angle = heading + Math.PI + (Math.random() - 0.5) * 1.9;
+        clouds.push({
+          x, z, time: 0, seconds: 0.42 + Math.random() * 0.22, size: 0.7 + Math.random() * 0.7,
+          vx: Math.sin(angle) * speed, vz: Math.cos(angle) * speed,
+        });
+      }
+      // The oldest make room: they are nearly gone.
+      if (clouds.length > MAX_DUST) clouds.splice(0, clouds.length - MAX_DUST);
+      drawDust();
+    },
     /** A small fountain at a point. */
     burst({ x, y, z }, colours, count = 8, power = 1.2) {
       if (calm) return;
@@ -138,10 +192,19 @@ export function createEffects() {
     },
     setCalm(next) {
       calm = next;
-      if (calm) particles = [];
+      if (calm) {
+        particles = [];
+        clouds = [];
+      }
       draw();
+      drawDust();
     },
     update(dt) {
+      if (clouds.length) {
+        for (const cloud of clouds) cloud.time += dt;
+        clouds = clouds.filter((cloud) => cloud.time < cloud.seconds);
+        drawDust();
+      }
       if (!particles.length && !marks.length) return;
       for (const p of particles) p.time += dt;
       for (const mark of marks) mark.time += dt;
@@ -152,7 +215,9 @@ export function createEffects() {
     clear() {
       particles = [];
       marks = [];
+      clouds = [];
       draw();
+      drawDust();
     },
     dispose() {
       sparkGeometry.dispose();
@@ -161,6 +226,9 @@ export function createEffects() {
       markMaterial.dispose();
       sparks.dispose();
       bangs.dispose();
+      puffGeometry.dispose();
+      puffMaterial.dispose();
+      puffs.dispose();
     },
   };
 }

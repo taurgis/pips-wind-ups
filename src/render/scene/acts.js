@@ -20,6 +20,16 @@ const WINDING = 30;
 const SPINNING = 36;
 /** A child sees a toy wake up before it drives off. */
 const SEE = 0.3;
+/** A toy crouches this flat before it leaves, and is this tall as it shoots off. */
+const CROUCH = 0.18;
+const STRETCH = 0.14;
+/** The part of a drive in which the crouch becomes the stretch. */
+const LEAP = 0.2;
+/** Tiles between two puffs of dust. */
+const PUFF_EVERY = 0.55;
+
+/** From the crouch to the stretch at once, then back to its own shape by the end of the drive. */
+const speedUp = (k) => (k < LEAP ? CROUCH - (k / LEAP) * (CROUCH + STRETCH) : -STRETCH * ((1 - k) / (1 - LEAP)));
 
 /**
  * @param {Object} stage what one play works with
@@ -37,6 +47,15 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
   const tween = (seconds, step) => timeline.tween(seconds, step);
   const { toys, acting, leaving } = cast;
   let landed = 0;
+  // A toy that was hopping at rest stands on the mat again before anything else moves it.
+  cast.settle();
+
+  /** Dust behind the wheels of toy `i`, which faces the way it drives. */
+  function puff(i, count, speed) {
+    const toy = toys[i];
+    const heel = halfOf(level, i) + 0.32;
+    effects.dust({ x: toy.x - Math.sin(toy.turn) * heel, z: toy.z - Math.cos(toy.turn) * heel }, toy.turn, count, speed);
+  }
 
   function place(i, track, s) {
     const { x, z, turn } = poseAt(track, s, halfOf(level, i));
@@ -116,13 +135,16 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
         toy.x = from.x + (to.x - from.x) * k;
         toy.z = from.z + (to.z - from.z) * k;
         toy.y = from.y + (to.y - from.y) * k + arc(k) * height;
+        toy.squash = -arc(k) * STRETCH;
         toy.scale = 1 - (1 - BOXED) * k * k;
         // Turn in the air to the way it will lie.
         toy.turn = from.turn + Math.atan2(Math.sin(to.turn - from.turn), Math.cos(to.turn - from.turn)) * k;
       });
       if (!done) return false;
     }
-    Object.assign(toy, to, { scale: BOXED, caps: 0 });
+    Object.assign(toy, to, { scale: BOXED, squash: 0, caps: 0 });
+    // It flattens as it lands, beside whatever comes next: nothing waits for it.
+    if (!calm) cast.land(i);
     effects.burst({ x: to.x, y: to.y + 0.3, z: to.z }, CONFETTI, 8, 0.9);
     cue('chest', { step: landed++, toy: i });
     return true;
@@ -147,15 +169,19 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     leaving.add(i);
     toy.squash = 0;
     cue('wind', { toy: i });
+    const crouch = calm ? 0 : CROUCH;
     while (waiting.length && waiting[0].at < 0) later.push(wake(waiting.shift(), i));
     const rested = toy.keyTurn;
     const wound = await tween(WIND * pace, (k) => {
       place(i, track, half - 0.14 * ease(k));
+      toy.squash = crouch * ease(k);
       toy.keyTurn = rested + k * WIND * pace * WINDING;
     });
     if (!wound) return false;
     cue('drive', { toy: i });
     pip.perk();
+    puff(i, 5, 1.25);
+    let puffed = half;
     const seconds = Math.min(0.55, 0.24 + 0.07 * (end - half)) * pace;
     const wind = toy.keyTurn;
     const done = await tween(seconds, (k) => {
@@ -163,6 +189,11 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
       place(i, track, s);
       toy.keyTurn = wind + k * seconds * SPINNING;
       toy.y = calm ? 0 : Math.abs(Math.sin(s * 8)) * 0.035;
+      toy.squash = calm ? 0 : speedUp(k);
+      if (s - puffed > PUFF_EVERY) {
+        puffed = s;
+        puff(i, 2, 0.8);
+      }
       fire(s);
     });
     if (!done) return false;
@@ -179,8 +210,15 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
     const reach = path.length + 0.26;
     acting.add(i);
     toy.squash = 0;
-    if (!(await tween(0.1, (k) => place(i, track, half - 0.09 * ease(k))))) return false;
-    const there = await tween(0.14 + 0.07 * path.length, (k) => place(i, track, half - 0.09 + (reach + 0.09) * k * k));
+    const crouched = await tween(0.1, (k) => {
+      place(i, track, half - 0.09 * ease(k));
+      toy.squash = calm ? 0 : CROUCH * ease(k);
+    });
+    if (!crouched) return false;
+    const there = await tween(0.14 + 0.07 * path.length, (k) => {
+      place(i, track, half - 0.09 + (reach + 0.09) * k * k);
+      toy.squash = calm ? 0 : speedUp(k);
+    });
     if (!there) return false;
     cue('bump', { toy: i });
     const nose = track.at(half + reach + half + 0.4);
