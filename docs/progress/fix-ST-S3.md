@@ -26,7 +26,7 @@ The drawings, the loading screen and its styles add 4.7 KB. The other 9.6 KB are
 
 | Line | How it was checked |
 | --- | --- |
-| Loading, start and icon next to Pocket Forts' are one series | A picture of both games side by side, shown to the owner. **The owner has not judged it yet** |
+| Loading, start and icon next to Pocket Forts' are one series | A picture of both games side by side, shown to the owner, who approved it on 2026-12-22 |
 | The name looks the same in all 16 languages | It is outlines. The start screen in 16 languages at 320x568, 375x667, 667x375, 844x390, 768x1024, 1024x768 and 568x320 on a first visit: no overlap, nothing outside the screen, no scrolling |
 | Pip keeps his room | His area on a first visit is 219 px at 320x568 (was 214) and 299 px at 375x667 (was 293) |
 | Still with "reduce motion" | The launch images are taken that way; the rule is in `index.html` |
