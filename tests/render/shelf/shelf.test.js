@@ -47,8 +47,13 @@ function shelf(spots) {
   return view;
 }
 
-const bodies = (view) => view.scene.children.at(-1).children
-  .filter((mesh) => Object.keys(KINDS).includes(mesh.name));
+const bodies = (view) => {
+  const found = [];
+  view.scene.traverseVisible((mesh) => {
+    if (Object.keys(KINDS).includes(mesh.name)) found.push(mesh);
+  });
+  return found;
+};
 
 test('every toy stands inside its box', () => {
   const spots = boxes(EARNED);
@@ -149,12 +154,21 @@ const STAGES = [[300, 219], [343, 299], [260, 355], [334, 370], [520, 420], [407
 const KINDS_ALL = ['robot', 'mouse', 'train', 'duck', 'teapot', 'ladybird', 'horse'];
 const trio = (kinds) => kinds.map((kind, i) => ({ key: `toy:${i}`, kind, color: i }));
 
+/** Pip is drawn first; the toys come some steps later. @returns {number} the steps it took */
+function arrive(view) {
+  let steps = 0;
+  while (!bodies(view).length && steps < 40) {
+    view.update(0.03);
+    steps += 1;
+  }
+  return steps;
+}
+
 function corner(width, height, toys) {
   const view = createShelfScene();
   view.resize(width, height);
   view.showPip(toys);
-  // Pip is drawn first; the toys come a few steps later.
-  for (let step = 0; step < 3; step++) view.update(0.03);
+  arrive(view);
   view.update(0);
   return view;
 }
@@ -227,21 +241,57 @@ test('on the start screen every toy is whole in the canvas and none is in front 
   }
 });
 
-test('Pip is there first, and the toys follow a few steps later; from then on they are there at once', () => {
+test('Pip is there first, and the toys follow in steps; from then on they are there at once', () => {
   const view = createShelfScene();
   view.resize(343, 299);
   view.showPip(trio(['robot', 'mouse', 'train']));
-  const toys = () => view.scene.getObjectByName('robot');
   view.update(0);
   assert.ok(view.scene.getObjectByName('pip'));
-  assert.equal(toys(), undefined);
-  view.update(0.03);
-  view.update(0.03);
-  assert.equal(toys(), undefined);
-  assert.equal(view.update(0.03), true);
-  assert.ok(toys());
+  assert.equal(bodies(view).length, 0);
+  assert.equal(view.pick(10, 250), null);
+  // Three steps for Pip alone, then one for each shape and one to place them.
+  assert.ok(arrive(view) >= 7);
+  assert.equal(bodies(view).length, 3);
   view.resize(260, 355);
-  assert.ok(toys());
+  assert.equal(bodies(view).length, 3);
+  view.dispose();
+});
+
+test('the first time, each step sends one mesh to the graphics chip and no picture shows a part of the toys', async () => {
+  const view = createShelfScene();
+  view.resize(343, 299);
+  view.showPip(trio(['robot', 'duck', 'horse']));
+  /** The meshes of the scene that the camera would draw now. */
+  const drawn = () => {
+    const names = [];
+    view.scene.traverseVisible((mesh) => {
+      if (mesh.isMesh && mesh.layers.isEnabled(0) && (!mesh.isInstancedMesh || mesh.count > 0)) names.push(mesh.name);
+    });
+    return names;
+  };
+  const alone = [];
+  let compiled = 0;
+  const renderer = {
+    shadowMap: { enabled: false },
+    setScissor() {},
+    setScissorTest() {},
+    render: () => alone.push(drawn()),
+    compileAsync: () => { compiled += 1; return Promise.resolve(); },
+  };
+  for (let step = 0; step < 80 && !bodies(view).length; step++) {
+    const before = alone.length;
+    view.update(0.03, /** @type {any} */ (renderer));
+    assert.ok(alone.length - before <= 1, 'one picture alone a step');
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  // All three at once: no picture before this one showed any of them.
+  assert.equal(bodies(view).length, 3);
+  assert.ok(alone.length >= 10, `${alone.length} meshes were sent`);
+  // Only one mesh without a name, the shade: Pip and his rug are on screen already.
+  assert.equal(alone.filter(([only]) => !only).length, 1);
+  for (const names of alone) assert.equal(names.length, 1, names.join());
+  for (const name of ['robot', 'duck', 'horse', 'keys', 'eyes-open']) assert.ok(alone.some(([only]) => only === name), name);
+  assert.ok(compiled > 0);
   view.dispose();
 });
 

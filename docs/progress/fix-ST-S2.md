@@ -2,7 +2,7 @@
 
 Status: done
 
-Findings 3 and 10 of `docs/audit/start-screen.md`, in `91a6f82` (contracts first in `75bed7d`). Finding 8 (the rug) was already done in ST-S1.
+Findings 3 and 10 of `docs/audit/start-screen.md`, in `91a6f82` (contracts first in `75bed7d`). Finding 8 (the rug) was already done in ST-S1. The hitch the owner saw when the toys appeared was fixed afterwards (see below).
 
 ## What a child sees
 
@@ -30,6 +30,19 @@ Screenshots were looked at for every size above and at 360x640, in all five room
 
 Building and compiling the toys before the first picture made the start screen about twice as slow (median 1.47 s to 2.84 s with a four times slower processor, software renderer). Pip and his rug are therefore drawn first, and the toys are built on the third step after that. Time to the first painted start screen, 16 rounds in turn against `14e0d32`: median 1.60 s before, 1.59 s after. The toys appear a moment later, and only on the first visit to the screen.
 
+**The hitch.** The owner tried it on their device: the screen stuttered a little as the toys appeared. All of their work was done in one picture: three shapes, their programs and the upload. It is now spread out (`render/shelf/startToys.js`): three pictures after Pip, one shape a picture, then one program or mesh a picture, as `render/scene/prepare.js` does for the first level. Only the toys and one shade are sent; `firstPicture` got an optional filter for that. The toys show when all of it is done, so never one by one. On a later visit they are there at once.
+
+Measured in headless Chromium with a four times slower processor (software renderer), before and after:
+
+| What | Before | After |
+| --- | --- | --- |
+| The picture that brought the toys, 375x667, four runs | 370 to 440 ms | gone; no step of the toys over 60 ms. What is left is Pip's own first picture (130 to 200 ms), which was there before the toys existed |
+| Start screen painted, 30 runs in turn | median 1.16 s | median 1.17 s |
+| A tap on Play meant for 0.7 s after that, to the level, 24 runs in turn | median 2.7 s (the tap itself waited for the frozen page) | median 2.1 s |
+| The same at 2 s and at 7 s, 14 runs in turn | median 1.39 s and 0.55 s | median 1.19 s and 0.45 s |
+
+The six sizes look pixel for pixel as before (calm motion, a new player and one with twelve levels solved). `shelf.test.js` checks that each step sends one mesh, that neither Pip nor the rug is sent again and that no picture shows part of the toys.
+
 ## Choices the plan did not spell out
 
 - **No order between rooms and moments** is in the save, so after the toy earned last (`newest`) come the moments and then the rooms, each last first.
@@ -43,7 +56,8 @@ Building and compiling the toys before the first picture made the start screen a
 
 ## Not checked
 
-- Safari, iOS and a real device, above all the start on an iPad Air 2: whether the moment at which the toys appear is visible as a hitch.
+- Safari, iOS and a real device. **The hitch needs the owner's iPad:** a real graphics chip builds programs in another time than the software renderer, and Safari may or may not do it beside the page. In the first second Pip's own first picture and the level's preparation (`app/warm-up.js`) run too, so a small hitch could be left from those.
+- How long after Pip the toys show on a device. The steps are about 25 pictures, so about a second at 30 pictures a second.
 - A child: whether the toys are found and tapped, and whether the yellow Play button still stands out enough in the yellow kitchen.
 - The sounds by ear.
 
@@ -56,5 +70,5 @@ Building and compiling the toys before the first picture made the start screen a
 ## For the other Pip games
 
 - **Fireflies, when it gets its start screen:** Pip in his own place with things the child has won, in the colours of where the child is, without text; a tap on anything answers with a sound. `render/shelf/startLayout.js` (Pip and up to three things, in two arrangements) has no dependencies and can be copied.
-- **Both:** draw Pip first and add the extras a few frames later. It kept the start as fast as before.
+- **Both:** draw Pip first and add the extras a few frames later. It kept the start as fast as before. Prepare the extras one mesh a picture and show them together: all in one picture is a hitch a user can see.
 - **Pocket Forts:** its start screen already shows the islands and how far the child is (the audit); nothing to carry over. Its code was not read for this.

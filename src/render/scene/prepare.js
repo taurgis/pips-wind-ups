@@ -49,12 +49,13 @@ function drawAlone({ renderer, scene, camera }, part, shadows) {
 /**
  * Steps for what stands on the board now.
  * @param {import('../../contracts.js').Engine} engine
+ * @param {(mesh: import('three').Object3D) => boolean} [wanted] which of its meshes are still to be made
  * @yields {() => unknown} a step
  */
-export function* firstPicture(engine) {
+export function* firstPicture(engine, wanted = () => true) {
   const { renderer, scene, camera } = engine;
   if (!renderer) return;
-  for (const part of meshesOf(scene)) {
+  for (const part of meshesOf(scene).filter((mesh) => wanted(mesh))) {
     // Where the browser compiles beside the page (KHR_parallel_shader_compile)
     // the promise waits without holding anything up. `compileAsync` takes
     // children along, also those that are not drawn, so a parent is left to the draw.
