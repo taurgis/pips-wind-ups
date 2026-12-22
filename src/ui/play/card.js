@@ -13,15 +13,15 @@ import { icon } from './icons.js';
  * @returns {{ node: HTMLElement, primary: HTMLElement }}
  */
 export function createCard({ picture, isNew, last, rest }, callbacks) {
-  const button = (key, drawing, onClick, extra) => el('button', { class: `btn ${extra}`, onClick }, [
+  const button = (name, drawing, onClick, extra) => el('button', { class: `btn ${extra}`, 'data-key': name, onClick }, [
     icon(drawing),
-    el('span', { text: t(key) }),
+    el('span', { text: t(`play.${name}`) }),
   ]);
   // After the last level there is nothing next: the child goes to see the full shelf.
   let primary;
-  if (rest) primary = button('play.home', 'home', callbacks.onHome, 'btn--primary');
-  else if (last) primary = button('play.shelf', 'shelf', callbacks.onShelf, 'btn--primary');
-  else primary = button('play.next', 'next', callbacks.onNext, 'btn--primary');
+  if (rest) primary = button('home', 'home', callbacks.onHome, 'btn--primary');
+  else if (last) primary = button('shelf', 'shelf', callbacks.onShelf, 'btn--primary');
+  else primary = button('next', 'next', callbacks.onNext, 'btn--primary');
 
   const children = [el('h2', { text: t('play.hooray') })];
   children.push(el('div', { class: 'play-picture' }, [picture ?? icon('key')]));
@@ -31,7 +31,7 @@ export function createCard({ picture, isNew, last, rest }, callbacks) {
     const row = [icon('moon'), el('p', { text })];
     if (callbacks.canReadAloud()) {
       row.push(el('button', {
-        class: 'btn btn--small', 'aria-label': t('play.readAloud'),
+        class: 'btn btn--small', 'data-key': 'read-aloud', 'aria-label': t('play.readAloud'),
         onClick: () => callbacks.onReadAloud(text),
       }, [icon('speaker')]));
     }
@@ -41,7 +41,7 @@ export function createCard({ picture, isNew, last, rest }, callbacks) {
   }
   children.push(primary);
   // No Again when it is time to rest.
-  if (!rest) children.push(button('play.again', 'restart', callbacks.onAgain, 'btn--small play-again'));
+  if (!rest) children.push(button('again', 'restart', callbacks.onAgain, 'btn--small play-again'));
 
   const node = el('div', { class: 'card play-card', role: 'dialog', 'aria-label': t('play.hooray') }, children);
   return { node, primary };

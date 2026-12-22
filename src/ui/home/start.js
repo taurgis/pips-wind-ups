@@ -19,13 +19,14 @@ export function createStart({ callbacks, go }) {
   const allDone = levels.every((level) => solved.includes(level.id));
 
   const play = el('button', {
-    class: 'btn btn--primary home-play', onClick: () => (allDone ? go('rooms') : callbacks.onPlay(next)),
+    class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => (allDone ? go('rooms') : callbacks.onPlay(next)),
   }, labelled('play', 'home.play'));
-  const place = (name) => el('button', { class: `btn home-place home-place--${name}`, onClick: () => go(name) },
-    labelled(name, `home.${name}`));
+  const place = (name) => el('button', {
+    class: `btn home-place home-place--${name}`, 'data-key': name, onClick: () => go(name),
+  }, labelled(name, `home.${name}`));
   const places = { rooms: place('rooms'), shelf: place('shelf') };
 
-  const sound = el('button', { class: 'btn btn--small home-sound' });
+  const sound = el('button', { class: 'btn btn--small home-sound', 'data-key': 'sound' });
   function syncSound() {
     const { muted } = callbacks.getState();
     sound.replaceChildren(...labelled(muted ? 'soundOff' : 'soundOn', muted ? 'home.soundOn' : 'home.soundOff'));
@@ -36,11 +37,11 @@ export function createStart({ callbacks, go }) {
   });
   syncSound();
 
-  // Settings stays the second button of this row: the browser test counts on it.
-  const row = [sound, el('button', { class: 'btn btn--small', onClick: callbacks.onSettings },
+  const row = [sound, el('button', { class: 'btn btn--small', 'data-key': 'settings', onClick: callbacks.onSettings },
     labelled('settings', 'home.settings'))];
   if (updateReady) {
-    row.push(el('button', { class: 'btn btn--small', onClick: callbacks.onUpdate }, labelled('update', 'home.update')));
+    row.push(el('button', { class: 'btn btn--small', 'data-key': 'update', onClick: callbacks.onUpdate },
+      labelled('update', 'home.update')));
   }
 
   const stage = el('div', { class: 'home-stage' });

@@ -61,13 +61,13 @@ export function createPrompts(root, { onLayer, onReadAloud, canReadAloud }) {
     /** A small card that leaves Play free. @param {(muted: boolean) => void} onAnswer */
     sound(onAnswer) {
       closeSound();
-      const answer = (key, name, muted) => el('button', { class: 'btn', onClick: () => onAnswer(muted) }, [
-        drawing(name), el('span', { text: t(key) }),
-      ]);
+      const answer = (name, icon, muted) => el('button', {
+        class: 'btn', 'data-key': `sound-${name}`, onClick: () => onAnswer(muted),
+      }, [drawing(icon), el('span', { text: t(`prompts.${name}`) })]);
       soundCard = el('div', { class: 'card prompt-sound', role: 'group', 'aria-label': t('prompts.sound') }, [
         el('p', { text: t('prompts.sound') }),
-        answer('prompts.yes', 'on', false),
-        answer('prompts.no', 'off', true),
+        answer('yes', 'on', false),
+        answer('no', 'off', true),
       ]);
       root.append(soundCard);
     },
@@ -78,10 +78,10 @@ export function createPrompts(root, { onLayer, onReadAloud, canReadAloud }) {
       const children = [drawing('moon'), el('p', { text })];
       if (canReadAloud()) {
         children.push(el('button', {
-          class: 'btn', text: t('prompts.readAloud'), onClick: () => onReadAloud(text),
+          class: 'btn', 'data-key': 'read-aloud', text: t('prompts.readAloud'), onClick: () => onReadAloud(text),
         }));
       }
-      const grownups = el('button', { class: 'btn btn--small prompt-grownups' }, [
+      const grownups = el('button', { class: 'btn btn--small prompt-grownups', 'data-key': 'grownups' }, [
         drawing('lock'), el('span', { text: t('settings.grownups') }),
       ]);
       children.push(grownups);
@@ -98,14 +98,14 @@ export function createPrompts(root, { onLayer, onReadAloud, canReadAloud }) {
         el('h2', { text: t('prompts.crashTitle') }),
         el('p', { text: t('prompts.crashText') }),
         el('button', {
-          class: 'btn', text: t('prompts.crashNo'),
+          class: 'btn', 'data-key': 'crash-no', text: t('prompts.crashNo'),
           onClick: () => {
             opened.close();
             onNo();
           },
         }),
         el('button', {
-          class: 'btn', text: t('prompts.crashYes'),
+          class: 'btn', 'data-key': 'crash-yes', text: t('prompts.crashYes'),
           onClick: () => {
             opened.close();
             // The back button's history needs a moment before the next layer.

@@ -53,7 +53,7 @@ export function createHome(root, callbacks) {
 
   function backButton(from) {
     return el('button', {
-      class: 'btn home-back', 'aria-label': t('home.back'), onClick: () => open('start', from),
+      class: 'btn home-back', 'data-key': 'back', 'aria-label': t('home.back'), onClick: () => open('start', from),
     }, [icon('back')]);
   }
 

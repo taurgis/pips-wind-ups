@@ -3,27 +3,13 @@
  * calm motion, the rooms and the shelf, and the grown-ups' corner with its
  * backup, reset and restore.
  */
-import test, { after, before } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { answerGate, expectGate, openDevice, serve, shot, storedSave, withSave } from './helpers.mjs';
+import { answerGate, expectGate, openDevice, SCREENS, shot, storedSave, useGame, withSave } from './helpers.mjs';
 
-const PHONE = { width: 375, height: 667 };
-
-let server;
-let browser;
-
-before(async () => {
-  server = await serve();
-  browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
-});
-
-after(async () => {
-  await browser?.close();
-  await server?.close();
-});
+const game = useGame();
 
 /** Press Tab until the focus is on what `selector` names. */
 async function tabTo(page, selector) {
@@ -60,7 +46,7 @@ async function solveWithKeys(page, level) {
 }
 
 test('keyboard only, with calm motion: play, the next level, rooms, shelf and settings', { timeout: 300_000 }, async () => {
-  const { context, page, problems } = await openDevice(browser, server.url, PHONE, { reducedMotion: 'reduce' });
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait, { reducedMotion: 'reduce' });
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('calm')));
   // Play has the focus on the start screen.
   await page.keyboard.press('Enter');
@@ -70,27 +56,27 @@ test('keyboard only, with calm motion: play, the next level, rooms, shelf and se
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('.play-top h1').textContent.endsWith('2'));
   await solveWithKeys(page, LEVELS[1]);
-  await tabTo(page, '.play-top .btn');
+  await tabTo(page, '.play [data-key="home"]');
   await page.keyboard.press('Enter');
 
-  await tabTo(page, '.home-place--rooms');
+  await tabTo(page, '[data-key="rooms"]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.home--rooms');
   await shot(page, 'keys-rooms');
   await tabTo(page, '.home-level.is-open');
-  await tabTo(page, '.home-back');
+  await tabTo(page, '[data-key="back"]');
   await page.keyboard.press('Enter');
 
-  await tabTo(page, '.home-place--shelf');
+  await tabTo(page, '[data-key="shelf"]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.home--shelf');
   await tabTo(page, '.home-canvas');
   await page.keyboard.press('Enter');
   await shot(page, 'keys-shelf');
-  await tabTo(page, '.home-back');
+  await tabTo(page, '[data-key="back"]');
   await page.keyboard.press('Enter');
 
-  await tabTo(page, '.home-row .btn:nth-child(2)');
+  await tabTo(page, '.home [data-key="settings"]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.modal');
   await page.keyboard.press('Escape');
@@ -101,11 +87,11 @@ test('keyboard only, with calm motion: play, the next level, rooms, shelf and se
 });
 
 test('a grown-up saves the progress, starts again and puts it back', { timeout: 120_000 }, async () => {
-  const { context, page, problems } = await openDevice(browser, server.url, PHONE);
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
   await withSave(page, { solved: [1, 2, 3], soundChosen: true, muted: true });
   await expectGate(page);
-  await page.click('.home-row .btn:nth-child(2)');
-  await page.click('[data-key="grownups"]');
+  await page.click('.home [data-key="settings"]');
+  await page.click('.modal [data-key="grownups"]');
   await answerGate(page);
   await shot(page, 'grownups');
 

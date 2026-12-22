@@ -1,14 +1,41 @@
-/** What the browser tests share: the built game on a local server, and ways to play it. */
+/**
+ * What the browser tests share: the built game on a local server, and ways to
+ * play it. Buttons are found by their `data-key`, so that the layout may move.
+ */
 import assert from 'node:assert/strict';
+import { after, before } from 'node:test';
+import { chromium } from 'playwright';
 import { preview } from 'vite';
 
 /** Set PIP_SHOTS to a folder to get a picture of every step. */
 const SHOTS = process.env.PIP_SHOTS;
 
-export async function serve() {
-  const server = await preview({ preview: { port: 4174, strictPort: false } });
-  return { url: server.resolvedUrls.local[0], close: () => server.close() };
+export const SCREENS = {
+  portrait: { width: 375, height: 667 },
+  landscape: { width: 667, height: 375 },
+};
+
+/**
+ * One server and one browser for the tests of a file.
+ * @returns {{ url: string, browser: import('playwright').Browser }} filled before the first test
+ */
+export function useGame() {
+  const game = { url: '', browser: null };
+  let server;
+  before(async () => {
+    server = await preview({ preview: { port: 4174, strictPort: false } });
+    game.url = server.resolvedUrls.local[0];
+    game.browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+  });
+  after(async () => {
+    await game.browser?.close();
+    await server?.close();
+  });
+  return game;
 }
+
+/** The start screen's large button. */
+export const pressPlay = (page) => page.click('.home [data-key="play"]');
 
 /** A fresh device: its own storage, a touch screen, and a record of anything that went wrong. */
 export async function openDevice(browser, url, viewport, options = {}) {

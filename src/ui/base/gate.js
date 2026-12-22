@@ -7,12 +7,13 @@ import { getLocale, t } from '../../i18n/index.js';
 import { openDialog } from './dialog.js';
 import { el } from './dom.js';
 import './gate.css';
-import { challengeWords, GATE_COOLDOWN_MS, GATE_MAX_DIGITS, isCorrect, makeChallenge } from './parental-gate.js';
+import {
+  challengeWords, createGateState, GATE_MAX_DIGITS, isCorrect, lockSecondsLeft, makeChallenge, registerAttempt,
+} from './parental-gate.js';
 import './register.js';
 
-const TRIES = 3;
-/** Kept between dialogs, so that closing and opening again does not skip the wait. */
-let blockedUntil = 0;
+/** Wrong answers and the wait, kept between dialogs: closing and opening again skips neither. */
+let state = createGateState();
 
 /**
  * @param {{ onPass(): void, onClose?(): void }} handlers `onClose` also runs after a pass
@@ -20,7 +21,6 @@ let blockedUntil = 0;
  */
 export function openGate({ onPass, onClose }) {
   let challenge = null;
-  let wrong = 0;
   const question = el('p', { class: 'gate-question' });
   const note = el('p', { 'aria-live': 'polite' });
   const input = el('input', {
@@ -43,22 +43,19 @@ export function openGate({ onPass, onClose }) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (Date.now() < blockedUntil) {
+    if (lockSecondsLeft(state, Date.now()) > 0) {
       note.textContent = t('base.gate.wait');
       return;
     }
-    if (isCorrect(challenge, input.value.trim())) {
+    const right = isCorrect(challenge, input.value.trim());
+    const attempt = registerAttempt(state, right, Date.now());
+    state = attempt.state;
+    if (right) {
       dialog.close();
       onPass();
       return;
     }
-    wrong += 1;
-    note.textContent = t('base.gate.wrong');
-    if (wrong >= TRIES) {
-      wrong = 0;
-      blockedUntil = Date.now() + GATE_COOLDOWN_MS;
-      note.textContent = t('base.gate.wait');
-    }
+    note.textContent = t(attempt.locked ? 'base.gate.wait' : 'base.gate.wrong');
     ask();
   });
 

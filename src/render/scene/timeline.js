@@ -2,21 +2,28 @@
 
 /**
  * `tween` resolves true when it has run its time, false when `cancel` came first.
- * A caller that gets false must leave the toys alone.
+ * A caller that gets false must leave the toys alone. A `step` that throws is
+ * dropped and its promise rejects, so that it does not throw on every frame.
  */
 export function createTimeline() {
   const running = new Set();
   return {
     /** @param {number} seconds @param {(k: number) => void} [step] gets 0..1 */
     tween(seconds, step) {
-      return new Promise((resolve) => running.add({ time: 0, seconds, step, resolve }));
+      return new Promise((resolve, reject) => running.add({ time: 0, seconds, step, resolve, reject }));
     },
     update(dt) {
       for (const item of [...running]) {
         if (!running.has(item)) continue;
         item.time += dt;
         const k = item.seconds > 0 ? Math.min(1, item.time / item.seconds) : 1;
-        item.step?.(k);
+        try {
+          item.step?.(k);
+        } catch (error) {
+          running.delete(item);
+          item.reject(error);
+          continue;
+        }
         if (k >= 1 && running.delete(item)) item.resolve(true);
       }
     },

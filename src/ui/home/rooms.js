@@ -10,7 +10,7 @@ const STATE_KEYS = { done: 'home.levelDone', open: 'home.level', locked: 'home.l
 
 function levelButton({ id, state }, onPlay) {
   const button = el('button', {
-    class: `btn home-level is-${state}`, 'aria-label': t(STATE_KEYS[state], { n: id }),
+    class: `btn home-level is-${state}`, 'data-key': `level-${id}`, 'aria-label': t(STATE_KEYS[state], { n: id }),
   }, [el('span', { text: String(id) })]);
   if (state === 'locked') button.disabled = true;
   else button.addEventListener('click', () => onPlay(id));
@@ -42,7 +42,7 @@ export function createRooms({ callbacks, back }) {
     const locked = slots.every((slot) => slot.state === 'locked');
     return el('button', {
       class: `btn home-tab home-room--${i + 1}${locked ? ' is-locked' : ''}`,
-      role: 'tab', 'aria-label': t(`home.room.${i + 1}`), 'aria-selected': String(i + 1 === current),
+      'data-key': `room-${i + 1}`, role: 'tab', 'aria-label': t(`home.room.${i + 1}`), 'aria-selected': String(i + 1 === current),
     }, [icon(`room${i + 1}`)]);
   });
   const list = el('div', { class: 'home-tabs', role: 'tablist', 'aria-label': t('home.rooms') }, tabs);

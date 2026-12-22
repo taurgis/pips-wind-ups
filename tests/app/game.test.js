@@ -1,0 +1,177 @@
+/** The game screen: taps while the board plays, a board or a sound that fails, and the card. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame } from '../../src/app/game.js';
+import { createSession } from '../../src/core/session.js';
+import { LEVELS } from '../../src/levels/index.js';
+import { installBrowser, settle } from './fake-browser.js';
+
+const LEVEL = LEVELS[0];
+
+/** Taps that solve the level from its start, read from the rules. */
+function solution(level) {
+  const session = createSession(level);
+  const taps = [];
+  while (!session.solved) {
+    taps.push(session.hint());
+    session.tap(taps.at(-1));
+  }
+  return taps;
+}
+
+/**
+ * The game on a board whose animations end when the test says so.
+ * @param {{ broken?: boolean }} [options] `broken`: every sound throws
+ */
+function setUp({ broken = false } = {}) {
+  const browser = installBrowser();
+  const seen = { plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], busy: false };
+  let callbacks = null;
+  const sound = (name) => {
+    seen.sounds.push(name);
+    if (broken) throw new Error(`no sound ${name}`);
+  };
+  const game = createGame({
+    root: browser.document.body,
+    board: {
+      load() {},
+      setInsets() {},
+      pipMood() {},
+      screenOf: () => ({ x: 0, y: 0 }),
+      portrait: () => null,
+      show: (position) => seen.shown.push({ ...position }),
+      play(outcome, onCue) {
+        return new Promise((resolve, reject) => seen.plays.push({ outcome, onCue, resolve, reject }));
+      },
+    },
+    audio: { sfx: sound, scene: sound, pipSay: sound },
+    reader: { speak() {}, stop() {}, canSpeak: () => false },
+    levels: LEVELS,
+    roomFor: () => null,
+    onSolved: () => true,
+    restNow: () => false,
+    onHome() {},
+    onShelf() {},
+    createUi(_root, given) {
+      callbacks = given;
+      return {
+        start() {},
+        sync: (state) => seen.synced.push(state),
+        tapped: (toy) => seen.tapped.push(toy),
+        busy: (next) => { seen.busy = next; },
+        solved: (card) => seen.cards.push(card),
+        pipAt() {},
+        update() {},
+        close() {},
+      };
+    },
+  });
+  game.start(LEVEL.id);
+  return {
+    browser, game, seen,
+    ui: () => callbacks,
+    /** The board finishes the animation it was given last. */
+    async finish() {
+      seen.plays.at(-1).resolve();
+      await settle();
+    },
+  };
+}
+
+test('while the board plays, only the last tap is remembered', async () => {
+  const { game, seen, finish } = setUp();
+  const [first, second] = solution(LEVEL);
+  const other = LEVEL.toys.findIndex((_, i) => i !== first && i !== second);
+  game.tap(first);
+  game.tap(other);
+  game.tap(second);
+  assert.equal(seen.plays.length, 1);
+  assert.equal(seen.busy, true);
+  await finish();
+  assert.deepEqual(seen.tapped, [first, second]);
+  assert.equal(seen.plays.length, 2);
+});
+
+test('step back during an animation snaps the board and forgets the waiting tap', async () => {
+  const { game, seen, ui, finish } = setUp();
+  const [first, second] = solution(LEVEL);
+  game.tap(first);
+  game.tap(second);
+  ui().onUndo();
+  assert.equal(game.busy, false);
+  assert.deepEqual(seen.shown.at(-1), { gone: 0, stirred: 0 });
+  const synced = seen.synced.length;
+  await finish();
+  assert.equal(seen.synced.length, synced, 'the old animation says nothing any more');
+  assert.equal(seen.plays.length, 1);
+});
+
+test('a failed animation leaves the toys right and the next tap working', async () => {
+  const { browser, game, seen, finish } = setUp();
+  const [first, second] = solution(LEVEL);
+  game.tap(first);
+  seen.plays[0].reject(new Error('boom'));
+  await settle();
+  assert.equal(game.busy, false);
+  assert.equal(seen.synced.at(-1).inChest, 1, 'the count follows the rules, not the picture');
+  assert.notEqual(seen.shown.at(-1).gone, 0);
+  browser.advance(0);
+  assert.deepEqual(browser.errors, ['boom'], 'thrown again for the crash reports');
+  game.tap(second);
+  assert.equal(seen.plays.length, 2);
+  await finish();
+  assert.equal(game.busy, false);
+});
+
+test('a tap that waits behind a failing animation still runs', async () => {
+  const { game, seen } = setUp();
+  const [first, second] = solution(LEVEL);
+  game.tap(first);
+  game.tap(second);
+  seen.plays[0].reject(new Error('boom'));
+  await settle();
+  assert.equal(seen.plays.length, 2);
+});
+
+test('sounds that throw stop neither the toys nor the card', async () => {
+  const { browser, game, seen, ui, finish } = setUp({ broken: true });
+  for (const toy of solution(LEVEL)) {
+    game.tap(toy);
+    assert.doesNotThrow(() => seen.plays.at(-1).onCue('drive', {}), 'the cue does not reach the board');
+    assert.doesNotThrow(() => ui().onPipSay('hoi', 'talk'));
+    await finish();
+    assert.equal(game.busy, false);
+  }
+  browser.advance(900);
+  assert.equal(seen.cards.length, 1);
+  ui().onUndo();
+  ui().onRestart();
+  browser.advance(0);
+  for (const name of ['drive', 'solved', 'undo', 'button']) assert.ok(browser.errors.includes(`no sound ${name}`), name);
+});
+
+test('the level stops running with the last toy, and the card waits for the cheer', async () => {
+  const { browser, game, seen, finish } = setUp();
+  const taps = solution(LEVEL);
+  for (const toy of taps) {
+    assert.equal(game.running, true);
+    game.tap(toy);
+    await finish();
+  }
+  assert.equal(game.running, false);
+  assert.equal(seen.cards.length, 0);
+  browser.advance(900);
+  assert.equal(seen.cards.length, 1);
+});
+
+test('the card does not come after Home', async () => {
+  const { browser, game, seen, finish } = setUp();
+  for (const toy of solution(LEVEL)) {
+    game.tap(toy);
+    await finish();
+  }
+  game.close();
+  browser.advance(900);
+  assert.equal(seen.cards.length, 0);
+  assert.equal(game.running, false);
+});

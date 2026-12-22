@@ -20,6 +20,24 @@ const CHEER_MS = 900;
 const BOARD_MOODS = ['point', 'tired'];
 
 /**
+ * A broken animation or sound must not end the level. The error is thrown again
+ * on its own, so that the crash reports still see it.
+ */
+function report(error) {
+  window.setTimeout(() => {
+    throw error;
+  });
+}
+
+function guard(action) {
+  try {
+    action();
+  } catch (error) {
+    report(error);
+  }
+}
+
+/**
  * @param {Object} deps
  * @param {HTMLElement} deps.root
  * @param {import('../contracts.js').Board} deps.board
@@ -31,8 +49,11 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {() => boolean} deps.restNow asked after a solved level: is it time to rest?
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
+ * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  */
-export function createGame({ root, board, audio, reader, levels, roomFor, onSolved, restNow, onHome, onShelf }) {
+export function createGame({
+  root, board, audio, reader, levels, roomFor, onSolved, restNow, onHome, onShelf, createUi = createPlayUi,
+}) {
   let level = null;
   let session = null;
   let busy = false;
@@ -41,7 +62,9 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
 
   const following = () => levels[levels.indexOf(level) + 1] ?? null;
 
-  const ui = createPlayUi(root, {
+  const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
+
+  const ui = createUi(root, {
     onUndo: undo,
     onRestart: restart,
     onNext: () => start(following().id),
@@ -53,7 +76,7 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     getHint: () => session.hint(),
     locate: (toy) => board.screenOf(toy),
     onPipSay(text, mood) {
-      audio.pipSay(text, mood);
+      guard(() => audio.pipSay(text, mood));
       if (BOARD_MOODS.includes(mood)) board.pipMood(mood);
     },
   });
@@ -87,7 +110,7 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     session = createSession(level);
     board.setInsets(readInsets());
     board.load(level, session.position, roomFor(level.room));
-    audio.scene(level.room);
+    guard(() => audio.scene(level.room));
     ui.start(level);
     ui.pipAt(board.screenOf('pip'));
     refresh();
@@ -97,7 +120,7 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     const toy = shelfToy(level.id);
     const isNew = onSolved(level.id);
     const rest = restNow();
-    audio.sfx('solved');
+    sfx('solved');
     const mine = run;
     const card = () => {
       // Step back, Start over or Home in the meantime: the card is no longer wanted.
@@ -119,12 +142,19 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
     if (outcome.type === 'ignored') return;
     const mine = run;
     setBusy(true);
-    await board.play(outcome, (cue, detail) => audio.sfx(cue, detail));
+    let failed = false;
+    try {
+      await board.play(outcome, sfx);
+    } catch (error) {
+      failed = true;
+      report(error);
+    }
     if (mine !== run) return;
     setBusy(false);
+    // The session has the tap already: after a failed animation, refresh() snaps the toys right.
+    if (failed || outcome.type === 'drive') refresh();
     if (outcome.type === 'drive') {
-      refresh();
-      if (outcome.stuck) audio.sfx('stuck');
+      if (outcome.stuck) sfx('stuck');
       if (outcome.solved) finish();
     }
     const next = queued;
@@ -135,14 +165,14 @@ export function createGame({ root, board, audio, reader, levels, roomFor, onSolv
   function undo() {
     cancel();
     if (!session.undo()) return;
-    audio.sfx('undo');
+    sfx('undo');
     refresh();
   }
 
   function restart() {
     cancel();
     session.restart();
-    audio.sfx('button');
+    sfx('button');
     ui.start(level);
     refresh();
   }

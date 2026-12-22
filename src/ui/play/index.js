@@ -18,17 +18,17 @@ registerMessages('play', messages);
 function buildView(level, callbacks) {
   const count = el('span', { dir: 'ltr' });
   const counter = el('output', { class: 'card play-label play-count' }, [icon('chest'), count]);
-  const undo = el('button', { class: 'btn', onClick: callbacks.onUndo }, [
+  const undo = el('button', { class: 'btn', 'data-key': 'undo', onClick: callbacks.onUndo }, [
     icon('undo'), el('span', { text: t('play.undo') }),
   ]);
-  const restart = el('button', { class: 'btn', onClick: callbacks.onRestart }, [
+  const restart = el('button', { class: 'btn', 'data-key': 'restart', onClick: callbacks.onRestart }, [
     icon('restart'), el('span', { text: t('play.restart') }),
   ]);
   const line = el('span', { 'aria-live': 'polite' });
   const speaker = icon('speaker');
   // The whole bubble reads aloud: a large target that takes no extra room.
   const bubble = el('button', {
-    class: 'card play-bubble', title: t('play.readAloud'),
+    class: 'card play-bubble', 'data-key': 'bubble', title: t('play.readAloud'),
     // Speech on iOS must start inside the tap itself.
     onClick: () => {
       if (callbacks.canReadAloud()) callbacks.onReadAloud(line.textContent);
@@ -41,7 +41,9 @@ function buildView(level, callbacks) {
   const bar = el('div', { class: 'play-bottom' }, [undo, restart]);
   const node = el('div', { class: 'play' }, [
     el('div', { class: 'play-top' }, [
-      el('button', { class: 'btn btn--small', 'aria-label': t('play.home'), onClick: callbacks.onHome }, [icon('home')]),
+      el('button', {
+        class: 'btn btn--small', 'data-key': 'home', 'aria-label': t('play.home'), onClick: callbacks.onHome,
+      }, [icon('home')]),
       el('h1', { class: 'card play-label', text: t('play.level', { n: level.id }) }),
       counter,
     ]),
