@@ -77,6 +77,7 @@ export class MusicEngine {
   }
 
   /** A little of the work on the notes of the theme that plays. Cheap when all is built. */
+  // fallow-ignore-next-line unused-class-member
   build() {
     this.bank.work();
   }
