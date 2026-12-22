@@ -2,7 +2,7 @@
 
 Status: done
 
-Findings 1 and 3 of `docs/audit/design.md`, commit `96866ff` (contracts in `9ba287e`).
+Findings 1 and 3 of `docs/audit/design.md`, commit `5baead7` (contracts in `9ba287e`).
 
 ## What changed
 
