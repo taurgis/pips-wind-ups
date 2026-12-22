@@ -4,7 +4,7 @@
 
 import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
-import { exportSave, importSave, resetProgress } from '../platform/store.js';
+import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
@@ -98,11 +98,11 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
     onReset: () => state().replace(resetProgress(state().save)),
     onExport: exportSave,
     onImport(text) {
-      const imported = importSave(text);
-      if (!imported) return false;
-      state().replace(imported);
-      return true;
+      const { status, save } = importSave(text);
+      if (status === 'ok') state().replace(save);
+      return status;
     },
+    storageWorks,
     onExtraTime() {
       state().keep({ playToday: grantExtraTime(state().save) });
       state().store();

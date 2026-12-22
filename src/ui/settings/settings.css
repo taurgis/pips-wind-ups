@@ -96,6 +96,16 @@
 .settings-help { font-size: 15px; font-weight: 600; word-break: break-word; }
 .settings-status { font-weight: 800; }
 .settings-status:empty { display: none; }
+/* Something the grown-up has to act on. */
+.settings-warning {
+  padding: var(--space-2);
+  border: var(--edge);
+  border-radius: var(--radius);
+  background: #fff0c2;
+  font-size: 15px;
+  font-weight: 800;
+  word-break: break-word;
+}
 
 .settings-choices { display: flex; gap: var(--space-1); }
 .settings-choices--pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }

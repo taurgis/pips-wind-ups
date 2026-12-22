@@ -189,6 +189,20 @@ export function saveStore(save) {
   }
 }
 
+/**
+ * False when this browser does not keep the progress: the last write failed, or
+ * a write fails now. The write puts back what is there, so it changes nothing.
+ */
+export function storageWorks() {
+  if (unwritten) return false;
+  try {
+    window.localStorage.setItem(KEY, window.localStorage.getItem(KEY) ?? envelope({}));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Text that an adult can keep, and give to `importSave()` later. */
 export function exportSave(save = unwritten ?? loadStore()) {
   return envelope(save);
@@ -197,14 +211,19 @@ export function exportSave(save = unwritten ?? loadStore()) {
 /**
  * Crash reports need a yes on this device, so an import never switches them on.
  *
- * @returns {Save|null} the imported save, or null when the text is not one
+ * @returns {{ status: 'ok', save: Save } | { status: 'invalid'|'storage_failed' }}
+ *   `invalid`: the text is not a copy. `storage_failed`: it is, but the browser
+ *   would not store it, so nothing changes
  */
 export function importSave(text) {
   const imported = parse(text);
-  if (!imported) return null;
+  if (!imported) return { status: 'invalid' };
   const save = { ...imported, crashReports: imported.crashReports && loadStore().crashReports };
-  saveStore(save);
-  return save;
+  const before = unwritten;
+  if (saveStore(save)) return { status: 'ok', save };
+  // The copy that was refused is not this visit's progress.
+  unwritten = before;
+  return { status: 'storage_failed' };
 }
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */

@@ -57,6 +57,7 @@ export function createSettings(_root, callbacks) {
     crashAvailable: () => callbacks.crashAvailable(),
     exportSave: () => callbacks.onExport(),
     importSave: (text) => callbacks.onImport(text),
+    storageWorks: () => callbacks.storageWorks(),
     reset: () => callbacks.onReset(),
     extraTime() {
       callbacks.onExtraTime();

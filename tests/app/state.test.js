@@ -137,7 +137,7 @@ test('an import in one tab with fewer levels is taken over too', () => {
   saveStore({ ...loadStore(), solved: [1, 2, 3] });
   const here = openTab();
   const there = openTab();
-  there.state.replace(importSave(backup));
+  there.state.replace(importSave(backup).save);
   here.state.change({ calm: true });
   assert.deepEqual(loadStore().solved, [1]);
 });

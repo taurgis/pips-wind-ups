@@ -69,7 +69,7 @@ function crashReports(screen) {
 
 /**
  * @param {{ save(): Object, change(patch: Object): void, extraTime(): void,
- *           crashAvailable(): boolean, open(view: string): void, openReset(): void }} screen
+ *           crashAvailable(): boolean, storageWorks(): boolean, open(view: string): void, openReset(): void }} screen
  * @returns {HTMLElement[]}
  */
 export function grownupsView(screen) {
@@ -89,6 +89,9 @@ export function grownupsView(screen) {
     ]),
     ...(sends ? [crashReports(screen)] : []),
     section(t('settings.saves'), [
+      ...(screen.storageWorks() ? [] : [
+        el('p', { class: 'settings-warning', role: 'status', text: t('settings.storageSessionOnly') }),
+      ]),
       help(t('settings.savesHelp')),
       el('div', { class: 'settings-pair' }, [
         button({ key: 'backup', text: t('settings.backup'), onClick: () => screen.open('backup') }),

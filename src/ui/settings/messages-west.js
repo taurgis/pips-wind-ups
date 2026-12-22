@@ -41,6 +41,8 @@ export default {
     privacyCrash: 'Nur wenn du Absturzberichte einschaltest, verlässt etwas das Gerät.',
     install: 'Leg das Spiel auf den Home-Bildschirm. In Safari kann der Fortschritt sonst verschwinden, wenn eine Woche lang nicht gespielt wird.',
     licenses: 'Lizenzen', loading: 'Wird geladen…', licensesFailed: 'Die Lizenzen konnten nicht geladen werden.',
+    storageSessionOnly: 'Dieser Browser kann den Fortschritt gerade nicht speichern. Kopiere den Sicherungstext unten, bevor du diesen Tab schließt.',
+    importStorageFailed: 'Die Sicherung ist gültig, aber dieser Browser konnte sie gerade nicht speichern.',
   },
   fr: {
     title: 'Réglages', back: 'Retour', language: 'Langue', chosen: 'Choisie',
@@ -83,6 +85,8 @@ export default {
     privacyCrash: 'Rien ne quitte l’appareil, sauf si tu actives les rapports d’erreur.',
     install: 'Ajoute le jeu à l’écran d’accueil. Dans Safari, la progression peut sinon disparaître après une semaine sans jouer.',
     licenses: 'Licences', loading: 'Chargement…', licensesFailed: 'Impossible de charger les licences.',
+    storageSessionOnly: 'Ce navigateur ne peut pas enregistrer la progression pour le moment. Copie le texte de sauvegarde ci-dessous avant de fermer cet onglet.',
+    importStorageFailed: 'La sauvegarde est valide, mais ce navigateur n’a pas pu l’enregistrer pour le moment.',
   },
   es: {
     title: 'Ajustes', back: 'Atrás', language: 'Idioma', chosen: 'Elegido',
@@ -125,6 +129,8 @@ export default {
     privacyCrash: 'Algo sale del aparato solo si activas los informes de errores.',
     install: 'Añade el juego a la pantalla de inicio. En Safari, si no, el progreso puede desaparecer tras una semana sin jugar.',
     licenses: 'Licencias', loading: 'Cargando…', licensesFailed: 'No se han podido cargar las licencias.',
+    storageSessionOnly: 'Este navegador no puede guardar el progreso ahora mismo. Copia el texto de respaldo de abajo antes de cerrar esta pestaña.',
+    importStorageFailed: 'La copia de seguridad es válida, pero este navegador no pudo guardarla ahora mismo.',
   },
   pt: {
     title: 'Ajustes', back: 'Voltar', language: 'Idioma', chosen: 'Escolhido',
@@ -167,6 +173,8 @@ export default {
     privacyCrash: 'Algo só sai do aparelho se você ligar os relatórios de erros.',
     install: 'Adicione o jogo à tela de início. No Safari, se não, o progresso pode sumir depois de uma semana sem jogar.',
     licenses: 'Licenças', loading: 'Carregando…', licensesFailed: 'Não foi possível carregar as licenças.',
+    storageSessionOnly: 'Este navegador não consegue salvar o progresso agora. Copie o texto de backup abaixo antes de fechar esta aba.',
+    importStorageFailed: 'O backup é válido, mas este navegador não conseguiu salvá-lo agora.',
   },
   it: {
     title: 'Impostazioni', back: 'Indietro', language: 'Lingua', chosen: 'Scelta',
@@ -209,5 +217,7 @@ export default {
     privacyCrash: 'Qualcosa lascia il dispositivo solo se attivi i rapporti di errore.',
     install: 'Aggiungi il gioco alla schermata Home. In Safari, altrimenti, i progressi possono sparire dopo una settimana senza giocare.',
     licenses: 'Licenze', loading: 'Caricamento…', licensesFailed: 'Non è stato possibile caricare le licenze.',
+    storageSessionOnly: 'Questo browser non riesce a salvare i progressi in questo momento. Copia il testo di backup qui sotto prima di chiudere questa scheda.',
+    importStorageFailed: 'Il backup è valido, ma questo browser non è riuscito a salvarlo in questo momento.',
   },
 };

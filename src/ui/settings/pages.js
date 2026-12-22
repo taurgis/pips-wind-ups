@@ -46,7 +46,9 @@ function backup(screen) {
   ];
 }
 
-/** @param {{ importSave(text: string): boolean, done(note: string): void }} screen */
+const REFUSED = { invalid: 'settings.restoreFailed', storage_failed: 'settings.importStorageFailed' };
+
+/** @param {{ importSave(text: string): string, done(note: string): void }} screen */
 function restore(screen) {
   const text = field(t('settings.restoreField'));
   const said = status();
@@ -58,8 +60,9 @@ function restore(screen) {
       text: t('settings.restoreNow'),
       className: 'btn--primary',
       onClick: () => {
-        if (screen.importSave(String(text.value ?? '').trim())) screen.done('restored');
-        else said.textContent = t('settings.restoreFailed');
+        const result = screen.importSave(String(text.value ?? '').trim());
+        if (result === 'ok') screen.done('restored');
+        else said.textContent = t(REFUSED[result]);
       },
     }),
     said,

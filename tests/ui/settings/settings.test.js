@@ -87,6 +87,25 @@ test('a copy can be made and restored, and a wrong text changes nothing', async 
   assert.match(ui.text(), /Restored/);
 });
 
+test('a browser that keeps nothing says so, and does not say Restored', () => {
+  const ui = setUp({ stores: false });
+  ui.settings.open('settings');
+  ui.enterCorner();
+  assert.match(ui.text(), /cannot save progress right now/);
+  ui.press('restore');
+  ui.all().find((node) => node.className === 'settings-field').value = 'the copy';
+  ui.press('restore-now');
+  assert.match(ui.text(), /could not save it right now/);
+  assert.doesNotMatch(ui.text(), /Restored/);
+});
+
+test('a browser that stores has no warning', () => {
+  const ui = setUp();
+  ui.settings.open('settings');
+  ui.enterCorner();
+  assert.doesNotMatch(ui.text(), /cannot save progress/);
+});
+
 test('the licences are read from the game itself', async () => {
   const ui = setUp();
   ui.settings.open('settings');

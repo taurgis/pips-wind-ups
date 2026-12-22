@@ -12,7 +12,7 @@ const MODULES = {
   '../../src/ui/settings/index.js': ['createSettings'],
   '../../src/audio/index.js': ['createAudio'],
   '../../src/audio/read-aloud.js': ['createReader'],
-  '../../src/platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress'],
+  '../../src/platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
   '../../src/i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages', 'onLocale'],
   '../../src/render/engine/Engine.js': ['createEngine'],
   '../../src/render/shelf/ShelfView.js': ['createShelfView'],

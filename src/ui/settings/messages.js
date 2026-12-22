@@ -67,6 +67,8 @@ export default {
     licenses: 'Licenties',
     loading: 'Even laden…',
     licensesFailed: 'De licenties konden niet geladen worden.',
+    storageSessionOnly: 'Deze browser kan nu geen voortgang bewaren. Kopieer de back-uptekst hieronder voordat je dit tabblad sluit.',
+    importStorageFailed: 'De back-up is geldig, maar deze browser kan hem nu niet opslaan.',
   },
   en: {
     title: 'Settings',
@@ -128,6 +130,8 @@ export default {
     licenses: 'Licences',
     loading: 'Loading…',
     licensesFailed: 'The licences could not be loaded.',
+    storageSessionOnly: 'This browser cannot save progress right now. Copy the backup text below before closing this tab.',
+    importStorageFailed: 'The backup is valid, but this browser could not save it right now.',
   },
   ...west,
   ...middle,

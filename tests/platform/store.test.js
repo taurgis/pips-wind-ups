@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exportSave, importSave, loadStore, resetProgress, saveStore } from '../../src/platform/store.js';
+import { exportSave, importSave, loadStore, resetProgress, saveStore, storageWorks } from '../../src/platform/store.js';
 
 const KEY = 'pip-wind-ups.v1';
 const BACKUP = 'pip-wind-ups.v1.backup';
@@ -161,7 +161,7 @@ test('a browser that blocks storage still plays, and export holds this visit', (
   assert.equal(saveStore(withSolved([1, 2])), false);
   const text = exportSave();
   installStorage();
-  assert.deepEqual(importSave(text).solved, [1, 2]);
+  assert.deepEqual(importSave(text).save.solved, [1, 2]);
 });
 
 test('a full storage keeps the previous save', () => {
@@ -174,16 +174,45 @@ test('a full storage keeps the previous save', () => {
   saveStore(withSolved([1]));
 });
 
+test('a copy that the browser will not store is not reported as restored', () => {
+  installStorage();
+  const copy = exportSave({ ...loadStore(), solved: [5, 6] });
+  const storage = installStorage();
+  saveStore(withSolved([1]));
+  storage.failWrites = true;
+  assert.deepEqual(importSave(copy), { status: 'storage_failed' });
+  assert.deepEqual(loadStore().solved, [1]);
+  assert.deepEqual(JSON.parse(exportSave()).data.solved, [1], 'the refused copy is not this visit’s progress');
+});
+
+test('the store says whether the browser keeps the progress', () => {
+  const storage = installStorage();
+  assert.equal(storageWorks(), true);
+  saveStore(withSolved([1]));
+  const kept = storage.map.get(KEY);
+  assert.equal(storageWorks(), true);
+  assert.equal(storage.map.get(KEY), kept, 'asking changes nothing');
+  storage.failWrites = true;
+  assert.equal(storageWorks(), false);
+  saveStore(withSolved([1, 2]));
+  storage.failWrites = false;
+  assert.equal(storageWorks(), false, 'the last write failed');
+  saveStore(withSolved([1, 2]));
+  assert.equal(storageWorks(), true);
+  storage.blocked = true;
+  assert.equal(storageWorks(), false);
+});
+
 test('export and import make a round trip, and other text changes nothing', () => {
   installStorage();
   saveStore(withSolved([1, 2]));
   const text = exportSave();
   const storage = installStorage();
   for (const wrong of ['', 'not json', '{"solved":', '{"beaten":[1]}', FORTS['pip-pocket-forts.v2']]) {
-    assert.equal(importSave(wrong), null, wrong);
+    assert.deepEqual(importSave(wrong), { status: 'invalid' }, wrong);
   }
   assert.equal(storage.map.size, 0);
-  assert.deepEqual(importSave(`  ${text}\n`).solved, [1, 2]);
+  assert.deepEqual(importSave(`  ${text}\n`).save.solved, [1, 2]);
   assert.deepEqual(loadStore().solved, [1, 2]);
 });
 
@@ -191,10 +220,10 @@ test('an import never switches crash reports on', () => {
   installStorage();
   const yes = exportSave({ ...loadStore(), crashReports: true });
   installStorage();
-  assert.equal(importSave(yes).crashReports, false);
+  assert.equal(importSave(yes).save.crashReports, false);
   assert.equal(loadStore().crashReports, false);
   saveStore({ ...loadStore(), crashReports: true });
-  assert.equal(importSave(yes).crashReports, true, 'a yes on this device stays');
+  assert.equal(importSave(yes).save.crashReports, true, 'a yes on this device stays');
 });
 
 test('reset takes the progress and leaves the choices and the play time', () => {

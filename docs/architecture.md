@@ -80,7 +80,7 @@ flowchart LR
 | `ui/home`, `ui/settings` | `createHome(root, callbacks)`, `createSettings(root, callbacks)` → `{ open(name), close() }`. Both get `onLayer(kind, onBack)` for the device's back button, home gets `onSfx(name)` and `onLanguage()` and has `refresh()` for the start screen and `syncSound()` for its sound button (which asks about sound until that is answered), and settings gets `onExtraTime()` |
 | `audio/index.js` | `createAudio()` → `{ unlock(), setMuted(bool), setVolumes({master, music, sfx}), scene('menu'\|1..5), sfx(name, { step }), pipSay(text, mood), suspend(), resume() }` |
 | `audio/read-aloud.js` | `createReader({ getLocale, isEnabled })` → `{ canSpeak(): boolean, speak(text), stop() }` |
-| `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)`, `resetProgress(save)`, `readStored()` → `{ text, save }`, `watchStore(onWrite)` |
+| `platform/store.js` | `loadStore()` → plain save object, `saveStore(save)`, `exportSave()`, `importSave(text)` → `{ status: 'ok'\|'invalid'\|'storage_failed', save? }`, `storageWorks()`, `resetProgress(save)`, `readStored()` → `{ text, save }`, `watchStore(onWrite)` |
 | `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), keep(patch), store(), replace(save) }` |
 | `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SETS` (room, rhythm and light of all 25 sets), `SET_COUNT` (the sets the screens show), `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |

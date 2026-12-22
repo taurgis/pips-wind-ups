@@ -37,7 +37,7 @@ export function typeSum(document, typed) {
   key('ok').click();
 }
 
-export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true } = {}) {
+export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true } = {}) {
   const document = installDom(dom);
   setLocale(locale);
   const app = { save, changes: [], layers: [], closed: 0, resets: 0, extra: 0 };
@@ -50,7 +50,11 @@ export function setUp({ save = freshSave(), crash = true, locale = 'en', dom = {
     },
     onReset() { app.resets += 1; },
     onExport: () => 'the copy',
-    onImport: (text) => imports && text === 'the copy',
+    onImport(text) {
+      if (!imports || text !== 'the copy') return 'invalid';
+      return stores ? 'ok' : 'storage_failed';
+    },
+    storageWorks: () => stores,
     crashAvailable: () => crash,
     onExtraTime() {
       app.extra += 1;

@@ -44,6 +44,8 @@ export default {
     privacyCrash: 'Coś opuszcza urządzenie tylko wtedy, gdy włączysz raporty o błędach.',
     install: 'Dodaj grę do ekranu początkowego. W Safari postępy mogą inaczej zniknąć po tygodniu bez grania.',
     licenses: 'Licencje', loading: 'Wczytywanie…', licensesFailed: 'Nie udało się wczytać licencji.',
+    storageSessionOnly: 'Ta przeglądarka nie może teraz zapisać postępów. Skopiuj poniższy tekst kopii zapasowej przed zamknięciem tej karty.',
+    importStorageFailed: 'Kopia zapasowa jest prawidłowa, ale ta przeglądarka nie mogła jej teraz zapisać.',
   },
   tr: {
     title: 'Ayarlar', back: 'Geri', language: 'Dil', chosen: 'Seçili',
@@ -86,6 +88,8 @@ export default {
     privacyCrash: 'Cihazdan yalnızca hata raporlarını açarsan bir şey çıkar.',
     install: 'Oyunu ana ekrana ekle. Yoksa Safari’de bir hafta oynanmazsa ilerleme silinebilir.',
     licenses: 'Lisanslar', loading: 'Yükleniyor…', licensesFailed: 'Lisanslar yüklenemedi.',
+    storageSessionOnly: 'Bu tarayıcı şu anda ilerlemeyi kaydedemiyor. Bu sekmeyi kapatmadan önce aşağıdaki yedek metnini kopyalayın.',
+    importStorageFailed: 'Yedek geçerli, ancak bu tarayıcı şu anda kaydedemedi.',
   },
   id: {
     title: 'Pengaturan', back: 'Kembali', language: 'Bahasa', chosen: 'Dipilih',
@@ -128,6 +132,8 @@ export default {
     privacyCrash: 'Ada yang keluar dari perangkat hanya jika Anda menyalakan laporan kesalahan.',
     install: 'Tambahkan permainan ke layar utama. Di Safari, kemajuan bisa hilang jika tidak dimainkan selama seminggu.',
     licenses: 'Lisensi', loading: 'Memuat…', licensesFailed: 'Lisensi tidak bisa dimuat.',
+    storageSessionOnly: 'Browser ini tidak bisa menyimpan progres saat ini. Salin teks cadangan di bawah sebelum menutup tab ini.',
+    importStorageFailed: 'Cadangan valid, tetapi browser ini tidak bisa menyimpannya saat ini.',
   },
   ru: {
     title: 'Настройки', back: 'Назад', language: 'Язык', chosen: 'Выбран',
@@ -173,6 +179,8 @@ export default {
     privacyCrash: 'Что-то покидает устройство, только если вы включите отчёты о сбоях.',
     install: 'Добавьте игру на главный экран. Иначе в Safari прогресс может пропасть после недели без игры.',
     licenses: 'Лицензии', loading: 'Загрузка…', licensesFailed: 'Не удалось загрузить лицензии.',
+    storageSessionOnly: 'Этот браузер сейчас не может сохранять прогресс. Скопируйте текст резервной копии ниже, прежде чем закрыть вкладку.',
+    importStorageFailed: 'Резервная копия верна, но этот браузер сейчас не смог её сохранить.',
   },
   ar: {
     title: 'الإعدادات', back: 'رجوع', language: 'اللغة', chosen: 'مختارة',
@@ -218,5 +226,7 @@ export default {
     privacyCrash: 'لا يخرج شيء من الجهاز إلا إذا فعّلت تقارير الأعطال.',
     install: 'أضف اللعبة إلى الشاشة الرئيسية. وإلا فقد يختفي التقدّم في Safari بعد أسبوع دون لعب.',
     licenses: 'التراخيص', loading: 'جارٍ التحميل…', licensesFailed: 'تعذّر تحميل التراخيص.',
+    storageSessionOnly: 'لا يمكن لهذا المتصفح حفظ التقدم الآن. انسخ نص النسخة الاحتياطية أدناه قبل إغلاق هذا التبويب.',
+    importStorageFailed: 'النسخة الاحتياطية صالحة، لكن هذا المتصفح لم يتمكن من حفظها الآن.',
   },
 };

@@ -41,6 +41,8 @@ export default {
     privacyCrash: 'डिवाइस से कुछ तभी बाहर जाता है जब आप गड़बड़ी की रिपोर्ट चालू करें।',
     install: 'खेल को होम स्क्रीन पर जोड़ें। वरना Safari में एक हफ़्ते तक न खेलने पर प्रगति मिट सकती है।',
     licenses: 'लाइसेंस', loading: 'लोड हो रहा है…', licensesFailed: 'लाइसेंस लोड नहीं हो सके।',
+    storageSessionOnly: 'यह ब्राउज़र अभी प्रगति नहीं सहेज पा रहा है। इस टैब को बंद करने से पहले नीचे दिया बैकअप टेक्स्ट कॉपी कर लें।',
+    importStorageFailed: 'बैकअप सही है, लेकिन यह ब्राउज़र इसे अभी सहेज नहीं सका।',
   },
   'zh-Hans': {
     title: '设置', back: '返回', language: '语言', chosen: '已选',
@@ -83,6 +85,7 @@ export default {
     privacyCrash: '只有打开错误报告，才会有数据离开设备。',
     install: '请把游戏添加到主屏幕。否则在Safari中，一周不玩进度可能会消失。',
     licenses: '开源许可', loading: '加载中…', licensesFailed: '无法加载开源许可。',
+    storageSessionOnly: '当前浏览器暂时无法保存进度。关闭此标签页前，请先复制下方的备份文本。', importStorageFailed: '备份有效，但当前浏览器暂时无法保存。',
   },
   ja: {
     title: 'せってい', back: 'もどる', language: 'ことば', chosen: 'えらんだ',
@@ -125,6 +128,8 @@ export default {
     privacyCrash: 'エラーレポートをオンにした場合だけ、端末の外に情報が送られます。',
     install: 'ゲームをホーム画面に追加してください。追加しないと、Safariでは1週間遊ばないと進み具合が消えることがあります。',
     licenses: 'ライセンス', loading: '読み込み中…', licensesFailed: 'ライセンスを読み込めませんでした。',
+    storageSessionOnly: '現在このブラウザでは進行状況を保存できません。このタブを閉じる前に下のバックアップ文字列をコピーしてください。',
+    importStorageFailed: 'バックアップは有効ですが、現在このブラウザに保存できませんでした。',
   },
   ko: {
     title: '설정', back: '뒤로', language: '언어', chosen: '선택됨',
@@ -167,5 +172,7 @@ export default {
     privacyCrash: '오류 보고서를 켠 경우에만 기기 밖으로 정보가 나가요.',
     install: '게임을 홈 화면에 추가하세요. 그러지 않으면 Safari에서는 일주일 동안 안 할 때 진행 상황이 사라질 수 있어요.',
     licenses: '라이선스', loading: '불러오는 중…', licensesFailed: '라이선스를 불러오지 못했어요.',
+    storageSessionOnly: '지금은 이 브라우저에 진행 상황을 저장할 수 없습니다. 탭을 닫기 전에 아래 백업 텍스트를 복사해 두세요.',
+    importStorageFailed: '올바른 백업이지만 지금은 이 브라우저에 저장할 수 없습니다.',
   },
 };
