@@ -199,7 +199,11 @@ export const TEACH_KEYS = Object.freeze([
  * `createShelfView(canvas)`. `ui/home` gets it through a callback, because `ui/` may not import `render/`.
  * The planks are part of the page; the page says where each toy stands. `show` takes a function
  * that returns those places in CSS pixels of the canvas, and calls it again after every resize.
- * `dance` winds up the toy with that key; on the start screen Pip jumps.
+ * `showPip` is the start screen: Pip on his rug with up to three toys beside or before him.
+ * There the scene places everything itself. `pick` says which of those toys is at a point of the
+ * canvas (null: Pip's part), and `floor` is how far down the canvas, in CSS pixels, the floor
+ * meets the wall behind him.
+ * `dance` winds up the toy with that key; on the start screen without a toy's key, Pip jumps.
  */
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
 /** A toy that stands in `box`, or Pip. @typedef {{ key: string, box: Box, kind?: string, color?: number, pip?: true }} ShelfSpot */
@@ -211,8 +215,10 @@ export const TEACH_KEYS = Object.freeze([
 /** The tidied sets, the clever moments, the toys from before, and the key of the one earned last. */
 /** @typedef {{ rooms: ShelfToy[], moments: ShelfToy[], before: (ShelfToy & { level: number })[],
  *              newest: string | null }} ShelfPage */
+/** A toy of the start screen; the first is the one that stands out. @typedef {{ key: string, kind: string, color: number }} FrontToy */
 /** @typedef {{
- *   showPip(): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
+ *   showPip(toys?: FrontToy[]): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
+ *   pick(x: number, y: number): string | null, readonly floor: number,
  *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
  *   readonly lively: boolean
  * }} ShelfView */
