@@ -135,7 +135,7 @@ And a person or thread looks at each one. By eye: does it have a recognisable sh
 
 ## 5. New texts
 
-Twelve keys in 16 languages, 192 texts. L6 made seven of them (the room names and the two arrows), and also the card's line for a tidied room of rooms 6 to 10 (`play.earned.done.6` to `.10`); L8 has the other five. Shaped mats need no line; the hand is enough. Returning rooms use the same name with a number ("Kitchen 2").
+Twelve keys in 16 languages, 192 texts. L6 made seven of them (the room names and the two arrows), and also the card's line for a tidied room of rooms 6 to 10 (`play.earned.done.6` to `.10`); L8 added the other five. Shaped mats need no line; the hand is enough. Returning rooms use the same name with a number ("Kitchen 2").
 
 | Key | Dutch | English |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ Twelve keys in 16 languages, 192 texts. L6 made seven of them (the room names an
 | `home.room.6` to `.10` | Vijver, Klokkenmaker, Speelgoedwinkel, Slaapkamer, Kermis | Pond, Clockmaker, Toy shop, Bedroom, Fairground |
 | `home.pageNext`, `home.pageBack` | Meer kamers, Vorige kamers | More rooms, Earlier rooms |
 
-`play.stuckRoad` shows when nobody on the mat is asleep; otherwise the old line. "After every tap" means every tap that makes something leave; L8 checks with the pictures whether the line is clear enough.
+`play.stuckRoad` shows when nobody on the mat is asleep; otherwise the old line. "After every tap" means every tap that makes something leave. Page 2 has no jack, so whether the line is clear enough is still to be seen: L9 checks it with the pictures of set 15.
 
 ## 6. Packages
 
@@ -273,6 +273,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done when** `check --draft` is green; tests prove the lesson of each Show level and that each set has its ideas; the report has the table of C4 plus the sentence per level; every wish can be granted; every level was looked at (after L3 and L4 in the game, before that with `show`).
 
 ### L8 Texts, sound, and page 2 live
+**Done** on 2026-12-22: [progress/L8.md](progress/L8.md), which also says what L9 must pick up.
 **Owns** `messages*.js` in `ui/play/` and `ui/home/`, `src/audio/`, `ui/play/coach.js` for the choice of line, `tests/e2e/`.
 - The keys that L6 did not make (section 5), in all languages. The four sounds (hop, ring, lullaby, box) exist since SND-2: the voices `frog`, `clock`, `music` and `jack` in `src/audio/toy-voices.js`. The first three play by the toy's kind; the box's needs `kind: 'jack'` in the detail of the board's `bump` cue. The new rooms use the music themes of [research/background-music.md](research/background-music.md) (MU-3); if MU-1 is not in yet, the five that exist.
 - The lullaby and the bell are quiet and short. Nothing startles.

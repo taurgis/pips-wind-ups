@@ -132,3 +132,16 @@ Choices that are easy to change:
 ## For Pocket Forts
 
 Nothing to carry over.
+
+## Changed afterwards, when the page went live (L8, 2026-12-22)
+
+Five mats were drawn anew after looking at them in the game, and level 43 got another wish. The table and the sentences above describe the first version of these six.
+
+| Level | Role | Mat | Toys | Guess | 1 ahead | Fewest taps | Longest chain | Dots | Wish | Sentence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 43 | small | 4x4 | 6 | 50% | 50% | 3 | 4 | 3 | parade 4 | as before; the old wish could not be missed |
+| 46 | twist | 4x6 | 9 | 50% | 100% | 6 | 4 | 2 | toy 6 in 3 | An oval pond with one frog in the middle of it. |
+| 52 | small | 4x4 | 7 | 50% | 50% | 4 | 2 | 3 | toy 1 in 3 | A little toy aeroplane, with a frog on the tip of each wing. |
+| 53 | twist | 4x6 | 8 | 61% | 100% | 5 | 3 | 2 | toy 6 in 3 | A toy rocket: two trains for its body, with fins and fire below. |
+| 56 | treat | 5x7 | 13 | 100% | 100% | 5 | 7 | 1 | parade 7 | A giant Z of dozing toys (zzz), and one tap can send seven. |
+| 61 | breather | 5x5 | 9 | 81% | 100% | 7 | 3 | 2 |  | A bell, with the alarm clock that rings inside it. |

@@ -1,6 +1,6 @@
 # Background music: from eight generated tracks to new themes
 
-Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: built in this game (MU-0 and MU-1): six themes play a tune, on the new instruments. Pocket Forts (MU-2) is not done.**
+Researched, measured and tried out on 2026-12-22, for this game and Pip's Pocket Forts. **State: built in this game (MU-0, MU-1 and MU-3): six themes play a tune on the new instruments, and the new rooms have theirs (MU-3, with page 2). Pocket Forts (MU-2) is not done.** Lines below that say "six" or "seven" themes are from before MU-3.
 
 **The sound, chosen the same day after listening: C+** for all themes, with new instruments, room and arrangement. See [A richer sound](#a-richer-sound). MU-0 is done: [progress/MU-0.md](../progress/MU-0.md).
 
@@ -278,6 +278,8 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [so
 
 ### MU-3: the new rooms
 Part of L8 in [level-plan.md](../level-plan.md), no thread of its own. Give the new rooms their theme from the table above. A sibling room may start with the other lead, so that pond and bathroom differ.
+
+**Done** 2026-12-22 in L8 ([progress/L8.md](../progress/L8.md)). All four siblings are themes of their own (`pond`, `clockmaker`, `toyshop`, `bedroom`) with the two leads of their room swapped; room 10 plays `fairground`. The toy shop is turned up by 1.08, because with the flute first as written it measured -25.2 and the floor is -25. Bedroom and fairground are first heard with page 3. Not heard by ear.
 
 ## Needs a human ear or a real device
 
