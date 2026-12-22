@@ -239,10 +239,12 @@ export const TEACH_KEYS = Object.freeze([
  * rests on a toy. `start` with `resumed` leaves the lesson's line out: the level goes on.
  * `onMoreTime` asks a grown-up's sum; `granted` runs only after the right answer, with the time
  * added. `pipSaysAfter` says a line once, after a dead end or a first-time hint has had its turn.
+ * `onOther` opens the other mat of the card after a level (`solved` with a `choice`).
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onNext(): void, onAgain(): void, onHome(): void,
  *   onShelf(): void,
+ *   onOther?(): void,
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
  *   readingSilenced?(): boolean,
@@ -255,6 +257,10 @@ export const TEACH_KEYS = Object.freeze([
  *   locate(what: number | 'pip' | 'chest'): Point,
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
+
+/** Two open mats to choose from after a level: the one Next opens, and the one that was passed
+ *  over or lies ahead. Null when only one is open. */
+/** @typedef {{ next: Level, other: Level }} MatChoice */
 
 /** @typedef {{
  *   start(level: Level, resumed?: boolean): void,
@@ -270,7 +276,7 @@ export const TEACH_KEYS = Object.freeze([
  *   busy(playing: boolean): void,
  *   hold(held: boolean): void,              // the toys are still arriving: no hand and no line yet
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest,
- *                    earned: Earned|null, prize: Prize|null }): void,
+ *                    earned: Earned|null, prize: Prize|null, choice?: MatChoice|null }): void,
  *   update(dt: number): void,
  *   close(): void
  * }} PlayUi */
@@ -284,7 +290,7 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{
  *   getState(): { solved: number[], muted: boolean, soundChosen: boolean, updateReady: boolean,
- *                 levels: { id: number, room: number }[], shelf: ShelfPage, evening: boolean },
+ *                 levels: Level[], shelf: ShelfPage, evening: boolean },
  *   onPlay(levelId: number): void,
  *   onSettings(): void,
  *   onLanguage(): void,
