@@ -1,8 +1,8 @@
 /**
  * The game from start to finish in a real browser, on the production build:
  * `npm run e2e` (it needs `npx playwright install chromium` once). Upright all
- * forty levels in one go; on its side the first room, then what each later room
- * adds and the fullest mats. CI cuts this into parts (`parts.mjs`): a later part
+ * levels in one go; on its side the first room, then what each later room adds,
+ * the new toys and the fullest mats. CI cuts this into parts (`parts.mjs`): a later part
  * starts from the save that the levels before it would have left.
  */
 import test from 'node:test';
@@ -36,8 +36,9 @@ async function deadEnd(page, session, name) {
 }
 
 const PLANS = { portrait: LEVELS, landscape: LEVELS.slice(0, 10) };
-/** The first level of rooms 3, 4 and 5, and two of the fullest mats. */
-const SIDEWAYS_ALSO = [17, 25, 33, 39, 40];
+/** The first level of rooms 3, 4 and 5 and two of the fullest mats; on page 2 the first
+ *  frog, alarm clock and shaped mat, and the Z of thirteen toys. */
+const SIDEWAYS_ALSO = [17, 25, 33, 39, 40, 41, 56, 57, 73];
 
 const ids = (levels) => levels.map((level) => level.id);
 const openLevel = (page, id) => page.waitForFunction(

@@ -111,7 +111,12 @@ function missing(level) {
 
 test('every wish of the game can be granted, missed, taken back and granted again', () => {
   const wished = LEVELS.filter((level) => level.wish);
-  assert.deepEqual(LEVELS.filter((level) => !level.wish).map((level) => level.id), [1, 2, 4, 5, 6, 25]);
+  // Without one: lessons and small mats of page 1, and from level 41 the Show and
+  // Breather levels and those where no wish of three taps exists (66, 69).
+  assert.deepEqual(LEVELS.filter((level) => !level.wish).map((level) => level.id), [
+    1, 2, 4, 5, 6, 25,
+    41, 45, 49, 55, 57, 61, 65, 66, 69, 71, 73, 77,
+  ]);
   for (const level of wished) {
     const way = granting(level);
     const taps = missing(level);

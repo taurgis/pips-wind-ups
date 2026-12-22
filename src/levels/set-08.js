@@ -1,6 +1,6 @@
 /**
  * Set 8, levels 57-64: Clockmaker (room 7), first visit, rhythm B, page 2 (package L7a). New here: the alarm clock.
- * Not in the game yet: `index.js` takes a page in when it goes live.
+ * In the game since page 2 went live (`index.js`).
  * `npm run levels find -- --level 57` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}
@@ -79,22 +79,22 @@ export default [
     dots: 2,
     wish: { toy: 1, keys: 4 },
   },
-  // 61: the hours stand around the clock in the middle.
+  // 61: a bell, with the alarm clock that rings inside it.
   {
     id: 61,
     room: 7,
     cols: 5,
     rows: 5,
     toys: [
-      { kind: 'mouse', at: [0, 0], dir: 'L', color: 2 },
-      { kind: 'robot', at: [2, 0], dir: 'L', color: 1 },
-      { kind: 'robot', at: [4, 0], dir: 'R', color: 0 },
-      { kind: 'mouse', at: [0, 2], dir: 'L', color: 5 },
-      { kind: 'clock', at: [2, 2], dir: 'D', color: 3 },
-      { kind: 'mouse', at: [4, 2], dir: 'U', color: 4, sleep: 1 },
-      { kind: 'mouse', at: [0, 4], dir: 'D', color: 2, sleep: 1 },
-      { kind: 'mouse', at: [3, 3], dir: 'U', color: 5 },
-      { kind: 'mouse', at: [4, 4], dir: 'R', color: 4 },
+      { kind: 'robot', at: [2, 0], dir: 'U', color: 1 },
+      { kind: 'mouse', at: [1, 1], dir: 'U', color: 0 },
+      { kind: 'robot', at: [3, 1], dir: 'L', color: 5, sleep: 1 },
+      { kind: 'mouse', at: [1, 2], dir: 'D', color: 2 },
+      { kind: 'clock', at: [2, 2], dir: 'D', color: 1 },
+      { kind: 'robot', at: [3, 2], dir: 'D', color: 3, sleep: 1 },
+      { kind: 'mouse', at: [0, 3], dir: 'L', color: 1 },
+      { kind: 'robot', at: [4, 3], dir: 'U', color: 0 },
+      { kind: 'mouse', at: [2, 4], dir: 'R', color: 5 },
     ],
     dots: 2,
   },

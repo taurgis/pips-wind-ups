@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { Matrix4, Vector3 } from 'three';
 import { createSession } from '../../../src/core/session.js';
 import { compile } from '../../../src/core/rules.js';
-import { LEVELS } from '../../../src/levels/index.js';
 import { BOXED, capsOf } from '../../../src/render/scene/cast.js';
 import { chevronSpots } from '../../../src/render/scene/chevrons.js';
 import { isUp } from '../../../src/render/scene/extras/jacks.js';
@@ -16,10 +15,8 @@ import { homeOf, spotOf } from '../../../src/render/scene/grid.js';
 import { overGap } from '../../../src/render/scene/rim.js';
 import { TURN } from '../../../src/render/toys/palette.js';
 import { draftLevels } from '../../core/reference.mjs';
+import { ALL_LEVELS } from '../../helpers/all-levels.js';
 import { makeBoard, object, toysOf } from './fake-engine.js';
-
-const later = [];
-for (let set = 6; set <= 25; set++) later.push(...(await import(`../../../src/levels/set-${String(set).padStart(2, '0')}.js`)).default);
 
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 const sameTurn = (a, b) => near(Math.cos(a), Math.cos(b)) && near(Math.sin(a), Math.sin(b));
@@ -111,16 +108,17 @@ async function playThrough(level, calm) {
   board.dispose();
 }
 
-const ALL = [...LEVELS, ...later];
+/** From level 41 on: where the new toys and the shaped mats are. */
+const later = ALL_LEVELS.slice(40);
 const hasNew = (level) => level.jacks?.length || level.holes?.length || level.toys.some(({ kind }) => ['frog', 'clock', 'music'].includes(kind));
 
 test('every level, also those not in the game yet, ends as the rules say after each tap', async () => {
-  assert.equal(ALL.length, 200);
-  for (const level of ALL) await playThrough(level, false);
+  assert.equal(ALL_LEVELS.length, 200);
+  for (const level of ALL_LEVELS) await playThrough(level, false);
 });
 
 test('the same with calm motion, for every level with something new', async () => {
-  for (const level of ALL.filter(hasNew)) await playThrough(level, true);
+  for (const level of ALL_LEVELS.filter(hasNew)) await playThrough(level, true);
 });
 
 test('every draft ends as the rules say after each tap', async () => {
@@ -359,5 +357,5 @@ test('a toy on the edge hops over a notch of a shaped mat', () => {
 });
 
 test('the rules compile for every level played here', () => {
-  for (const level of ALL) assert.deepEqual(compile(level).problems, [], `level ${level.id}`);
+  for (const level of ALL_LEVELS) assert.deepEqual(compile(level).problems, [], `level ${level.id}`);
 });

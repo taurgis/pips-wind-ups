@@ -1,6 +1,6 @@
 /**
  * Set 6, levels 41-48: Pond (room 6), first visit, rhythm B, page 2 (package L7a). New here: the jumping frog.
- * Not in the game yet: `index.js` takes a page in when it goes live.
+ * In the game since page 2 went live (`index.js`).
  * `npm run levels find -- --level 41` searches a place, `npm run levels check -- --draft` checks.
  *
  * @type {import('../contracts.js').Level[]}
@@ -59,7 +59,7 @@ export default [
       { kind: 'robot', at: [3, 3], dir: 'U', color: 5, sleep: 1 },
     ],
     dots: 3,
-    wish: { toy: 3, keys: 3 },
+    wish: { parade: 4 },
   },
   // 44: three trains lie like logs in the pond, and the frog hops over all of them.
   {
@@ -101,24 +101,25 @@ export default [
     ],
     dots: 2,
   },
-  // 46: a zigzag down the pond, and one of the two sleepers at the top is a frog.
+  // 46: an oval pond with one frog in the middle of it.
   {
     id: 46,
     room: 6,
     cols: 4,
     rows: 6,
     toys: [
-      { kind: 'mouse', at: [1, 0], dir: 'D', color: 0, sleep: 1 },
-      { kind: 'frog', at: [0, 1], dir: 'R', color: 4, sleep: 1 },
-      { kind: 'robot', at: [3, 1], dir: 'L', color: 1 },
-      { kind: 'mouse', at: [2, 2], dir: 'R', color: 5 },
-      { kind: 'robot', at: [1, 3], dir: 'L', color: 2 },
-      { kind: 'mouse', at: [0, 4], dir: 'R', color: 3 },
-      { kind: 'frog', at: [3, 4], dir: 'L', color: 0 },
-      { kind: 'mouse', at: [2, 5], dir: 'U', color: 4 },
+      { kind: 'robot', at: [1, 0], dir: 'L', color: 4, sleep: 1 },
+      { kind: 'mouse', at: [2, 0], dir: 'U', color: 1, sleep: 1 },
+      { kind: 'mouse', at: [0, 1], dir: 'L', color: 2 },
+      { kind: 'robot', at: [3, 1], dir: 'U', color: 1 },
+      { kind: 'frog', at: [1, 2], dir: 'D', color: 0 },
+      { kind: 'mouse', at: [0, 4], dir: 'U', color: 5, sleep: 1 },
+      { kind: 'robot', at: [3, 4], dir: 'L', color: 4 },
+      { kind: 'robot', at: [1, 5], dir: 'R', color: 3 },
+      { kind: 'mouse', at: [2, 5], dir: 'U', color: 1 },
     ],
     dots: 2,
-    wish: { toy: 2, keys: 4 },
+    wish: { toy: 6, keys: 3 },
   },
   // 47: a frog face: two frogs for eyes and a row of toys for a smile.
   {
