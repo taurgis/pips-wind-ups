@@ -1,8 +1,9 @@
 /**
  * @file When a new version may replace the running one.
  *
- * A new version waits. It is applied while the app is hidden and no level is
- * open, or when someone taps Update. It never reloads under a child's eyes.
+ * A new version waits. It is applied while the app is hidden, with no level and
+ * no dialog open, or when someone taps Update. It never reloads under a child's
+ * eyes, and never throws away what a grown-up was typing.
  *
  * Free of Vite's virtual modules, so that tests can run it with stand-ins.
  */
@@ -34,7 +35,7 @@ export async function requestPersistentStorage(nav) {
  * @param {Object} options
  * @param {(options: Object) => ((reload?: boolean) => Promise<void>)} options.registerSW
  * @param {() => void} [options.onUpdateReady] a new version waits for a tap or a quiet moment
- * @param {() => boolean} [options.canApply] false while a level is open
+ * @param {() => boolean} [options.canApply] false while a level or a dialog is open
  * @param {Object} [platform] the browser, or stand-ins in a test
  * @returns {{ applyUpdate(): void }} `applyUpdate` is the Update button
  */
@@ -51,10 +52,24 @@ export function startUpdates(
   let updateWaiting = false;
   let reloadWaiting = false;
   let registration = null;
+  let told = false;
 
   const quiet = () => doc.visibilityState === 'hidden' && canApply();
 
   requestPersistentStorage(nav);
+
+  /** Show the Update button, once. */
+  function tell() {
+    if (told) return;
+    told = true;
+    onUpdateReady?.();
+  }
+
+  /** Not now: reload at the next quiet moment, or when someone taps Update. */
+  function holdBack() {
+    reloadWaiting = true;
+    tell();
+  }
 
   /** @param {boolean} asked true when someone tapped Update */
   function apply(asked) {
@@ -63,9 +78,9 @@ export function startUpdates(
     const reload = () => {
       if (done) return;
       done = true;
-      // A level may have been opened in the meantime.
-      if (asked || canApply()) location.reload();
-      else reloadWaiting = true;
+      // The app may be in sight again by now, or a level may be open.
+      if (asked || quiet()) location.reload();
+      else holdBack();
     };
     // An installed app on iOS can miss the plugin's own reload, so reload on the
     // change of worker too, and after a short wait whatever happens.
@@ -87,13 +102,13 @@ export function startUpdates(
         return;
       }
       updateWaiting = true;
-      onUpdateReady?.();
+      tell();
     },
     // Another tab applied the new version.
     onNeedReload() {
       updateWaiting = false;
       if (quiet()) location.reload();
-      else reloadWaiting = true;
+      else holdBack();
     },
     onRegisteredSW(_url, registered) {
       if (!registered) return;

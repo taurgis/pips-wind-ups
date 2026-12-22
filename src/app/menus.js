@@ -134,5 +134,9 @@ export function createMenus({ root, back, reader, levels, state, loop, onPlay, p
       updateReady = true;
       if (!playing()) home.refresh();
     },
+    /** Another tab stored a save: the start screen shows its progress. */
+    takenOver() {
+      if (!playing()) home.refresh();
+    },
   };
 }

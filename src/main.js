@@ -15,6 +15,7 @@ import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
 import { onSystemCalm } from './ui/base/calm.js';
+import { isDialogOpen } from './ui/base/dialog.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
@@ -102,7 +103,7 @@ function boot() {
     showHome(to);
   }
 
-  state = createState(parts, { onApplied: menus.applied, onCrash: menus.crashed });
+  state = createState(parts, { onApplied: menus.applied, onCrash: menus.crashed, onTakenOver: menus.takenOver });
   watchContext(canvas, {
     onLost: () => loop.cover('lost', true),
     // Three.js uploads models and materials again by itself.
@@ -128,7 +129,8 @@ function boot() {
     setQuality: board.setQuality,
   });
 
-  registerPwa({ canApply: () => !playing, onUpdateReady: menus.updateReady })
+  // A reload would lose the level, or what a grown-up is typing in a dialog.
+  registerPwa({ canApply: () => !playing && !isDialogOpen(), onUpdateReady: menus.updateReady })
     .then((registered) => {
       pwa = registered;
     })

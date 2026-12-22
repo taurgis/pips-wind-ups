@@ -2,19 +2,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../../src/app/state.js';
-import { loadStore } from '../../src/platform/store.js';
+import { importSave, loadStore, resetProgress, saveStore } from '../../src/platform/store.js';
+import { localDay } from '../../src/shared/play-time.js';
 import { installBrowser } from './fake-browser.js';
 
-function setUp() {
-  const browser = installBrowser();
-  const seen = { muted: [], calm: [], quality: [], applied: [] };
+function openTab() {
+  const seen = { muted: [], calm: [], quality: [], applied: [], takenOver: 0 };
   const parts = {
     audio: { setVolumes() {}, setMuted: (muted) => seen.muted.push(muted) },
     board: { setCalm: (calm) => seen.calm.push(calm), setQuality: (quality) => seen.quality.push(quality) },
   };
-  const state = createState(parts, { onApplied: (save) => seen.applied.push(save), onCrash() {} });
-  return { browser, state, seen };
+  const state = createState(parts, {
+    onApplied: (save) => seen.applied.push(save),
+    onCrash() {},
+    onTakenOver: () => { seen.takenOver += 1; },
+  });
+  return { state, seen };
 }
+
+function setUp() {
+  const browser = installBrowser();
+  return { browser, ...openTab() };
+}
+
+/** The browser tells a tab that another one has written the save. */
+const tellTab = (browser) => browser.window.dispatch('storage', { key: 'pip-wind-ups.v1' });
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const solve = (state, id) => state.change({ solved: [...state.save.solved, id] });
 
 test('change stores the fields and applies them at once', () => {
   const { browser, state, seen } = setUp();
@@ -62,4 +76,93 @@ test('keep holds a change until store, and applies nothing', () => {
   const stored = browser.storage.writes.length;
   state.store();
   assert.equal(browser.storage.writes.length, stored, 'nothing left to write');
+});
+
+test('levels solved in a second tab survive a change here', () => {
+  const browser = installBrowser();
+  saveStore({ ...loadStore(), solved: [1, 2, 3] });
+  const here = openTab();
+  const there = openTab();
+  for (const id of [4, 5, 6]) solve(there.state, id);
+  tellTab(browser);
+  assert.deepEqual(here.state.save.solved, range(1, 6));
+  assert.ok(here.seen.takenOver > 0, 'the screens are told');
+  here.state.change({ muted: false, soundChosen: true });
+  assert.deepEqual(loadStore().solved, range(1, 6));
+  assert.equal(loadStore().muted, false);
+});
+
+test('they survive also when the other tab wrote before this one heard of it', () => {
+  installBrowser();
+  const here = openTab();
+  const there = openTab();
+  for (const id of range(1, 200)) solve(there.state, id);
+  there.state.change({ calm: true });
+  here.state.change({ muted: false, soundChosen: true });
+  assert.deepEqual(loadStore().solved, range(1, 200));
+  assert.equal(loadStore().calm, true, 'a choice made there stays');
+  assert.equal(loadStore().muted, false, 'and the one made here counts');
+  assert.equal(here.seen.calm.at(-1), true, 'and shows here');
+});
+
+test('a level solved here is added to what the other tab stored', () => {
+  installBrowser();
+  const here = openTab();
+  const there = openTab();
+  solve(there.state, 1);
+  solve(here.state, 2);
+  assert.deepEqual(loadStore().solved, [1, 2]);
+});
+
+test('starting again in one tab is not undone by the other', () => {
+  const browser = installBrowser();
+  saveStore({ ...loadStore(), solved: [1, 2, 3] });
+  const here = openTab();
+  const there = openTab();
+  here.state.keep({ playToday: { day: localDay(), seconds: 4, bonus: 0, levels: 0, sinceBreak: 0 } });
+  there.state.replace(resetProgress(there.state.save));
+  tellTab(browser);
+  assert.deepEqual(here.state.save.solved, []);
+  here.state.store();
+  assert.deepEqual(loadStore().solved, []);
+  assert.equal(loadStore().playToday.seconds, 4, 'play time counted here is not lost');
+  solve(here.state, 1);
+  assert.deepEqual(loadStore().solved, [1]);
+});
+
+test('an import in one tab with fewer levels is taken over too', () => {
+  const browser = installBrowser();
+  saveStore({ ...loadStore(), solved: [1] });
+  const backup = browser.window.localStorage.getItem('pip-wind-ups.v1');
+  saveStore({ ...loadStore(), solved: [1, 2, 3] });
+  const here = openTab();
+  const there = openTab();
+  there.state.replace(importSave(backup));
+  here.state.change({ calm: true });
+  assert.deepEqual(loadStore().solved, [1]);
+});
+
+test('play time and extra time counted in two tabs add up', () => {
+  installBrowser();
+  const day = localDay();
+  const counters = (patch) => ({ playToday: { day, seconds: 0, bonus: 0, levels: 0, sinceBreak: 0, ...patch } });
+  const here = openTab();
+  const there = openTab();
+  here.state.keep(counters({ seconds: 8.5 }));
+  there.state.change(counters({ seconds: 600, bonus: 15, levels: 3, sinceBreak: 3 }));
+  here.state.store();
+  assert.deepEqual(loadStore().playToday, { day, seconds: 608, bonus: 15, levels: 3, sinceBreak: 3 });
+  assert.equal(here.state.save.playToday.seconds, 608.5);
+});
+
+test('a text that cannot be trusted is not taken over', () => {
+  const browser = installBrowser();
+  const here = openTab();
+  solve(here.state, 1);
+  browser.window.localStorage.setItem('pip-wind-ups.v1', '{"version":1');
+  tellTab(browser);
+  assert.deepEqual(here.state.save.solved, [1]);
+  assert.equal(here.seen.takenOver, 0);
+  browser.window.dispatch('storage', { key: 'pip-pocket-forts.v2' });
+  assert.equal(here.seen.takenOver, 0);
 });

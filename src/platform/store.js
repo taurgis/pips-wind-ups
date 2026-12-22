@@ -142,6 +142,28 @@ export function loadStore() {
 }
 
 /**
+ * What is under the save's key right now, which another tab may have written.
+ *
+ * @returns {{ text: string|null, save: Save|null }} the text, to notice a change,
+ *   and what it says; `save` is null when it cannot be trusted
+ */
+export function readStored() {
+  const text = read(KEY);
+  return { text, save: parse(text) };
+}
+
+/** Call `onWrite` when another tab may have stored a save. */
+export function watchStore(onWrite) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY) onWrite();
+  });
+  // A page that comes back from the browser's page cache heard nothing while away.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) onWrite();
+  });
+}
+
+/**
  * The previous save becomes the backup, but only when it is sound, so a damaged
  * save never replaces a good backup.
  *

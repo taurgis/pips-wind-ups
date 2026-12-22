@@ -112,6 +112,39 @@ test('Update always reloads, also when the change of worker is missed', () => {
   assert.equal(h.reloads, 1, 'and only once');
 });
 
+test('an update started while hidden never reloads once the app is visible again', () => {
+  const h = setup({ visibility: 'hidden' });
+  h.sw.onNeedRefresh();
+  h.show();
+  h.timers[0].fn();
+  h.nav.serviceWorker.dispatch('controllerchange');
+  assert.equal(h.reloads, 0, 'no reload in plain sight');
+  assert.equal(h.ready, 1, 'the Update button instead');
+  h.hide();
+  assert.equal(h.reloads, 1);
+});
+
+test('a change of worker seen only when visible again does not reload either', () => {
+  const h = setup({ visibility: 'hidden' });
+  h.sw.onNeedRefresh();
+  h.doc.visibilityState = 'visible';
+  h.nav.serviceWorker.dispatch('controllerchange');
+  h.timers[0].fn();
+  assert.equal(h.reloads, 0);
+  assert.equal(h.ready, 1);
+});
+
+test('a tap on Update still reloads, also after a reload was held back', () => {
+  const h = setup({ visibility: 'hidden' });
+  h.sw.onNeedRefresh();
+  h.show();
+  h.timers[0].fn();
+  h.pwa.applyUpdate();
+  assert.ok(h.timers[1].ms <= 2500);
+  h.timers[1].fn();
+  assert.equal(h.reloads, 1);
+});
+
 test('a version applied by another tab reloads only at a quiet moment', () => {
   const h = setup({ levelOpen: true });
   h.sw.onNeedReload();
@@ -120,6 +153,7 @@ test('a version applied by another tab reloads only at a quiet moment', () => {
   h.levelOpen = false;
   h.show();
   assert.equal(h.reloads, 0, 'not under the child’s eyes');
+  assert.equal(h.ready, 1, 'the Update button is offered');
   h.hide();
   assert.equal(h.reloads, 1);
 });
