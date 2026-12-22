@@ -91,6 +91,11 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ roads: LookRoad[], marks: { toy: number, effect: 'awake'|'cap'|'lull' }[],
  *              tiles: Cell[] }} Look */
 
+/** What Pip can ask about (core/help.js, docs/fun-plan.md F2b): the first sleeper that a way
+ *  out of this position sends off, and what is in its way now: the toy `by`, or with `by` -1 the
+ *  box `jack`, or nothing. `wake` lights the sleeper and where a toy has to pass, `way` its road. */
+/** @typedef {{ sleeper: number, by: number, jack?: number, wake: Look, way: Look }} Help */
+
 /** @typedef {{
  *   level: Level, position: Position,
  *   tap(i: number): Outcome,
@@ -99,6 +104,7 @@ export const TEACH_KEYS = Object.freeze([
  *   restart(): void,
  *   canGo(): number[],
  *   hint(): number | null,
+ *   help(): Help | null,
  *   readonly stuck: boolean, readonly solved: boolean, readonly taps: number
  * }} Session */
 
@@ -223,7 +229,10 @@ export const TEACH_KEYS = Object.freeze([
 
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
- * The play screen decides when Pip helps: it asks `getHint` for a toy and `locate` for its place.
+ * The play screen decides when Pip helps, in three steps: it asks `getHelp` what to ask about,
+ * has `onLight` draw it on the mat (null takes it away), and only then asks `getHint` for a toy
+ * and `locate` for its place. `onPip` runs on every tap on Pip; `looking` says that a finger
+ * rests on a toy. `start` with `resumed` leaves the lesson's line out: the level goes on.
  * `onMoreTime` asks a grown-up's sum; `granted` runs only after the right answer, with the time
  * added. `pipSaysAfter` says a line once, after a dead end or a first-time hint has had its turn.
  */
@@ -235,13 +244,17 @@ export const TEACH_KEYS = Object.freeze([
  *   readingSilenced?(): boolean,
  *   leftHanded(): boolean,
  *   getHint(): number | null,
+ *   getHelp?(): Help | null,
+ *   onLight?(view: Look | null): void,
+ *   onPip?(): void,
  *   onMoreTime(granted: () => void): void,
  *   locate(what: number | 'pip' | 'chest'): Point,
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
 
 /** @typedef {{
- *   start(level: Level): void,
+ *   start(level: Level, resumed?: boolean): void,
+ *   looking?(on: boolean): void,
  *   sync(state: { inChest: number, total: number, canUndo: boolean, stuck: boolean }): void,
  *   tapped(toy: number, type: Outcome['type']): void,
  *   pipSays(key: string, mood?: PipMood): void,
