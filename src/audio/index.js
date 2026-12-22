@@ -21,10 +21,12 @@ import { hashSeed, mulberry32 } from './music/theory.js';
 import { SOUND_NAMES, effectPlan, playEffect } from './effects.js';
 import { PipVoiceGate, playPipPlan } from './pip-voice.js';
 import { DEFAULT_VOLUMES } from '../shared/settings.js';
-import { buildGraph, busGains, mergeVolumes, DUCK_UNDER_SPEECH } from './mixer.js';
+import { buildGraph, busGains, mergeVolumes, DUCK_UNDER_SPEECH, MUSIC_CUTOFF_HZ, SPEECH_CUTOFF_HZ } from './mixer.js';
 import { speechBus } from './speech-bus.js';
 
 const SFX_VOICE_CAP = 12;
+/** Notes of the music are built only this long after the last sign of movement. */
+const STILL_AFTER_MS = 2000;
 const SAME_SOUND_GAP_S = 0.05; // two friends drive at once: one rattle, not two
 const SLEEP_AFTER_MUTE_MS = 100;
 /** How long a line of Pip is worth keeping while the context wakes. */
@@ -59,6 +61,8 @@ export function createAudio(env = {}) {
   let volumes = { ...DEFAULT_VOLUMES };
   let scene = 'menu';
   let waitingLine = null;
+  /** Until when something on screen may still be moving. */
+  let movingUntil = 0;
   /** The audio clock as last seen, when it last moved, and when it was last shaken. */
   let clockTime = 0;
   let clockMovedAt = 0;
@@ -72,6 +76,7 @@ export function createAudio(env = {}) {
 
   const audible = () => !muted && !suspended && !doc?.hidden;
   const theme = () => THEMES[engine?.themeId ?? themeForScene(scene)];
+  const moving = () => { movingUntil = now() + STILL_AFTER_MS; };
 
   /** Wake the context. On iOS only a call from a gesture is sure to work. */
   function wake() {
@@ -126,6 +131,12 @@ export function createAudio(env = {}) {
     });
   }
 
+  /** The timer's own turn: the music, then, while nothing moves, a bit of a note. */
+  function beat() {
+    tick();
+    if (ctx && ctx.state === 'running' && now() >= movingUntil && volumes.master > 0 && volumes.music > 0) engine.build();
+  }
+
   function stopMusic() {
     if (timer !== null) win.clearInterval(timer);
     timer = null;
@@ -154,7 +165,7 @@ export function createAudio(env = {}) {
       if (immediate) param.value = value;
       else param.setTargetAtTime(value, ctx.currentTime, 0.05);
     }
-    graph.musicFilter.frequency.setTargetAtTime(speaking ? 800 : theme().brightness, ctx.currentTime, 0.12);
+    graph.musicFilter.frequency.setTargetAtTime(speaking ? SPEECH_CUTOFF_HZ : MUSIC_CUTOFF_HZ, ctx.currentTime, 0.12);
   }
 
   /** Bring the context up to date with what the player should hear now. */
@@ -165,7 +176,7 @@ export function createAudio(env = {}) {
     if (ctx.state !== 'running') wake();
     if (timer === null) {
       clockMovedAt = now();
-      timer = win.setInterval(tick, SCHEDULER_INTERVAL_MS);
+      timer = win.setInterval(beat, SCHEDULER_INTERVAL_MS);
       tick();
     }
   }
@@ -179,7 +190,7 @@ export function createAudio(env = {}) {
       return false;
     }
     graph = buildGraph(ctx);
-    engine = new MusicEngine(ctx, graph, { seed });
+    engine = new MusicEngine(ctx, graph, { seed, now });
     engine.setTheme(themeForScene(scene));
     applyGains(true);
     for (const type of GESTURES) win.addEventListener?.(type, onGesture, true);
@@ -206,6 +217,7 @@ export function createAudio(env = {}) {
 
   return {
     unlock() {
+      if (!unlocked) moving(); // the first tap opens a level
       unlocked = true;
       update();
     },
@@ -226,10 +238,12 @@ export function createAudio(env = {}) {
     /** The music changes at the next bar line, with a crossfade. */
     scene(name) {
       scene = name;
+      moving(); // a screen or a level comes in
       engine?.setTheme(themeForScene(name));
       applyGains();
     },
     sfx(name, detail = {}) {
+      moving(); // every drive, bump and wake says so
       if (!ctx || !audible() || ctx.state !== 'running' || !SOUND_NAMES.includes(name)) return;
       const at = ctx.currentTime;
       const key = name === 'chest' ? `chest-${detail.step ?? 0}` : name;

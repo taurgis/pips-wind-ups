@@ -20,6 +20,10 @@
   <h2>Music</h2>
   <div id="themes"></div>
 
+  <h2>Instruments of the music</h2>
+  <p>Each built instrument low, middle and high, at the game's default volume. "Before" is the live voice it takes over from, which also plays while a note is not built yet.</p>
+  <div id="instruments"></div>
+
   <h2>Effects</h2>
   <div id="effects"></div>
 
@@ -38,6 +42,11 @@
     import { createReader } from '../src/audio/read-aloud.js';
     import { SOUND_NAMES } from '../src/audio/effects.js';
     import { LOCALE_IDS } from '../src/i18n/index.js';
+    import { renderNote } from '../src/audio/music/instruments.js';
+    import { INSTRUMENT_OF } from '../src/audio/music/bank.js';
+    import { playVoice } from '../src/audio/music/voices.js';
+    import { midiToFrequency } from '../src/audio/music/theory.js';
+    import { buildGraph, busGains } from '../src/audio/mixer.js';
     import { DEFAULT_VOLUMES } from '../src/shared/settings.js';
 
     const byId = (id) => document.getElementById(id);
@@ -70,6 +79,58 @@
       audio.setVolumes({ music: scene === null ? 0 : Number(byId('music').value) });
       sound(true);
     }));
+
+    // The instruments play through their own copy of the game's mix.
+    const NOTES = {
+      kalimba: [57, 72, 88], marimba: [57, 72, 88], celesta: [60, 76, 90], felt: [48, 64, 79], pizz: [55, 70, 86],
+      bass: [36, 45, 55], flute: [60, 72, 84], clarinet: [55, 64, 76], organ: [60, 72, 84], pad: [48, 58, 70], brush: [60], wood: [60],
+    };
+    let bench = null;
+    function mix() {
+      if (!bench) {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const graph = buildGraph(ctx);
+        const gains = busGains(DEFAULT_VOLUMES);
+        for (const bus of ['master', 'music', 'sfx']) graph[bus].gain.value = gains[bus];
+        bench = { ctx, graph };
+      }
+      bench.ctx.resume();
+      return bench;
+    }
+
+    function note(name, midi) {
+      const { ctx, graph } = mix();
+      const { data, sampleRate, loop } = renderNote(name, midi);
+      const buffer = ctx.createBuffer(1, data.length, sampleRate);
+      buffer.getChannelData(0).set(data);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      if (loop) {
+        source.loop = true;
+        [source.loopStart, source.loopEnd] = loop;
+      }
+      const gain = ctx.createGain();
+      gain.gain.value = 0.4;
+      source.connect(gain);
+      gain.connect(graph.musicIn);
+      source.start();
+      if (loop) source.stop(ctx.currentTime + 2);
+    }
+
+    for (const [name, notes] of Object.entries(NOTES)) {
+      const row = document.createElement('div');
+      row.id = `instrument-${name}`;
+      byId('instruments').append(row);
+      const heights = notes.length === 1 ? [''] : [' low', ' middle', ' high'];
+      notes.forEach((midi, i) => button(row.id, name + heights[i], () => note(name, midi)));
+      const voice = Object.keys(INSTRUMENT_OF).find((key) => INSTRUMENT_OF[key] === name);
+      if (voice) {
+        button(row.id, `${name} before`, () => {
+          const { ctx, graph } = mix();
+          playVoice(ctx, voice, graph.musicIn, midiToFrequency(notes[Math.floor(notes.length / 2)]), ctx.currentTime, 1.2, 0.4);
+        });
+      }
+    }
 
     /** Sound on for an effect, without starting music that nobody asked for. */
     function effectsOnly() {

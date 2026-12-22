@@ -72,10 +72,11 @@ async function renderTake({ rate, seconds, theme, seed, music, effect, pip }) {
   graph.master.gain.value = gains.master;
   graph.music.gain.value = gains.music;
   graph.sfx.gain.value = gains.sfx;
-  graph.musicFilter.frequency.value = current.brightness;
+  graph.musicFilter.frequency.value = mixer.MUSIC_CUTOFF_HZ;
   if (music) {
     const band = new engine.MusicEngine(ctx, graph, { seed });
     band.setTheme(theme);
+    band.prepare(theme); // the built instruments, as after the first seconds of play
     const clock = sequencer.createSequencer(0);
     for (let now = 0; now < seconds; now += 0.05) {
       sequencer.advanceSequencer(clock, now, {

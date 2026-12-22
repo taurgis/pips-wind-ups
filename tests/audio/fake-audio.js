@@ -99,13 +99,25 @@ function mix(signals) {
   return { from, data };
 }
 
+/** A buffer played from its start: at its own rate, repeating its loop, silent past its end. */
+function playBuffer(node, data, from, sampleRate) {
+  const samples = node.buffer.getChannelData(0);
+  const step = (node.playbackRate.value * (node.buffer.sampleRate ?? sampleRate)) / sampleRate;
+  const loopFrom = node.loop ? Math.round((node.loopStart ?? 0) * node.buffer.sampleRate) : 0;
+  const loopTo = node.loop && node.loopEnd ? Math.round(node.loopEnd * node.buffer.sampleRate) : samples.length;
+  let position = 0;
+  for (let i = 0; i < data.length; i++) {
+    if (node.loop && position >= loopTo) position -= loopTo - loopFrom;
+    data[i] = samples[Math.floor(position)] ?? 0;
+    position += step;
+  }
+  return { from, data };
+}
+
 function source(node, sampleRate) {
   const from = Math.round((node.startTime ?? 0) * sampleRate);
   const data = new Float32Array(Math.max(0, Math.round((node.stopTime ?? node.startTime) * sampleRate) - from));
-  if (node.kind === 'noise') {
-    for (let i = 0; i < data.length; i++) data[i] = node.buffer.getChannelData(0)[i % node.buffer.length];
-    return { from, data };
-  }
+  if (node.kind === 'noise') return playBuffer(node, data, from, sampleRate);
   const modulation = mix(node.frequency.inputs.map((input) => render(input, sampleRate)));
   let phase = 0;
   for (let i = 0; i < data.length; i++) {
@@ -137,7 +149,8 @@ function render(node, sampleRate) {
   if (node.kind === 'osc' || node.kind === 'noise') return source(node, sampleRate);
   if (node.kind === 'convolver') return SILENT;
   const input = mix(node.inputs.map((from) => render(from, sampleRate)));
-  if (node.kind === 'biquad') return filtered(node, input, sampleRate);
+  // The music's tone control is left out, as the compressors and the reverb are.
+  if (node.kind === 'biquad' && node.type !== 'peaking') return filtered(node, input, sampleRate);
   if (node.kind !== 'gain') return input;
   const data = new Float32Array(input.data.length);
   for (let i = 0; i < data.length; i++) data[i] = input.data[i] * node.gain.at((input.from + i) / sampleRate);
@@ -170,8 +183,9 @@ export class FakeContext {
 
   createGain() { return this.node('gain', { gain: new Param(1) }); }
   createOscillator() { return this.node('osc', { type: 'sine', frequency: new Param(440), detune: new Param(0) }); }
-  createBiquadFilter() { return this.node('biquad', { type: 'lowpass', frequency: new Param(350), Q: new Param(1) }); }
-  createBufferSource() { return this.node('noise', { buffer: null, loop: false }); }
+  createBiquadFilter() { return this.node('biquad', { type: 'lowpass', frequency: new Param(350), Q: new Param(1), gain: new Param(0) }); }
+  createBufferSource() { return this.node('noise', { buffer: null, loop: false, playbackRate: new Param(1) }); }
+  createStereoPanner() { return this.node('panner', { pan: new Param(0) }); }
   createConvolver() { return this.node('convolver'); }
   createDynamicsCompressor() {
     return this.node('compressor', {
@@ -179,9 +193,10 @@ export class FakeContext {
     });
   }
 
-  createBuffer(channels, length) {
+  createBuffer(channels, length, sampleRate) {
+    this.buffersMade = (this.buffersMade ?? 0) + 1;
     const data = Array.from({ length: channels }, () => new Float32Array(length));
-    return { length, getChannelData: (i) => data[i] };
+    return { length, sampleRate, getChannelData: (i) => data[i] };
   }
 
   /** Peak and audible length (s) of what reaches `node`. */
