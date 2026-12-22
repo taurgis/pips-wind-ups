@@ -1,0 +1,280 @@
+# Audit: design and feel of play
+
+Read at `develop` 82073a9, with Pip's Pocket Forts `main` 1e79bf2 as the reference. Nothing in the game was changed. Paths without a prefix are in this repository; `Forts:` marks the other one.
+
+**In scope:** level flow, the play screen, rooms, the toy shelf, onboarding, feedback, and what the Pip series should share. **Elsewhere:** the start screen (`start-screen.md`), settings and parents (`settings-parents.md`), 3D look and cost (graphics audit).
+
+## Kort in het Nederlands
+
+De basis is goed: het spelscherm is rustiger dan dat van Forts, de regels zijn zonder lezen te volgen en vastzitten is meteen duidelijk. Wat het meest oplevert voor een kind:
+
+1. Snel achter elkaar tikken werkt niet: van drie snelle tikken gaat er één verloren, zonder dat het spel iets laat zien.
+2. De beloning is vlak. Het kaartje staat er ineens, bedekt een juichende Pip en laat de plank niet zien. Een kamer uitspelen voelt als elk ander level.
+3. Eén tik op Opnieuw of op het huisje wist het hele level, zonder weg terug.
+4. De gele pijl ligt over het gezicht van speelgoed dat van je af kijkt, en de bovenste rij schuift onder de knoppen.
+5. Pip is niet aan te tikken, en zijn uitleg is na de eerste rit weg.
+
+Voor de serie: neem van Forts het koppenlettertype, de inktkleur, de focusrand en de verende knoppen over. Houd de gele hoofdknop, de kamerkleuren en de 3D-Pip als eigen gezicht.
+
+## How to read this
+
+- **Ran**: measured or seen in the built game, headless Chromium with a software renderer. **Seen**: read in the code. **Inferred**: follows from those, not observed.
+- Sizes looked at: 375x667, 390x844, 320x568, 667x375, 844x390, 768x1024, 1024x768, in Dutch.
+- Size: S is one short sitting, M is one full thread. Findings are ranked by value to the child.
+- No fix here needs a new text. That is on purpose: a new line costs 16 languages.
+
+## Findings
+
+### 1. Quick taps are lost, and nothing shows it
+
+**Ran.** Level 1 at 390x844: the three toys that can go, tapped 120 ms apart. The chest ends at 2/4, not 3/4. **Seen.** `src/app/game.js:112-115` keeps one waiting toy; a third tap replaces it. A waiting toy gives no sign.
+
+A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 s, hop 0.42 s). A child who sees three arrows taps all three. The toy that stays behind then looks broken, just when the child is learning that a tap works. `docs/design.md` section 7 promises that a child can tap during an animation.
+
+**Fix.** Keep a short list of waiting toys (three, no doubles) instead of one. Give a waiting toy a sign at once: a small squash and a turn of its key, or its tile lit up with the existing `lights.light`. Undo, Start over and Home empty the list, as they do now.
+
+**Files** `src/app/game.js`, `src/render/scene/BoardScene.js` (one new method, for example `nod(i)`), `src/contracts.js`, `tests/app/`. **Size** S. **Risk** low. A waiting toy that turns out to be blocked simply bumps; that is not a mistake in this game.
+
+### 2. The reward is the flattest moment of the level
+
+**Ran.** After the last hop the confetti falls and Pip jumps, which is lovely. About a second later a card appears in one frame, over Pip and the confetti. It has a still picture of the toy and "New on your shelf!". The shelf itself is not shown. Level 8, the last of the playroom, gives the same card, and Next opens the bathroom without any sign that a room is finished.
+
+**Forts** worked this out in `Forts:docs/research/result-screen.md`: show the earned object, reveal it in steps of a few tenths of a second, keep the button working from the first frame. Its card pops in, its stars land one by one.
+
+**Fix,** all without text:
+- The card pops in (about 0.26 s, the Forts curve). The button works at once.
+- Under the toy, a small plank in the room's colour with eight places. Earned places show their toy, empty ones an outline. The new toy hops from the picture into its place, with the `wind` sound. This also teaches what the shelf is, which now takes a trip through the start screen.
+- When the eighth place fills, the toys on the plank hop one after another, with one more burst of confetti, and Next shows the next room's icon instead of the arrow.
+- On a phone the card sits low enough to leave the mat's confetti free, but not over Pip. If both do not fit, Pip wins.
+- Calm motion: everything is in its final place at once.
+- A replayed level shows the plank without the hop.
+
+**Do not** count what is missing or add "almost there": Forts' research and our own design both say no.
+
+**Files** `src/ui/play/card.js`, `play.css`, `src/app/game.js`, `src/app/shelf.js`, `src/contracts.js`, `tests/app/shelf.test.js`. **Size** M. **Risk** low to medium. The eight small pictures come from `board.portrait`, which draws a scene each time: make them once and keep them per kind and colour (performance P1 changes the same function).
+
+### 3. One accidental tap throws away a level
+
+**Ran.** Level 12 at 7/10: Start over gives 0/10 and Step back is switched off. Level 12 at 3/10: Home and then Play gives 0/10. Neither asks, and neither can be taken back.
+
+**Seen.** Start over is as large as Step back and right beside it. Home is in a corner where a hand holds a tablet. `session.restart()` clears the history (`src/core/session.js`), and `close()` in `src/app/game.js` drops the session. Forts pauses instead of leaving. Its roadmap found the same mis-tap problem with its restart button.
+
+**Fix.** No question on screen. Keep the old session in `src/app/game.js`:
+- After Start over, Step back brings the old position back, as long as no new toy has driven. If that position was a dead end, go on to the last solvable one.
+- After Home, opening the same level continues where it was. One level is remembered, in memory only. A solved level starts fresh.
+
+`src/core/session.js` can stay as it is, and so can its test, which says that a restarted session has nothing to undo.
+
+**Files** `src/app/game.js`, `tests/app/`, `tests/e2e/`. **Size** S. **Risk** low. Check that the coach does not count the return to a dead end as a new one.
+
+### 4. The arrow covers faces, and the top row slides under the labels
+
+Two causes of the same problem: the child cannot see which toy is which.
+
+**Arrows. Ran and counted.** A toy that drives away from the child has its chevron on top of its own head, over the eyes (levels 2, 7, 9, 17, 25). Playing every level along its hints, that is 161 of the 707 chevrons shown, in 39 of the 40 levels. In 55 of them the toy is in the top row. The chevron is drawn through everything (`depthTest: false`), and `BoardScene.js` `showChevrons` moves it only 0.14 tile further.
+
+**Fix.** A chevron is shown only for a toy whose road is clear, so the next tile is always empty. Put the chevron of an `U` toy in the middle of that tile (about 1.1 tiles from the toy's centre). Exceptions: with a plate on that tile keep today's place, or it hides the plate's arrow; at the top edge there is no next tile, so move it as far as the space below allows. On levels 18, 24 and 40 two chevrons point into one tile, 0.54 apart; pull both back a little towards their own toy.
+
+**Top row. Ran.** At 768x1024 in level 40 the "Level 40" label covers the head and eyes of a robot. `framePoints` in `src/render/scene/fit.js` keeps room for things 0.6 high, but a robot is 0.91 and a train 0.93.
+
+**Fix.** Raise that point to 1.0. Calculated over all 40 levels, no body then reaches a label at any of these sizes, and tiles stay inside the limits of `docs/architecture.md`:
+
+| Screen | Average tile height now | With 1.0 | Smallest tile with 1.0 |
+| --- | --- | --- | --- |
+| 320x568 | 46.8 px | 45.5 px | 51 x 43 px |
+| 375x667 | 57.2 px | 56.4 px | 63 x 54 px |
+| 390x844 | 60.5 px | 60.5 px | 67 x 56 px |
+| 768x1024 | 97.6 px | 94.7 px | 105 x 89 px |
+| 1024x768 | 67.2 px | 65.2 px | 72 x 61 px |
+
+**Files** `src/render/scene/BoardScene.js`, `fit.js`, `tests/render/scene/layout.test.js`. **Size** S. **Risk** medium: every level changes a little, so look at levels 2, 7, 17, 24, 25 and 40 at 375x667 and 768x1024.
+
+### 5. Pip does not react, and his lesson cannot be asked for again
+
+**Ran.** Tapping Pip in a level does nothing. On the start screen he jumps, so a child will try it here too. **Seen.** The lesson line disappears at the first drive (`coach.js`, `tapped`) and comes back only with Start over. Help comes only after 25 quiet seconds or two dead ends.
+
+**Forts** has a paw the child can tap for a hint once it seems stuck (`Forts:src/ui/features/hint-paw.js`). Wind-Ups has the hint, but not the way to ask for it.
+
+**Fix.** Make Pip a button: a see-through button of at least 72 px on the point that `pipAt` already gives. On a tap he perks up, chirps, and:
+- on a level with a lesson, says its line again;
+- after a dead end in this level, or 10 seconds without a tap, also points at a toy, with the existing `play.try` line and hand;
+- at a dead end, repeats "Step back?".
+
+The limit keeps him from solving the level tap by tap. The existing `play.readAloud` text can name the button for a screen reader. It must not cover toys: `tests/e2e/helpers.mjs` already fails when something does.
+
+**Files** `src/ui/play/index.js`, `coach.js`, `play.css`, `tests/ui/play/coach.test.js`; `src/app/game.js` for the small jump. **Size** S to M. **Risk** low.
+
+### 6. At a dead end the child is told, but not shown
+
+**Ran.** Level 7, train first: Pip puts a paw to his head, "Oops, still asleep. Step back?", and the button glows. This is quick and kind, and better than Forts. But "still asleep" does not say which toy, and nothing on the mat changes.
+
+**Fix.** When `outcome.stuck`, light the tiles of the sleepers that are left for about two seconds and let them wobble once. There is always at least one: with only awake toys, driving off can only free space. This is an existing effect in one place (`BoardScene.play`).
+
+**Files** `src/render/scene/BoardScene.js`, `tests/render/scene/play.test.js`. **Size** S. **Risk** low.
+
+### 7. A deep sleeper looks like a normal one
+
+**Ran.** In level 40 on a phone, two of the seven sleepers need two visits. The difference is a second cap in pale pink, a few pixels on top of the purple one, partly hidden by the letters z. Even in level 33, where it is taught, it reads as the tip of the first cap. Levels 33 to 40 depend on it, and so does "Two caps? Wake it twice!".
+
+**Fix.** Show the number in a second place, by shape: two cushions stacked, or a cushion with a clear double border, going back to one when the first cap flies off. Give the second cap a strong colour of its own as well. Keep the letters away from the caps.
+
+**Files** `src/render/toys/ToyBatch.js`, `parts.js`, `src/render/scene/cast.js`, `tests/render/toys/`. **Size** S to M. **Risk** low; stay inside the triangle budget. **This belongs in the graphics thread**, because it owns those files. It is a playing problem all the same: do not let it drop.
+
+### 8. Pip's line covers the chest
+
+**Ran.** On the 16 levels with a lesson, at a dead end and with a hint, the bubble lies over the chest, on phone and tablet. That is where the toys go and where the child sees progress. It goes away at the first drive, so the landing is visible.
+
+**Fix.**
+- On a wide screen put the bubble at Pip's left, where nothing is. `bubbleSide` can already prefer left; use it whenever 150 px or more is free there. At 1024x768 Pip stands at x 362 to 412, so there is room.
+- On an upright phone or tablet let the bubble rest just above the buttons (`barTop - height`), not at Pip's height. On levels with a small mat that frees the chest; with seven rows about half stays covered.
+
+**Files** `src/ui/play/place.js`, `index.js`, `tests/ui/play/place.test.js`. **Size** S. **Risk** low; check Arabic (right to left) and left-handed on a phone on its side.
+
+### 9. A new level is simply there
+
+**Ran.** After Next, the first frame shows the new mat, all toys, the hand and Pip's line together. From level 8 to 9 the whole room changes in that one frame.
+
+**Fix.** The toys pop onto the mat in a quick wave: from small to full size with a slight overshoot, 0.03 s apart, at most 0.45 s in all. Hand and bubble follow after it. A tap during the wave counts and finishes it. In a new room, let Pip jump once. Calm motion: as it is now.
+
+**Files** `src/render/scene/cast.js`, `BoardScene.js`, `src/app/game.js`, `tests/render/scene/motion.test.js`. **Size** S. **Risk** low. Undo and Start over must not trigger it.
+
+### 10. The shelf does not show what is new
+
+**Ran.** The shelf opens as a still picture. The toy just won looks like the other ones. **Good already:** tapping a toy winds it up, the outlines make a child curious, the room colours return.
+
+**Fix.** When the shelf opens, the most recent toy winds up and dances by itself, with its sound. `stage.dance(index)` exists. In calm motion, show it without movement as now.
+
+**Files** `src/ui/home/shelf.js`; `src/app/menus.js` if the order of `solved` is not enough to know the latest. **Size** S. **Risk** none.
+
+### 11. Buttons that are hard to see or to hit
+
+**Ran.**
+- Step back, when it cannot be used, is see-through (`opacity: 0.45`). In the attic, garden and kitchen the scenery shows through the word (levels 24, 25, 33 and 40).
+- On a phone, Home is 44 x 44 px, the smallest button on the screen, and Again on the card is 44 px high. The rule for a child's button here is 64 px. Forts has 46 px for the same button.
+
+**Fix.** Give the disabled button a solid paper colour with soft ink and no shadow. Make Home 52 px on a phone, the height of the labels beside it, and enlarge its touch area to 64 px without drawing it larger. Make Again 56 px.
+
+**Files** `src/ui/base/buttons.css`, `src/ui/play/play.css`, `tests/tooling/button-size.test.js`. **Size** S. **Risk** low; `buttons.css` also serves settings and the start screen.
+
+### 12. Buttons make no sound
+
+**Seen.** The `button` sound exists, but only Start over plays it (`src/app/game.js:145`). Next, Home, Rooms, a room tab and a level tile are silent. Forts is mostly silent here as well, so this would be new for the series. Forts does let an Android phone buzz for 25 ms on a capture (`Forts:src/main.js:365`); Wind-Ups never does.
+
+**Fix.** One listener in `src/main.js`: a click on a `.btn` plays `button`, except where a button has its own sound (Step back, Start over, sound on or off). A 15 ms buzz when a toy lands and 30 ms when the chest is full, not with calm motion, and only where `navigator.vibrate` exists (never on an iPhone or iPad).
+
+**Files** `src/main.js`, `src/app/game.js`, a small `src/platform/buzz.js`. **Size** S. **Risk** low. Nobody has listened to the sounds yet: ask the owner to do that before turning up the number of them.
+
+### 13. Rooms on a phone uses half the screen
+
+**Ran.** At 375x667 the tiles end at two thirds of the height, below them it is empty. **Good already:** five tabs with pictures and eight tiles are much easier to take in than Forts' list of 200.
+
+**Fix.** On an upright phone make the tiles about 96 px high and the room's name larger. After finding 2, a solved tile can show its toy instead of the tick, so that a child recognises a level by its toy. Keep the tick for shape if the toy is not drawn.
+
+**Files** `src/ui/home/home.css`, `rooms.js`. **Size** S. **Risk** low. **Overlap** with the start-screen audit.
+
+## The Pip series: what to share and what to keep
+
+The two games already look related: cream paper, thick dark outline, hard shadow below, rounded corners, line icons with round ends. They differ in details that look accidental.
+
+| Pattern | Forts | Wind-Ups now | Advice |
+| --- | --- | --- | --- |
+| Ink | `#173f45` | Interface `#1c2b4a`, but the 3D outlines `#173f45` | **Share.** Set `--ink` to `#173f45`. It also makes the buttons match the toys. Contrast stays 6.5 to 1 or better on paper, yellow, mint and the page |
+| Headings, numbers, large buttons | Bricolage Grotesque, in the game | System font | **Share,** see below |
+| Other text | Manrope | System font | **Keep** the system font |
+| Pressing a button | Sinks, springs back in 0.16 s | Sinks, no spring | **Share** the spring; off in calm motion |
+| Focus ring | Ink with a yellow edge | Blue | **Share.** The blue one also shows around Next after a win, and there looks like a stray colour |
+| Order on the result card | Reward, one large button, small ones; arrow at the end of the button | The same, arrow at the front | **Share** the arrow at the end |
+| Card that opens | Pops in, 0.26 s | Appears | **Share** (finding 2) |
+| Icons | 24 px grid, line 2, round ends | The same grid, line 1.8 to 3 | **Share** one line weight per size. Home, speaker, lock and tick mean the same in both |
+| Asking Pip for help | Paw button | Nothing | **Share the idea**, not the paw: here Pip himself is the button (finding 5) |
+| Large button's colour | Turquoise, the player's colour | Yellow, as the arrows on the mat | **Keep.** Yellow means "this can go" here |
+| Colours of rooms, shelf | Island themes | Five room colours | **Keep** |
+| Pip | Flat drawing in cards | The 3D Pip beside the chest | **Keep.** He is more alive here |
+| Reading a line aloud | Small extra button | The whole bubble | **Keep.** A larger target; Forts could take this over |
+| Reward | Stars, stickers, medals | Toys on a shelf | **Keep** (settled) |
+| Labels during play | Name, forces, progress bar, up to five round buttons | Level and chest | **Keep.** Calmer |
+| Smallest text | 9 px | 15 px | **Keep.** Forts breaks its own rule of 16 px |
+
+**The font.** On an iPhone or iPad `ui-rounded` gives Apple's rounded letters, which look good. On Android and Windows the same screens show Roboto or Segoe UI, and lose their character. Bricolage Grotesque gives the series one face everywhere. In Forts' build the Latin files are 44 KB and 20 KB (extended Latin), stored with the game, so nothing comes from another server. The performance audit counts "no font to download" as a plus. That is true, and 64 KB is the price of this choice; the first download stays well under the 1.5 MB budget. Load only those two files, show text at once in the system font (`font-display: swap`), and leave Russian, Arabic, Hindi, Chinese, Japanese and Korean on their system fonts, as now.
+
+`Forts:docs/visual-direction.md` still names `#1C2B4A` as ink, which is probably where the interface colour came from (inferred). The game itself uses `#173f45`.
+
+## Where Wind-Ups is already as good or better
+
+- The play screen has two labels and three buttons. Forts shows six on a phone and eleven on a tablet in its first level.
+- A dead end is reported at once, kindly, with one glowing button. Undo has no limit, and skips straight back past the mistake.
+- A blocked toy drives up, bumps and lights the culprit. The explanation is the animation.
+- The hand works without reading, on the eight levels that need it.
+- Each new idea starts on a level that cannot go wrong.
+- Five rooms with their own colour, chest and toy, back again in the tabs and on the shelf.
+- A chain plays a rising tune and gets faster.
+- On a phone on its side the buttons move to the sides, so the mat keeps the height.
+- Shape carries every meaning that colour has, except the deep sleeper (finding 7).
+
+## Fix packages
+
+Each is one Sonnet thread. Read `CLAUDE.md`, this file's findings named here, and nothing else from this audit. Push to `develop`, no pull request. Every package ends with `npm run verify` and `npm run e2e` green, and screenshots at 375x667 and 768x1024, in the conversation and not in the repository. Everything that moves needs a calm-motion version. No new texts.
+
+### DS1: series look (findings 11 and the table above)
+**Size** M.
+- **Owns** `src/ui/base/{variables,base,buttons,dialog}.css`, `src/ui/play/play.css`, `index.html` (colour of the loading screen), `public/favicon.svg`, `package.json` and the licence list for the font, `tests/tooling/button-size.test.js`.
+- **Steps** ink colour; two Bricolage files for headings, numbers and large buttons; spring on press; focus ring; solid disabled button; sizes of Home and Again; arrow at the end of Next (CSS only, `card.js` stays as it is).
+- **Done when** no `#1c2b4a` is left in `src/ui/`, `index.html` or `public/favicon.svg` (`extras/plates.js` has one too: leave it to the graphics thread); German and Polish still fit on 320x568 on the play screen, the card, rooms and shelf; the game makes no request to another host; the first download is reported before and after; no text jumps out of its box when the font arrives.
+
+### DS2: no tap wasted, nothing lost (findings 1 and 3)
+**Size** S.
+- **Owns** `src/app/game.js`, `src/contracts.js`, `src/render/scene/BoardScene.js` (one method), `tests/app/`, `tests/e2e/`.
+- **Done when** a test taps three free toys 120 ms apart in level 1 and the chest reaches 3/4; Start over followed by Step back restores the position; Home followed by Play does too; from a dead end both give a solvable position; a solved level starts fresh.
+
+### DS3: read the mat at a glance (findings 4 and 6)
+**Size** S.
+- **Owns** `src/render/scene/{BoardScene,fit,chevrons}.js`, `tests/render/scene/`.
+- **Done when** a test over all 40 levels and the five sizes in the table of finding 4 finds no toy body above the bottom of the labels, and tiles inside the limits of `docs/architecture.md`; no chevron away from the top row lies over its own toy's eyes; no chevron hides a plate's arrow; at a dead end the remaining sleepers light up.
+
+### DS4: a reward worth having (findings 2 and 10)
+**Size** M.
+- **Owns** `src/ui/play/card.js`, `play.css`, `src/app/{game,shelf}.js`, `src/contracts.js`, `src/ui/home/shelf.js`, `tests/app/shelf.test.js`, `tests/ui/play/`.
+- **Done when** the card shows the room's plank with the new toy landing on it; levels 8, 16, 24 and 32 celebrate the full plank and show the next room's icon; Next works from the first frame; the card fits without scrolling at 320x568 and 667x375, also in German; the time until the card appears is not longer than before.
+
+### DS5: Pip as a helper (findings 5 and 8)
+**Size** M.
+- **Owns** `src/ui/play/{index,coach,place}.js`, `play.css`, `tests/ui/play/`.
+- **Done when** a tap on Pip answers in every state of the coach, in tests; a hint is never given earlier than the finding says; the bubble leaves the chest free at 1024x768; right to left and left-handed look right.
+
+### DS6: levels that arrive, buttons that answer (findings 9, 12 and 13)
+**Size** M.
+- **Owns** `src/render/scene/{cast,BoardScene}.js`, `src/main.js`, new `src/platform/buzz.js`, `src/ui/home/{rooms.js,home.css}`, `tests/render/scene/motion.test.js`.
+- **Done when** toys pop in within 0.45 s and a tap in that time counts; undo and Start over do not replay it; each button gives one sound, never two; muted stays silent.
+
+**For the graphics thread:** finding 7.
+
+## Order and overlap
+
+1. The safety net and connections of the code-structure audit first (CS1, CS2). CS1 gives `src/app/game.js` its first tests, CS2 moves the icons.
+2. **DS1,** together with whatever the start-screen and settings audits want from `src/ui/base/`. One thread should own that folder at a time, and their screens should be checked after it.
+3. **DS2** and **DS5** can run side by side. **DS3** after performance P1, which works in `BoardScene.js`.
+4. **DS4** after DS1, DS2 and performance P1 (all touch `game.js`, `play.css` or `portrait`).
+5. **DS6** last. Performance P2 lets the board rest when nothing moves: new movement must tell it so.
+
+| File | Packages here | Also wanted by |
+| --- | --- | --- |
+| `src/app/game.js` | DS2, DS4 | code structure CS1, CS2; performance P1 |
+| `src/render/scene/BoardScene.js` | DS2, DS3, DS6 | performance P1, P2, P3; code structure CS3; graphics |
+| `src/render/toys/*`, `cast.js` | DS6, finding 7 | graphics |
+| `src/ui/base/*.css` | DS1 | start screen, settings and parents, code structure CS2 |
+| `src/ui/play/*` | DS1, DS4, DS5 | code structure CS2 |
+| `src/ui/home/*` | DS4, DS6 | start screen, code structure CS2, performance P2 |
+| `src/contracts.js` | DS2, DS4 | code structure, performance P3 |
+| `src/main.js` | DS6 | performance P2, P3; PWA |
+| `package.json`, offline files | DS1 (font) | PWA |
+
+If time is short: DS2 and DS3 are small and take away the two moments where the game seems not to listen. DS4 brings the most joy.
+
+## Not checked
+
+- A real phone or tablet, a real finger, Safari. Apple's rounded letters are known, not seen here: these screenshots use a Linux font.
+- A child. Findings 1, 3 and 5 are about what children are likely to do; the child test (`docs/playtest.md`) is the proof. Its sheet already has lines for mis-taps and for silence.
+- The sound, by ear.
+- Speed. Times above come from the code; the software renderer here is slower than a device.
+- All 16 languages on these screens. D2 did that, and this audit adds no text.
+- Body heights in finding 4 are boxes around the models, without the wind-up key, which may stick out a little more.
