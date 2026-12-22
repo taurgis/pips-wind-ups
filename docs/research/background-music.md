@@ -8,13 +8,21 @@ The owner made eight tracks with Google Flow Music, from prompts written for our
 
 Nobody but the owner has listened. Everything below is measured, or marked as inferred. "Forts:" marks a file in the Pocket Forts repository.
 
-## Before the tunes may be published
+## May the tunes be published?
 
-Google [does not claim ownership](https://policies.google.com/terms) of what its services generate. It names commercial use only as a benefit of paid plans ([AI Plus](https://support.google.com/googleone/answer/16882689?hl=en), [AI Pro](https://support.google.com/googleone/answer/14534406?hl=en)). For the free plan we found neither permission nor a ban. A theme that takes over a tune leans on the track as much as a recording does. So:
+**Yes, we found nothing against it. MU-1 step 2 and MU-2 may go ahead.** The owner made the tracks on a paid Google AI Pro plan (answered 2026-12-22). This is a reading of the terms on that day, not legal advice.
 
-- **Do not push the notes of a tune to either repository until the owner has said which plan the tracks were made with, and that it is fine.** Both repositories are public and history keeps everything. The engine work (step 1 of MU-1) can go first, with a test tune of our own.
-- The terms forbid passing AI work off as made by a human. The origin goes in the code and in [legal.md](../audit/legal.md).
-- Music made wholly by AI may get no copyright protection, so others might be free to use the same tune. This is not legal advice.
+- Google lists ["Commercial use rights"](https://support.google.com/googleone/answer/14534406?hl=en) for Flow Music as part of that plan, without further conditions. A free game asks less than that.
+- Google [does not claim ownership](https://policies.google.com/terms) of what its services generate. The [Flow Music page](https://www.flowmusic.app/pricing) makes the user responsible for how it is used.
+- **Say openly that the tunes come from AI.** The terms forbid passing AI work off as made by a human. From 5 January 2027 the [new policy](https://policies.google.com/terms/generative-ai/use-policy/update) forbids any wrong statement about where generated work comes from. So the README and the notices may no longer say that all music is made by the game's own code. The packages change that in the same push as the tunes.
+
+Not settled by any page we read:
+
+- **Open source.** Nothing is said about passing generated work on under a licence such as MIT. Music made wholly by AI may have no copyright protection, so others may be free to use the same tunes. The notice therefore names the origin and claims no rights in the tunes.
+- **After the plan ends.** Nothing says the right stops, or that it lasts. The owner should keep the original files and a proof of the plan from the month they were made.
+- **Likeness.** The user of the service stays responsible if a tune resembles an existing song. No melody search was done.
+
+Text for the README and `THIRD_PARTY_NOTICES.txt`: "The tunes of several music themes come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings."
 
 ## The tracks
 
@@ -47,7 +55,7 @@ In six of the eight, more than half of the energy lies below 120 Hz. A phone's s
 
 **B is not good enough by itself.** The software (basic-pitch) wrote 17 to 32 notes per bar. Where a track plays the same passage twice, it wrote the same notes only 78 to 89% of the time, and 52 to 67% in track 6. Its accuracy cannot be higher than that. Bass and chords come out well. The tune is unclear in tracks 2 and 5.
 
-**C** takes from that transcription only what two hearings agree on, and the tune was then cleaned by hand to eight bars. Its harmony follows the track: 0.56 to 0.76 on a scale where another passage of the same track scores 0.2 to 0.3. That says the chords fit. It does not say the tune is the one a listener remembers.
+**C** takes from that transcription only what two hearings agree on, and the tune was then cleaned note by note, by AI, to eight bars. Its harmony follows the track: 0.56 to 0.76 on a scale where another passage of the same track scores 0.2 to 0.3. That says the chords fit. It does not say the tune is the one a listener remembers.
 
 ## What the prototype showed
 
@@ -190,17 +198,17 @@ Each is one Sonnet thread. Read `CLAUDE.md`, this file and the audio part of [so
 - **Done when** the bed stays between -21 and -25 with `tools/sound-levels.mjs`; no buffer is built during a drive, in a test; a test bounds the memory per theme; 40 s of music costs no more to compute than before; the page `tools/sounds.html` plays each instrument low, middle and high; the owner has heard it on an iPad.
 
 ### MU-1: themes with a tune in Wind-Ups
-**Size** M. **Risk** low. **After** MU-0, and for step 2 after the owner's answer on the plan. Not beside SND-2 or L8, which also own parts of `src/audio/` and `tests/audio/`.
-- **Owns** `src/audio/music/`, `tests/audio/music.test.js`, `docs/audit/legal.md` (the row "Music"), this file.
+**Size** M. **Risk** low. **After** MU-0. Not beside SND-2 or L8, which also own parts of `src/audio/` and `tests/audio/`.
+- **Owns** `src/audio/music/`, `tests/audio/music.test.js`, `docs/audit/legal.md` (the row "Music"), the credits in `README.md`, the opening lines of `public/THIRD_PARTY_NOTICES.txt`, this file.
 - **Step 1** `song.js`, `stepsPerBar`, and tests with a made-up tune in 4/4 and in 3/4. The six themes stay as they are. This can be pushed at once.
-- **Step 2** `tunes.js` with the tunes of tracks 1 to 6, the new values of `menu`, `playroom`, `bathroom`, `kitchen` and `attic`, and `fairground` as a theme that no scene asks for yet. A comment in `tunes.js` says: tunes taken from music generated with Google Flow Music, cleaned up with software and by hand.
+- **Step 2** `tunes.js` with the tunes of tracks 1 to 6, the new values of `menu`, `playroom`, `bathroom`, `kitchen` and `attic`, and `fairground` as a theme that no scene asks for yet. A comment in `tunes.js` says: tunes taken from music generated with Google Flow Music, cleaned up with software and by AI. The README and the notices get the text above in the same push.
 - **Watch out** the test for "a start theme and five room themes" changes on purpose: seven themes, and `themeForScene` still gives the present six. The test that forbids recordings stays.
 - **Watch out** harmony is `major` for every theme with a tune. Kitchen and bathroom had another scale.
 - **Done when** in 40 phrases per theme at least 36 differ, for five seeds, and no phrase returns within 10 phrases; a test proves the rules for roles above; every note is in key; a change from 4/4 to 3/4 and back falls on a bar line; `node tools/sound-levels.mjs` puts all seven beds between -21 and -25, with the fairground turned down in its `layers`; the garden's music is note for note what it was, for a fixed seed.
 
 ### MU-2: the same in Pocket Forts
 **Size** M. **Risk** low. **After** MU-1 step 2, by pull request. A merge there goes live.
-- **Owns** `src/audio/music/`, `tests/audio-music.test.js`, `docs/research/audio-music-glowup.md` (section 5 says there are no transcriptions, which stops being true) and `docs/research/copyright-licensing.md`.
+- **Owns** `src/audio/music/`, `tests/audio-music.test.js`, `docs/research/audio-music-glowup.md` (section 5 says there are no transcriptions, which stops being true) and `docs/research/copyright-licensing.md`, and the credits in the README and the notices, with the text above.
 - Take over `song.js` and the instruments of MU-0. Add what this game has more: `kick` and `tension`, and `sus` on the chord. The tune is in `melody`, so it always plays. The other layers come and go with the battle as they do now.
 - `menu` gets track 1, the same tune as the start screen here, so the two games sound like family. `meadow` gets track 7 and `snow` track 8. The other islands, forest and night among them, keep their music, so every island still sounds different. Both keep `perc` as it is.
 - **Done when** the rules of MU-1 hold there; beds in a calm and a full battle stay between -15 and -20; at full tension nothing in the tune clashes with the tension layer; the other eight themes are note for note what they were.
