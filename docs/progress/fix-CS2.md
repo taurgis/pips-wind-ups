@@ -12,7 +12,7 @@ Findings 4 and 13 of `docs/audit/code-structure.md`, and the drawings of finding
 - **Drawings** are in `ui/base/icons.js`: `icon(name, screen)`. The classes (`home-icon`, `play-icon`, `prompt-icon`, `settings-icon`) are as before, so no style sheet changed. `ui/home/icons.js` and `ui/play/icons.js` are gone.
 - **One line in `src/main.js`**, which no running package owned: it gives `createGame` `leftHanded`.
 
-One thing may differ on a device: from the tired card or the crash question the sum now opens inside the tap, as it already did from the settings. On iOS the number keyboard may therefore appear at once.
+One thing may differ on a device: from the tired card or the crash question the sum now opens inside the tap, as it already did from the settings. On iOS the number keyboard may therefore appear at once. (No longer: since SET-P1 the sum has its own keys and no text field.)
 
 ## Done when
 

@@ -60,6 +60,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 
 **Partly fixed** in `d490b40` (code structure fix CS1): the count and the pause are kept between dialogs, with the tested functions, and `tests/ui/base/gate.test.js` covers three openings. So the first and third point below are solved. The easy question, the new question on each opening and the input during the pause are still open.
 
+**Fixed** in `ab4785b` (SET-P1): no "type the number" question, the same question until it is answered, the keys off during the wait with a countdown, and the tries left after a wrong answer. `tests/ui/base/gate.test.js` covers it. A reload still ends the wait and gives another question. The text below is the state at 82073a9.
+
 - The count of wrong answers starts at zero each time the dialog opens (`src/ui/base/gate.js`, `let wrong = 0` inside `openGate`). Measured: two wrong answers, close, open again, ten times over. That gave 20 wrong answers and no pause. Forts keeps the count (`src/ui/ui.js:51`, `:1130`) and paused after 3 with the same steps.
 - Closing and opening also gives a new question. `src/ui/base/parental-gate.js` asks "type the number forty-two" in 15% of cases (`roll < 0.85`). A child who can read number words up to 100 can answer that. Many children of 7 can (inferred, not tested). After five openings the chance of having seen that kind is 56%, after ten 80%.
 - `registerAttempt`, `createGateState` and `lockSecondsLeft` are copied from Forts and tested in `tests/ui/base/parental.test.js`, but nothing in `src/` calls them. The test "three wrong answers lock the gate" proves something the game does not do.
@@ -69,6 +71,8 @@ What a child may change is the same in both games: language, sound, calm motion,
 
 ### S2. Some adults cannot get through the sum at all
 **High for those languages, unnoticed in the others. Size M. Low risk.**
+
+**Fixed** in `ab4785b` (SET-P1): the sum has its own number keys and no text field, so no device keyboard opens. A real keyboard works too, also with Arabic, Persian, Hindi and full-width digits. The question names the answer box for a screen reader. Not tried on a real device or with a screen reader. The text below is the state at 82073a9.
 
 - `isCorrect` accepts only `0-9` (`src/ui/base/parental-gate.js`, `/^\d{1,3}$/`). Measured: for the answer 42, `٤٢`, `۴۲`, `४२` and `４２` are all wrong. An Arabic, Persian, Hindi or Japanese keyboard can type those (inferred: which digits a phone gives depends on its settings). After three tries the adult also gets the pause. The daily limit then has no way out.
 - Forts avoids this with its own keypad of ten keys (`ui.js:1071-1092`).

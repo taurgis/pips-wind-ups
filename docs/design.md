@@ -114,6 +114,8 @@ Pip guides and cheers. He is not a playing piece and never blames the child.
 | Settings | Language, sound, calm motion, read-aloud, left-handed buttons |
 | Grown-ups | Behind a sum written in words: play-time limit, break reminder, crash reports, picture quality, backup, reset, licences |
 
+The sum has its own number keys, so no keyboard opens. Closing it keeps the same question, and three wrong answers make it wait 30 seconds.
+
 A play-time limit never stops a level. It shows "Pip is tired" once the level ends. The card that keeps Play closed has a small button to the grown-ups corner, behind the sum.
 
 ## 7. Look and sound

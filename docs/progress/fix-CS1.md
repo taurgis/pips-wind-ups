@@ -6,7 +6,7 @@ Findings 1, 2, 3 and 5 of `docs/audit/code-structure.md`.
 
 ## What changed
 
-- **The sum** keeps its wrong answers and its wait between dialogs (`ui/base/gate.js`, now on the tested functions of `parental-gate.js`). A reload still ends both. Keys, other digits and the easy question are untouched; they belong to the settings fix.
+- **The sum** keeps its wrong answers and its wait between dialogs (`ui/base/gate.js`, now on the tested functions of `parental-gate.js`). A reload still ends both. Keys, other digits and the easy question are untouched; they belong to the settings fix (done since, see `fix-SET-P1.md`).
 - **A failing animation or sound** no longer blocks the level. `app/game.js` catches it, puts the toys where the rules say and throws the error again on its own, so crash reports still see it. `render/scene/timeline.js` drops a step that throws and rejects its promise.
 - **`app/`** has unit tests in `tests/app/`. `createGame` takes an optional `createUi`.
 - **Buttons** in `ui/home`, `ui/play` and `ui/prompts` have a `data-key`, and the browser tests select on it. A design fix may move them, but must keep the names: `play`, `rooms`, `shelf`, `sound`, `settings`, `update`, `back`, `level-N`, `room-N`, `home`, `undo`, `restart`, `bubble`, `next`, `again`, `read-aloud`, `sound-yes`, `sound-no`, `grownups`, `crash-yes`, `crash-no`. A name can be on two screens (`sound`, `grownups`, `shelf`, `home`), so a test names the screen too: `.home [data-key="sound"]`.

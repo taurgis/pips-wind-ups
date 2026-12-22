@@ -227,7 +227,7 @@ I suspected that the back button could get out of step there. **Ran** it in Chro
 
 ### 14. Documents describe the building phase, not the game
 
-**Seen.** `CLAUDE.md` sends a reader to "your package in `docs/plan.md`". `docs/architecture.md` section 3 is a table of owners that no longer exist, and "edit only the files your package owns" is what caused findings 4, 7 and 10. Section 2 repeats `src/contracts.js` by hand. `src/i18n/locale-list.js:9` and `number-words.js:7` point to `docs/research/languages.md`, which exists only in Forts. `ui/base/parental-gate.js` speaks of a keypad that is not here.
+**Seen.** `CLAUDE.md` sends a reader to "your package in `docs/plan.md`". `docs/architecture.md` section 3 is a table of owners that no longer exist, and "edit only the files your package owns" is what caused findings 4, 7 and 10. Section 2 repeats `src/contracts.js` by hand. `src/i18n/locale-list.js:9` and `number-words.js:7` point to `docs/research/languages.md`, which exists only in Forts. `ui/base/parental-gate.js` speaks of a keypad that is not here (there is one since `ab4785b`, in `gate.js`).
 
 Forts has two short documents that fit a finished game better: a folder map (`Forts: src/README.md`) and a list of common tasks (`Forts: docs/DEVELOPER-GUIDE.md`, "Common Tasks Cookbook"). Its own architecture document is out of date (it still counts 120 levels), which argues against counts in prose.
 
