@@ -15,11 +15,12 @@ export function createActions({ prize, last, rest }, callbacks) {
     el('span', { text: t(`play.${name}`) }),
   ]);
   // After the last level there is nothing next: the child goes to see the shelf.
+  const over = rest === 'limit';
   let primary;
-  if (rest) primary = button('home', 'home', callbacks.onHome, 'btn--primary');
+  if (over) primary = button('home', 'home', callbacks.onHome, 'btn--primary');
   else if (last) primary = button('shelf', 'shelf', callbacks.onShelf, 'btn--primary');
   // After a tidied room, Next shows the drawing of the room that comes.
   else primary = button('next', prize?.nextRoom ? `room${prize.nextRoom}` : 'next', callbacks.onNext, 'btn--primary');
-  // No Again when it is time to rest.
-  return { primary, again: rest ? null : button('again', 'restart', callbacks.onAgain, 'btn--small play-again') };
+  // No Again when the day is used up. A break leaves both: playing on is allowed.
+  return { primary, again: over ? null : button('again', 'restart', callbacks.onAgain, 'btn--small play-again') };
 }

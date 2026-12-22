@@ -62,14 +62,16 @@ function guard(action) {
  * @param {(room: number) => import('../contracts.js').Room} deps.roomFor
  * @param {(levelId: number, moments: string[]) => { isNew: boolean, earned: import('../contracts.js').Earned | null }} deps.onSolved
  *   stores it, and the one thing it earned (`app/state.js`)
- * @param {() => boolean} deps.restNow asked after a solved level: is it time to rest?
+ * @param {() => import('../contracts.js').Rest} deps.restNow asked after a solved level: what rest follows?
+ * @param {(granted: () => void) => void} deps.onMoreTime the sum for a grown-up; `granted` runs with the time added
  * @param {() => boolean} deps.leftHanded the buttons stand at the other side
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  */
 export function createGame({
-  root, board, audio, reader, levels, roomFor, onSolved, restNow, leftHanded, onHome, onShelf, createUi = createPlayUi,
+  root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onHome, onShelf,
+  createUi = createPlayUi,
 }) {
   let level = null;
   let session = null;
@@ -98,6 +100,7 @@ export function createGame({
     onAgain: () => start(level.id),
     onHome: () => onHome(),
     onShelf: () => onShelf(),
+    onMoreTime,
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     readingSilenced: () => reader.silenced(),
@@ -295,6 +298,10 @@ export function createGame({
   return {
     start,
     tap,
+    /** Today's time is up while a level is open. The level goes on; Pip says it once. */
+    timeUp() {
+      if (session && !session.solved) ui.pipSaysAfter('play.lastOne', 'tired');
+    },
     close() {
       cancel();
       // Left while the last toy was still on its way: the level is solved all the same.

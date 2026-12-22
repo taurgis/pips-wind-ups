@@ -20,6 +20,8 @@ export default {
     next: 'Volgende',
     again: 'Nog eens',
     tired: 'Pip is moe. Even rusten.',
+    restBreak: 'Even rekken en wat water drinken!',
+    lastOne: 'Nog dit level, dan rust Pip.',
     earned: {
       room: 'Kamer opgeruimd!',
       think: 'Goed bedacht!',
@@ -72,6 +74,8 @@ export default {
     next: 'Next',
     again: 'Again',
     tired: 'Pip is tired. Rest now.',
+    restBreak: 'Stretch and drink some water!',
+    lastOne: 'After this level, Pip rests.',
     earned: {
       room: 'Room tidied up!',
       think: 'Well thought out!',

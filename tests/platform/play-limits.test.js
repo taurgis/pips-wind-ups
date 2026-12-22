@@ -40,6 +40,15 @@ test('the limit is crossed once, and more time can be given', () => {
   assert.equal(play(save, EXTRA_MINUTES * 60), 1);
 });
 
+test('extra time counts from now when a long level left the day far over', () => {
+  const save = { parental: { limitMin: 15, breakEvery: 0 }, playToday: {} };
+  play(save, 40 * 60);
+  save.playToday = grantExtraTime(save, NOON);
+  assert.equal(limitReached(save, NOON), false);
+  assert.equal(play(save, EXTRA_MINUTES * 60 - 1), 0);
+  assert.equal(play(save, 1), 1);
+});
+
 test('a device that slept does not use up the day in one step', () => {
   const save = { parental: { limitMin: 15, breakEvery: 0 } };
   save.playToday = addPlayTime(save, 3600, NOON);

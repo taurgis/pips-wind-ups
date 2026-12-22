@@ -71,7 +71,7 @@ test('a used-up day blocks Play and says why, with a way to a grown-up', (contex
   browser.find('play').click();
   assert.deepEqual(seen.played, []);
   assert.ok(browser.byClass('prompt'));
-  assert.ok(browser.find('grownups'));
+  assert.ok(browser.find('more-time'));
   assert.ok(browser.find('play'), 'still on the start screen');
 });
 
@@ -79,15 +79,16 @@ test('the crash question waits for the start screen', (context) => {
   const { browser, menus, seen } = setUp(context);
   seen.playing = true;
   menus.crashed();
-  assert.equal(browser.find('crash-yes'), null);
+  assert.equal(browser.find('crash-open'), null);
   seen.playing = false;
   menus.showHome();
-  assert.ok(browser.find('crash-yes'));
+  assert.ok(browser.find('crash-open'));
+  assert.match(browser.find('privacy').getAttribute('href'), /^\.\/privacy\.html#/);
   browser.find('crash-no').click();
   assert.deepEqual(seen.changes, [{ crashPromptDismissed: true }]);
-  assert.equal(browser.find('crash-yes'), null);
+  assert.equal(browser.find('crash-open'), null);
   menus.crashed();
-  assert.equal(browser.find('crash-yes'), null, 'asked once');
+  assert.equal(browser.find('crash-open'), null, 'asked once');
 });
 
 const sound = (browser) => browser.find('sound');
@@ -143,41 +144,64 @@ test('the device back button closes the languages', async (context) => {
   assert.equal(history.depth, 0);
 });
 
-test('from the tired card to the grown-ups, and back again step by step', async (context) => {
+test('more time from the tired card: the sum, then Play on the same card', async (context) => {
   const { browser, menus, seen, history, answerSum } = setUp(context, usedUp());
   menus.showHome();
   browser.find('play').click();
   assert.equal(history.depth, 1, 'the card');
-  browser.find('grownups').click();
+  browser.find('more-time').click();
   assert.ok(browser.byClass('gate'), 'the sum comes at once');
   assert.equal(browser.byClass('prompt'), null);
+  assert.equal(seen.kept.length, 0);
   await history.settle();
-  assert.equal(history.depth, 2, 'settings, and the sum over them');
+  assert.equal(history.depth, 1, 'the sum');
   answerSum();
   await history.settle();
-  assert.ok(browser.find('extra'), "the grown-ups' corner");
-  browser.find('extra').click();
   assert.equal(seen.kept.at(-1).playToday.bonus, 15);
   assert.equal(seen.stored, 1, 'and it is stored at once');
-  assert.equal(browser.find('extra'), null, 'time again, so no button for more');
-  history.back();
+  assert.equal(history.depth, 1, 'the card that says so');
+  browser.find('rest-play').click();
   await history.settle();
-  assert.equal(browser.find('extra'), null);
-  assert.ok(browser.byClass('settings'));
+  assert.equal(history.depth, 0);
+  assert.equal(browser.byClass('modal'), null);
+  assert.deepEqual(seen.played, [1]);
+});
+
+test('a sum for more time that is closed leaves the start screen and the limit', async (context) => {
+  const { browser, menus, seen, history } = setUp(context, usedUp());
+  menus.showHome();
+  browser.find('play').click();
+  browser.find('more-time').click();
+  await history.settle();
   history.back();
   await history.settle();
   assert.equal(browser.byClass('modal'), null);
   assert.equal(history.depth, 0);
+  assert.equal(seen.kept.length, 0);
+  assert.ok(browser.find('play'));
 });
 
-test('yes to crash reports asks the sum at once, and back closes it', async (context) => {
+test('after a crash the sum leads to the switch, which stays off until it is pressed', async (context) => {
+  const { browser, menus, seen, history, answerSum } = setUp(context);
+  menus.crashed();
+  menus.showHome();
+  browser.find('crash-open').click();
+  assert.ok(browser.byClass('gate'));
+  await history.settle();
+  answerSum();
+  await history.settle();
+  assert.ok(browser.find('tab-about'), "the grown-ups' corner");
+  assert.ok(browser.find('licenses'), 'at the part about this game');
+  assert.deepEqual(seen.changes, [], 'the answer to the sum turns nothing on');
+});
+
+test('the sum after a crash, closed, leaves the child on the start screen', async (context) => {
   const { browser, menus, history } = setUp(context);
   menus.crashed();
   menus.showHome();
-  browser.find('crash-yes').click();
+  browser.find('crash-open').click();
   assert.ok(browser.byClass('gate'));
   await history.settle();
-  assert.equal(history.depth, 1);
   history.back();
   await history.settle();
   assert.equal(browser.byClass('modal'), null);

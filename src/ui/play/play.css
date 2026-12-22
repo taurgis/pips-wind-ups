@@ -164,8 +164,14 @@
 .play-line--read .play-icon { width: 22px; height: 22px; }
 .play-line span { min-width: 0; }
 :root:lang(ja) .play-line { word-break: keep-all; overflow-wrap: break-word; }
-.play-tired { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
-.play-tired p { min-width: 0; word-break: break-word; }
+.play-rest { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.play-rest span { min-width: 0; word-break: break-word; text-wrap: balance; }
+.play-rest .play-icon:first-child { width: 32px; height: 32px; }
+:root:lang(ja) .play-rest span, :root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
+.play-added { word-break: break-word; }
+/* For a grown-up: smaller than what is for the child. */
+.play-card .play-more { gap: var(--space-1); padding-left: var(--space-2); padding-right: var(--space-2); font-size: 16px; }
+.play-more span { min-width: 0; }
 
 @media (max-width: 359px) {
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
@@ -231,6 +237,7 @@
   .play-card { max-width: 440px; gap: var(--space-3); padding: var(--space-4); font-size: 24px; }
   .play-card h2 { font-size: 46px; }
   .play-card .btn { font-size: 26px; }
+  .play-card .play-more { font-size: 20px; }
   .play-toy { height: 150px; }
   /* portrait.js sets 96 px on the picture itself. */
   .play-toy canvas { width: 150px !important; height: 150px !important; max-height: 150px; }

@@ -294,3 +294,28 @@ test('the card does not come after Home', async () => {
   assert.equal(seen.cards.length, 0);
   assert.equal(game.running, false);
 });
+
+test('time that runs out during a level is said by Pip, not after it', async () => {
+  const { game, seen, drain } = setUp({ rest: 'limit' });
+  game.timeUp();
+  assert.deepEqual(seen.after, [['play.lastOne', 'tired']]);
+  for (const toy of solution(LEVEL)) {
+    game.tap(toy);
+    await drain();
+  }
+  game.timeUp();
+  assert.equal(seen.after.length, 1, 'the card says it now');
+});
+
+test('what follows a level goes to the card, and the card may ask for more time', async () => {
+  const { game, seen, browser, drain, ui } = setUp({ rest: 'break' });
+  for (const toy of solution(LEVEL)) {
+    game.tap(toy);
+    await drain();
+  }
+  browser.advance(2000);
+  assert.equal(seen.cards[0].rest, 'break');
+  const granted = () => {};
+  ui().onMoreTime(granted);
+  assert.deepEqual(seen.moreTime, [granted]);
+});

@@ -5,6 +5,10 @@ export default {
     reload: 'Opnieuw laden',
     startupError: 'Het spel kan niet starten.',
     contextLost: 'Het beeld is even weg.',
+    rest: {
+      more: 'Volwassene: meer tijd',
+      added: '{count} minuten erbij. Veel plezier!',
+    },
     gate: {
       title: 'Voor volwassenen',
       askMath: 'Los dit op om verder te gaan',
@@ -22,6 +26,10 @@ export default {
     reload: 'Reload',
     startupError: 'The game cannot start.',
     contextLost: 'The picture is gone for a moment.',
+    rest: {
+      more: 'Grown-up: more time',
+      added: 'Added {count} minutes. Have fun!',
+    },
     gate: {
       title: 'For grown-ups',
       askMath: 'Solve this to continue',
@@ -39,6 +47,10 @@ export default {
     reload: 'Neu laden',
     startupError: 'Das Spiel kann nicht starten.',
     contextLost: 'Das Bild ist kurz weg.',
+    rest: {
+      more: 'Erwachsene: mehr Zeit',
+      added: '{count} Minuten dazu. Viel Spaß!',
+    },
     gate: {
       title: 'Für Erwachsene',
       askMath: 'Löse das, um weiterzumachen',
@@ -56,6 +68,10 @@ export default {
     reload: 'Recharger',
     startupError: 'Le jeu ne peut pas démarrer.',
     contextLost: 'L’image a disparu un instant.',
+    rest: {
+      more: 'Adulte : plus de temps',
+      added: '{count} minutes ajoutées. Amuse-toi bien !',
+    },
     gate: {
       title: 'Pour les grands',
       askMath: 'Résous ceci pour continuer',
@@ -73,6 +89,10 @@ export default {
     reload: 'Volver a cargar',
     startupError: 'El juego no puede arrancar.',
     contextLost: 'La imagen se ha ido un momento.',
+    rest: {
+      more: 'Adulto: más tiempo',
+      added: '¡{count} minutos más! ¡A divertirse!',
+    },
     gate: {
       title: 'Para adultos',
       askMath: 'Resuelve esto para seguir',
@@ -90,6 +110,10 @@ export default {
     reload: 'Recarregar',
     startupError: 'O jogo não consegue abrir.',
     contextLost: 'A imagem sumiu por um instante.',
+    rest: {
+      more: 'Adulto: mais tempo',
+      added: { one: 'Mais {count} minuto. Divirta-se!', other: 'Mais {count} minutos. Divirta-se!' },
+    },
     gate: {
       title: 'Para adultos',
       askMath: 'Resolva para continuar',
@@ -111,6 +135,10 @@ export default {
     reload: 'Ricarica',
     startupError: 'Il gioco non riesce a partire.',
     contextLost: 'L’immagine è sparita un attimo.',
+    rest: {
+      more: 'Per i grandi: più tempo',
+      added: { one: 'Aggiunto {count} minuto. Buon divertimento!', other: 'Aggiunti {count} minuti. Buon divertimento!' },
+    },
     gate: {
       title: 'Per i grandi',
       askMath: 'Risolvi per continuare',
@@ -128,6 +156,13 @@ export default {
     reload: 'Wczytaj ponownie',
     startupError: 'Gra nie może się uruchomić.',
     contextLost: 'Obraz na chwilę zniknął.',
+    rest: {
+      more: 'Dla dorosłych: więcej czasu',
+      added: {
+        one: 'Dodano {count} minutę. Miłej zabawy!', few: 'Dodano {count} minuty. Miłej zabawy!',
+        many: 'Dodano {count} minut. Miłej zabawy!', other: 'Dodano {count} minuty. Miłej zabawy!',
+      },
+    },
     gate: {
       title: 'Dla dorosłych',
       askMath: 'Rozwiąż, aby przejść dalej',
@@ -150,6 +185,10 @@ export default {
     reload: 'Yeniden yükle',
     startupError: 'Oyun açılamıyor.',
     contextLost: 'Görüntü bir an için gitti.',
+    rest: {
+      more: 'Yetişkin: daha fazla süre',
+      added: '{count} dakika eklendi. İyi eğlenceler!',
+    },
     gate: {
       title: 'Büyükler için',
       askMath: 'Devam etmek için bunu çözün',
@@ -167,6 +206,10 @@ export default {
     reload: 'Muat ulang',
     startupError: 'Permainan tidak bisa dimulai.',
     contextLost: 'Gambarnya hilang sebentar.',
+    rest: {
+      more: 'Orang tua: tambah waktu',
+      added: '{count} menit ditambahkan. Selamat bersenang-senang!',
+    },
     gate: {
       title: 'Untuk orang tua',
       askMath: 'Jawab ini untuk lanjut',
@@ -184,6 +227,13 @@ export default {
     reload: 'Перезагрузить',
     startupError: 'Игра не может запуститься.',
     contextLost: 'Картинка ненадолго пропала.',
+    rest: {
+      more: 'Взрослым: ещё время',
+      added: {
+        one: 'Добавлена {count} минута. Приятной игры!', few: 'Добавлено {count} минуты. Приятной игры!',
+        many: 'Добавлено {count} минут. Приятной игры!', other: 'Добавлено {count} минуты. Приятной игры!',
+      },
+    },
     gate: {
       title: 'Для взрослых',
       askMath: 'Решите пример, чтобы продолжить',
@@ -206,6 +256,14 @@ export default {
     reload: 'إعادة التحميل',
     startupError: 'تعذّر تشغيل اللعبة.',
     contextLost: 'اختفت الصورة للحظة.',
+    rest: {
+      more: 'للكبار: وقت إضافي',
+      added: {
+        zero: 'تمّت إضافة {count} دقيقة. لعبًا ممتعًا!', one: 'تمّت إضافة دقيقة واحدة. لعبًا ممتعًا!',
+        two: 'تمّت إضافة دقيقتين. لعبًا ممتعًا!', few: 'تمّت إضافة {count} دقائق. لعبًا ممتعًا!',
+        many: 'تمّت إضافة {count} دقيقة. لعبًا ممتعًا!', other: 'تمّت إضافة {count} دقيقة. لعبًا ممتعًا!',
+      },
+    },
     gate: {
       title: 'للكبار',
       askMath: 'حلّوا هذه المسألة للمتابعة',
@@ -230,6 +288,10 @@ export default {
     reload: 'दोबारा लोड करें',
     startupError: 'खेल शुरू नहीं हो पा रहा।',
     contextLost: 'तस्वीर थोड़ी देर के लिए चली गई।',
+    rest: {
+      more: 'बड़ों के लिए: और समय',
+      added: { one: '{count} मिनट जोड़ा गया। मज़े करो!', other: '{count} मिनट जोड़े गए। मज़े करो!' },
+    },
     gate: {
       title: 'बड़ों के लिए',
       askMath: 'आगे बढ़ने के लिए इसे हल करें',
@@ -247,6 +309,10 @@ export default {
     reload: '重新加载',
     startupError: '游戏无法启动。',
     contextLost: '画面暂时不见了。',
+    rest: {
+      more: '家长：再加时间',
+      added: '加了{count}分钟。玩得开心！',
+    },
     gate: {
       title: '大人专用',
       askMath: '答对这道题才能继续',
@@ -264,6 +330,10 @@ export default {
     reload: '再読み込み',
     startupError: 'ゲームを始められません。',
     contextLost: '画面が少しのあいだ消えました。',
+    rest: {
+      more: 'おとなの方：時間をふやす',
+      added: '{count}分ふえたよ。たのしんでね！',
+    },
     gate: {
       title: 'おとなの方へ',
       askMath: '続けるには、この問題を解いてください',
@@ -281,6 +351,10 @@ export default {
     reload: '다시 불러오기',
     startupError: '게임을 시작할 수 없어요.',
     contextLost: '화면이 잠깐 사라졌어요.',
+    rest: {
+      more: '어른: 시간 더 주기',
+      added: '{count}분을 더했어요. 재미있게 놀아요!',
+    },
     gate: {
       title: '어른용',
       askMath: '계속하려면 문제를 푸세요',

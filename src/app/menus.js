@@ -52,12 +52,29 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
 
   const answerSound = (muted) => choose({ muted, soundChosen: true });
 
-  /** @param {'settings'|'grownups'|'language'} name the grown-ups' corner asks the sum first */
-  function openSettings(name) {
+  /** More play time today, stored at once. */
+  function giveExtraTime() {
+    state().keep({ playToday: grantExtraTime(state().save) });
+    state().store();
+  }
+
+  /** The sum, and then more time. @param {() => void} granted runs after the right answer only */
+  function moreTime(granted) {
+    prompts.askGrownUp(() => {
+      giveExtraTime();
+      granted();
+    });
+  }
+
+  /**
+   * @param {'settings'|'grownups'|'language'} name the grown-ups' corner asks the sum first
+   * @param {{ part?: string }} [options] which part of the corner
+   */
+  function openSettings(name, options) {
     loop.cover('settings', true);
     openLayer(back.push, 'settings', (leave) => {
       leaveSettings = leave;
-      settings.open(name);
+      settings.open(name, options);
       return settings;
     });
   }
@@ -68,7 +85,8 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     if (!crashed || playing() || crashReports || crashPromptDismissed) return;
     crashed = false;
     prompts.crash({
-      onYes: () => state().change({ crashReports: true }),
+      // The switch is in the corner, beside what is sent; it stays off until a grown-up turns it on.
+      onGrownups: () => openSettings('grownups', { part: 'about' }),
       onNo: () => state().change({ crashPromptDismissed: true }),
     });
   }
@@ -78,6 +96,16 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     const page = shelfPage(state().save);
     const told = (toy) => ({ ...toy, line: t(toy.line) });
     return { ...page, rooms: page.rooms.map(told), moments: page.moments.map(told) };
+  }
+
+  /** Today's time is used up: Play says so, and a grown-up can add some right there. */
+  function play(levelId) {
+    if (limitReached(state().save)) {
+      prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
+      return;
+    }
+    home.close();
+    onPlay(levelId);
   }
 
   const home = createHome(root, {
@@ -97,12 +125,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     onPlay(levelId) {
       // Playing without answering is a no: the question comes once.
       if (!state().save.soundChosen) answerSound(true);
-      if (limitReached(state().save)) {
-        prompts.tired({ onGrownups: () => openSettings('grownups') });
-        return;
-      }
-      home.close();
-      onPlay(levelId);
+      play(levelId);
     },
     onSettings: () => openSettings('settings'),
     onLanguage: () => openSettings('language'),
@@ -131,10 +154,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     offlineReady: () => install.offlineReady(),
     onInstall: () => install.ask(),
     onInstallChange: (listener) => install.onChange(listener),
-    onExtraTime() {
-      state().keep({ playToday: grantExtraTime(state().save) });
-      state().store();
-    },
+    onExtraTime: giveExtraTime,
     onLayer: back.push,
     crashAvailable: crashReportsAvailable,
     onClose() {
@@ -145,6 +165,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
   });
 
   return {
+    moreTime,
     /** @param {'start'|'shelf'} [name] */
     showHome(name = 'start') {
       home.open(name);

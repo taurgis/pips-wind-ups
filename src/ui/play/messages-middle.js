@@ -13,6 +13,8 @@ export default {
     next: 'Dalej',
     again: 'Jeszcze raz',
     tired: 'Pip się zmęczył. Czas odpocząć.',
+    restBreak: 'Przeciągnij się i napij się wody!',
+    lastOne: 'Po tym poziomie Pip odpocznie.',
     earned: {
       room: 'Pokój posprzątany!',
       think: 'Dobrze wymyślone!',
@@ -65,6 +67,8 @@ export default {
     next: 'Sıradaki',
     again: 'Bir daha',
     tired: 'Pip yoruldu. Biraz dinlenelim.',
+    restBreak: 'Biraz gerin ve su iç!',
+    lastOne: 'Bu bölümden sonra Pip dinlenecek.',
     earned: {
       room: 'Oda toplandı!',
       think: 'İyi düşündün!',
@@ -117,6 +121,8 @@ export default {
     next: 'Lanjut',
     again: 'Lagi',
     tired: 'Pip lelah. Istirahat dulu.',
+    restBreak: 'Ayo meregangkan badan dan minum air!',
+    lastOne: 'Setelah level ini, Pip istirahat.',
     earned: {
       room: 'Ruangan rapi!',
       think: 'Pintar berpikir!',
@@ -169,6 +175,8 @@ export default {
     next: 'Дальше',
     again: 'Ещё раз',
     tired: 'Пип устал. Пора отдохнуть.',
+    restBreak: 'Потянись и выпей воды!',
+    lastOne: 'После этого уровня Пип отдохнёт.',
     earned: {
       room: 'Комната убрана!',
       think: 'Здорово придумано!',
@@ -221,6 +229,8 @@ export default {
     next: 'التالي',
     again: 'مرة أخرى',
     tired: 'بيب متعب. وقت الراحة.',
+    restBreak: 'تمدّد واشرب بعض الماء!',
+    lastOne: 'بعد هذا المستوى يرتاح بيب.',
     earned: {
       room: 'الغرفة مرتّبة!',
       think: 'تفكير رائع!',

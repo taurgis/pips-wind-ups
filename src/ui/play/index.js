@@ -174,6 +174,10 @@ export function createPlayUi(root, callbacks) {
       coach.say(key, mood);
       render();
     },
+    pipSaysAfter(key, mood) {
+      // It shows at the next frame that has room for it (`update`).
+      if (view) coach.sayAfter(key, mood);
+    },
     pipAt(point) {
       pip = point;
       if (!view) return;
@@ -192,13 +196,19 @@ export function createPlayUi(root, callbacks) {
       removeCard();
       coach.solved();
       render();
-      const { node, primary } = createCard(result, callbacks);
+      // More time changes what the card holds, so it has to find its place again.
+      const { node, primary } = createCard(result, callbacks, (next) => {
+        if (view?.card !== node) return;
+        placeCard();
+        next.focus();
+      });
       view.card = node;
       view.bar.hidden = true;
       view.node.append(node);
       placeCard();
       primary.focus();
-      pipVoice(t(result.rest ? 'play.tired' : 'play.hooray'), result.rest ? 'tired' : 'cheer');
+      const tired = result.rest === 'limit';
+      pipVoice(t(tired ? 'play.tired' : 'play.hooray'), tired ? 'tired' : 'cheer');
     },
     update(dt) {
       if (!view) return;

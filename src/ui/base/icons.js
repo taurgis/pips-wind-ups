@@ -41,6 +41,7 @@ const PATHS = {
   // States and things in the game.
   check: 'M4 12.5 9.5 18 20 6.5',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  water: 'M6 4h12l-1.6 16H7.6zM6.8 11.5c1.8-1.3 3.4 1.3 5.2 0s3.4 1.3 5.2 0',
   moon: 'M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5zM15 4h5l-5 5h5',
   chest: 'M3 11h18v9H3zM3 11c0-4 2.5-6 5-6h8c2.5 0 5 2 5 6M10 11v3h4v-3',
   // A wind-up key: the card's picture when the board has none.

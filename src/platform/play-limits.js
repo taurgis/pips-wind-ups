@@ -42,9 +42,16 @@ export function finishLevel(save, now = new Date()) {
   return { playToday, rest: null };
 }
 
-/** A grown-up gives a little more time today. @returns {Object} the new `playToday` */
+/**
+ * A grown-up gives a little more time today. A level is never interrupted, so
+ * the day can be far over its limit: the extra minutes count from now then.
+ *
+ * @returns {Object} the new `playToday`
+ */
 export function grantExtraTime(save, now = new Date()) {
   const playToday = today(save, now);
-  playToday.bonus += EXTRA_MINUTES;
+  const limit = save.parental?.limitMin || 0;
+  const over = limit ? Math.floor(playToday.seconds / 60) - limit : 0;
+  playToday.bonus = Math.max(playToday.bonus, over) + EXTRA_MINUTES;
   return playToday;
 }

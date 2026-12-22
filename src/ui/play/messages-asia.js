@@ -13,6 +13,8 @@ export default {
     next: 'आगे',
     again: 'फिर से',
     tired: 'पिप थक गया। अब थोड़ा आराम।',
+    restBreak: 'अंगड़ाई लो और पानी पियो!',
+    lastOne: 'इस लेवल के बाद पिप आराम करेगा।',
     earned: {
       room: 'कमरा सज गया!',
       think: 'बढ़िया सोचा!',
@@ -65,6 +67,8 @@ export default {
     next: '下一关',
     again: '再玩一次',
     tired: 'Pip累了。休息一下吧。',
+    restBreak: '伸伸懒腰，喝口水吧！',
+    lastOne: '玩完这一关，Pip就休息啦。',
     earned: {
       room: '房间收好了！',
       think: '想得真好！',
@@ -117,6 +121,8 @@ export default {
     next: 'つぎへ',
     again: 'もういちど',
     tired: 'ピップは つかれたよ。ひとやすみ。',
+    restBreak: 'のびをして、お水をのもう！',
+    lastOne: 'このレベルの あとで ピップは ひとやすみ。',
     earned: {
       room: 'へやが かたづいた！',
       think: 'よく かんがえたね！',
@@ -169,6 +175,8 @@ export default {
     next: '다음',
     again: '한 번 더',
     tired: 'Pip이 졸려요. 이제 쉬어요.',
+    restBreak: '기지개 켜고 물 한 잔 마셔요!',
+    lastOne: '이 단계가 끝나면 Pip은 쉬어요.',
     earned: {
       room: '방 정리 끝!',
       think: '잘 생각했어!',

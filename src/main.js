@@ -69,7 +69,7 @@ function boot() {
     },
     always(dt) {
       stage?.game.update(dt);
-      if (playing && stage.game.running) playTime.add(dt);
+      if (playing && stage.game.running && playTime.add(dt)) stage.game.timeUp();
     },
     onHidden: () => audio.suspend(),
     onVisible: () => audio.resume(),
@@ -106,6 +106,7 @@ function boot() {
       root, board, audio, reader, levels: LEVELS, roomFor,
       onSolved: (levelId, moments) => state.solved(levelId, moments),
       restNow: () => playTime.levelDone(),
+      onMoreTime: menus.moreTime,
       leftHanded: () => state.save.leftHanded,
       onHome: leaveGame,
       onShelf: () => leaveGame('shelf'),

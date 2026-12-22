@@ -4,6 +4,7 @@
  */
 
 import { addPlayTime, finishLevel } from '../platform/play-limits.js';
+import { limitReached } from '../shared/play-time.js';
 
 const STORE_EVERY_S = 10;
 
@@ -27,18 +28,23 @@ export function createPlayTime(state) {
 
   return {
     store: storeCounted,
-    /** @param {number} dt seconds that a level was open */
+    /**
+     * @param {number} dt seconds that a level was open
+     * @returns {boolean} true the one time that today's limit is passed
+     */
     add(dt) {
+      const before = limitReached(state().save);
       state().keep({ playToday: addPlayTime(state().save, dt) });
       unstored += dt;
       if (unstored >= STORE_EVERY_S) store();
+      return !before && limitReached(state().save);
     },
-    /** Count a solved level. @returns {boolean} whether Pip is tired now */
+    /** Count a solved level. @returns {import('../contracts.js').Rest} what follows it */
     levelDone() {
       const { playToday, rest } = finishLevel(state().save);
       state().keep({ playToday });
       store();
-      return rest !== null;
+      return rest;
     },
   };
 }

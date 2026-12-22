@@ -24,6 +24,7 @@ export function createCoach({ getHint }) {
   let inChest = 0;
   let teach = null;
   let passing = null; // { key, mood, left }
+  let after = null; // { key, mood }: said when nothing else has to be
   let help = null; // { toy | null for Step back, time, afterDeadEnd }
   let hands = [];
   let followed = 0;
@@ -95,6 +96,7 @@ export function createCoach({ getHint }) {
       const again = level?.id === next.id && !done;
       const fromDeadEnd = again && stuck;
       if (!again) {
+        after = null;
         deadEnds = 0;
         helpAt = DEAD_ENDS;
         ignored = 0;
@@ -159,6 +161,14 @@ export function createCoach({ getHint }) {
       say(key, mood);
     },
 
+    /**
+     * A line that can wait: it comes after a dead end, the lesson's line and
+     * any passing line, and is dropped when the level ends first.
+     */
+    sayAfter(key, mood) {
+      after = { key, mood };
+    },
+
     solved() {
       if (!level) return;
       done = true;
@@ -177,6 +187,12 @@ export function createCoach({ getHint }) {
           changed = true;
         }
       }
+      // A lesson's line stays until a toy drives, and a dead end until it is undone.
+      if (after && !stuck && !teach && !passing && !help) {
+        say(after.key, after.mood);
+        after = null;
+        return true;
+      }
       if (help) {
         help.time += dt;
         if (help.time >= SHOWN) {
@@ -193,6 +209,7 @@ export function createCoach({ getHint }) {
 
     stop() {
       level = null;
+      after = null;
     },
   };
 }

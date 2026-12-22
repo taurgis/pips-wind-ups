@@ -65,12 +65,20 @@ test('nothing is written when no time was added', () => {
 
 test('a finished level is counted and stored, and says when it is time to rest', () => {
   const { playTime, stored } = setUp({ limitMin: 0, breakEvery: 3 });
-  assert.equal(playTime.levelDone(), false);
-  assert.equal(playTime.levelDone(), false);
-  assert.equal(playTime.levelDone(), true);
-  assert.equal(playTime.levelDone(), false);
+  assert.equal(playTime.levelDone(), null);
+  assert.equal(playTime.levelDone(), null);
+  assert.equal(playTime.levelDone(), 'break');
+  assert.equal(playTime.levelDone(), null);
   assert.equal(stored(), 4);
   assert.deepEqual([loadStore().playToday.levels, loadStore().playToday.sinceBreak], [4, 1]);
+});
+
+test('passing the limit is said once, and a used-up day outranks a break', () => {
+  const { playTime } = setUp({ limitMin: 15, breakEvery: 1 });
+  let passed = 0;
+  for (let second = 0; second < 15 * 60 + 20; second++) if (playTime.add(1)) passed += 1;
+  assert.equal(passed, 1);
+  assert.equal(playTime.levelDone(), 'limit');
 });
 
 test('play time survives a choice made in between', () => {

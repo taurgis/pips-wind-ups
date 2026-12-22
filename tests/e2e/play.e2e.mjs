@@ -176,21 +176,43 @@ testInTurn('a used-up day says Pip is tired after the level, and keeps Play clos
   await page.waitForTimeout(3000);
   // The limit passed while the level was open: it is not interrupted.
   await solve(page, createSession(LEVELS[0]));
-  await page.waitForSelector('.play-tired');
+  await page.waitForSelector('.play-rest--limit');
   await shot(page, 'tired-card');
-  await page.click('.play-card [data-key="home"]');
+  assert.equal(await page.$('.play-card [data-key="next"]'), null);
+
+  // A grown-up gives more time on the card itself, behind the sum, and Next is back.
+  await expectGate(page);
+  await page.click('.play-card [data-key="more-time"]');
+  await answerGate(page);
+  await page.waitForSelector('.play-card [data-key="next"]');
+  await shot(page, 'tired-card-more');
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+testInTurn('a used-up day keeps Play closed until a grown-up gives more time', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
+  await page.evaluate(() => {
+    const day = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    window.localStorage.setItem('pip-wind-ups.v1', JSON.stringify({
+      solved: [],
+      parental: { limitMin: 15, breakEvery: 0 },
+      playToday: { day: `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`, seconds: 900 },
+    }));
+  });
+  await page.reload();
+  await page.waitForFunction(() => window.__pip);
   await pressPlay(page);
   await page.waitForSelector('.modal .prompt');
   await shot(page, 'tired-start');
   assert.equal(await page.$('.play'), null);
 
-  // A grown-up gives more time from the card itself, behind the sum.
   await expectGate(page);
-  await page.click('.prompt [data-key="grownups"]');
+  await page.click('.prompt [data-key="more-time"]');
   await answerGate(page);
-  await page.click('[data-key="extra"]');
-  await page.click('.modal-close');
-  await pressPlay(page);
+  await shot(page, 'tired-start-more');
+  await page.click('.prompt [data-key="rest-play"]');
   await page.waitForSelector('.play');
   assert.deepEqual(problems, []);
   await context.close();

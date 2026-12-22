@@ -34,14 +34,17 @@ export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
 
 /**
  * The game on a board whose animations end when the test says so.
- * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any }} [options]
- *   `broken`: every sound throws; `solved` stands in for `app/state.js`
+ * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any,
+ *           rest?: 'limit'|'break'|null }} [options]
+ *   `broken`: every sound throws; `solved` stands in for `app/state.js`; `rest` is what follows a level
  */
-export function setUp({ broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }) } = {}) {
+export function setUp({
+  broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }), rest = null,
+} = {}) {
   const browser = installBrowser();
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], solved: [], moments: [],
-    busy: false, parties: 0,
+    busy: false, parties: 0, after: [], moreTime: [],
   };
   let callbacks = null;
   const sound = (name) => {
@@ -72,7 +75,8 @@ export function setUp({ broken = false, portrait = () => null, solved = () => ({
       seen.moments.push(moments);
       return solved(levelId, moments);
     },
-    restNow: () => false,
+    restNow: () => rest,
+    onMoreTime: (granted) => seen.moreTime.push(granted),
     onHome() {},
     onShelf() {},
     createUi(_root, given) {
@@ -84,6 +88,7 @@ export function setUp({ broken = false, portrait = () => null, solved = () => ({
         busy: (next) => { seen.busy = next; },
         solved: (card) => seen.cards.push(card),
         pipAt() {},
+        pipSaysAfter: (key, mood) => seen.after.push([key, mood]),
         update() {},
         close() {},
       };

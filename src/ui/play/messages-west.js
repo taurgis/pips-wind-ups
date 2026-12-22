@@ -13,6 +13,8 @@ export default {
     next: 'Weiter',
     again: 'Nochmal',
     tired: 'Pip ist müde. Kurz ausruhen.',
+    restBreak: 'Strecken und einen Schluck Wasser trinken!',
+    lastOne: 'Nach diesem Level ruht Pip.',
     earned: {
       room: 'Zimmer aufgeräumt!',
       think: 'Gut ausgedacht!',
@@ -65,6 +67,8 @@ export default {
     next: 'Suivant',
     again: 'Encore',
     tired: 'Pip est fatigué. On se repose.',
+    restBreak: 'Étire-toi et bois un peu d’eau !',
+    lastOne: 'Après ce niveau, Pip se repose.',
     earned: {
       room: 'Pièce rangée !',
       think: 'Bien pensé !',
@@ -117,6 +121,8 @@ export default {
     next: 'Siguiente',
     again: 'Otra vez',
     tired: 'Pip tiene sueño. A descansar.',
+    restBreak: '¡Estírate y bebe un poco de agua!',
+    lastOne: 'Tras este nivel, Pip descansa.',
     earned: {
       room: '¡Cuarto ordenado!',
       think: '¡Bien pensado!',
@@ -169,6 +175,8 @@ export default {
     next: 'Próxima',
     again: 'De novo',
     tired: 'Pip cansou. Hora de descansar.',
+    restBreak: 'Espreguice e beba um pouco de água!',
+    lastOne: 'Depois desta fase, Pip descansa.',
     earned: {
       room: 'Cômodo arrumado!',
       think: 'Bem pensado!',
@@ -221,6 +229,8 @@ export default {
     next: 'Avanti',
     again: 'Ancora',
     tired: 'Pip ha sonno. Ora si riposa.',
+    restBreak: 'Fai stretching e bevi un po’ d’acqua!',
+    lastOne: 'Dopo questo livello, Pip riposa.',
     earned: {
       room: 'Stanza in ordine!',
       think: 'Ben pensato!',

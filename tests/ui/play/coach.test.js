@@ -190,3 +190,36 @@ test('a solved or closed level is quiet', () => {
   assert.equal(coach.update(QUIET * 2), false);
   assert.equal(coach.target, null);
 });
+
+test('a line that can wait comes after the lesson’s line, and only once', () => {
+  const coach = open(level({ teach: 'play.teach.tap', hand: [1] }));
+  coach.sayAfter('play.lastOne', 'tired');
+  wait(coach, 1);
+  assert.equal(coach.line.key, 'play.teach.tap');
+  coach.tapped(1, 'drive');
+  wait(coach, 0.1);
+  assert.deepEqual(coach.line, { key: 'play.lastOne', mood: 'tired' });
+  wait(coach, PASSING + 0.2);
+  assert.equal(coach.line, null);
+});
+
+test('a line that can wait comes after a dead end, also after Start over', () => {
+  const data = level();
+  const coach = open(data);
+  coach.sync({ inChest: 1, stuck: true });
+  coach.sayAfter('play.lastOne', 'tired');
+  wait(coach, 1);
+  assert.equal(coach.line.key, 'play.stuck');
+  coach.start(data);
+  wait(coach, 0.1);
+  assert.equal(coach.line.key, 'play.lastOne');
+});
+
+test('a line that can wait is dropped with its level', () => {
+  const coach = open();
+  coach.sayAfter('play.lastOne', 'tired');
+  coach.solved();
+  coach.start(level({ id: 2 }));
+  wait(coach, 1);
+  assert.equal(coach.line, null);
+});
