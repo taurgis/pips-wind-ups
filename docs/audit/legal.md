@@ -118,7 +118,7 @@ The rule for cookies also covers local storage, in Belgium through [article 10/2
 - GitHub hosts the game and logs IP addresses;
 - progress stays on the device, and how to erase it;
 - reading aloud uses the device's voice;
-- crash reports, only where they exist: everything in the list from article 13, with Sentry as receiver, the region, and how long reports are kept (Sentry's default is 90 days; check the project);
+- crash reports, only where they exist: everything in the list from article 13, with Sentry as receiver, the region, and how long reports are kept. [Sentry keeps errors 30 days on its Developer plan and 90 on the others](https://docs.sentry.io/security-legal-pii/security/data-retention-periods/), so "at most 90 days" is true on every plan;
 - the right to complain to the Belgian Data Protection Authority;
 - the date of the last change.
 
@@ -166,7 +166,7 @@ Licences, notices and the two fonts in Forts are in order as far as the build sh
 New texts need all 16 languages. Each package updates the documents it makes untrue and marks its finding here with the commit.
 
 ### LEG-1: true words and a privacy page (Wind-Ups; findings 3 and 4)
-- **Wait for** the owner's name and contact address, and for SET-P2, which makes the About part.
+- **Wait for** SET-P2, which makes the About part. The owner chose on 2026-12-22 to publish a name and contact address and has given them; the thread gets them in its brief.
 - **Files:** new `public/privacy.html` (plain, no script needed, works offline), `src/ui/settings/` (the About part and its messages), `vite.config.js` only if the page is missing from the offline files or the worker answers its address with the game, `README.md`, `tests/tooling/`, a browser test.
 - **Done when:** the page opens by its own address and offline; the About part and README link to it; it says what the build does, and a build without a DSN says nothing about Sentry; no contact detail was invented.
 - **Size** M. **Risk** low.
@@ -191,7 +191,7 @@ New texts need all 16 languages. Each package updates the documents it makes unt
 `public/THIRD_PARTY_NOTICES.txt` gets the font's section and a new opening line. `npm run lint:licenses` must pass.
 
 ### Forts, by pull request in its own thread
-1. **F1 and F2:** `src/ui/locales/*.js` (`crashReportsHelp`, `about.p1`, 16 languages; Wind-Ups' `crashHelp` is a good base), `src/platform/store.js`, `src/ui/ui.js` (link), new `public/privacy.html`, `README.md`, `docs/research/crash-reports.md`, tests for the import and the text. The privacy page waits for the owner; the corrected text and the import do not.
+1. **F1 and F2:** `src/ui/locales/*.js` (`crashReportsHelp`, `about.p1`, 16 languages; Wind-Ups' `crashHelp` is a good base), `src/platform/store.js`, `src/ui/ui.js` (link), new `public/privacy.html`, `README.md`, `docs/research/crash-reports.md`, tests for the import and the text. The owner has since given what the privacy page needs.
 2. **LEG-2** in `src/audio/read-aloud.js`.
 3. **F4:** `README.md`, `docs/research/copyright-licensing.md`.
 
@@ -199,7 +199,7 @@ New texts need all 16 languages. Each package updates the documents it makes unt
 
 ## Not checked
 
-- The settings of the Sentry project, and whether its data processing addendum was accepted.
+- The settings of the Sentry project. The owner confirmed on 2026-12-22 that the data processing addendum is accepted; a new organisation needs its own.
 - What remote voices really send, on a real device.
 - The Belgian law texts themselves: the official database could not be read. The links go to the supervisor, the preparatory documents of parliament and legal publishers.
 - Rules of countries other than those named here, although the game is in 16 languages.
