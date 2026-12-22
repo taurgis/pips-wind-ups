@@ -9,10 +9,11 @@ import { scaleNote, midiToFrequency } from './music/theory.js';
 import { harmonyTonic } from './music/composer.js';
 import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } from './music/voices.js';
 import { VOICE_KINDS, voicePlan } from './toy-voices.js';
+import { SURPRISE_RECIPES, SURPRISE_TRIM } from './surprise-sounds.js';
 
 /** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
-  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button',
+  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button', ...Object.keys(SURPRISE_RECIPES),
 ]);
 
 /**
@@ -111,6 +112,7 @@ const RECIPES = {
   button: (k, rng) => [
     note(rng() < 0.5 ? 'marimba' : 'kalimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.1, 0.34, rng),
   ],
+  ...SURPRISE_RECIPES,
 };
 
 /**
@@ -121,6 +123,7 @@ const RECIPES = {
 const TRIM = Object.freeze({
   solved: 1.07, chest: 0.94, bump: 1.24, stuck: 0.81, doze: 1.25, snore: 1, undo: 0.68,
   wake: 1.03, button: 0.87, cap: 1.12, wind: 1.95, drive: 0.94,
+  ...SURPRISE_TRIM,
 });
 
 /** When the toy's own voice comes in, for the effects that carry one. */

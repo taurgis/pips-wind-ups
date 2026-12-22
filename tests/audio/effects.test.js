@@ -28,6 +28,17 @@ const LIMITS = {
   undo: [0.65, 0.2, 0.36],
   solved: [1.8, 0.24, 0.46],
   button: [0.4, 0.14, 0.23],
+  // The things of a tidied room: under half a second, all of them.
+  quack: [0.5, 0.2, 0.31],
+  squeak: [0.5, 0.12, 0.2],
+  boing: [0.5, 0.11, 0.2],
+  flutter: [0.5, 0.16, 0.27],
+  tune: [0.5, 0.09, 0.15],
+  ding: [0.5, 0.08, 0.14],
+  click: [0.5, 0.2, 0.32],
+  knock: [0.5, 0.21, 0.34],
+  blub: [0.5, 0.13, 0.23],
+  rustle: [0.5, 0.14, 0.24],
 };
 
 const themes = Object.values(THEMES);
@@ -42,7 +53,10 @@ function measure(name, theme, detail = {}) {
 }
 
 test('the sound names are those of the contract, and each has limits here', () => {
-  assert.deepEqual([...SOUND_NAMES], ['wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button']);
+  assert.deepEqual([...SOUND_NAMES], [
+    'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button',
+    'quack', 'squeak', 'boing', 'flutter', 'tune', 'ding', 'click', 'knock', 'blub', 'rustle',
+  ]);
   assert.deepEqual(Object.keys(LIMITS).sort(), [...SOUND_NAMES].sort());
 });
 
