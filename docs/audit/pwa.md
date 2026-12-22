@@ -48,11 +48,15 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Files.** New `src/platform/install.js`; `src/main.js`, `src/app/menus.js`, `src/contracts.js`, `src/ui/settings/{grownups,pages,index}.js`, all four `messages*.js` there (16 languages), tests. **Size** M. **Risk** low; most of the work is text. **Device:** the real prompt on Android and the iOS steps.
 
 ### 3. An update can close the restore screen while a parent is fetching the backup
+**Fixed** in `435d812` (PWA-1): no update is applied while any dialog is open (`isDialogOpen()`), so `menus.js` needed nothing for it.
+
 **Evidence.** Tested: grown-ups corner, Restore, half the text pasted, a new version waiting, app hidden. The page reloaded and the dialog and text were gone. Switching apps is exactly what a parent does here. `canApply` only knows about levels (`src/main.js:130`).
 **Fix.** `canApply` is also false while the settings are open. `createMenus` knows; let it expose that.
 **Files.** `src/main.js`, `src/app/menus.js`, a browser test. **Size** S. **Risk** low.
 
 ### 4. A second tab can overwrite newer progress
+**Fixed** in `435d812` (PWA-1). The other tab's save is taken over; only what this tab has not stored yet is merged on top, and it also looks before each write (`src/app/merge-saves.js`).
+
 **Evidence.** Tested: tab B was open with levels 1-3 solved, the stored save then had 1-6, and tapping Sound in B wrote 1-3 back. `src/app/state.js` reads the save once and always writes its own copy. On Android and desktop the installed app and a browser tab share storage (inferred from the platform model). One tab is the normal case on a child's tablet, so this is rare, but it cannot be undone: the backup is replaced at the next write.
 **Fix.** Listen for the window's `storage` event on our key and take over the other tab's save. Taking it over whole, not merging levels, keeps "start again" working. The listener belongs in `store.js`, the only file that may know the key.
 **Since `c76702d` (CS4):** `playToday` is no longer changed in place, and only `app/state.js` stores the save. Play time that is kept and not yet stored (at most 10 seconds) is in `state.save` only: decide what a save taken over from another tab does with it.
@@ -83,6 +87,8 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Fix.** `overscroll-behavior: none` on `html, body`. **Files.** `src/ui/base/base.css:2`. **Size** S. **Risk** none known. **Device:** whether it happens today, since the page itself does not scroll.
 
 ### 9. After hiding the app, an update may reload in plain sight
+**Fixed** in `435d812` (PWA-1). Still to try on a real iPhone or iPad.
+
 **Evidence.** Tested on `pwa-core.js` with stand-ins: the update starts while hidden, the timer fires after the app is visible again, and it reloads. `reload()` checks for a level but not for visibility (`src/platform/pwa-core.js:63-69`). iOS freezes hidden pages, so it is likely there (Device). It breaks our own rule "never under a child's eyes", though only on the start screen.
 **Fix.** Unless someone tapped Update, reload only while hidden and allowed; otherwise wait for the next quiet moment and show the Update button. **Files.** `src/platform/pwa-core.js`, `tests/platform/pwa.test.js`. **Size** S. **Risk** medium: do not break the 2.5 s fallback after a tap.
 
@@ -92,6 +98,8 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Files.** `vite.config.js`, `public/screenshots/`, `tests/tooling/manifest.test.js`. **Size** S. **Risk** none. Make the pictures last, after the design and graphics fixes.
 
 ### 11. Nothing guards the update path
+**Fixed** in `435d812` (PWA-1): `tests/e2e/pwa.e2e.mjs`.
+
 **Evidence.** `tests/e2e/play.e2e.mjs` covers offline. Updates are tested with stand-ins only; A3 checked them by hand once.
 **Fix.** `tests/e2e/pwa.e2e.mjs`: serve `dist`, then a copy with a changed `index.html` and its changed revision in `sw.js`. Check the button, no reload in a level, no reload with settings open, and that a foreign cache and storage key survive. **Size** S-M. **Risk** low; it adds some seconds to CI.
 
