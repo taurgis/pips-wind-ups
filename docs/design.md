@@ -129,7 +129,7 @@ A play-time limit never stops a level. It shows "Pip is tired" once the level en
 
 - Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds.
 - The first toys are robot, mouse and train. Each later room adds one shape for a one-cell toy: duck (bathroom), teapot (kitchen), ladybird (garden), rocking horse (attic). A new shape never changes the rules. The front must read from the camera angle at phone size.
-- Sleeping shows in closed eyes, a nightcap, a cushion and "zzz". Deep sleepers have two caps.
+- Sleeping shows in closed eyes, a dimmer colour, a nightcap, a cushion and "zzz". Deep sleepers have two caps and a second border around the cushion.
 - A drive is fast: at most 0.9 seconds per toy, and a chain speeds up as it goes. The child can tap during an animation: up to three taps wait their turn, their tiles light up, and each starts as soon as the one before it ends.
 - Each toy in a chain plays the next note of a rising tune.
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.

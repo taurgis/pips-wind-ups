@@ -44,6 +44,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Size** S for (a), M for (b). **Risk** medium: an old small iPhone draws up to 1.8 times the pixels. Test on a device; the step down stays as the safety net.
 
 ### G2. The "can go" arrow covers the face of toys that drive away from the child
+**Fixed** in `fc2682b` (GB). Differences from the fix below, and why: `docs/progress/fix-GB.md`. The text below is the state at 82073a9.
 - **Evidence.** `showChevrons` (`scene/BoardScene.js:68-80`) puts the arrow 0.76 ahead, or 0.62 at the top edge of the mat. From this camera the toy's head is in that spot. Along one solution of all 40 levels, 161 of 707 arrows (23%) belong to toys facing up, 55 of them at the top edge; 39 of 40 levels have at least one. Level 32 is the worst: arrow and heart both cover the duck.
 - **Fix (tried).** For toys facing up, place the arrow 1.06 from the middle of a one-tile toy and 1.52 from the middle of the train, also at the edge. In `framePoints` (`scene/fit.js:27`) add the point `[0, 0, -rows / 2 - 0.45]`, only for levels with an up-facing toy on the top row (17 levels).
 - **Cost.** Tiles there shrink by at most 5%:
@@ -59,6 +60,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `scene/BoardScene.js`, `scene/fit.js`, `layout.test.js`. **Size** S. **Risk** low.
 
 ### G3. Sleepers do not stand out
+**Fixed** in `fc2682b` (GB). The text below is the state at 82073a9.
 - **Evidence.** The cushion `#c3b1ee` (`toys/parts.js:66-70`) is almost the colour of the pale mats in the kitchen and attic. The letters z always drift right (`toys/ToyBatch.js:154`): over the key of a toy facing left, and over the head of a toy facing up. A sleeper's body has the same bright colour as one that can be tapped.
 - **Fix (tried).** Mix the body 42% towards `#6f6fa8` while the eyes are shut. Make the cushion two layers: rim `#8f7fd6`, 0.96 wide and 0.09 high, top `#b8a9ee`, 0.78 wide. For toys facing left, start the letters at `hx - 0.3` and drift left; for toys facing up, start at `hx + 0.16`.
 - **Watch out.** Shape stays the first signal (cap, eyes, cushion, letters), so rule 3 holds. The tint must go when the eyes open, also in the middle of a chain. Look at purple toys and at a greyscale picture.
@@ -78,6 +80,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `rooms/playroom.js`, `rooms/kit.js`. **Size** S. **Risk** low.
 
 ### G6. On Battery saver the toys float
+**Fixed** in `fc2682b` (GB), for toys on the mat (not Pip or the chest). The text below is the state at 82073a9.
 - **Evidence.** This quality has no shadows and nothing in their place.
 - **Forts** keeps a soft contact ring at every quality (`board/FortBatch.js:206-216`) and darkens the foot of its models (`biomes/biome-geometry.js:41-59`).
 - **Fix (tried).** One instanced soft disc under each toy: a 64 px canvas gradient on a `MeshBasicMaterial`, `depthWrite: false`, opacity 0.75, at height 0.006, or 0.052 on a cushion, fading as the toy hops. One draw call and two triangles per toy. It looks better at the other qualities too. Pip and the chest can be extra instances (not tried).
@@ -103,6 +106,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** `rooms/playroom.js`. **Size** S. **Risk** low; it is a matter of taste, so let the design audit agree.
 
 ### G10. The friends' heart hides the key
+**Fixed** in `fc2682b` (GB), the band too. The text below is the state at 82073a9.
 - **Evidence.** The heart hangs in the middle of the pair (`scene/extras/ribbons.js:125-127`). When the friends stand one behind the other, that is on the key or face of the front one, and the band sinks into the bodies.
 - **Fix (tried for the heart).** When the pair is vertical, move the heart 0.46 to the left and 0.12 down. The band should bow out to the same side (not tried).
 - **Files.** `scene/extras/ribbons.js`. **Size** S. **Risk** low.
@@ -113,6 +117,7 @@ Where the triangles go on High: ink lines 20-31k, shadow pass 20-30k, props 4-8k
 - **Files.** Those two and `engine/materials.js`. **Size** S. **Risk** low; judge it on a real screen.
 
 ### G12. Small things
+The first point (key speed) is **fixed** in `fc2682b` (GB).
 - The key turns a fixed step per frame during a drive (`scene/acts.js:161,170`), so twice as fast at 120 Hz. Multiply by `dt`.
 - Battery saver still calculates the fill light. Forts takes it out and makes the sky light stronger (`board/BoardScene.js:432-451`).
 - On the start screen Pip's pink rug is cut off flat at the bottom of the canvas (`shelf/shelfScene.js:153`). The start screen audit has the fix (finding 8, its package S2); leave it there.
@@ -145,6 +150,7 @@ GB can start earlier if the player should see something soon. It then shares onl
 - **Overlap** Performance P1 and P2 (`BoardScene.js`, `Engine.js`), code structure (`device-class.js`).
 
 ### GB. The board reads better (G2, G3, G6, G10, key speed from G12)
+**Done** in `fc2682b` (GB); report in `docs/progress/fix-GB.md`.
 - **Owns** `scene/BoardScene.js` (`showChevrons` only), `scene/fit.js`, `scene/acts.js`, `scene/extras/ribbons.js`, `toys/ToyBatch.js`, `toys/parts.js`, new `toys/contact.js`, the tests in `tests/render/scene` and `tests/render/toys`.
 - **Done when** screenshots of levels 8, 24, 32 and 40 at 375x667 and 1024x768 show each arrow, key, face and sleeper free; the same in greyscale; the tile minimums hold without changing them; the budgets hold.
 - **Overlap** Design (look of the board, game feel), code structure CS5 (`acts.js`).

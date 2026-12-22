@@ -75,6 +75,8 @@ A single drive lasts about one second (`acts.js`: wind 0.14 s, drive up to 0.55 
 
 ### 4. The arrow covers faces, and the top row slides under the labels
 
+**Fixed** in `fc2682b` (GB), with other numbers for the top row: `docs/progress/fix-GB.md`. The text below is the state at 82073a9.
+
 Two causes of the same problem: the child cannot see which toy is which.
 
 **Arrows. Ran and counted.** A toy that drives away from the child has its chevron on top of its own head, over the eyes (levels 2, 7, 9, 17, 25). Playing every level along its hints, that is 161 of the 707 chevrons shown, in 39 of the 40 levels. In 55 of them the toy is in the top row. The chevron is drawn through everything (`depthTest: false`), and `BoardScene.js` `showChevrons` moves it only 0.14 tile further.
@@ -114,6 +116,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 6. At a dead end the child is told, but not shown
 
+**Fixed** in `fc2682b` (GB) and `87ab858`. The text below is the state at 82073a9.
+
 **Ran.** Level 7, train first: Pip puts a paw to his head, "Oops, still asleep. Step back?", and the button glows. This is quick and kind, and better than Forts. But "still asleep" does not say which toy, and nothing on the mat changes.
 
 **Fix.** When `outcome.stuck`, light the tiles of the sleepers that are left for about two seconds and let them wobble once. There is always at least one: with only awake toys, driving off can only free space. This is an existing effect in one place (`BoardScene.play`).
@@ -121,6 +125,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 **Files** `src/render/scene/BoardScene.js`, `tests/render/scene/play.test.js`. **Size** S. **Risk** low.
 
 ### 7. A deep sleeper looks like a normal one
+
+**Fixed** in `fc2682b` (GB): a second, red border around its cushion, and a red second cap. The text below is the state at 82073a9.
 
 **Ran.** In level 40 on a phone, two of the seven sleepers need two visits. The difference is a second cap in pale pink, a few pixels on top of the purple one, partly hidden by the letters z. Even in level 33, where it is taught, it reads as the tip of the first cap. Levels 33 to 40 depend on it, and so does "Two caps? Wake it twice!".
 
@@ -246,6 +252,7 @@ Build it as described. F2a in [fun-plan.md](../fun-plan.md) comes after it and l
 - **Done when** a test taps three free toys 120 ms apart in level 1 and the chest reaches 3/4; Start over followed by Step back restores the position; Home followed by Play does too; from a dead end both give a solvable position; a solved level starts fresh.
 
 ### DS3: no thread of its own, goes into graphics GB (findings 4, 6 and 7)
+**Done** in `fc2682b` (GB); report in `docs/progress/fix-GB.md`.
 GB in `graphics.md` owns these files and fixes the chevrons. Add to its work:
 - the point at 1.0 for the top row, and the two notes on chevrons (finding 4);
 - light and wobble for the remaining sleepers at a dead end (finding 6); GB then owns `play` in `BoardScene.js` as well;
