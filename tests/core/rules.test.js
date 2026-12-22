@@ -1,13 +1,13 @@
 /** The rules of docs/design.md section 3. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compile, move, play, road } from '../../src/core/rules.js';
+import { compile, move, play, road, START } from '../../src/core/rules.js';
 import { createSolver } from '../../src/core/solver.js';
 import { compile as refCompile, play as refPlay } from '../../docs/reference/rules.mjs';
 import { randomFrom } from '../../tools/levels/find.mjs';
 import { REFERENCE, mat, sampleLevels, toys } from './reference.mjs';
 
-const START = { gone: 0, stirred: 0 };
+const at = (gone, stirred = 0) => ({ ...START, gone, stirred });
 /** A road that runs right along `row`, over these columns. */
 const rightwards = (row, ...cols) => cols.map((c) => ({ cell: [c, row], dir: 'R' }));
 const driversOf = (outcome) => outcome.steps.flatMap((step) => (step.kind === 'drive' ? step.drivers : []));
@@ -51,14 +51,14 @@ test('the port and the reference agree on every tap of many random games', () =>
       for (let turn = 0; turn < 60; turn++) {
         const i = Math.floor(random() * level.toys.length);
         const expected = refPlay(original, gone, stirred, i);
-        const quick = move(compiled, gone, stirred, i);
+        const quick = move(compiled, at(gone, stirred), i);
         const steps = [];
-        const told = move(compiled, gone, stirred, i, steps);
+        const told = move(compiled, at(gone, stirred), i, steps);
         if (!expected) {
           assert.equal(quick, null);
           continue;
         }
-        const masks = { gone: expected.gone, stirred: expected.stirred, dozed: expected.dozed };
+        const masks = { ...at(expected.gone, expected.stirred), dozed: expected.dozed };
         assert.deepEqual(quick, masks);
         assert.deepEqual(told, masks);
         const drove = steps.flatMap((step) => step.drivers ?? []).map((driver) => driver.toy);
@@ -80,7 +80,7 @@ test('a blocked toy tells who is in the way and how far it gets', () => {
 test('a sleeper cannot be tapped and shows the tiles where a toy must pass', () => {
   const compiled = compile(mat(3, 3, ['train', 0, 0, 'R', { sleep: 1 }], ['robot', 2, 2, 'L']));
   assert.deepEqual(play(compiled, START, 0), { type: 'asleep', toy: 0, tiles: [[0, 1], [2, 0], [1, 1]] });
-  assert.equal(play(compiled, { gone: 0b10, stirred: 0 }, 1).type, 'ignored');
+  assert.equal(play(compiled, at(0b10), 1).type, 'ignored');
   assert.equal(play(compiled, START, 9).type, 'ignored');
 });
 
@@ -103,17 +103,17 @@ test('a woken sleeper with a blocked road dozes off again', () => {
   const compiled = compile(mat(4, 3, ['robot', 0, 2, 'R'], ['mouse', 1, 1, 'R', { sleep: 1 }], ['mouse', 3, 1, 'R']));
   const outcome = play(compiled, START, 0);
   assert.deepEqual(outcome.steps[1], { kind: 'doze', toy: 1, by: 2, path: rightwards(1, 2) });
-  assert.deepEqual(outcome.after, { gone: 0b001, stirred: 0 });
+  assert.deepEqual(outcome.after, at(0b001));
 });
 
 test('a deep sleeper loses a cap first and wakes the second time', () => {
   const compiled = compile(mat(5, 3, ['robot', 0, 0, 'R'], ['robot', 0, 2, 'R'], ['mouse', 2, 1, 'D', { sleep: 2 }]));
   const first = play(compiled, START, 0);
   assert.deepEqual(first.steps[0].drivers[0].wakes, [{ toy: 2, at: 1, effect: 'cap' }]);
-  assert.deepEqual(first.after, { gone: 0b001, stirred: 0b100 });
+  assert.deepEqual(first.after, at(0b001, 0b100));
   const second = play(compiled, first.after, 1);
   assert.deepEqual(second.steps[0].drivers[0].wakes, [{ toy: 2, at: 1, effect: 'awake' }]);
-  assert.deepEqual(second.after, { gone: 0b111, stirred: 0 });
+  assert.deepEqual(second.after, at(0b111));
 });
 
 test('friends drive together, and count as two passes for a deep sleeper', () => {

@@ -165,6 +165,8 @@ The names CS, P, G, DS, SET-P and ST-S are the fix packages of `docs/audit/`. **
 CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: they touch every file.
 
 ### L1 Rules for the four toys and shaped mats
+**Done** on 2026-12-22: [progress/L1.md](progress/L1.md). The solver's key holds all of a position whole (49 bits), so nothing had to be packed.
+
 **Read** research section 5, `docs/reference/level-variety/rules.mjs` (compare with it; do not copy it).
 **Owns** `src/core/`, `src/contracts.js`, `tests/core/`.
 - `Level` gets `jacks?: { at, up }[]` and `holes?: Cell[]`; kinds `frog`, `clock`, `music`. Facts about a kind (length, jumps, wakes all, puts to sleep) live in `core/toys.js` from CS5.

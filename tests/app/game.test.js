@@ -99,7 +99,7 @@ test('step back during an animation snaps the board and forgets the waiting tap'
   game.tap(second);
   ui().onUndo();
   assert.equal(game.busy, false);
-  assert.deepEqual(seen.shown.at(-1), { gone: 0, stirred: 0 });
+  assert.deepEqual(seen.shown.at(-1), { gone: 0, stirred: 0, lulled: 0, beat: 0 });
   const synced = seen.synced.length;
   await finish();
   assert.equal(seen.synced.length, synced, 'the old animation says nothing any more');

@@ -137,7 +137,7 @@ test('level 7: the train too early wastes the wake-up, and a step back helps', (
   assert.equal(early.stuck, true);
   const [doze] = dozes(early);
   assert.ok(doze.path.length >= 1);
-  assert.deepEqual(session.undo(), { gone: 0, stirred: 0 });
+  assert.deepEqual(session.undo(), { gone: 0, stirred: 0, lulled: 0, beat: 0 });
   assert.equal(session.tap(doze.by).stuck, false);
   assert.ok(driven(session.tap(train)).includes(sleeper));
   // Every other first tap is safe.

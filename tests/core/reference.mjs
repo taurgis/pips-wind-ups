@@ -16,3 +16,7 @@ export const mat = (cols, rows, ...list) => ({
   id: 1, room: 1, cols, rows,
   toys: list.map(([kind, c, r, dir, extra]) => ({ kind, at: [c, r], dir, ...extra })),
 });
+
+/** The drafts of levels 41 to 200 (docs/research/level-variety.md), with the answers of the prototype. */
+export const DRAFTS = JSON.parse(readFileSync(new URL('../../docs/reference/level-variety/drafts.json', import.meta.url), 'utf8'));
+export const draftLevels = () => DRAFTS.map(({ id, level }) => ({ id, room: 1, ...level }));

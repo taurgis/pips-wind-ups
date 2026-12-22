@@ -36,7 +36,7 @@ export function solutionOf(level) {
     const i = solver.hint(position);
     if (i === null) return taps;
     taps.push(i);
-    position = move(compiled, position.gone, position.stirred, i);
+    position = move(compiled, position, i);
   }
 }
 

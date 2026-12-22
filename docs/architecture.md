@@ -28,39 +28,49 @@ flowchart LR
 /** @typedef {[number, number]} Cell  column, row from the top left */
 
 /** Level data. `at` is the rear cell; `pair` is the index of the friend; `sleep` 1 = sleeper, 2 = deep sleeper. */
+/** A jack-in-the-box on a tile; `up`: it closes the road at the start. */
+/** @typedef {{ at: Cell, up: boolean }} Jack */
 /** @typedef {{ kind: string, at: Cell, dir: Dir, color?: number, sleep?: 1|2, pair?: number }} ToyDef */
 /** @typedef {{ id: number, room: 1|2|3|4|5, cols: number, rows: number, toys: ToyDef[],
- *              plates?: { at: Cell, dir: Dir }[], teach?: string, hand?: number[] }} Level */
-// kind: core/toys.js says how many cells a kind covers; a train covers two.
+ *              plates?: { at: Cell, dir: Dir }[], jacks?: Jack[], holes?: Cell[],
+ *              teach?: string, hand?: number[] }} Level */
+// kind: core/toys.js says what a kind does: a train covers two cells, a frog jumps, a clock
+//   wakes every sleeper as it leaves, a music box puts toys to sleep. holes: missing tiles.
 // teach: message key of Pip's line at the start. hand: toys the hand points at, in order.
 
-/** Position: two bitmasks, bit i = toy i. */
-/** @typedef {{ gone: number, stirred: number }} Position */
+/** Three bitmasks, bit i = toy i: in the chest, a deep sleeper with one cap off, and put to
+ *  sleep by the music box. `beat` 1: every box is the other way from its `up`. */
+/** @typedef {{ gone: number, stirred: number, lulled: number, beat: 0|1 }} Position */
 
-/** A cell of a road, and the way a toy leaves it: a plate turns it here. */
-/** @typedef {{ cell: Cell, dir: Dir }} RoadCell */
+/** A cell of a road, and the way a toy leaves it: a plate turns it here.
+ *  A frog's road holds only the tiles it lands on, each with `hop`. */
+/** @typedef {{ cell: Cell, dir: Dir, hop?: true }} RoadCell */
 
 /** What one tap did. */
 /** @typedef {{ type: 'ignored' }                                       // already in the chest
  *   | { type: 'asleep', toy: number, tiles: Cell[] }                    // tiles to light up
- *   | { type: 'blocked', toy: number, by: number, path: RoadCell[] }    // path: free cells before the bump
+ *   | { type: 'blocked', toy: number, by: number, jack?: number, path: RoadCell[] } // path: free cells before the bump
  *   | { type: 'drive', steps: Step[], before: Position, after: Position,
- *       solved: boolean, stuck: boolean }} Outcome */
+ *       solved: boolean, stuck: boolean, beat?: true }} Outcome        // beat: all boxes change after the last step
+ */
+// In the way is the toy `by`, or else `by` is -1 and `jack` is the index of a box that is up.
 
 /** @typedef {{ kind: 'drive', drivers: Driver[] }                      // two drivers for friends
- *   | { kind: 'doze', toy: number, by: number, path: RoadCell[] }} Step */
+ *   | { kind: 'doze', toy: number, by: number, jack?: number, path: RoadCell[] }} Step */
 
 /** `path` runs from the first cell after the toy to the edge. `wakes[].at` is the index in `path`
- *  where it happens; -1 = while still parked. `effect` 'cap' = a deep sleeper lost its first cap. */
+ *  where it happens; -1 = while still parked, as with all that an alarm clock wakes.
+ *  `effect` 'cap' = a deep sleeper lost its first cap; 'lull' = the music box put `toy` to sleep. */
 /** @typedef {{ toy: number, path: RoadCell[], exit: Dir,
- *              wakes: { toy: number, at: number, effect: 'awake'|'cap' }[] }} Driver */
+ *              wakes: { toy: number, at: number, effect: 'awake'|'cap'|'lull' }[] }} Driver */
 ```
 
 | Module | Interface |
 | --- | --- |
 | `core/session.js` | `createSession(level)` → `{ level, position, tap(i): Outcome, undo(): Position\|null, restart(), canGo(): number[], hint(): number\|null, stuck, solved, taps }` |
 | `core/solver.js` | `createSolver(compiled)` → `{ isSolvable(position), analyse(), hint(position) }` |
-| `core/toys.js` | `lengthOf(kind)`: what the rules know about a kind of toy; the board and the level tools ask here too |
+| `core/rules.js` | `compile(level)` (from `core/compile.js`: all that never changes, with `problems`), `play(compiled, position, i)` → Outcome, `move(compiled, position, i)` → the next position or null, `START` |
+| `core/toys.js` | `lengthOf(kind)`, `jumps(kind)`, `wakesAll(kind)`, `lulls(kind)`: what the rules know about a kind of toy; the board and the level tools ask here too |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `{ canvas, renderer, scene, camera, preset, width, height, resize(), setQuality(preset), setBackground(color), render(), dispose() }` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `{ load(level, position, room), play(outcome, onCue): Promise<void>, show(position, canGo), pick(x, y): number, screenOf(toy\|'pip'\|'chest'): {x, y}, setCalm(bool), setQuality(preset), setInsets(insets), portrait(kind, color), pipMood(mood), update(dt), dispose() }`. `show` cancels a running `play`. The real board adds `mark(way)` and `marked` for the keyboard |
 | `render/shelf/ShelfView.js` | `createShelfView(canvas)` → `{ show(entries), showPip(), pick(x, y): number, dance(index), setCalm(bool), update(dt), resize(), dispose() }`. `showPip` draws Pip for the start screen in the same canvas |

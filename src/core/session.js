@@ -2,7 +2,7 @@
  * @file One level being played: tap, undo and restart.
  */
 
-import { canDrive, compile, play } from './rules.js';
+import { canDrive, compile, play, START } from './rules.js';
 import { createSolver } from './solver.js';
 
 /**
@@ -15,7 +15,7 @@ export function createSession(level) {
   const compiled = compile(level);
   if (compiled.problems.length) throw new Error(`Level ${level.id}: ${compiled.problems.join(', ')}`);
   const solver = createSolver(compiled);
-  const startPosition = () => ({ gone: 0, stirred: 0 });
+  const startPosition = () => ({ ...START });
   let position = startPosition();
   let history = [];
 
@@ -49,7 +49,8 @@ export function createSession(level) {
     },
 
     /** The toys that drive when tapped: the ones that carry a chevron. */
-    canGo: () => level.toys.map((_, i) => i).filter((i) => canDrive(compiled, position.gone, i)),
+    canGo: () => level.toys.map((_, i) => i)
+      .filter((i) => canDrive(compiled, position.gone, i, position.lulled, position.beat)),
     hint: () => solver.hint(position),
   };
 }

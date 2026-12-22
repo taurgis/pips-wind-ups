@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compile } from '../../src/core/rules.js';
+import { compile, START } from '../../src/core/rules.js';
 import { createSolver } from '../../src/core/solver.js';
 import { mat, reference } from './reference.mjs';
 
-const START = { gone: 0, stirred: 0 };
 const solverFor = (level) => createSolver(compile(level));
 
 test('the hint keeps the level solvable and prefers to take a sleeper along', () => {

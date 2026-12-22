@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
-import { compile } from '../../src/core/rules.js';
+import { compile, START } from '../../src/core/rules.js';
 import { createSolver } from '../../src/core/solver.js';
 import { randomFrom } from '../../tools/levels/find.mjs';
-import { mat, reference, sampleLevels } from './reference.mjs';
+import { draftLevels, mat, reference, sampleLevels } from './reference.mjs';
 
-const START = { gone: 0, stirred: 0 };
 
 test('bumps and sleepers change nothing and are not counted', () => {
   const session = createSession(reference('draft-4'));
@@ -45,18 +44,21 @@ test('after a dead end, undo goes back to the last position that can be solved',
   assert.deepEqual(session.undo(), START);
 });
 
-test('undo returns to the exact earlier position in 1,000 random games', () => {
-  const random = randomFrom(3);
-  const levels = sampleLevels(10);
-  let deadEnds = 0;
-  for (let game = 0; game < 1000; game++) {
+/**
+ * Play `games` random games with steps back in between, and hold every undo to
+ * the exact position of before. Returns what the games went through.
+ */
+function playAndUndo(levels, games, seed) {
+  const random = randomFrom(seed);
+  const met = { deadEnds: 0, lulled: 0, beat: 0 };
+  for (let game = 0; game < games; game++) {
     const level = levels[game % levels.length];
     const session = createSession(level);
     const solver = createSolver(compile(level));
     const trail = []; // the positions before each move
     const undoOnce = () => {
       if (!solver.isSolvable(session.position)) {
-        deadEnds++;
+        met.deadEnds++;
         while (trail.length > 1 && !solver.isSolvable(trail[trail.length - 1])) trail.pop();
       }
       assert.deepEqual(session.undo(), trail.pop());
@@ -66,13 +68,29 @@ test('undo returns to the exact earlier position in 1,000 random games', () => {
       if (random() < 0.15 && trail.length) undoOnce();
       else if (session.tap(Math.floor(random() * level.toys.length)).type === 'drive') trail.push(before);
       else assert.deepEqual(session.position, before);
+      if (session.position.lulled) met.lulled++;
+      if (session.position.beat) met.beat++;
       assert.equal(session.taps, trail.length);
     }
     while (trail.length) undoOnce();
     assert.deepEqual(session.position, START);
     assert.equal(session.undo(), null);
   }
+  return met;
+}
+
+test('undo returns to the exact earlier position in 1,000 random games', () => {
+  const { deadEnds } = playAndUndo(sampleLevels(10), 1000, 3);
   assert.ok(deadEnds > 100, `${deadEnds} dead ends were undone`);
+});
+
+test('and in 1,000 random games with the new toys and shaped mats', () => {
+  const kinds = ['frog', 'clock', 'music'];
+  const levels = draftLevels().filter((level) => level.jacks || level.holes || level.toys.some((toy) => kinds.includes(toy.kind)));
+  for (const kind of kinds) assert.ok(levels.some((level) => level.toys.some((toy) => toy.kind === kind)), kind);
+  assert.ok(levels.some((level) => level.jacks) && levels.some((level) => level.holes));
+  const { deadEnds, lulled, beat } = playAndUndo(levels, 1000, 4);
+  assert.ok(deadEnds > 100 && lulled > 100 && beat > 100, `${deadEnds} dead ends, ${lulled} lulled, ${beat} changed boxes`);
 });
 
 test('a session refuses a broken level', () => {

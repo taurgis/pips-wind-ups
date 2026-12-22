@@ -132,7 +132,7 @@ A prototype of all rules gives the same answers as the game on levels 1 to 40 (w
 | Hidden toy, bomb, one-time bridge | | not run | | Out: unfair, pressure, or never solvable because each road is fixed |
 
 ### Exact rules
-Words as in `design.md` section 3. "Asleep" covers sleepers and toys put to sleep.
+`src/core/` follows these since L1 (`../progress/L1.md`). Words as in `design.md` section 3. "Asleep" covers sleepers and toys put to sleep.
 
 **Frog.** One tile, faces one way, jumps. Its road is every second tile ahead: 2, 4, 6. The tiles in between do not count at all: a toy there does not block it, sleepers beside them do not wake, plates there do nothing. It leaves when a jump ends off the mat. It wakes sleepers next to its own tile and next to every tile it lands on. A frog may be a sleeper.
 
