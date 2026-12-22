@@ -29,13 +29,17 @@ Findings 9, 12 and 13 of [the design audit](../audit/design.md). Contracts in `5
 | A tap in that time counts | The same file: the tap drives and all toys stand at once |
 | Undo and Start over do not replay it | The same file, and `tests/app/game-arrival.test.js` |
 | A device without `vibrate` gives no error | `tests/platform/buzz.test.js`; also one that refuses |
-| `npm run verify`, `npm run e2e` | Green; the browser test ran here in the four parts of CI |
+| `npm run verify`, `npm run e2e` | Green; the browser test ran here in the four parts of CI. On GitHub one part failed at first, see below |
 
 Also looked at: frames of the wave on level 14 (375x667), level 40 (1024x768) and level 9 after level 8 (375x667), and the rooms screen at 375x667, 320x568 (German), 768x1024 and 667x375, in headless Chromium.
 
 ## Outside the package's files
 
 `ui/play/index.js` (`hold`, six lines), `app/cues.js`, new `app/arrival.js`, new `app/guard.js` (`report` and `guard` moved out of `game.js`, which was at 397 of 400 lines), new `render/scene/arrive.js` (`BoardScene.js` was near the limit too), tests beside them, and the lines of `docs/design.md`, `docs/architecture.md` and `docs/research/visual-upgrade.md` that became untrue.
+
+## A browser test that depends on the runner's speed
+
+`e2e (4)` went red on GitHub for `71ee7c5` (twice) and for `2421f40` (V-A), and green for `fbfaff2`, which holds this package and V-A. Each time it was the same line of F2b's test "a tap on Pip helps a step at a time" (`tests/e2e/play.e2e.mjs`): after waiting 10.5 s Pip still asked his second question. Pip counts 10 s of game time, and a frame counts for at most 0.1 s (`app/loop.js`), so on a slow runner game time falls behind the clock (inferred). The red runs took 32 s for that test, the green ones 23 s. **Change wanted, by the owner of the file:** tap Pip again until the hand's line shows, instead of once after 10.5 s.
 
 ## For the packages that follow
 
