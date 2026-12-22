@@ -152,18 +152,21 @@ export const TEACH_KEYS = Object.freeze([
  * `lively` is true while something moves or has just changed: every frame is drawn then.
  * Otherwise it is 30 pictures a second, and none when `calm`, so nothing else may move.
  * `stir` asks for every frame for some seconds (one without an argument).
+ * `goodNight` ends a tidied room: the toy comes out of the chest, hops to the 'bed' on the empty
+ * mat, yawns and falls asleep, and Pip waves. With calm it is asleep at once. `load` takes it away.
  */
 /** @typedef {{
  *   load(level: Level, position: Position, room: Room): void,
  *   play(outcome: Outcome, onCue?: (cue: Cue, detail?: { step?: number, toy?: number }) => void): Promise<void>,
  *   show(position: Position, canGo: number[]): void,
  *   pick(x: number, y: number): number,
- *   screenOf(what: number | 'pip' | 'chest'): Point,
+ *   screenOf(what: number | 'pip' | 'chest' | 'bed'): Point,
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
  *   portrait(kind: string, color?: number, background?: string): HTMLElement | null,
  *   party(): void,
+ *   goodNight(toy: { kind: string, color: number }, onCue?: (cue: Cue) => void): Promise<void>,
  *   nod(i: number, place?: number): void,
  *   look(view: Look | null): void,
  *   prepare(level: Level, position: Position, canGo: number[], room: Room,
@@ -211,7 +214,8 @@ export const TEACH_KEYS = Object.freeze([
 /** What a solved level brought the child, never more than one: a set of eight that is now
  *  tidied, or the first time of a clever moment (a name from core/feats.js). */
 /** @typedef {{ set: number } | { feat: string }} Earned */
-/** The toy an achievement puts on the shelf, as the card shows it. `line` is a message key. */
+/** The toy an achievement puts on the shelf, as the card shows it. `line` is a message key.
+ *  `nextRoom` is set for a tidied room with a room after it; its card has no picture. */
 /** @typedef {{ picture: HTMLElement | null, line: string, nextRoom: number | null }} Prize */
 
 /** What follows a solved level: today's time is used up, it is time for a short break, or neither. */
@@ -243,6 +247,8 @@ export const TEACH_KEYS = Object.freeze([
  *   pipSays(key: string, mood?: PipMood): void,
  *   pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: Point): void,
+ *   covers(): Partial<Insets> | null,       // what the card of a tidied room takes of the screen
+ *   evening(point: Point): void,            // dusk, with a warm light around `point`
  *   hand(point: Point | null): void,
  *   busy(playing: boolean): void,
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest,
@@ -260,7 +266,7 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{
  *   getState(): { solved: number[], muted: boolean, soundChosen: boolean, updateReady: boolean,
- *                 levels: { id: number, room: number }[], shelf: ShelfPage },
+ *                 levels: { id: number, room: number }[], shelf: ShelfPage, evening: boolean },
  *   onPlay(levelId: number): void,
  *   onSettings(): void,
  *   onLanguage(): void,
