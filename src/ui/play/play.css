@@ -165,7 +165,7 @@
 .play-line span { min-width: 0; }
 :root:lang(ja) .play-line { word-break: keep-all; overflow-wrap: break-word; }
 .play-rest { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
-.play-rest span { min-width: 0; word-break: break-word; text-wrap: balance; }
+.play-rest span { min-width: 0; word-break: break-word; }
 .play-rest .play-icon:first-child { width: 32px; height: 32px; }
 :root:lang(ja) .play-rest span, :root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
 .play-added { word-break: break-word; }

@@ -2,7 +2,7 @@
 
 Status: done
 
-Findings S3 and S8 of [the settings audit](../audit/settings-parents.md) (package P3 there), in `95e69f2` and `d05c101` (contracts first in `9a1d9b4`).
+Findings S3 and S8 of [the settings audit](../audit/settings-parents.md) (package P3 there), in `a7ab0da` and `d05c101` (contracts first in `9a1d9b4`).
 
 ## What a child and a grown-up see
 

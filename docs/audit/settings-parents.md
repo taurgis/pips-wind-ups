@@ -84,7 +84,7 @@ What a child may change is the same in both games: language, sound, calm motion,
 ### S3. A break is not a limit, and more time is hard to find
 **High. Size M. Medium risk: it touches the end of every level.**
 
-**Fixed** in `95e69f2` (SET-P3): the card knows a break from a limit, more time is one button and the sum on both cards, and Pip says once that the limit has passed. Not tried on a real device or with a child. The text below is the state at 82073a9.
+**Fixed** in `a7ab0da` (SET-P3): the card knows a break from a limit, more time is one button and the sum on both cards, and Pip says once that the limit has passed. Not tried on a real device or with a child. The text below is the state at 82073a9.
 
 ![The cards around rest and crash reports](settings-parents-cards.png)
 
@@ -155,7 +155,7 @@ Forts' name for the corner fits Wind-Ups' header on one line at 375 px in 14 lan
 ### S8. The question after a crash does not say who receives the report
 **Medium: it asks for consent. Size S. Low risk.**
 
-**Fixed** in `95e69f2` (SET-P3): the question has Pocket Forts' texts and a link to the privacy page, and leads through the sum to the switch, which stays off. It is still a dialog, not a banner. The text below is the state at 82073a9.
+**Fixed** in `a7ab0da` (SET-P3): the question has Pocket Forts' texts and a link to the privacy page, and leads through the sum to the switch, which stays off. It is still a dialog, not a banner. The text below is the state at 82073a9.
 
 - `src/ui/prompts/messages.js` (`crashText`) says "Only what went wrong, with no names or details of your child". It does not name Sentry or say that Sentry sees the connection. The corner's own text (`crashHelp`) does.
 - After the sum the reports are on at once, and the screen shows nothing. Measured with a made-up address: the first report was sent off directly, and no message or switch appeared.
