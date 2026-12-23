@@ -6,7 +6,6 @@
  * flag); `english` is used for tests/docs. Order follows the common practice of
  * Latin-script endonyms alphabetically, then other scripts (Cyrillic, Arabic,
  * Devanagari, CJK), so a child always finds a language in the same spot.
- * See docs/research/languages.md.
  */
 export const LOCALES = [
   { id: 'id', name: 'Bahasa Indonesia', english: 'Indonesian' },

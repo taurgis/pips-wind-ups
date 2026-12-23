@@ -1,5 +1,7 @@
 # Fun plan: more to think about, more to choose, a calm end
 
+**Built** (2026-12-22 and 23). This is the record of what was planned and why; nothing here is an open task. To change the game, start at [how-to.md](how-to.md).
+
 Written on 2026-12-22. **The owner chose all six proposals of [research/kids-fun.md](research/kids-fun.md) on 2026-12-22**, making your own mat last, after level 80. Why each one: section 6 there. The details below are ours and can still change.
 
 **Rewards, also chosen on 2026-12-22:** only for a real achievement, never for every level. A toy for each tidied room (25 over 200 levels) and for the first time of about eight clever moments. Why: section 11 there. It brought package R1, a new DS4, and changes in F3, F5, F6b, L3 and L6.

@@ -1,5 +1,7 @@
 # Level plan: from 40 to 200 levels
 
+**Built** (2026-12-22 and 23). This is the record of what was planned and why; nothing here is an open task. To change the game, start at [how-to.md](how-to.md).
+
 Written on 2026-12-22. Why it looks like this, and the exact rules of the new toys: [research/level-variety.md](research/level-variety.md). **The owner chose the four new ideas on 2026-12-22.** The other choices below are proposals that can still change.
 
 **Changed on 2026-12-22, after the owner's choice:** levels must now and then ask for two taps ahead (F1 below), because one rule of thumb solves nearly all drafts: [research/kids-fun.md](research/kids-fun.md). The other packages of that choice, F2 to F6, are in [fun-plan.md](fun-plan.md). L2, L5, L6, L7 and L8 changed with it.

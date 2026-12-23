@@ -1,0 +1,75 @@
+# How to change the game
+
+Where to look for the common changes, and what notices when one is half done. The rules of the game are in [design.md](design.md), how the code is split in [architecture.md](architecture.md).
+
+## Before and after any change
+
+```bash
+npm install          # once; also turns on the pre-commit checks
+npm run dev          # play while you work
+npm run verify       # lint, types, dead code, tests, build, iOS 15, licences, levels
+npm run e2e          # play in a browser; once: npx playwright install chromium
+```
+
+`npm run e2e` in four parts, as CI runs it in five: `PIP_PART=1 PIP_PARTS=4 npm run e2e`. `tools/gallery.html` (through `npm run dev`) shows toys, rooms and Pip; `tools/sounds.html` plays every sound.
+
+A change that makes a document wrong corrects it in the same push. Things that are easy to forget: 16 languages for every text, the save's fields ([architecture.md](architecture.md) section 2, "The save has one writer"), calm motion, the keyboard, and both Safari/iOS 15 and a phone on its side.
+
+## A level
+
+A level is data: toys, plates, jacks and holes on a grid ([`contracts.js`](../src/contracts.js), `Level`). Levels 1 to 40 are in `src/levels/room-1.js` to `room-5.js`, the others in `set-06.js` to `set-25.js`, eight to a file.
+
+- Change one in its file, then `npm run levels show 7` and `npm run levels check`. The ranges a level must fit are in `tools/levels/ranges.mjs`; `npm run levels find -- --level 63` searches layouts.
+- Look at it in the game on a small screen. A mat that reads well as text does not always read as a picture.
+- Saves hold the numbers of solved levels, so never renumber. A level a child has solved stays solved.
+- Tests: `tests/levels/` locks what each level teaches, `tests/core/wish.test.js` and `help.test.js` know which levels have no wish or no help.
+
+**A new set of eight** also needs: a line in `SETS` in `src/shared/campaign.js`, the import in `src/levels/index.js`, `tests/levels/set-NN.test.js`, and a toy of its own on the shelf (`setToy` in `src/app/shelf.js`; no two toys may look the same). Tests that count 200 levels: `tests/app/new-page.test.js`, `tests/shared/campaign.test.js`.
+
+## A toy
+
+1. Its shape in `src/render/toys/<kind>.js`, added to `KINDS` in `kinds.js`. `tests/render/toys/budget.test.js` holds the triangle budget.
+2. If it has a rule of its own: `src/core/toys.js` and `rules.js`, then `solver.js`, `look.js`, `help.js`, `repair.js`; on the board `render/scene/acts.js`. Write the rule in [design.md](design.md) section 3 and test it in `tests/core/`.
+3. Its voice in `src/audio/toy-voices.js`.
+4. Where it appears: `ROOM_TOYS` or `FEAT_TOYS` in `src/app/shelf.js`; `MAT_KINDS` in `src/core/mats.js` if a child may use it on their own mat.
+
+## A room
+
+1. `src/render/rooms/<name>.js`, built with `createRoom` of `kit.js`, and a line in `rooms/index.js`. Only flat things go on the floor layer.
+2. Its numbers in `tests/render/rooms/geometry.json`; `rooms.test.js` holds the budget.
+3. `src/shared/campaign.js`: the sets that play in it and its colour in `ROOM_TONES`. The same colour in `src/ui/home/home.css`; a test compares them.
+4. Its name (`home.room`) and its "… is done!" line (`play.earned.done`) in 16 languages, and its drawing on the Rooms screen (`ui/home/rooms.js`, `ui/base/icons.js`).
+5. Music: `ROOM_THEMES` in `src/audio/music/themes.js`. Shelf toy: `ROOM_TOYS` in `src/app/shelf.js`.
+
+## A text
+
+Every text on screen is a key in the `messages.js` of its `src/ui/` folder, in 16 languages. In `ui/play/` and `ui/settings/`, `messages.js` holds Dutch and English and the rest is in `messages-west.js`, `-middle.js` and `-asia.js`. `tests/i18n/messages.test.js` fails on a missing language, key, placeholder or plural form. Pip's lines are at most six words in Dutch and English. A new lesson line is also a key in `TEACH_KEYS` (`contracts.js`). Look at it in German, Russian and Arabic at 320x568.
+
+## A setting
+
+1. The field in `Save`, `sanitize()` in `src/platform/store.js`, with its default. A new field needs no new save version; never raise `VERSION` on its own.
+2. The control in `src/ui/settings/`: `switches.js` for one a child may change, else a `corner-*.js` part of the grown-ups corner.
+3. What it does: `src/app/preferences.js`, or whoever reads it. Two open tabs: `src/app/merge-saves.js`.
+4. The privacy page (`tools/privacy/`) and the question before starting again, if it keeps something about the child.
+5. Tests: `tests/platform/store.test.js`, `tests/ui/settings/`, `tests/app/preferences.test.js`.
+
+## A dialog
+
+Open it with `openDialog` (`src/ui/base/dialog.js`): backdrop, close button, Escape, focus trap. Put it on the device's back button with `openLayer` (`layer.js`). While one is open, `isDialogOpen()` holds back an update, so a grown-up's typing is safe. A grown-up's part goes behind the sum (`ui/base/gate.js`). Tests: `tests/ui/base/`, and the keyboard run in `tests/e2e/screens.e2e.mjs`.
+
+## Pictures and icons
+
+`npm run images` redraws the icons, the launch images, the drawings in `index.html` (all from `tools/brand/art.mjs`), and takes the pictures of the game that the manifest and the README show (`tools/brand/screenshots.mjs`).
+
+## Code shared with Pip's Pocket Forts
+
+These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts) as it was on 2026-12-21 (commit `1e79bf2`) and have changed since. A fault found in one of them is worth looking for in the other game too.
+
+| Here | Changed |
+| --- | --- |
+| `src/polyfills.js`, `src/ui/base/focus-manager.js`, `src/i18n/locale-list.js`, `src/i18n/number-words.js` | hardly |
+| `src/ui/base/parental-gate.js`, `dialog.js`, `src/platform/back-navigation.js` | a little |
+| `src/platform/play-limits.js`, `src/render/engine/quality.js`, `src/audio/pip-voice.js`, `src/audio/read-aloud.js` | partly |
+| `src/platform/pwa-core.js`, `crash-reports.js` | much |
+
+Pip's figure (`src/render/pip/`) is the same in the other Pip games; change it in all of them.

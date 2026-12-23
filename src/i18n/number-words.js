@@ -4,7 +4,7 @@
  * `Intl` has no "spell out" formatter, so each language has a small rule set
  * (or, for Hindi, where 0–99 are all irregular, a full table). Chinese and
  * Japanese use kanji numerals and Korean Sino-Korean Hangul numerals: still
- * words, not digits. See docs/research/languages.md.
+ * words, not digits.
  *
  * The parental gate shows its question in words ("zeven keer acht") so that a
  * young child who only knows digits cannot simply copy the numbers into a

@@ -21,49 +21,7 @@ flowchart LR
 
 ## 2. Contracts
 
-`src/contracts.js` holds these as JSDoc types, with the exact shapes of every interface below, the world units of the 3D scene and the `teach` keys; the shapes of a mat a child makes are in `src/contracts-mats.js`, because the first file is full. `npm run typecheck` holds the code to all of them. Changing one is its own small commit by the owner of the file, pushed before any code depends on it. The message names every package it affects.
-
-```js
-/** @typedef {'R'|'L'|'D'|'U'} Dir */
-/** @typedef {[number, number]} Cell  column, row from the top left */
-
-/** Level data. `at` is the rear cell; `pair` is the index of the friend; `sleep` 1 = sleeper, 2 = deep sleeper. */
-/** A jack-in-the-box on a tile; `up`: it closes the road at the start. */
-/** @typedef {{ at: Cell, up: boolean }} Jack */
-/** @typedef {{ kind: string, at: Cell, dir: Dir, color?: number, sleep?: 1|2, pair?: number }} ToyDef */
-/** @typedef {{ id: number, room: 1|2|3|4|5, cols: number, rows: number, toys: ToyDef[],
- *              plates?: { at: Cell, dir: Dir }[], jacks?: Jack[], holes?: Cell[],
- *              teach?: string, hand?: number[] }} Level */
-// kind: core/toys.js says what a kind does: a train covers two cells, a frog jumps, a clock
-//   wakes every sleeper as it leaves, a music box puts toys to sleep. holes: missing tiles.
-// teach: message key of Pip's line at the start. hand: toys the hand points at, in order.
-
-/** Three bitmasks, bit i = toy i: in the chest, a deep sleeper with one cap off, and put to
- *  sleep by the music box. `beat` 1: every box is the other way from its `up`. */
-/** @typedef {{ gone: number, stirred: number, lulled: number, beat: 0|1 }} Position */
-
-/** A cell of a road, and the way a toy leaves it: a plate turns it here.
- *  A frog's road holds only the tiles it lands on, each with `hop`. */
-/** @typedef {{ cell: Cell, dir: Dir, hop?: true }} RoadCell */
-
-/** What one tap did. */
-/** @typedef {{ type: 'ignored' }                                       // already in the chest
- *   | { type: 'asleep', toy: number, tiles: Cell[] }                    // tiles to light up
- *   | { type: 'blocked', toy: number, by: number, jack?: number, path: RoadCell[] } // path: free cells before the bump
- *   | { type: 'drive', steps: Step[], before: Position, after: Position,
- *       solved: boolean, stuck: boolean, beat?: true }} Outcome        // beat: all boxes change after the last step
- */
-// In the way is the toy `by`, or else `by` is -1 and `jack` is the index of a box that is up.
-
-/** @typedef {{ kind: 'drive', drivers: Driver[] }                      // two drivers for friends
- *   | { kind: 'doze', toy: number, by: number, jack?: number, path: RoadCell[] }} Step */
-
-/** `path` runs from the first cell after the toy to the edge. `wakes[].at` is the index in `path`
- *  where it happens; -1 = while still parked, as with all that an alarm clock wakes.
- *  `effect` 'cap' = a deep sleeper lost its first cap; 'lull' = the music box put `toy` to sleep. */
-/** @typedef {{ toy: number, path: RoadCell[], exit: Dir,
- *              wakes: { toy: number, at: number, effect: 'awake'|'cap'|'lull' }[] }} Driver */
-```
+[`src/contracts.js`](../src/contracts.js) holds the shapes as JSDoc types: level data, positions, the Outcome of a tap, the world units of the 3D scene and the `teach` keys. The shapes of a mat a child makes are in [`contracts-mats.js`](../src/contracts-mats.js). `npm run typecheck` holds the code to them. What follows is where each part is entered.
 
 | Module | Interface |
 | --- | --- |
@@ -131,38 +89,26 @@ flowchart LR
 
 Sound names for `sfx`: `wind`, `drive`, `chest` (with `count` and `total` for the tune), `bump`, `wake`, `cap`, `doze`, `snore`, `stuck`, `undo`, `solved`, `button`, and for the things of a tidied room `quack`, `squeak`, `boing`, `flutter`, `tune`, `ding`, `click`, `knock`, `blub`, `rustle` (`audio/surprise-sounds.js`). The toys' voices are in `audio/toy-voices.js`. `app/button-sound.js` gives every `.btn` the `button` sound, except those listed there.
 
-## 3. Folders and owners
+## 3. Folders
 
-A package edits only its own rows. A0 creates every module in the table as a small working stub with the interface above, so later packages fill in files and rarely add wiring.
+| Path | Contents |
+| --- | --- |
+| `src/main.js`, `src/app/` | Wiring, screen state, the frame loop, what connects the parts |
+| `src/core/` | Rules, solver, session |
+| `src/levels/` | The levels as data: `room-1.js` to `room-5.js` (levels 1 to 40), `set-06.js` to `set-25.js` (41 to 200) |
+| `src/shared/` | Facts that more than one part needs: sets and rooms, play limits, setting names and defaults |
+| `src/render/engine/`, `toys/`, `pip/`, `rooms/`, `scene/` | Renderer, models, Pip, the rooms, the board |
+| `src/render/shelf/` | The second canvas: the shelf and Pip on the start screen |
+| `src/input/` | Tapping and the keyboard on the board |
+| `src/ui/base/` | Colours, buttons, dialog, focus, the sum for grown-ups, drawings |
+| `src/ui/play/`, `home/`, `make/`, `settings/`, `prompts/` | The screens: play, start and rooms and shelf, own mats, settings and grown-ups, the questions over the start screen |
+| `src/audio/` | Music, effects, Pip's voice, read-aloud |
+| `src/platform/` | Save, offline and updates, install, play limits, crash reports |
+| `src/i18n/` | Lookup, detection, plurals, list of languages |
+| `tools/` | Level checker and finder, galleries, sound meter, icons and screenshots, the privacy page, licence and compatibility checks |
+| `tests/` | The same folders as `src/`; `tests/e2e/` plays the built game in a browser |
 
-| Path | Contents | Owner |
-| --- | --- | --- |
-| `index.html`, `package.json`, `vite.config.js`, `.github/`, `.githooks/`, lint configs, `public/`, `src/polyfills.js`, `tools/lint-rules/`, `tools/compat-lint.mjs`, `tools/check-licenses.mjs`, `tools/license/`, `tests/tooling/`, `tests/helpers/` | Shell and tooling | A0 |
-| `src/contracts.js`, `src/contracts-mats.js`, `src/main.js`, `src/app/` | Types, wiring, screen state and frame loop | A0, then B4, then D2 |
-| `src/ui/base/` | Colours, buttons, dialog shell, safe areas, focus, the sum for grown-ups (`gate.js`) | A0 |
-| `src/ui/prompts/` | "Pip is tired" and the crash-report question over the start screen | B4, then D2 |
-| `tests/e2e/`, `docs/playtest.md` | The browser test (`npm run e2e`) and the child test sheet | B4, then D2 |
-| `src/i18n/` | Lookup, detection, plurals, list of languages | A0 |
-| `src/shared/`, `tests/shared/` | Facts that more than one part needs: sets and rooms, play limits, setting names and defaults | fix CS4 |
-| `tools/brand/`, `ui/base/brand.js` | The drawing of the game: Pip with his key, the name and their colours. `npm run images` writes the icons, the launch images and the drawings in `index.html` from `art.mjs`; screens point at those drawings. A test fails when they differ | fix ST-S3 |
-| `tools/privacy/` | The privacy page: its texts, and the build step that makes `privacy.html` with only what that build does (no crash reports without a DSN) | fix LEG-1 |
-| `src/core/`, `tools/levels.mjs`, `tools/levels/` | Rules, solver, session, level checker and finder | A1 |
-| `src/render/engine/`, `src/render/toys/`, `src/render/pip/`, `src/render/rooms/playroom.js`, `tools/gallery.html` | Renderer, materials, quality, models | A2 |
-| `src/platform/` | Save, offline, play limits, crash reports | A3 |
-| `src/audio/`, `tools/sounds.html`, `tools/sound-levels.mjs` | Music, effects, Pip's voice, read-aloud, the loudness meter | A4 |
-| `src/render/scene/`, `src/input/` | Board, animation of outcomes, camera, tapping | B1 |
-| `src/ui/play/` | HUD, bubble, hand, solved card | B2 |
-| `src/ui/make/` | Own mats: the list of places and the screen around the mat | F6b |
-| `src/levels/index.js`, `room-1.js`, `room-2.js` levels 9-10 | Levels 1-10 | B3 |
-| `src/ui/home/`, `src/render/shelf/` | Start, rooms, shelf | C1 |
-| `src/ui/settings/` | Settings, language picker, grown-ups corner | C2 |
-| `src/render/rooms/` (other rooms and `index.js`), `src/render/toys/` (new shapes), `src/render/scene/extras/` | Four rooms, plates, ribbons | C3 |
-| `src/levels/room-2.js` to `room-5.js` | Levels 11-40 | C4 |
-| `src/levels/set-06.js` to `set-25.js`, `tests/levels/set-NN.test.js` | Levels 41-200, one set of eight per file. The game reads a page once `index.js` imports it | L7a to L7d |
-| `docs/progress/XX.md` | Report of package XX | Package XX |
-| `messages.js` in every `src/ui/*` folder | Texts. The feature's owner writes nl and en | D1 adds the other 14 |
-
-Tests live beside this layout in `tests/<same folder>/` and belong to the same owner.
+Which files a change touches: [how-to.md](how-to.md).
 
 **Rooms.** Every room, the playroom included, is made by `createRoom` in `render/rooms/kit.js` from its mat colours, what lies flat and what stands on the floor. `render/rooms/anchors.js` puts the chest and Pip in the same place in all of them. A new room's picture is a file in `render/rooms/`, a line in `render/rooms/index.js` and its numbers in `tests/render/rooms/geometry.json`; which sets play in it, and its colour on the screens, are in `shared/campaign.js` (the colour also in `ui/home/home.css`, which a test compares). The board, the card after a level and the shelf get their lights from `render/engine/lights.js` and their colour curve from `render/engine/tone.js`. Battery saver leaves out the fill light and has a brighter sky instead. The floor of a room has a shader of its own (`floorMaterial` in `render/engine/materials.js`): the same toon light, worked out at the corners instead of at every pixel, which is exact on a flat face. So only flat things belong in `ground`.
 
@@ -174,7 +120,7 @@ Tests live beside this layout in `tests/<same folder>/` and belong to the same o
 
 **The first level is prepared behind the start screen.** `app/warm-up.js` runs the steps of `board.prepare` for the level that Play opens, one after each frame: the room, the level, then for each mesh its program and a first picture of it alone in one pixel, shadow apart (`render/scene/prepare.js`), and the same for the card's picture. The engine and the board are themselves made in the first two of these steps, or by the tap on Play if that comes first, so the start screen does not wait for them; `app/preferences.js` hands a new board the choices applied before it (`applyToBoard`). A tap on Play stops the preparation, and `load` does what is left. The steps draw with `renderer.render`, not `engine.render`, so the quality watch does not count them. No step may block for more than about 50 ms at normal speed. What `load` leaves visible is prepared by itself; what only appears later, like sparks and tile lights, is not.
 
-**Import rules,** checked by a test from A0: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `shared/` imports only `shared/`, has no DOM and no `Math.random()`, and every other part but `core/`, `levels/` and `i18n/` may use it. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/`, `ui/base/`, `shared/` and the types in `contracts.js` and `contracts-mats.js`. Only `main.js` and `app/` import everything.
+**Import rules,** checked by a test: `core/` imports only `core/`. `levels/` imports nothing outside `levels/`. `shared/` imports only `shared/`, has no DOM and no `Math.random()`, and every other part but `core/`, `levels/` and `i18n/` may use it. `render/`, `ui/`, `audio/` and `platform/` do not import each other; `ui/` may use only `i18n/`, `ui/base/`, `shared/` and the types in `contracts.js` and `contracts-mats.js`. Only `main.js` and `app/` import everything.
 
 **Checks.** `npm run verify` is what a push must pass. Besides the tests and the build:
 
@@ -202,7 +148,7 @@ These counts include the shadow and ink passes, for the fullest level. They are 
 
 **Music.** The notes of the instruments are computed by the game into buffers, at most 6 MB for a theme (`tests/audio/instruments.test.js`). They are built a few ms at a time, only when no `sfx` or `scene` call came for 2 s, and until then the live voice plays. A new movement that makes no sound does not hold the building back. There are eleven themes. Ten play one of six written tunes (`audio/music/tunes.js`, where a note is corrected), arranged by `song.js` and varied by `lines.js`; the garden's is made up by `composer.js`. A new room that is the sibling of an old one (`sibling` in `themes.js`: pond and bathroom, clockmaker and playroom, toy shop and kitchen, bedroom and attic) plays its tune with the second lead first.
 
-The example level is far over budget: 242 draw calls and 243,000 triangles with 13 toys. Two causes: each toy is 9 to 16 separate meshes, and models are always at the highest detail. Use one merged body per kind, drawn as instances, with keys, eyes, caps, cushions and chevrons as shared instanced parts. A per-vertex tint mask keeps wheels and faces their own colour while the body takes the toy's colour.
+An early example level was far over budget: 242 draw calls and 243,000 triangles with 13 toys. Two causes: each toy is 9 to 16 separate meshes, and models are always at the highest detail. So each kind has one merged body, drawn as instances, with keys, eyes, caps, cushions and chevrons as shared instanced parts, and a per-vertex tint mask keeps wheels and faces their own colour while the body takes the toy's colour.
 
 Stop drawing when the page is hidden or a dialog covers the board, and draw no more often than section 2 says under "Only what moves is drawn".
 
