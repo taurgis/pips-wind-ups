@@ -117,6 +117,8 @@ Every design or start-screen fix will break these, and the thread will find out 
 
 ### 6. The contracts are written down but never checked
 
+**Fixed** in `9d4f9b7` and `eb7f73e` (CS6): `npm run typecheck` is part of `verify` and passes. By then there were 229 errors, not 89. `mark`, `anchors` and `getSave` are in `src/contracts.js`. The text below is the state at 82073a9.
+
 **Ran** TypeScript 7.1.2 over `src/` with `checkJs`, not strict: 89 errors in about 30 files. Many are noise (missing types for `window.__PIP_TEST__`, CSS imports, `HTMLElement` casts). These are real differences between `src/contracts.js` and the code:
 
 - `Board` lacks `mark` and `marked`; both sides patch it in a comment (`render/scene/BoardScene.js:32`, `input/TapInput.js:16`).
@@ -202,6 +204,8 @@ Close to it: `render/scene/acts.js:21-31` works out which way a blocked toy face
 
 ### 12. Dead code that the check cannot see
 
+**Fixed** in `eb7f73e` (CS6): the list below is gone (`device-class.js` went earlier), and `deadcode` also runs with `--production` and fails on any finding. That run had 58 unused exports by then: 53 are for tests and marked `@internal`, which `tests/tooling/internal.test.js` holds to the facts, the others are no longer exported. The text below is the state at 82073a9.
+
 **Ran** `fallow dead-code`: 2 warnings. With `--production`: 1 unused file and 37 unused exports. `.fallowrc.json` counts tests as starting points, so code that only a test uses looks alive. Forts has the same setting and the same blind spot.
 
 Remove (checked by hand):
@@ -242,6 +246,8 @@ Forts has two short documents that fit a finished game better: a folder map (`Fo
 **Files** documents and two comments. **Size** M. **Risk** none for the game. **Last.**
 
 ### 15. Smaller points
+
+**Partly fixed** in `eb7f73e` (CS6): `workload()` is in `tests/helpers/workload.mjs`, the copied language checks are gone and lint stops at 25. The text below is the state at 82073a9.
 
 - **The second frame loop** in `ui/home/stage.js:27-35` runs next to `app/loop.js`. Forts has one loop with named reasons to stop (`Forts: src/main.js:192-196,253-260`). Pass `loop` a second painter instead. This belongs to the performance and start-screen audits; do it once.
 - **Copied files.** `focus-manager`, `polyfills`, `locale-list` and `number-words` equal the Forts versions. `parental-gate` differs by 4 lines, `back-navigation` only in comments, `play-limits`, `device-class`, `pip-voice` and `read-aloud` by 40 to 90, `pwa-core` and `crash-reports` by over 260. A shared package is too much for two games. Write the list in `how-to.md` with the Forts commit each came from, so a fix in one game is looked up in the other. Move to a package when a third game starts.
