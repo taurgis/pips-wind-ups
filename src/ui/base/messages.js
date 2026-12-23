@@ -78,20 +78,20 @@ export default {
     },
     gate: {
       title: 'Pour les grands',
-      askMath: 'Résous ceci pour continuer',
-      wrong: 'Pas tout à fait. Réessaie ! (encore {count})',
+      askMath: 'Résolvez ceci pour continuer',
+      wrong: 'Pas tout à fait. Réessayez ! (encore {count})',
       locked: 'On attend un petit moment. Réessaie dans {seconds}\u00a0s.',
       erase: 'Effacer',
       ok: 'OK',
       cancel: 'Retour',
-      answer: 'Ta réponse',
+      answer: 'Votre réponse',
     },
   },
   es: {
     dots: { 1: 'Fácil', 2: 'Pensar', 3: 'Difícil' }, mat: 'Nivel {n}, {dots}',
     close: 'Cerrar',
     grownups: 'Rincón de adultos',
-    reload: 'Volver a cargar',
+    reload: 'Recargar',
     startupError: 'El juego no puede arrancar.',
     contextLost: 'La imagen se ha ido un momento.',
     rest: {
@@ -324,7 +324,7 @@ export default {
     startupError: '游戏无法启动。',
     contextLost: '画面暂时不见了。',
     rest: {
-      more: '家长：再加时间',
+      more: '大人：再加时间',
       added: '加了{count}分钟。玩得开心！',
     },
     gate: {

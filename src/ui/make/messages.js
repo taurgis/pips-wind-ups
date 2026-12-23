@@ -9,12 +9,12 @@ import west from './messages-west.js';
 export default {
   nl: {
     title: 'Mijn matten', mat: 'Mat {n}', empty: 'Nieuwe mat', clear: 'Maak mat {n} leeg', takeBack: 'Zet mat {n} terug',
-    back: 'Terug', bigger: 'Grotere mat', smaller: 'Kleinere mat', play: 'Speel', bin: 'Weg', nightcap: 'Slaapmuts',
+    back: 'Terug', bigger: 'Grotere mat', smaller: 'Kleinere mat', play: 'Speel', bin: 'Weg damit', nightcap: 'Slaapmuts',
     readAloud: 'Lees voor',
     kind: { robot: 'Robot', mouse: 'Muis', train: 'Trein' },
     tile: 'Rij {row}, vak {col}', free: 'leeg', asleep: 'slaapt',
-    facing: { U: 'naar boven', R: 'naar rechts', D: 'naar onder', L: 'naar links' },
-    start: 'Kies speelgoed. Tik een vak.',
+    facing: { U: 'naar boven', R: 'naar rechts', D: 'naar beneden', L: 'naar links' },
+    start: 'Kies speelgoed. Tik op een vak.',
     works: 'Dit kan!',
     turn: 'Draai deze eens?',
     tooFull: 'Haal er eentje weg?',

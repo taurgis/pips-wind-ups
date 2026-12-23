@@ -21,7 +21,7 @@ export default {
     lastOne: 'Po tym poziomie Pip odpocznie.',
     earned: {
       room: 'Pokój posprzątany!',
-      think: 'Dobrze wymyślone!',
+      think: 'Dobrze pomyślane!',
       again: 'Nie było poddawania!',
       done: {
         1: 'Pokój zabaw gotowy!',
@@ -114,12 +114,12 @@ export default {
         10: 'Lunapark hazır!',
       },
       line: {
-        own: 'Kendi minderini boşalttın!',
+        own: 'Kendi matını boşalttın!',
         jack: 'Yaylı kutuları hiç takılmadan geçtin!',
         hush: 'Kimse yeniden uyuyakalmadı!',
         parade: 'Koca bir geçit töreni yolladın!',
         wish: 'Pip’in dileğini yerine getirdin!',
-        plan: 'Zor minder, hiç takılmadın!',
+        plan: 'Zor mat, hiç takılmadın!',
         think: 'Önceden düşündün, hiç takılmadın!',
         again: 'Takıldın ama yine de başardın!',
       },
@@ -157,7 +157,7 @@ export default {
     },
   },
   id: {
-    mine: 'Matrasku', change: 'Ubah',
+    mine: 'Alasku', change: 'Ubah',
     level: 'Level {n}',
     inChest: '{count} dari {total} di dalam peti',
     home: 'Ke awal',

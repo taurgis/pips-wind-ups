@@ -167,7 +167,7 @@ export default {
     restoreFailed: 'Teks ini bukan salinan dari permainan ini. Tidak ada yang berubah.',
 
     reset: 'Mulai dari awal',
-    resetQuestion: 'Semua level yang selesai, mainan di rak, dan matras buatanmu akan hilang. Pengaturan tetap.',
+    resetQuestion: 'Semua level yang selesai, mainan di rak, dan alas buatanmu akan hilang. Pengaturan tetap.',
     resetYes: 'Ya, hapus semua', resetNo: 'Tidak, simpan', resetDone: 'Kemajuan sudah dihapus.',
 
     about: 'Tentang permainan',
@@ -308,7 +308,7 @@ export default {
     restoreFailed: 'هذا النص ليس نسخة من هذه اللعبة. لم يتغيّر شيء.',
 
     reset: 'البدء من الصفر',
-    resetQuestion: 'ستختفي كل المستويات المحلولة والألعاب على الرف وبساطاتك. تبقى الإعدادات.',
+    resetQuestion: 'ستختفي كل المستويات المحلولة والألعاب على الرف وبُسُطك. تبقى الإعدادات.',
     resetYes: 'نعم، امسح الكل', resetNo: 'لا، احتفظ به', resetDone: 'تم مسح التقدّم.',
 
     about: 'عن هذه اللعبة',
@@ -331,7 +331,7 @@ export default {
     licenses: 'التراخيص', loading: 'جارٍ التحميل…', licensesFailed: 'تعذّر تحميل التراخيص.',
     storageSessionOnly: 'لا يمكن لهذا المتصفح حفظ التقدم الآن. انسخ نص النسخة الاحتياطية أدناه قبل إغلاق هذا التبويب.',
     importStorageFailed: 'النسخة الاحتياطية صالحة، لكن هذا المتصفح لم يتمكن من حفظها الآن.',
-    soundGroup: 'الصوت والقراءة', comfortGroup: 'لعب مريح', volume: 'مستوى الصوت', volumeTitle: 'ما مدى الارتفاع؟',
+    soundGroup: 'الصوت والقراءة', comfortGroup: 'لعب مريح', volume: 'مستوى الصوت', volumeTitle: 'ما مدى علوّ الصوت؟',
     vol_master: 'الكل', vol_music: 'الموسيقى', vol_sfx: 'المؤثرات', volMuted: 'الصوت مغلق الآن.',
     volTurnOn: 'تشغيل الصوت', noVoice: 'لا يوجد صوت لهذه اللغة على هذا الجهاز.',
     cornerHint: 'للأهل: وقت اللعب، الحفظ.',
