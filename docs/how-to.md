@@ -43,7 +43,7 @@ A level is data: toys, plates, jacks and holes on a grid ([`contracts.js`](../sr
 
 ## A text
 
-Every text on screen is a key in the `messages.js` of its `src/ui/` folder, in 16 languages. In `ui/play/` and `ui/settings/`, `messages.js` holds Dutch and English and the rest is in `messages-west.js`, `-middle.js` and `-asia.js`. `tests/i18n/messages.test.js` fails on a missing language, key, placeholder or plural form. Pip's lines are at most six words in Dutch and English. A new lesson line is also a key in `TEACH_KEYS` (`contracts.js`). Look at it in German, Russian and Arabic at 320x568.
+Every text on screen is a key in the `messages.js` of its `src/ui/` folder, in 16 languages. In `ui/play/` and `ui/settings/`, `messages.js` holds Dutch and English and the rest is in `messages-west.js`, `-middle.js` and `-asia.js`. `tests/i18n/messages.test.js` fails on a missing language, key, placeholder or plural form. Pip's lines are at most six words in Dutch and English. A new lesson line is also a key in `TEACH_KEYS` (`contracts.js`). Look at it in German, Russian and Arabic at 320x568. In French, write a normal space before ! ? : ; and inside « »: `t()` makes it one that does not break. Japanese titles break only at a space, comma or full stop, so give a long one a space between its phrases.
 
 ## A setting
 

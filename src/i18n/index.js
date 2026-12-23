@@ -89,6 +89,9 @@ export function t(key, vars = {}) {
     text = 'other' in text ? (text[pluralCategory(used, vars.count)] ?? text.other) : undefined;
   }
   if (typeof text !== 'string') return key;
+  // French puts a space before ! ? : ; and inside « », and a line must not break there.
+  // No lookbehind: Safari knows it only from 16.4.
+  if (used === 'fr') text = text.replace(/ (?=[!?:;»])/g, '\u00a0').replaceAll('« ', '«\u00a0');
   for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
   return text;
 }

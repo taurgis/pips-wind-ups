@@ -132,7 +132,12 @@
   user-select: text;
 }
 
+/* Japanese with spaces between its phrases breaks there, not inside a word. */
+.settings-head h2:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
+
 @media (max-width: 359px) {
+  /* A long title ("wiederherstellen", Japanese) stays whole. */
+  .settings-head h2 { font-size: 18px; }
   /* The long words ("leworęcznych") stay whole. */
   .settings-grid .settings-toggle { padding: var(--space-1) 2px; font-size: 14px; }
   .settings-tile { padding: var(--space-1); }
