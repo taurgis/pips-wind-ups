@@ -157,3 +157,23 @@ testInTurn('a tidied room ends calmly and brings its toy to the shelf, and the t
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+testInTurn('the shelf shows its toys where a button does not stretch what is in it, as in Safari before 26', { timeout: 60_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
+  await withSave(page, { solved: [1, 2, 3, 4, 5, 6, 7, 8], feats: ['think'], kept: [1, 2], soundChosen: true, muted: true });
+  // What Safari's own style says, below everything the game says.
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = 'button { align-items: flex-start; }';
+    document.head.prepend(style);
+  });
+  const stands = () => page.$$eval('.home-stand', (all) => all.map((stand) => stand.getBoundingClientRect()).map(({ width, height }) => ({ width, height })));
+  await page.click('.home [data-key="shelf"]');
+  // Two toys, and two on the button to those from before.
+  assert.equal((await stands()).length, 4);
+  for (const { width, height } of await stands()) assert.ok(width >= 32 && height >= 32, `a toy has ${width}x${height} pixels to stand in`);
+  await page.click('[data-key="before"]');
+  for (const { width, height } of await stands()) assert.ok(width >= 32 && height >= 32, `a toy from before has ${width}x${height} pixels to stand in`);
+  assert.deepEqual(problems, []);
+  await context.close();
+});

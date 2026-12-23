@@ -1,3 +1,8 @@
+/* Until Safari 26 a button does not stretch what is in it: its own style there is
+ * `align-items: flex-start`, and a part without words becomes 0 wide. Every other
+ * browser stretches. A button that wants something else says so. */
+button { align-items: stretch; }
+
 .btn {
   display: inline-flex;
   align-items: center;

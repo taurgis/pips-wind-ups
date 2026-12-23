@@ -136,6 +136,8 @@ Which files a change touches: [how-to.md](how-to.md).
 
 The floor is Safari/iOS 15 on an iPad Air 2.
 
+**Buttons in Safari before 26.** There a `<button>` that is a flex box does not stretch its parts: Safari's own style says `align-items: flex-start`, where every other browser stretches. The toys of the shelf stood in boxes 0 pixels wide and were not to be seen, while Chromium, where the browser tests run, showed them. `ui/base/buttons.css` now says `stretch` for every button, and a test in `tests/e2e/screens.e2e.mjs` gives Chromium the old rule of Safari.
+
 | Quality | Draw calls | Triangles per frame | Triangles per toy | Pixel ratio | Shadows, ink lines |
 | --- | --- | --- | --- | --- | --- |
 | High | 80 | 200,000 | 3,000 | up to 2 | both |
