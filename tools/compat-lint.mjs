@@ -40,6 +40,9 @@ const JS_BANS = [
   [/\.(symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom)\s*\(/, 'new Set methods'],
   [/\bIterator\.from\s*\(/, 'iterator helpers'],
   [/\bRegExp\.escape\s*\(/, 'RegExp.escape'],
+  // The bundler turns such a literal into RegExp('…'), which only throws when it
+  // runs, so parsing the bundle does not find it.
+  [/\(\?<[=!]/, 'regular expression lookbehind (Safari 16.4)'],
 ];
 
 const CSS_BANS = [
