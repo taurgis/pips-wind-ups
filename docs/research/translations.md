@@ -19,7 +19,7 @@ On 2026-12-23 every text of the game was read in all sixteen languages beside th
 - A praise line says what the child did ("You led four lights home"), not only that something is done.
 - Compounds follow the language: Dutch and German join them into one word, French puts the thing first
   ("Porte de la Rivière"), and an adjective agrees with its noun.
-- Japanese writes a space where a long title may break.
+- Japanese writes a space where a long title or button label may break. Titles and the buttons of the grown-ups corner do not split a word.
 - "Free software" in the licence line means open source, never free of charge.
 
 ## Words the games share
