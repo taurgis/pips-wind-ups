@@ -71,7 +71,7 @@ testInTurn('keyboard only, with calm motion: play, the next level, rooms, shelf 
   await tabTo(page, '[data-key="shelf"]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.home--shelf');
-  // Two ordinary levels brought no toy: one empty plank, and nothing to reach but the way back.
+  // Two ordinary levels brought no toy: an empty cabinet, with the niche of the first room.
   assert.equal(await page.$('.home-place--toy'), null);
   await shot(page, 'keys-shelf');
   await tabTo(page, '[data-key="back"]');
@@ -169,8 +169,8 @@ testInTurn('the shelf shows its toys where a button does not stretch what is in 
   });
   const stands = () => page.$$eval('.home-stand', (all) => all.map((stand) => stand.getBoundingClientRect()).map(({ width, height }) => ({ width, height })));
   await page.click('.home [data-key="shelf"]');
-  // Two toys, and two on the button to those from before.
-  assert.equal((await stands()).length, 4);
+  // Two toys, the niche of the next room, and two on the button to those from before.
+  assert.equal((await stands()).length, 5);
   for (const { width, height } of await stands()) assert.ok(width >= 32 && height >= 32, `a toy has ${width}x${height} pixels to stand in`);
   await page.click('[data-key="before"]');
   for (const { width, height } of await stands()) assert.ok(width >= 32 && height >= 32, `a toy from before has ${width}x${height} pixels to stand in`);

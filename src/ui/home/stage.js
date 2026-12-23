@@ -3,6 +3,9 @@
  * It is made once and moves between the screens, and it is drawn only while one
  * of them is up with nothing over it: every frame while Pip jumps or a toy
  * dances, 30 times a second otherwise, and only when the picture changed.
+ *
+ * Where it cannot draw, now or any more, the element that holds it gets the class
+ * `is-flat`, and shows drawings of its own instead (shelf.css).
  */
 
 import { createPace } from '../../shared/pace.js';
@@ -17,12 +20,30 @@ export function createStage(createShelfView) {
   let canvas = null;
   let view = null;
   let failed = false;
+  /** The page was hidden: some browsers come back with an empty canvas. */
+  let stale = false;
+  let holder = null;
   let frame = 0;
   let size = '';
   /** Told when the picture was laid out anew, or moved on the page. */
   let placed = null;
   let top = null;
   const pace = createPace();
+
+  const flat = () => holder?.classList.toggle('is-flat', !view || view.lost);
+
+  /** A fault while drawing: from now on without this canvas, and the fault goes where all faults go. */
+  function giveUp(error) {
+    failed = true;
+    stop();
+    view = null;
+    flat();
+    window.setTimeout(() => { throw error; });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    stale = true;
+  });
 
   function fit() {
     const next = `${canvas.clientWidth}x${canvas.clientHeight}`;
@@ -43,9 +64,16 @@ export function createStage(createShelfView) {
       pace.reset(now);
       return;
     }
-    fit();
-    const dt = pace.frame(now, { lively: view.lively });
-    if (dt !== null) view.update(dt);
+    try {
+      flat();
+      fit();
+      const dt = pace.frame(now, { lively: view.lively });
+      if (dt !== null) view.update(dt);
+      if (stale) view.redraw();
+      stale = false;
+    } catch (error) {
+      giveUp(error);
+    }
   }
 
   function create() {
@@ -77,14 +105,21 @@ export function createStage(createShelfView) {
      */
     mount(parent, setup, onPlaced) {
       stop();
+      holder = parent;
       create();
+      flat();
       if (!view) return null;
       parent.append(canvas);
-      view.setCalm(isCalm());
-      setup(view);
       placed = onPlaced ?? null;
       size = '';
-      fit();
+      try {
+        view.setCalm(isCalm());
+        setup(view);
+        fit();
+      } catch (error) {
+        giveUp(error);
+        return null;
+      }
       pace.reset(window.performance.now());
       frame = window.requestAnimationFrame(tick);
       return canvas;

@@ -12,16 +12,16 @@ registerMessages('home', messages);
 const upTo = (count) => Array.from({ length: count }, (_, i) => i + 1);
 
 /** @param {Object} [patch] to a save with nothing in it */
-function open(patch = {}) {
+function open(patch = {}, { voice = false } = {}) {
   const browser = installBrowser();
-  const seen = { dances: [], sounds: [], layers: [], places: null };
+  const seen = { dances: [], sounds: [], read: [], layers: [], places: null };
   const page = shelfPage({ solved: [], feats: [], kept: [], newest: null, ...patch });
   const told = (toy) => ({ ...toy, line: `for ${toy.key}` });
   const callbacks = {
     getState: () => ({ shelf: { ...page, rooms: page.rooms.map(told), moments: page.moments.map(told) } }),
     onSfx: (name) => seen.sounds.push(name),
-    onReadAloud() {},
-    canReadAloud: () => false,
+    onReadAloud: (text) => seen.read.push(text),
+    canReadAloud: () => voice,
     onLayer(kind) {
       seen.layers.push(kind);
       return () => seen.layers.splice(seen.layers.indexOf(kind), 1);
@@ -45,35 +45,66 @@ function open(patch = {}) {
   };
   const all = () => [...shelf.node.walk()];
   const withClass = (name) => all().filter((node) => node.className.split(' ').includes(name));
-  return { browser, shelf, seen, spots, withClass };
+  const drawings = () => all().filter((node) => node.getAttribute('class') === 'toy-picture').length;
+  return { browser, shelf, seen, spots, withClass, drawings };
 }
 
-test('an empty shelf: one empty plank, Pip, and nothing about what could be earned', () => {
-  const { browser, spots, withClass, seen } = open();
+test('an empty shelf: one plank with the niche of the first room, Pip, and nothing about a toy to earn', () => {
+  const { browser, spots, withClass, seen, drawings } = open();
   assert.equal(withClass('home-plank').length, 1);
   assert.deepEqual(spots().map((spot) => spot.key), ['pip']);
   assert.equal(browser.find('before'), null);
   assert.equal(withClass('home-place--toy').length, 0);
+  assert.equal(browser.find('next').getAttribute('aria-label'), 'Speelkamer');
+  assert.equal(drawings(), 0);
   assert.deepEqual(seen.dances, []);
 });
 
-test('tidied rooms above, clever moments below with their small picture, and no empty places', () => {
+test('tidied rooms above with the picture of their room, clever moments below with what the child did', () => {
   const { spots, withClass, seen } = open({ solved: upTo(16), feats: ['think', 'again'], newest: { feat: 'again' } });
   assert.deepEqual(spots().map((spot) => spot.key), ['set:1', 'set:2', 'think', 'again']);
-  assert.equal(withClass('home-plank').length, 2, 'a plank only where something stands');
-  assert.equal(withClass('home-place').length, 4);
+  assert.equal(withClass('home-plank').length, 1, 'a plank only where something stands');
+  assert.equal(withClass('home-plate').length, 2);
+  assert.equal(withClass('home-moment').length, 2);
   assert.equal(withClass('sign--think').length, 1);
-  assert.equal(withClass('sign--again').length, 1);
+  assert.deepEqual(withClass('home-did').map((node) => node.textContent), ['for think', 'for again']);
+  assert.equal(withClass('is-newest').length, 1);
   assert.deepEqual(seen.dances, ['again'], 'the toy earned last dances');
   assert.deepEqual(seen.sounds, [], 'quietly: the button that led here has its sound');
 });
 
-test('a full shelf has five planks of rooms and two of moments', () => {
+test('after the last tidied room comes the niche of the next one, which says only which room that is', () => {
+  const { browser, seen, withClass } = open({ solved: upTo(48) });
+  const niche = browser.find('next');
+  assert.equal(niche.getAttribute('aria-label'), 'Speelkamer 2');
+  assert.equal([...niche.walk()].filter((node) => node.getAttribute('class') === 'toy-picture').length, 0, 'no toy is promised');
+  niche.click();
+  assert.equal(withClass('home-line')[0].hidden, false);
+  assert.deepEqual(seen.sounds, []);
+});
+
+test('a full shelf has five planks of rooms, eight moments and no niche to fill', () => {
   const solved = upTo(200);
   const feats = ['own', 'jack', 'hush', 'parade', 'wish', 'plan', 'think', 'again'];
-  const { spots, withClass } = open({ solved, feats });
+  const { browser, spots, withClass } = open({ solved, feats });
   assert.equal(spots().length, 33);
-  assert.equal(withClass('home-plank').length, 7);
+  assert.equal(withClass('home-plank').length, 5);
+  assert.equal(withClass('home-moment').length, 8);
+  assert.equal(browser.find('next'), null);
+});
+
+test('every place of a toy also holds its drawing, for where the canvas cannot draw', () => {
+  const { browser, spots, drawings } = open({ solved: upTo(200), kept: upTo(40), feats: ['think'] });
+  assert.equal(drawings(), spots().length);
+  browser.find('before').click();
+  assert.equal(drawings(), 40);
+});
+
+test('what a clever moment was for is read aloud on a tap, where the device can', () => {
+  const { browser, seen } = open({ feats: ['think'] }, { voice: true });
+  browser.find('read-think').click();
+  assert.deepEqual(seen.read, ['for think']);
+  assert.equal(open({ feats: ['think'] }).browser.find('read-think'), null);
 });
 
 test('a tap winds a toy up and shows its line', () => {

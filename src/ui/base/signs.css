@@ -1,21 +1,22 @@
-/* The small picture of a clever moment: the drawing, then the tick. Ink, never colour alone. */
+/* The small picture of a clever moment, as a medal. Ink, never colour alone. */
 .sign {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
 }
 .sign-icon {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: var(--ink);
-  stroke-width: 2.6;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* A dot is a line of no length: as thick as it is wide. */
-.sign-icon--dots2, .sign-icon--dots3 { stroke-width: 6.5; }
-.sign-icon--check { stroke-width: 3.6; }

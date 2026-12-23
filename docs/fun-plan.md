@@ -101,6 +101,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Built** on 2026-12-22 ([progress/fix-DS4.md](progress/fix-DS4.md)). The card is put together in `ui/play/card.js` from parts in their own files, so the packages after this one each have a place: SET-P3 takes `card-rest.js`; F5's `room-end.js` takes over from `earned.js` when `earned.set` is there; F4's two small buttons and F3's toy on Again go in `card-actions.js`.
 
+**Changed** on 2026-12-23: the shelf is a cabinet now ([design.md](design.md), section 6, "Shelf"). Dots and a tick under a toy said nothing to who had not made them, so a clever moment has its words beside it, and a picture without the tick (`ui/base/signs.js`). With words a full shelf no longer fits a phone without scrolling. One niche with the picture of the next room was added; no toy is promised, for the reason in [research/kids-fun.md](research/kids-fun.md), section 11.
+
 ### F2a Look with a finger
 **The child** puts a finger on a toy and its road lights up. A sleeper beside that road lights up too, with a dotted line along its own road to whatever is in the way. Lifting the finger sends the toy. Sliding away cancels.
 

@@ -38,6 +38,9 @@ export function createLine(callbacks) {
       const below = box.bottom - base.top + GAP;
       const top = below + node.offsetHeight <= base.height ? below : box.top - base.top - node.offsetHeight - GAP;
       node.style.top = `${Math.max(0, Math.round(top))}px`;
+      // Under the middle of the place, but whole on the page.
+      const left = (box.left + box.right) / 2 - base.left - node.offsetWidth / 2;
+      node.style.left = `${Math.round(Math.max(0, Math.min(left, base.width - node.offsetWidth)))}px`;
     },
     hide() {
       node.hidden = true;

@@ -46,7 +46,7 @@ One child of about 7, ten minutes, on a real phone or tablet. We test the game, 
 
 **Afterwards, in the child's words:** "What is the game about?" · "What was the most fun, and the most annoying?" · "How do you wake a sleeper?"
 
-**About the rewards:** does the child miss a toy after an ordinary level? Look at the shelf together and ask: "Why is that toy there?" And: "What does the little picture under it mean?"
+**About the rewards:** does the child miss a toy after an ordinary level? Look at the shelf together and ask: "Why is that toy there?" And, at a clever moment: "What did you do to get this one?"
 
 **About looking with a finger** (do not show it): does the child find out alone that a resting finger shows the road? Does it ever slide away to do something else instead? Does a quick tap still feel quick, or does it tap harder or again because nothing seems to happen? Afterwards, with a finger on a toy, ask: "What do you see now?"
 

@@ -46,7 +46,7 @@ test('a clever moment: its title, its line and its small picture', () => {
   assert.ok(texts.includes('Well thought out!'));
   assert.ok(texts.includes('Tricky mat, never stuck!'));
   assert.ok(browser.byClass('sign--plan'));
-  assert.match(drawing(node), /sign-icon--dots3.*sign-icon--check/);
+  assert.match(drawing(node), /sign-icon--star/);
 });
 
 test('going on after a dead end has its own title', () => {

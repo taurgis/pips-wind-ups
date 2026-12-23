@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix4, Vector3 } from 'three';
 import { brassMaterial, finishedMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../../../src/render/engine/materials.js';
-import { TOY_COLOURS, TURN } from '../../../src/render/toys/palette.js';
+import { TURN } from '../../../src/render/toys/palette.js';
+import { TOY_COLOURS } from '../../../src/shared/toy-colours.js';
 import { createToyBatch } from '../../../src/render/toys/ToyBatch.js';
 
 const mesh = (batch, name) => batch.root.children.find((child) => child.name === name);

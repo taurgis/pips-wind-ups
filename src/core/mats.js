@@ -16,7 +16,7 @@ export const MAT_SIZES = Object.freeze([Object.freeze([4, 5]), Object.freeze([5,
 export const MAT_KINDS = Object.freeze(['robot', 'mouse', 'train']);
 export const MOST_MAT_TOYS = 10;
 export const MOST_MAT_SLEEPERS = 3;
-/** How many colours `ToyDef.color` can name (`TOY_COLOURS` in render/toys/palette.js). */
+/** How many colours `ToyDef.color` can name (`TOY_COLOURS` in shared/toy-colours.js). */
 export const MAT_COLOURS = 6;
 /** @internal The ways a toy faces, in the order it turns: a quarter to the right each time. */
 export const MAT_TURNS = Object.freeze(/** @type {const} */ (['U', 'R', 'D', 'L']));

@@ -216,24 +216,26 @@ export const TEACH_KEYS = Object.freeze([
  * There the scene places everything itself. `pick` says which of those toys is at a point of the
  * canvas (null: Pip's part), and `floor` is how far down the canvas, in CSS pixels, the floor
  * meets the wall behind him.
+ * `lost`: the browser took the canvas away. `redraw`: the same picture again, after a hidden page.
  * `dance` winds up the toy with that key; on the start screen without a toy's key, Pip jumps.
  */
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
 /** A toy that stands in `box`, or Pip. @typedef {{ key: string, box: Box, kind?: string, color?: number, finish?: Finish, pip?: true }} ShelfSpot */
 /**
  * One toy of the shelf. `key` is `set:<n>`, a name from core/feats.js or `level:<n>`; `tone` is
- * the colour behind it, `line` what it was for, in the language on screen.
+ * the colour behind it, `line` what it was for in the language on screen, `set` a tidied room's set.
  */
-/** @typedef {{ key: string, kind: string, color: number, finish?: Finish, tone: string, line?: string }} ShelfToy */
-/** The tidied sets, the clever moments, the toys from before, and the key of the one earned last. */
+/** @typedef {{ key: string, kind: string, color: number, finish?: Finish, tone: string, line?: string, set?: number }} ShelfToy */
+/** The tidied sets, the clever moments, the toys from before, the first set that is not tidied yet
+ *  (null after the last), and the key of the one earned last. */
 /** @typedef {{ rooms: ShelfToy[], moments: ShelfToy[], before: (ShelfToy & { level: number })[],
- *              newest: string | null }} ShelfPage */
+ *              next: number | null, newest: string | null }} ShelfPage */
 /** A toy of the start screen; the first is the one that stands out. @typedef {{ key: string, kind: string, color: number, finish?: Finish }} FrontToy */
 /** @typedef {{
  *   showPip(toys?: FrontToy[]): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
  *   pick(x: number, y: number): string | null, readonly floor: number,
  *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
- *   readonly lively: boolean
+ *   readonly lively: boolean, readonly lost: boolean, redraw(): void
  * }} ShelfView */
 
 /* ---------------------------------------------------------------- the screens */

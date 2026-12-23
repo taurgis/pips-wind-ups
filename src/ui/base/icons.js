@@ -50,9 +50,9 @@ const PATHS = {
   windkey: 'M11 9.5C11 5 8.6 3 6.2 3S2 5.2 2 8s1.8 5 4.2 5S11 12 11 9.5zM13 9.5C13 5 15.4 3 17.8 3S22 5.2 22 8s-1.8 5-4.2 5S13 12 13 9.5zM10.4 9h3.2v12h-3.2zM13.6 16.5h3.6V19h-3.6z',
   // Its fingertip is at (11, 2) of a 32 by 40 box; play.css counts on that.
   hand: 'M8 21V5a3 3 0 0 1 6 0v12a3 3 0 0 1 5.5 0 3 3 0 0 1 5.5 1 3 3 0 0 1 5 2v7c0 7-4 11-10 11h-2c-4 0-6-2-8-5l-7-10c-1.5-2.5 2-5 4.5-2.5z',
-  // What a clever moment was, beside the tick (signs.js).
-  dots2: 'M7 12h.01M17 12h.01',
-  dots3: 'M4 12h.01M12 12h.01M20 12h.01',
+  // What a clever moment was (signs.js).
+  bulb: 'M9 17c0-3-3.5-4-3.5-8.5a6.5 6.5 0 0 1 13 0C18.5 13 15 14 15 17zM9.5 20.5h5M12 17v-5M10 10l2 2 2-2',
+  star: 'M12 3l2.7 5.7 6.300.8-4.600 4.300 1.200 6.200-5.600-3-5.600 3 1.200-6.200L3 9.5l6.300-.8z',
   flag: 'M6 21V4M6 4h12l-3 4 3 4H6',
   hat: 'M12 4 6 19h12zM12 4V2M9 15h6',
   // A wished parade: three party hats in a row.

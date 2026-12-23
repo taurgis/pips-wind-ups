@@ -5,24 +5,18 @@
  */
 
 import { t } from '../../i18n/index.js';
-import { SETS, SETS_PER_PAGE, roomOfSet } from '../../shared/campaign.js';
+import { SETS_PER_PAGE, roomOfSet } from '../../shared/campaign.js';
 import { el } from '../base/dom.js';
 import { bindTablist } from '../base/focus-manager.js';
 import { icon } from '../base/icons.js';
 import { matName, miniMat } from '../base/mini-mat.js';
 import { nextLevel, setOfLevel, setSlots } from './progress.js';
+import { setName } from './set-name.js';
 
 /** Making mats of your own opens once this level is solved (docs/fun-plan.md, F6b). */
 const MATS_AFTER = 8;
 
 const STATE_KEYS = { done: 'home.levelDone', locked: 'home.levelLocked' };
-
-/** A room that comes back has the same name with a number: "Kitchen 2". */
-function setName(set) {
-  const { light } = SETS[set - 1];
-  const name = t(`home.room.${roomOfSet(set)}`);
-  return light > 1 ? `${name} ${light}` : name;
-}
 
 /** An open level shows its mat in small, with its dots; `level` is its data. */
 function levelButton({ id, state }, level, onPlay) {

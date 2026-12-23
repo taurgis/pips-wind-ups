@@ -5,7 +5,7 @@ import {
   cleanMat, MAT_COLOURS, MAT_TURNS, MOST_MAT_TOYS, turned, turnsOf, withToy,
 } from '../../src/core/mats.js';
 import { cellsOf, compile, DIRS } from '../../src/core/rules.js';
-import { TOY_COLOURS } from '../../src/render/toys/palette.js';
+import { TOY_COLOURS } from '../../src/shared/toy-colours.js';
 
 const robot = (at, dir = 'U', more = {}) => ({ kind: 'robot', at, dir, ...more });
 const train = (at, dir) => ({ kind: 'train', at, dir });
