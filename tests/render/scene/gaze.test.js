@@ -59,7 +59,7 @@ const spot = (bone) => {
   return bone.getWorldPosition(new Vector3());
 };
 
-test('a hint points at its toy, with the paw on that side', async () => {
+test('a hint points up at its toy on the mat, with one paw', async () => {
   for (const toy of [0, 1]) {
     const { engine, board } = makeBoard(LEVEL);
     board.show(createSession(LEVEL).position, []);
@@ -67,7 +67,8 @@ test('a hint points at its toy, with the paw on that side', async () => {
     board.pipMood('point', toy);
     await step(board, 1);
     const paws = ['pawL', 'pawR'].map((name) => spot(boneOf(engine, name)).y);
-    assert.ok(Math.max(...paws) > Math.min(...paws) + 0.15, `toy ${toy}: ${paws}`);
+    // Above his shoulder, at about 0.7: on the screen the mat is above him.
+    assert.ok(Math.max(...paws) > 0.8 && Math.min(...paws) < 0.4, `toy ${toy}: ${paws}`);
   }
 });
 

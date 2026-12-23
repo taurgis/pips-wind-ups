@@ -27,7 +27,11 @@ export function createCompanion(parent, preset) {
   let linger = 0;
   parent.add(pip.group);
 
-  const see = () => pip.look({ x: watched.x, y: watched.y + AT_TOY, z: watched.z });
+  const see = () => {
+    // The mat lies behind him, and the camera shows that as higher up: so he points up.
+    const up = pip.pose === 'point' ? Math.max(0, pip.group.position.z - watched.z) : 0;
+    pip.look({ x: watched.x, y: watched.y + AT_TOY + up, z: watched.z });
+  };
   const unwatch = () => {
     if (!watched) return;
     watched = null;
