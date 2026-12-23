@@ -13,9 +13,13 @@
 
 /** What Pip says of a mat (`core/repair.js`): it can be solved; or turn toy `turn` until it
  *  faces `dir` with its rear at `at`; or take toy `remove` away. */
-/** @typedef {{ ok: true } | { turn: number, at: Cell, dir: Dir } | { remove: number }} Advice */
+/** @typedef {{ ok: true, turn?: undefined, remove?: undefined }
+ *   | { turn: number, at: Cell, dir: Dir, ok?: undefined, remove?: undefined }
+ *   | { remove: number, ok?: undefined, turn?: undefined }} Advice */
 
 /** A mat of the child's own as a level: no number that a level has, no set and nothing in `solved`. */
 /** @typedef {import('./contracts.js').Level & { own: true }} OwnLevel */
 /** What `app/game.js` needs to play one. `emptied` stores what it brought; `leave` goes back to the mat. */
 /** @typedef {{ level: OwnLevel, emptied(moments: string[]): { earned: import('./contracts.js').Earned | null }, leave(): void }} OwnPlay */
+
+export {}; // makes this file a module, so that its types can be imported

@@ -1,8 +1,6 @@
 /**
  * @file Shared types and conventions (docs/architecture.md section 2).
- * Only packages A0, then B4, then D2 change this file.
- *
- * The types are JSDoc only. Use them in a comment:
+ * The types are JSDoc only, and `npm run typecheck` holds the code to them. Use them in a comment:
  * `@param {import("./contracts.js").Level} level`
  */
 
@@ -18,7 +16,7 @@
 /** @typedef {{ at: Cell, up: boolean }} Jack */
 /** A second goal on the mat. `toy` home within `keys` taps that make something leave, or one tap
  *  that sends `parade` toys; in both the mat can still be emptied afterwards. core/wish.js judges it. */
-/** @typedef {{ toy: number, keys: number } | { parade: number }} Wish */
+/** @typedef {{ toy: number, keys: number, parade?: undefined } | { parade: number, toy?: undefined, keys?: undefined }} Wish */
 /** `keys`: how many are left, or null for a parade, which has none. */
 /** @typedef {{ keys: number|null, state: 'open'|'granted'|'missed' }} WishState */
 /** A wish on Again. `count`: its keys, or the toys of a parade; `picture`: the toy with its hat. */
@@ -74,7 +72,8 @@ export const TEACH_KEYS = Object.freeze([
  */
 
 /** @typedef {{ kind: 'drive', drivers: Driver[] }                      // two drivers for friends
- *   | { kind: 'doze', toy: number, by: number, jack?: number, path: RoadCell[] }} Step */
+ *   | { kind: 'doze', toy: number, by: number, jack?: number, path: RoadCell[], drivers?: undefined }} Step */
+/** @typedef {Extract<Outcome, { type: 'drive' }>} DriveOutcome */
 
 /** `path` runs from the first cell after the toy to the edge. `wakes[].at` is the index in `path`
  *  where it happens; -1 = while still parked, as with all that an alarm clock wakes.
@@ -134,8 +133,9 @@ export const TEACH_KEYS = Object.freeze([
 // render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
 
-/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. */
-/** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[]): any }} Room */
+/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. `anchors`: where the chest and Pip stand. */
+/** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[]): any,
+ *              anchors?(cols: number, rows: number): ReturnType<typeof import('./render/rooms/anchors.js').anchors> }} Room */
 /** What a toy of a room that came back wears, on the shelf; without it it is plain. @typedef {'spots'|'stripes'} Finish */
 
 /** Space in CSS pixels that the buttons take, which the camera keeps free. @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
@@ -153,7 +153,8 @@ export const TEACH_KEYS = Object.freeze([
  * toys in the chest before it are those gone before this tap plus `step`.
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
  * A toy on its way to the chest drives on, unless the position puts it back on the mat.
- * `pick` returns the toy under a viewport point, or -1.
+ * `pick` returns the toy under a viewport point, or -1; `mark` moves the keyboard marker one toy that
+ * way (null takes it away) and returns the toy it is on, as `marked` does, or -1.
  * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
  * colour behind it, paper without one; with `hat` it wears a party hat. `hat(i)` puts one on toy
  * `i` (-1: none) until `load`; `tossHat(i)` throws it up, or with calm leaves it on. `party` throws the large confetti, for what a child
@@ -178,7 +179,7 @@ export const TEACH_KEYS = Object.freeze([
  *   load(level: Level, position: Position, room: Room): void,
  *   play(outcome: Outcome, onCue?: (cue: Cue, detail?: { step?: number, toy?: number }) => void): Promise<void>,
  *   show(position: Position, canGo: number[]): void,
- *   pick(x: number, y: number): number,
+ *   pick(x: number, y: number): number, mark(way: number[] | null): number, readonly marked: number,
  *   screenOf(what: number | Cell | 'pip' | 'chest' | 'bed' | `surprise${number}`): Point,
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
@@ -241,7 +242,7 @@ export const TEACH_KEYS = Object.freeze([
 
 /** What a solved level brought the child, never more than one: a set of eight that is now
  *  tidied, or the first time of a clever moment (a name from core/feats.js). */
-/** @typedef {{ set: number } | { feat: string }} Earned */
+/** @typedef {{ set: number, feat?: undefined } | { feat: string, set?: undefined }} Earned */
 /** The toy an achievement puts on the shelf, as the card shows it. `line` is a message key.
  *  `nextRoom` is set for a tidied room with a room after it; its card has no picture. */
 /** @typedef {{ picture: HTMLElement | null, line: string, nextRoom: number | null }} Prize */
@@ -277,8 +278,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
 
-/** Two open mats to choose from after a level: the one Next opens, and the one that was passed
- *  over or lies ahead. Null when only one is open. */
+/** Two open mats after a level: the one Next opens, and one passed over or ahead. Null when only one is open. */
 /** @typedef {{ next: Level, other: Level }} MatChoice */
 
 /** @typedef {{
@@ -286,12 +286,10 @@ export const TEACH_KEYS = Object.freeze([
  *   looking?(on: boolean): void,
  *   sync(state: { inChest: number, total: number, canUndo: boolean, stuck: boolean, asleep?: boolean }): void,
  *   tapped(toy: number, type: Outcome['type']): void,
- *   pipSays(key: string, mood?: PipMood): void,
  *   pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: Point): void,
  *   covers(): Partial<Insets> | null,       // what the card of a tidied room takes of the screen
  *   evening(point: Point): void,            // dusk, with a warm light around `point`
- *   hand(point: Point | null): void,
  *   busy(playing: boolean): void,
  *   hold(held: boolean): void,              // the toys are still arriving: no hand and no line yet
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest, own?: boolean,
@@ -325,7 +323,7 @@ export const TEACH_KEYS = Object.freeze([
  * }} HomeCallbacks */
 
 /**
- * Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`, where
+ * Made by `ui/settings/index.js`: `createSettings(callbacks)`: the dialogs go on the body;; `open('settings'|'grownups'|'language')`, where
  * `language` is the picker alone and a choice closes it. `grownups` asks the sum first, and closing
  * that leaves nothing open. `open('grownups', { part })` opens one part of the corner:
  * 'time' (the default), 'game', 'saves', 'access' or 'about'.
@@ -341,8 +339,8 @@ export const TEACH_KEYS = Object.freeze([
  * The dialog itself is already on the back button; `onLayer` is for screens inside it.
  */
 /** @typedef {{
- *   getSave(): Object,
- *   onChange(patch: Object): void,
+ *   getSave(): import('./platform/store.js').Save,
+ *   onChange(patch: Partial<import('./platform/store.js').Save>): void,
  *   onReset(): void,
  *   onExport(): string,
  *   onImport(text: string): 'ok'|'invalid'|'storage_failed',
