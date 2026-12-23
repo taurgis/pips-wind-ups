@@ -2,7 +2,8 @@
  * Redraw everything that comes from tools/brand/art.mjs: the drawings and the
  * launch image links in index.html, favicon.svg, the install icons and the
  * launch images. A launch image is a picture of the loading screen itself, so
- * that the one passes into the other without a jump.
+ * that the one passes into the other without a jump. Last, pictures of the game
+ * itself (screenshots.mjs).
  *
  * Run: npm run images
  */
@@ -11,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { iconSvg, LAUNCH, withDrawings } from './art.mjs';
+import { takeScreenshots } from './screenshots.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const publicDir = join(root, 'public');
@@ -52,4 +54,5 @@ for (const { view, ratio, file } of LAUNCH) {
 }
 
 await browser.close();
-console.log(`Drew 5 icons, favicon.svg and ${LAUNCH.length} launch images.`);
+const taken = await takeScreenshots(root);
+console.log(`Drew 5 icons, favicon.svg and ${LAUNCH.length} launch images, and took ${taken} screenshots.`);
