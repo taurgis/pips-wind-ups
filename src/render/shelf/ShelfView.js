@@ -53,6 +53,8 @@ export function createShelfView(canvas) {
     get floor() { return content.floor; },
     setCalm: content.setCalm,
     get lively() { return content.lively; },
+    get lost() { return lost; },
+    redraw: draw,
     update(dt) {
       if (content.update(dt, lost ? undefined : renderer)) draw();
     },

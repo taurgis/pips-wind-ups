@@ -27,11 +27,12 @@
 import {
   Color, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3,
 } from 'three';
+import { TOY_COLOURS } from '../../shared/toy-colours.js';
 import { DETAIL } from '../engine/geo.js';
 import { actorInk, brassMaterial, finishedMaterial, plainMaterial, tinMaterial, tintedMaterial } from '../engine/materials.js';
 import { contactDisc, contactMaterial } from './contact.js';
 import { KINDS } from './kinds.js';
-import { SECOND, TOY_COLOURS } from './palette.js';
+import { SECOND } from './palette.js';
 import { cushion, EYE, eyeOpen, eyeShut, frame, key, letterZ, nightcap, partyHat } from './parts.js';
 
 const FINISHES = { spots: 1, stripes: 2 };

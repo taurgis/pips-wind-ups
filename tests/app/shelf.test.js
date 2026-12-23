@@ -72,6 +72,13 @@ test('the shelf follows from the save: rooms in their order, moments as they cam
   assert.equal(page().newest, null);
 });
 
+test('the room that is next is the first that is not tidied, and there is none after the last', () => {
+  assert.equal(page().next, 1);
+  assert.equal(page({ solved: upTo(17) }).next, 3);
+  assert.equal(page({ solved: upTo(16).slice(8) }).next, 1);
+  assert.equal(page({ solved: upTo(SETS.length * LEVELS_PER_SET) }).next, null);
+});
+
 test('a child of before still has the toy of every level it had', () => {
   for (const count of [0, 12, 40]) {
     const shelf = page({ solved: upTo(count), kept: upTo(count) });

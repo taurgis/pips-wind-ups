@@ -1,0 +1,12 @@
+/* A toy as a flat drawing (toy-picture.js), with the outline of the 3D toys. */
+.toy-picture { display: block; width: 100%; height: 100%; overflow: visible; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.toy-picture-line, .toy-picture-stripes { fill: none; }
+.toy-picture-stripes { stroke: var(--paper); stroke-width: 2.4; }
+.toy-picture-spots { fill: var(--paper); stroke: none; }
+.toy-picture-ink { fill: var(--ink); stroke: none; }
+.toy-picture-white { fill: #ffffff; }
+.toy-picture-cream { fill: #fff1d6; }
+.toy-picture-steel { fill: #5b7b91; }
+.toy-picture-gold { fill: #ffc53d; }
+.toy-picture-pink { fill: #ff8595; }
+.toy-picture-coral { fill: #ff8a5c; }

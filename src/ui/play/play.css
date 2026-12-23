@@ -219,15 +219,7 @@
   80% { transform: translateY(2px); }
 }
 /* The small picture of the moment, on the lower edge of the toy's. */
-.play-picture .sign {
-  position: relative;
-  height: 28px;
-  margin-top: -12px;
-  padding: 0 var(--space-2);
-  background: var(--paper);
-  border: var(--edge);
-  border-radius: 14px;
-}
+.play-picture .sign { position: relative; margin-top: -16px; }
 .play-line { min-width: 0; word-break: break-word; }
 .play-line--read {
   display: flex;

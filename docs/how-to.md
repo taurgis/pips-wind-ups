@@ -28,7 +28,7 @@ A level is data: toys, plates, jacks and holes on a grid ([`contracts.js`](../sr
 
 ## A toy
 
-1. Its shape in `src/render/toys/<kind>.js`, added to `KINDS` in `kinds.js`. `tests/render/toys/budget.test.js` holds the triangle budget.
+1. Its shape in `src/render/toys/<kind>.js`, added to `KINDS` in `kinds.js`, and its flat drawing in `src/ui/base/toy-picture.js`. `tests/render/toys/budget.test.js` holds the triangle budget.
 2. If it has a rule of its own: `src/core/toys.js` and `rules.js`, then `solver.js`, `look.js`, `help.js`, `repair.js`; on the board `render/scene/acts.js`. Write the rule in [design.md](design.md) section 3 and test it in `tests/core/`.
 3. Its voice in `src/audio/toy-voices.js`.
 4. Where it appears: `ROOM_TOYS` or `FEAT_TOYS` in `src/app/shelf.js`; `MAT_KINDS` in `src/core/mats.js` if a child may use it on their own mat.

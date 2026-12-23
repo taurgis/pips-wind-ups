@@ -264,7 +264,7 @@ A meta-analysis points the same way: expected rewards for doing, finishing or do
 - **A tidied room:** when all 8 levels of a set are solved, that room's own toy comes to the shelf. 25 over 200 levels.
 - **A clever moment, the first time only:** the seven above and one for the first own mat (F6). About 8. The card says what the child did, and the toy keeps a small picture of it.
 - **Together about 33 over 200 levels, one in six.** In the 40 levels of today: 5 rooms and 3 moments. At most one after a level; when two fall together, the room goes first and the moment waits for its next chance.
-- **A surprise.** The shelf has no empty places, no counter and no list of what can still be earned. Here we go further than Pocket Forts, which shows grey stickers with a recipe: a toy that is promised is the kind of reward that did harm in the studies.
+- **A surprise.** The shelf has no empty places, no counter and no list of what can still be earned. Here we go further than Pocket Forts, which shows grey stickers with a recipe: a toy that is promised is the kind of reward that did harm in the studies. (Since 2026-12-23 the shelf shows one empty niche with the picture of the room that is next. It says where the game goes on, not what there is to win.)
 - **Nothing is taken away.** Toys earned before the change stay, together on their own page of the shelf. That page exists only for children who have them. Rooms that were already finished give their toy at once.
 
 | Other form | For | Against |

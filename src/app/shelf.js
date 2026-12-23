@@ -58,7 +58,7 @@ export function setToy(set) {
 export function prizeOf(earned) {
   if ('set' in earned) {
     const room = roomOfSet(earned.set);
-    return { key: `set:${earned.set}`, ...setToy(earned.set), tone: toneOfRoom(room), line: `play.earned.done.${room}` };
+    return { key: `set:${earned.set}`, set: earned.set, ...setToy(earned.set), tone: toneOfRoom(room), line: `play.earned.done.${room}` };
   }
   const [kind, color] = FEAT_TOYS[earned.feat];
   return {
@@ -95,12 +95,15 @@ export function tidiedSets(solved) {
  * @returns {import('../contracts.js').ShelfPage} `line` still a message key
  */
 export function shelfPage({ solved, feats, kept, newest }) {
+  const tidied = tidiedSets(solved);
+  const next = SETS.findIndex((_, i) => !tidied.includes(i + 1)) + 1;
   return {
-    rooms: tidiedSets(solved).map((set) => prizeOf({ set })),
+    rooms: tidied.map((set) => prizeOf({ set })),
     moments: feats.map((feat) => prizeOf({ feat })),
     before: kept.filter((level) => roomOf(level)).map((level) => ({
       key: `level:${level}`, level, ...levelToy(level), tone: toneOfRoom(roomOf(level)),
     })),
+    next: next || null,
     newest: newest ? prizeOf(newest).key : null,
   };
 }
