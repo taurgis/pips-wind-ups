@@ -219,10 +219,12 @@ export function createAudio(env = {}) {
     });
   }
 
-  /** The timer's own turn: the music, then, while nothing moves, a bit of a note. */
+  /** The timer's own turn: the music, then, while nothing moves, a bit of the room or of a note. */
   function beat() {
     tick();
-    if (ctx && ctx.state === 'running' && now() >= movingUntil && volumes.master > 0 && volumes.music > 0) engine.build();
+    if (!ctx || ctx.state !== 'running' || now() < movingUntil || volumes.master <= 0) return;
+    graph.fillRoom();
+    if (volumes.music > 0) engine.build();
   }
 
   function stopMusic() {
@@ -277,7 +279,8 @@ export function createAudio(env = {}) {
     } catch {
       return false;
     }
-    graph = buildGraph(ctx);
+    // The room comes later: making it here would hold up the picture at the first tap.
+    graph = buildGraph(ctx, { later: true });
     engine = new MusicEngine(ctx, graph, { seed, now });
     engine.setTheme(themeForScene(scene));
     applyGains(true);

@@ -295,6 +295,7 @@
 
 @media (max-width: 359px) {
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
+  .play-card .play-choices .btn { font-size: 17px; }
 }
 
 /* A low screen: a smaller toy and less room between. */
@@ -353,13 +354,12 @@
     justify-content: flex-end;
   }
   .play-label { padding-left: var(--space-1); padding-right: var(--space-1); }
-  .play-bottom .btn { flex: none; width: 100%; max-width: none; }
+  .play-bottom .btn { flex: none; width: 100%; max-width: none; padding-left: 0; padding-right: 0; font-size: 16px; }
   .left-handed .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
 }
 
-/* The end of a room on a phone on its side: the card stands in the empty corner,
- * one button above the other. */
+/* The end of a room on a phone on its side: the card in the empty corner, buttons stacked. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-card.play-end { left: auto; margin: 0; right: max(var(--space-2), var(--safe-right)); width: 196px; }
   .left-handed .play-card.play-end { right: auto; left: max(var(--space-2), var(--safe-left)); }

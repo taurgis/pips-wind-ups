@@ -45,8 +45,9 @@
 :root:lang(ja) { --font: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif; }
 :root:lang(ko) { --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; }
 :root:lang(ru), :root:lang(ar), :root:lang(hi), :root:lang(zh-Hans), :root:lang(ja), :root:lang(ko) { --display: var(--font); }
-/* Korean breaks a line between words, not inside one. */
-:root:lang(ko) * { word-break: keep-all; overflow-wrap: break-word; }
+/* Korean breaks a line between words, not inside one. It has to win from the
+ * components, which let a word break anywhere. */
+:root:lang(ko) * { word-break: keep-all !important; overflow-wrap: break-word !important; }
 
 /* A tablet has larger buttons (ui/play/play.css), so the mat leaves more room. */
 @media (min-width: 700px) and (min-height: 700px) {
