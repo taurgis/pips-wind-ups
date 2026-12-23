@@ -40,8 +40,10 @@
   gap: var(--space-3);
 }
 /* The drawing above the word: a child finds the button by its drawing. */
-.play-bottom .btn { flex: 1 1 0; flex-direction: column; gap: 2px; min-width: 0; max-width: 240px; padding: var(--space-1); font-family: var(--display); }
+.play-bottom .btn { flex: 1 1 0; flex-direction: column; gap: 2px; min-width: min-content; max-width: 240px; padding: var(--space-1); font-family: var(--display); }
 .play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; }
+/* A button with one long word is as wide as the word: "Recommencer" stays whole. */
+.play-bottom .btn span, .play-others .btn span { word-break: normal; }
 .left-handed .play-bottom { flex-direction: row-reverse; }
 
 /* Pip himself: a see-through button over the toy the board draws. */
@@ -189,8 +191,8 @@
 .play-others .play-again--wish .play-wish-keys .play-icon { width: 17px; height: 21px; }
 .play-card .play-others .play-again--wish { padding-left: 2px; padding-right: 2px; font-size: 17px; }
 /* Two mats to choose from: the other one beside Again, both the same size. */
-.play-others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-self: stretch; }
-.play-card .play-others .btn { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: var(--space-1); }
+.play-others { display: grid; grid-template-columns: repeat(2, minmax(min-content, 1fr)); gap: var(--space-2); align-self: stretch; }
+.play-card .play-others .btn { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: var(--space-1); font-size: 17px; }
 .play-others .play-icon { width: 40px; height: 40px; }
 .play-others .mini-mat { height: 40px; }
 .play-card .btn--primary .mini-mat { height: 48px; }
@@ -348,7 +350,7 @@
     justify-content: flex-end;
   }
   .play-label { padding-left: var(--space-1); padding-right: var(--space-1); }
-  .play-bottom .btn { flex: none; width: 100%; max-width: none; padding-left: 0; padding-right: 0; font-size: 16px; }
+  .play-bottom .btn { flex: none; width: 100%; max-width: none; padding-left: 0; padding-right: 0; font-size: 15px; }
   .left-handed .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
 }
