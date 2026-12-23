@@ -19,3 +19,15 @@ export function el(tag, props = {}, children = []) {
   node.append(...children);
   return node;
 }
+
+/**
+ * A line that is read aloud on a tap is named so only while the device can read
+ * it: without a voice the name would promise what does not happen.
+ *
+ * @param {HTMLElement} node
+ * @param {string|null} name
+ */
+export function nameToRead(node, name) {
+  if (name) node.setAttribute('title', name);
+  else node.removeAttribute('title');
+}

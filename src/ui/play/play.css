@@ -195,6 +195,17 @@
 .play-others .mini-mat { height: 40px; }
 .play-card .btn--primary .mini-mat { height: 48px; }
 
+/* A tall card on a small upright phone: smaller, so that it covers neither the
+ * top bar nor Pip (card-place.js). */
+.play-card.play-card--tight { gap: var(--space-1); padding: var(--space-2); }
+.play-card--tight h2 { font-size: 24px; }
+.play-card--tight .play-toy { height: 60px; }
+.play-card--tight .play-toy > * { max-height: 60px; }
+.play-card--tight .play-toy .play-icon { width: 52px; height: 52px; }
+.play-card--tight .btn--primary .mini-mat { height: 34px; }
+.play-card--tight .play-others .mini-mat { height: 30px; }
+.play-card--tight .play-others .play-icon { width: 30px; height: 30px; }
+
 /* Only an achievement has a toy. */
 .play-earned { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
 .play-picture { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -309,16 +320,18 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .play-card.play-card--won {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The buttons' side is the wider one: a long word on Next stays whole. */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     grid-auto-flow: row dense;
     align-content: start;
     align-items: center;
     justify-items: center;
     column-gap: var(--space-3);
-    max-width: 480px;
+    /* Clear of the top bar, which stands beside the mat here. */
+    max-width: min(480px, calc(100% - 2 * var(--hud-side)));
   }
-  /* Two mats need the width: the toy's side gives it. */
-  .play-card.play-card--won.play-card--mats { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); width: 92%; max-width: 540px; }
+  .play-card.play-card--won.play-card--mats { width: 92%; }
+  .play-card--won .btn--primary { padding-left: var(--space-2); padding-right: var(--space-2); }
   .play-card--won > .play-others { justify-self: stretch; }
   .play-card--won > * { grid-column: 2; }
   .play-card--won > .play-earned { grid-column: 1; grid-row: 1 / span 4; }

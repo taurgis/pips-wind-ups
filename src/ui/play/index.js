@@ -9,7 +9,7 @@
 
 import './play.css';
 import { registerMessages, t } from '../../i18n/index.js';
-import { el } from '../base/dom.js';
+import { el, nameToRead } from '../base/dom.js';
 import { createCard } from './card.js';
 import { cardTop } from './card-place.js';
 import { createCoach } from './coach.js';
@@ -20,6 +20,8 @@ import { createWishStrip } from './wish.js';
 
 registerMessages('play', messages);
 
+/** Between the top bar and the card. */
+const CARD_GAP = 6;
 /** Between Pip's bubble and the strip under it. */
 const STACK_GAP = 4;
 /** How far around its middle a toy is not to be covered, in CSS pixels. */
@@ -39,7 +41,7 @@ function buildView(level, callbacks, mood, onPip) {
   const speakerOff = icon('soundOff', 'play');
   // The whole bubble reads aloud: a large target that takes no extra room.
   const bubble = el('button', {
-    class: 'card play-bubble', 'data-key': 'bubble', title: t('play.readAloud'),
+    class: 'card play-bubble', 'data-key': 'bubble',
     // Speech on iOS must start inside the tap itself.
     onClick: () => {
       if (callbacks.canReadAloud()) callbacks.onReadAloud(line.textContent);
@@ -49,7 +51,7 @@ function buildView(level, callbacks, mood, onPip) {
   }, [speaker, speakerOff, line]);
   bubble.hidden = true;
   // Nothing to see: it lies over the Pip that the board draws.
-  const pipButton = el('button', { class: 'play-pip', 'data-key': 'pip', 'aria-label': t('play.readAloud'), onClick: onPip });
+  const pipButton = el('button', { class: 'play-pip', 'data-key': 'pip', 'aria-label': t('play.askPip'), onClick: onPip });
   pipButton.hidden = true;
   const wish = createWishStrip(onPip);
   const hand = el('div', { class: 'play-hand', 'aria-hidden': 'true' }, []);
@@ -59,24 +61,25 @@ function buildView(level, callbacks, mood, onPip) {
   // Under everything else on the screen: at the end of a room the buttons stay as bright as by day.
   const dusk = el('div', { class: 'play-dusk', 'aria-hidden': 'true' });
   dusk.hidden = true;
+  const top = el('div', { class: 'play-top' }, [
+    // On a mat of the child's own this goes back to making it.
+    el('button', {
+      class: 'btn btn--small', 'data-key': 'home', 'aria-label': t(level.own ? 'play.change' : 'play.home'),
+      onClick: level.own ? callbacks.onChange : callbacks.onHome,
+    }, [icon(level.own ? 'back' : 'home', 'play')]),
+    el('h1', { class: 'card play-label', text: level.own ? t('play.mine') : t('play.level', { n: level.id }) }),
+    counter,
+  ]);
   const node = el('div', { class: 'play' }, [
     dusk,
-    el('div', { class: 'play-top' }, [
-      // On a mat of the child's own this goes back to making it.
-      el('button', {
-        class: 'btn btn--small', 'data-key': 'home', 'aria-label': t(level.own ? 'play.change' : 'play.home'),
-        onClick: level.own ? callbacks.onChange : callbacks.onHome,
-      }, [icon(level.own ? 'back' : 'home', 'play')]),
-      el('h1', { class: 'card play-label', text: level.own ? t('play.mine') : t('play.level', { n: level.id }) }),
-      counter,
-    ]),
+    top,
     pipButton,
     bubble,
     wish.node,
     bar,
     hand,
   ]);
-  return { node, level, counter, count, undo, bar, bubble, wish, line, speaker, speakerOff, hand, pipButton, card: null, dusk };
+  return { node, top, level, counter, count, undo, bar, bubble, wish, line, speaker, speakerOff, hand, pipButton, card: null, dusk };
 }
 
 /**
@@ -222,6 +225,7 @@ export function createPlayUi(root, callbacks) {
     }
     view.bubble.hidden = !text;
     const readable = callbacks.canReadAloud();
+    nameToRead(view.bubble, readable ? t('play.readAloud') : null);
     view.speaker.style.display = readable ? '' : 'none';
     // Sound off: the speaker stays, struck through, to say why nothing is read.
     view.speakerOff.style.display = !readable && callbacks.readingSilenced?.() ? '' : 'none';
@@ -236,7 +240,10 @@ export function createPlayUi(root, callbacks) {
 
   function placeCard() {
     if (!view.card || atEdge()) return;
-    view.card.style.setProperty('--card-top', `${cardTop(view.card, callbacks.locate('pip'), callbacks.locate('chest'))}px`);
+    const { card, top, node } = view;
+    // Upright the top bar is a row over the card; on a phone on its side it stands beside the mat.
+    const ceiling = node.clientHeight > node.clientWidth ? top.offsetTop + top.offsetHeight + CARD_GAP : 0;
+    card.style.setProperty('--card-top', `${cardTop(card, callbacks.locate('pip'), callbacks.locate('chest'), ceiling)}px`);
   }
 
   function removeCard() {

@@ -6,7 +6,7 @@
  */
 
 import { t } from '../../i18n/index.js';
-import { el } from '../base/dom.js';
+import { el, nameToRead } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 
 /**
@@ -51,7 +51,7 @@ export function createEditor({ n, tool, pictures }, callbacks) {
   const tick = icon('check', 'make');
   const speaker = icon('soundOn', 'make');
   const bubble = el('button', {
-    class: 'card make-say', 'data-key': 'say', title: t('make.readAloud'),
+    class: 'card make-say', 'data-key': 'say',
     // Speech on iOS must start inside the tap itself.
     onClick: () => {
       if (callbacks.canReadAloud()) callbacks.onReadAloud(text.textContent);
@@ -152,7 +152,9 @@ export function createEditor({ n, tool, pictures }, callbacks) {
       bubble.hidden = !words;
       bubble.classList.toggle('is-working', Boolean(next?.works));
       tick.style.display = next?.works ? '' : 'none';
-      speaker.style.display = callbacks.canReadAloud() ? '' : 'none';
+      const readable = callbacks.canReadAloud();
+      nameToRead(bubble, readable ? t('make.readAloud') : null);
+      speaker.style.display = readable ? '' : 'none';
     },
     /** @param {import('../../contracts.js').Point | null} point where the fingertip goes */
     point(point) {

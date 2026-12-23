@@ -4,7 +4,7 @@
  */
 
 import { t } from '../../i18n/index.js';
-import { el } from '../base/dom.js';
+import { el, nameToRead } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 
 const GAP = 8;
@@ -14,7 +14,7 @@ export function createLine(callbacks) {
   const text = el('span', { 'aria-live': 'polite' });
   const speaker = icon('soundOn', 'home');
   const node = el('button', {
-    class: 'card home-line', 'data-key': 'line', title: t('home.readAloud'),
+    class: 'card home-line', 'data-key': 'line',
     // Speech on iOS must start inside the tap itself.
     onClick: () => {
       if (callbacks.canReadAloud()) callbacks.onReadAloud(text.textContent);
@@ -26,7 +26,9 @@ export function createLine(callbacks) {
     node,
     /** Below the place of the toy, or above it when there is no room below. */
     show(line, place) {
-      speaker.style.display = callbacks.canReadAloud() ? '' : 'none';
+      const readable = callbacks.canReadAloud();
+      nameToRead(node, readable ? t('home.readAloud') : null);
+      speaker.style.display = readable ? '' : 'none';
       text.textContent = line;
       node.hidden = false;
       const shelf = node.parentElement;
