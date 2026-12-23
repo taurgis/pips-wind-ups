@@ -76,7 +76,7 @@ test('only app/state.js stores the save', () => {
 });
 
 /** The features of ui/, each with what its class names start with. */
-const CLASSES = { home: 'home', play: 'play', prompts: 'prompt', settings: 'settings' };
+const CLASSES = { home: 'home', make: 'make', play: 'play', prompts: 'prompt', settings: 'settings' };
 
 /**
  * Links that go around the import rules: one screen reading what another, or
@@ -87,7 +87,7 @@ function links(file, text) {
   const found = [];
   const feature = /^ui\/(\w+)\//.exec(path)?.[1];
   if (feature in CLASSES) {
-    for (const [, owner] of text.matchAll(/['"`](home|play|prompts|settings)\.[\w$]/g)) {
+    for (const [, owner] of text.matchAll(/['"`](home|make|play|prompts|settings)\.[\w$]/g)) {
       if (owner !== feature) found.push(`a text of ui/${owner}`);
     }
     const own = new RegExp(`^${CLASSES[feature]}(-|$)`);

@@ -1,6 +1,7 @@
 /** Pip's lines and the play screen in Polish, Turkish, Indonesian, Russian and Arabic. */
 export default {
   pl: {
+    mine: 'Moja mata', change: 'Zmień',
     level: 'Poziom {n}',
     inChest: '{count} z {total} w skrzyni',
     home: 'Na początek',
@@ -77,6 +78,7 @@ export default {
     },
   },
   tr: {
+    mine: 'Benim matım', change: 'Değiştir',
     level: 'Bölüm {n}',
     inChest: 'Sandıkta {total} oyuncaktan {count} tane',
     home: 'Başa dön',
@@ -153,6 +155,7 @@ export default {
     },
   },
   id: {
+    mine: 'Matrasku', change: 'Ubah',
     level: 'Level {n}',
     inChest: '{count} dari {total} di dalam peti',
     home: 'Ke awal',
@@ -229,6 +232,7 @@ export default {
     },
   },
   ru: {
+    mine: 'Мой коврик', change: 'Изменить',
     level: 'Уровень {n}',
     inChest: '{count} из {total} в сундуке',
     home: 'В начало',
@@ -305,6 +309,7 @@ export default {
     },
   },
   ar: {
+    mine: 'بساطي', change: 'غيّر',
     level: 'المستوى {n}',
     inChest: '{count} من {total} في الصندوق',
     home: 'إلى البداية',

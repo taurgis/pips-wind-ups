@@ -1,6 +1,7 @@
 /** Pip's lines and the play screen in Hindi, Chinese, Japanese and Korean. */
 export default {
   hi: {
+    mine: 'मेरी चटाई', change: 'बदलो',
     level: 'लेवल {n}',
     inChest: '{total} में से {count} बक्से में',
     home: 'शुरुआत पर',
@@ -77,6 +78,7 @@ export default {
     },
   },
   'zh-Hans': {
+    mine: '我的垫子', change: '改一改',
     level: '第{n}关',
     inChest: '箱子里有{count}个，一共{total}个',
     home: '回到开头',
@@ -153,6 +155,7 @@ export default {
     },
   },
   ja: {
+    mine: 'わたしの マット', change: 'なおす',
     level: 'レベル{n}',
     inChest: '{total}こ中{count}こが はこの中',
     home: 'さいしょへ',
@@ -229,6 +232,7 @@ export default {
     },
   },
   ko: {
+    mine: '내 매트', change: '바꾸기',
     level: '{n}단계',
     inChest: '{total}개 중 {count}개가 상자에',
     home: '처음으로',

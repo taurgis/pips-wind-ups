@@ -25,12 +25,13 @@ import { shelfPage } from './shelf.js';
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {{ cover(name: string, covered: boolean): void }} deps.loop
  * @param {(levelId: number) => void} deps.onPlay
+ * @param {() => void} deps.onMake the mats of the child's own
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettingsClosed
  * @param {import('../contracts.js').Audio['sfx']} deps.sfx
  */
-export function createMenus({ root, back, reader, install, levels, state, loop, onPlay, playing, onUpdate, onSettingsClosed, sfx }) {
+export function createMenus({ root, back, reader, install, levels, state, loop, onPlay, onMake, playing, onUpdate, onSettingsClosed, sfx }) {
   let updateReady = false;
   let crashed = false;
   let leaveSettings = () => {};
@@ -100,15 +101,20 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
   }
 
   /** Today's time is used up: Play says so, and a grown-up can add some right there. */
-  function play(levelId) {
+  function allow(go) {
     if (limitReached(state().save)) {
-      prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
+      prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => allow(go) })) });
       return;
     }
+    go();
+  }
+
+  /** From the start screen or the rooms to what is played. */
+  const enter = (go) => allow(() => {
     dawn();
     home.close();
-    onPlay(levelId);
-  }
+    go();
+  });
 
   const home = createHome(root, {
     getState: () => {
@@ -128,8 +134,9 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     onPlay(levelId) {
       // Playing without answering is a no: the question comes once.
       if (!state().save.soundChosen) answerSound(true);
-      play(levelId);
+      enter(() => onPlay(levelId));
     },
+    onMats: () => enter(onMake),
     onSettings: () => openSettings('settings'),
     onLanguage: () => openSettings('language'),
     onSfx: sfx,
@@ -169,9 +176,10 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
 
   return {
     moreTime,
-    /** @param {'start'|'shelf'} [name] */
-    showHome(name = 'start') {
-      home.open(name);
+    allow,
+    /** @param {'start'|'shelf'|'rooms'} [name] @param {string} [from] the screen left, for the focus */
+    showHome(name = 'start', from = undefined) {
+      home.open(name, from);
       askAboutCrash();
     },
     /** A choice was applied, maybe one that the start screen shows. */

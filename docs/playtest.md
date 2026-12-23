@@ -26,6 +26,8 @@ Eén kind van ongeveer 7, tien minuten, op een echte telefoon of tablet. We test
 
 **Over de wens van Pip** (vanaf level 3 staat er op Nog eens soms speelgoed met een feesthoed; zeg het niet voor): tikt het kind op de wens? Snapt het de sleuteltjes? Wat zegt of doet het als de sleutels op zijn? Voelt het als een spelletje of als een opdracht die moet?
 
+**Over zelf een mat maken** (vanaf het moment dat level 8 is opgelost staat er in Kamers een knop; wijs hem niet aan): vindt het kind de knop? Snapt het dat een tik draait, en wat de slaapmuts doet? Wat doet het als Pip zegt "Draai deze eens?" En aan wie geeft het zijn mat: speelt het zelf, of geeft het het toestel aan iemand?
+
 **Over het einde van een kamer** (na level 8): kiest het kind zelf tussen "Klaar voor nu" en "Volgende kamer", en waarom? Vraag: "Wat gebeurde er met het speeltje?" In de opgeruimde kamer doen ook drie dingen iets als je erop tikt; zeg het niet voor. Vindt het kind ze? Blijft het ermee spelen in plaats van een knop te kiezen, en vindt het dat leuk?
 
 ## English
@@ -53,6 +55,8 @@ One child of about 7, ten minutes, on a real phone or tablet. We test the game, 
 **About choosing a mat** (from level 2 the card sometimes shows two mats; do not point it out): which mat does the child choose, and why? Does it look at the pictures and the dots? Ask: "What do those dots mean?" And does it ever go back by itself to a mat it passed over?
 
 **About Pip's wish** (from level 3, Again sometimes shows toys with a party hat; do not point it out): does the child tap the wish? Does it understand the keys? What does it say or do when the keys are gone? Does it feel like a game, or like a task it has to do?
+
+**About making a mat** (from the moment level 8 is solved there is a button on Rooms; do not point at it): does the child find the button? Does it understand that a tap turns, and what the nightcap does? What does it do when Pip says "Try turning this one?" And whom does it hand its mat to: does it play itself, or give the device to someone?
 
 **About the end of a room** (after level 8): does the child choose between "Done for now" and "Next room" by itself, and why? Ask: "What happened to the toy?" Three things in the tidied room also do something when tapped; do not say so. Does the child find them? Does it go on playing with them instead of choosing a button, and does it enjoy that?
 

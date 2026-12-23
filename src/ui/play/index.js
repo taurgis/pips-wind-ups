@@ -62,10 +62,12 @@ function buildView(level, callbacks, mood, onPip) {
   const node = el('div', { class: 'play' }, [
     dusk,
     el('div', { class: 'play-top' }, [
+      // On a mat of the child's own this goes back to making it.
       el('button', {
-        class: 'btn btn--small', 'data-key': 'home', 'aria-label': t('play.home'), onClick: callbacks.onHome,
-      }, [icon('home', 'play')]),
-      el('h1', { class: 'card play-label', text: t('play.level', { n: level.id }) }),
+        class: 'btn btn--small', 'data-key': 'home', 'aria-label': t(level.own ? 'play.change' : 'play.home'),
+        onClick: level.own ? callbacks.onChange : callbacks.onHome,
+      }, [icon(level.own ? 'back' : 'home', 'play')]),
+      el('h1', { class: 'card play-label', text: level.own ? t('play.mine') : t('play.level', { n: level.id }) }),
       counter,
     ]),
     pipButton,

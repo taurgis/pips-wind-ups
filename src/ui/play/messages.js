@@ -8,6 +8,7 @@ import west from './messages-west.js';
 
 export default {
   nl: {
+    mine: 'Mijn mat', change: 'Verander',
     level: 'Level {n}',
     inChest: '{count} van {total} in de kist',
     home: 'Naar het begin',
@@ -84,6 +85,7 @@ export default {
     },
   },
   en: {
+    mine: 'My mat', change: 'Change',
     level: 'Level {n}',
     inChest: '{count} of {total} in the chest',
     home: 'To the start',

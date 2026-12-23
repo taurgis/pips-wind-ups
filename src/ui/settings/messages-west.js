@@ -32,7 +32,7 @@ export default {
     restoreFailed: 'Dieser Text ist keine Kopie aus diesem Spiel. Nichts wurde geändert.',
 
     reset: 'Von vorn beginnen',
-    resetQuestion: 'Alle geschafften Level und das Spielzeug im Regal verschwinden. Die Einstellungen bleiben.',
+    resetQuestion: 'Alle geschafften Level, das Spielzeug im Regal und deine eigenen Matten verschwinden. Die Einstellungen bleiben.',
     resetYes: 'Ja, alles löschen', resetNo: 'Nein, behalten', resetDone: 'Der Fortschritt wurde gelöscht.',
 
     about: 'Über dieses Spiel',
@@ -98,7 +98,7 @@ export default {
     restoreFailed: 'Ce texte n’est pas une copie de ce jeu. Rien n’a changé.',
 
     reset: 'Recommencer à zéro',
-    resetQuestion: 'Tous les niveaux réussis et les jouets de l’étagère disparaissent. Les réglages restent.',
+    resetQuestion: 'Tous les niveaux réussis, les jouets de l’étagère et tes tapis disparaissent. Les réglages restent.',
     resetYes: 'Oui, tout effacer', resetNo: 'Non, garder', resetDone: 'La progression est effacée.',
 
     about: 'À propos du jeu',
@@ -166,7 +166,7 @@ export default {
     restoreFailed: 'Este texto no es una copia de este juego. No ha cambiado nada.',
 
     reset: 'Empezar de cero',
-    resetQuestion: 'Se borran todos los niveles superados y los juguetes del estante. Los ajustes se quedan.',
+    resetQuestion: 'Se borran todos los niveles superados, los juguetes del estante y tus alfombras. Los ajustes se quedan.',
     resetYes: 'Sí, borrar todo', resetNo: 'No, guardarlo', resetDone: 'El progreso se ha borrado.',
 
     about: 'Sobre este juego',
@@ -232,7 +232,7 @@ export default {
     restoreFailed: 'Este texto não é uma cópia deste jogo. Nada mudou.',
 
     reset: 'Começar do zero',
-    resetQuestion: 'Todas as fases concluídas e os brinquedos da prateleira somem. Os ajustes ficam.',
+    resetQuestion: 'Todas as fases concluídas, os brinquedos da prateleira e os teus tapetes somem. Os ajustes ficam.',
     resetYes: 'Sim, apagar tudo', resetNo: 'Não, manter', resetDone: 'O progresso foi apagado.',
 
     about: 'Sobre o jogo',
@@ -298,7 +298,7 @@ export default {
     restoreFailed: 'Questo testo non è una copia di questo gioco. Non è cambiato nulla.',
 
     reset: 'Ricomincia da zero',
-    resetQuestion: 'Tutti i livelli risolti e i giocattoli sulla mensola spariscono. Le impostazioni restano.',
+    resetQuestion: 'Tutti i livelli risolti, i giocattoli sulla mensola e i tuoi tappeti spariscono. Le impostazioni restano.',
     resetYes: 'Sì, cancella tutto', resetNo: 'No, tienili', resetDone: 'I progressi sono stati cancellati.',
 
     about: 'Informazioni sul gioco',

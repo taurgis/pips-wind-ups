@@ -41,7 +41,7 @@ const FOOT = 0.45;
  * @param {number} [width] of the screen, in CSS pixels
  * @returns {number[][]}
  */
-export function framePoints({ cols, rows, toys = [] }, { chest, pip }, width = 375) {
+export function framePoints({ cols, rows, toys = [], own = false }, { chest, pip }, width = 375) {
   const w = cols / 2;
   const h = rows / 2;
   const points = [];
@@ -53,8 +53,9 @@ export function framePoints({ cols, rows, toys = [] }, { chest, pip }, width = 3
       [chest.x + side, chest.y + FOOT, chest.z + 0.52],
     );
   }
-  // Only a toy that is awake can have a chevron. `at` is its rear cell.
-  if (toys.some(({ kind, at, dir, sleep }) => !sleep && dir === 'U' && at[1] === lengthOf(kind) - 1)) points.push([0, 0, -h - beyond(width)]);
+  // Only a toy that is awake can have a chevron. `at` is its rear cell. A mat that
+  // is being made keeps room for one, so that the tiles stay where the finger knows them.
+  if (own || toys.some(({ kind, at, dir, sleep }) => !sleep && dir === 'U' && at[1] === lengthOf(kind) - 1)) points.push([0, 0, -h - beyond(width)]);
   points.push([pip.x, pip.y + FOOT, pip.z + 0.35], [pip.x, pip.y + 1.75, pip.z], [pip.x - 0.65, pip.y + 0.5, pip.z]);
   return points;
 }

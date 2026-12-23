@@ -1,0 +1,195 @@
+.make-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.make-icon--play { fill: currentColor; }
+:root[dir="rtl"] .make-icon--back, :root[dir="rtl"] .make-icon--undo { transform: scaleX(-1); }
+
+/* The list of places. */
+.make-list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding:
+    max(var(--space-3), var(--safe-top))
+    max(var(--space-3), var(--safe-right))
+    max(var(--space-3), var(--safe-bottom))
+    max(var(--space-3), var(--safe-left));
+  overflow-y: auto;
+  background: var(--room);
+  text-align: center;
+}
+.make-list > * { flex: none; }
+.make-head { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; max-width: 900px; }
+.make-head h1 { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 900; word-break: break-word; }
+/* The same width on the other side keeps the name in the middle. */
+.make-head::after { content: ''; flex: none; width: var(--button); }
+.make-list .make-back { flex: none; padding: 0; }
+.make-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; max-width: 480px; }
+.make-place { position: relative; display: flex; min-width: 0; }
+.make-open { flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 128px; padding: var(--space-1); font-family: var(--display); }
+.make-open.is-empty { border-style: dashed; }
+.make-open span { min-width: 0; word-break: break-word; }
+.make-open .mini-mat { height: 104px; }
+.make-open .make-icon { width: 48px; height: 48px; }
+/* The bin, or taking back, in the corner of its place. */
+.make-side { position: absolute; top: -6px; right: -6px; }
+:root[dir="rtl"] .make-side { right: auto; left: -6px; }
+
+/* The mat that is being made: the board shows through. */
+.make { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none !important; }
+.make button, .make .card { pointer-events: auto; }
+
+/* Over each tile, for the keyboard and a screen reader. A finger goes through to the board. */
+.make-tiles .make-tile { position: fixed; padding: 0; border: 0; border-radius: 10px; background: transparent; pointer-events: none; }
+
+.make-top {
+  position: absolute;
+  top: max(var(--space-2), var(--safe-top));
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.make-top .btn { flex: none; min-width: 56px; min-height: 56px; padding: 0; }
+.make-label { min-width: 0; padding: var(--space-2) var(--space-3); font-family: var(--display); font-size: 20px; font-weight: 800; text-align: center; word-break: break-word; }
+
+.make-tray {
+  position: absolute;
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  bottom: max(var(--space-2), var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.make-tools { display: flex; justify-content: center; gap: var(--space-1); width: 100%; max-width: 480px; }
+.make-tools .btn { flex: 1 1 0; min-width: 0; max-width: 88px; min-height: 60px; padding: 0; }
+/* The one in the hand stands out by its size and border as well as its colour. */
+.make-tools .btn[aria-pressed="true"] { background: var(--sun); border-width: 5px; transform: translateY(-4px); box-shadow: 0 7px 0 var(--ink); }
+/* portrait.js sets 96 px on the picture itself. */
+.make-tools canvas { width: 48px !important; height: 48px !important; border-radius: 12px; }
+.make-tools .make-icon { width: 34px; height: 34px; }
+.make-tool--cap .make-icon { color: #7449cf; }
+
+.make-go { display: flex; align-items: stretch; justify-content: center; gap: var(--space-2); width: 100%; max-width: 480px; }
+.make-say {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--button);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: var(--line);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.make-say.is-working { background: var(--mint); }
+.make-say span { min-width: 0; word-break: break-word; }
+:root:lang(ja) .make-say span { word-break: keep-all; overflow-wrap: break-word; }
+.make-say .make-icon { width: 22px; height: 22px; }
+.make-say .make-icon--check { width: 28px; height: 28px; stroke-width: 3.4; }
+.make-play { flex: none; min-width: 120px; margin-left: auto; }
+
+.make-hand {
+  position: fixed;
+  z-index: 2;
+  width: 48px;
+  height: 60px;
+  /* The fingertip (11, 2 of 32 by 40, drawn 1.5 times) lands on the point. */
+  margin: -3px 0 0 -16px;
+  pointer-events: none;
+}
+.make-hand .make-icon {
+  display: block;
+  width: 48px;
+  height: 60px;
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+  animation: make-poke 0.8s ease-in-out infinite alternate;
+}
+@keyframes make-poke { to { transform: translate(5px, 9px) scale(0.92); } }
+
+@media (max-width: 359px) {
+  .make-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
+  .make-say { font-size: 15px; }
+  .make-play { min-width: 104px; font-size: 20px; }
+}
+
+/* On its side: three places in a row. */
+@media (orientation: landscape) {
+  .make-places { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
+  .make-open { min-height: 116px; }
+  .make-open .mini-mat { height: 92px; }
+}
+
+/* A phone on its side: the top bar at one side, the tray at the other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .make-top {
+    right: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .make-label { padding-left: var(--space-1); padding-right: var(--space-1); font-size: 17px; }
+  .make-tray { left: auto; width: calc(var(--hud-side) - var(--space-2)); justify-content: flex-end; }
+  .make-tools { flex-wrap: wrap; }
+  .make-tools .btn { flex: 0 0 52px; min-height: 52px; }
+  .make-tools canvas { width: 40px !important; height: 40px !important; }
+  .make-go { flex-direction: column; }
+  .make-play { flex-direction: column; gap: 0; width: 100%; min-width: 0; margin: 0; padding: var(--space-1); font-size: 18px; word-break: break-word; }
+  .make-say {
+    position: fixed;
+    left: max(var(--space-2), var(--safe-left));
+    bottom: max(var(--space-2), var(--safe-bottom));
+    flex: none;
+    flex-direction: column;
+    width: calc(var(--hud-side) - var(--space-2));
+  }
+  .left-handed .make-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
+  .left-handed .make-tray { right: auto; left: max(var(--space-2), var(--safe-left)); }
+  .left-handed .make-say { left: auto; right: max(var(--space-2), var(--safe-right)); }
+}
+
+/* A tablet has room for larger words and buttons. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .make-head h1 { font-size: 52px; }
+  .make-places { max-width: 760px; gap: var(--space-4); }
+  .make-open { min-height: 240px; font-size: 24px; }
+  .make-open .mini-mat { height: 200px; }
+  .make-side { min-width: var(--button); min-height: var(--button); }
+  .make-label { font-size: 28px; }
+  .make-top .btn { min-width: var(--button); min-height: var(--button); }
+  .make-tools { max-width: 640px; gap: var(--space-3); }
+  .make-tools .btn { max-width: 112px; min-height: 96px; }
+  .make-tools canvas { width: 80px !important; height: 80px !important; }
+  .make-tools .make-icon { width: 52px; height: 52px; }
+  .make-go { max-width: 640px; }
+  .make-say { min-height: 76px; font-size: 24px; }
+  .make-say .make-icon { width: 30px; height: 30px; }
+  .make-play { min-width: 200px; font-size: 30px; }
+}

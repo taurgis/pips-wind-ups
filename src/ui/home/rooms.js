@@ -12,6 +12,9 @@ import { icon } from '../base/icons.js';
 import { matName, miniMat } from '../base/mini-mat.js';
 import { nextLevel, setOfLevel, setSlots } from './progress.js';
 
+/** Making mats of your own opens once this level is solved (docs/fun-plan.md, F6b). */
+const MATS_AFTER = 8;
+
 const STATE_KEYS = { done: 'home.levelDone', locked: 'home.levelLocked' };
 
 /** A room that comes back has the same name with a number: "Kitchen 2". */
@@ -108,8 +111,14 @@ export function createRooms({ callbacks, back }) {
   mark();
   tablist = bindTablist(list, { activeClass: 'is-current', onSelect: (tab) => show(Number(tab.getAttribute('data-key').slice(5))) });
 
+  // From level 8 on, without any announcement: the way to mats of your own.
+  const mats = solved.includes(MATS_AFTER) && el('button', {
+    class: 'btn home-mats', 'data-key': 'mats', 'aria-label': t('home.mats'), onClick: callbacks.onMats,
+  }, [icon('mats', 'home')]);
+  const head = [back, el('h1', { text: t('home.rooms') }), ...(mats ? [mats] : [])];
+
   const node = el('main', { class: 'home home--rooms' }, [
-    el('header', { class: 'home-head' }, [back, el('h1', { text: t('home.rooms') })]),
+    el('header', { class: `home-head${mats ? ' home-head--mats' : ''}` }, head),
     el('div', { class: `home-nav${pages > 1 ? ' home-nav--paged' : ''}` }, [list, ...arrows.slice(0, 1), name, ...arrows.slice(1)]),
     panel,
   ]);

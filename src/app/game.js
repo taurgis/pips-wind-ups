@@ -24,6 +24,8 @@
  * After any other level the card leads on, and with two mats open it offers
  * both (`onward.js`). Again offers Pip's wish where the level has one
  * (`wish-play.js`): a second goal that costs nothing to miss.
+ *
+ * A mat of one's own (`make.js`) has no number or wish and is in no `solved`.
  */
 
 import { createVisit } from '../core/feats.js';
@@ -78,6 +80,8 @@ export function createGame({
   releaseFingers = () => {}, createUi = createPlayUi,
 }) {
   let level = null;
+  /** Set while a mat of the child's own is played. @type {import('../contracts-mats.js').OwnPlay | null} */
+  let own = null;
   let session = null;
   /** The session that Start over replaced, until a toy drives: Step back brings it back. */
   let before = null;
@@ -96,7 +100,7 @@ export function createGame({
   let onward = null;
   let aside = null;
 
-  const newVisit = () => ({ level, feats: createVisit(level), result: null });
+  const newVisit = () => ({ level, feats: createVisit(level, { own: Boolean(own) }), result: null });
 
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
   const feel = (ms) => {
@@ -109,8 +113,9 @@ export function createGame({
     onRestart: restart,
     onNext: () => start(onward.id),
     onOther: () => start(aside.id),
-    onAgain: () => start(level.id, true),
+    onAgain: () => (own ? start(null, false, own) : start(level.id, true)),
     onHome: () => onHome(),
+    onChange: () => own?.leave(),
     onShelf: () => onShelf(),
     onMoreTime,
     onReadAloud: (text) => reader.speak(text),
@@ -184,7 +189,8 @@ export function createGame({
       inChest: countBits(session.position.gone),
       total: level.toys.length,
       canUndo: session.taps > 0 || before !== null,
-      stuck: session.stuck,
+      // A mat of the child's own may not work: nothing to step back to before a toy has left.
+      stuck: session.stuck && (!own || session.taps > 0),
       asleep: sleepsOnMat(),
     });
     ui.wish?.(wished);
@@ -208,10 +214,12 @@ export function createGame({
     if (session.stuck) session.undo();
   }
 
-  /** @param {number} levelId @param {boolean} [wished] with Pip's wish, from Again */
-  function start(levelId, wished = false) {
+  /** @param {number|null} levelId @param {boolean} [wished] with Pip's wish, from Again
+   *  @param {import('../contracts-mats.js').OwnPlay|null} [mat] a mat of the child's own instead */
+  function start(levelId, wished = false, mat = null) {
     cancel();
-    level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
+    own = mat;
+    level = own?.level ?? levels.find((candidate) => candidate.id === levelId) ?? levels[0];
     const resumed = kept?.session.level === level ? kept : null;
     if (resumed) kept = null;
     ({ session, before } = resumed ?? { session: createSession(level), before: null });
@@ -241,7 +249,8 @@ export function createGame({
     recorded = true;
     noteWish();
     const first = !visit.result;
-    const result = onSolved(level.id, first ? visit.feats.moments() : []);
+    const moments = first ? visit.feats.moments() : [];
+    const result = own ? own.emptied(moments) : onSolved(level.id, moments);
     if (first) visit.result = result;
   }
 
@@ -250,7 +259,7 @@ export function createGame({
     const { isNew, earned } = visit.result;
     const rest = restNow();
     sfx('solved');
-    ({ next: onward, other: aside } = onwardFrom(levels, level, visit.result));
+    ({ next: onward, other: aside } = own ? { next: null, other: null } : onwardFrom(levels, level, visit.result));
     const choice = aside && { next: onward, other: aside };
     const prize = finale.prize(earned, onward?.room ?? null);
     // Not on the calm card of a tidied room, nor when the day is used up: no Again there.
@@ -262,7 +271,7 @@ export function createGame({
     }, ms);
     const calm = isCalm();
     later(calm ? 0 : CHEER_MS, () => {
-      ui.solved({ isNew, earned, prize, last: !onward, rest, choice, wish });
+      ui.solved({ isNew, earned, prize, last: !own && !onward, rest, choice, wish, own: Boolean(own) });
       if (earned && 'set' in earned) finale.bedtime(earned);
       else if (prize) later(calm ? 0 : HOP_MS, () => sfx('wind', { kind: prizeOf(earned).kind }));
     });
@@ -355,6 +364,8 @@ export function createGame({
 
   return {
     start,
+    /** Play a mat of the child's own. @param {import('../contracts-mats.js').OwnPlay} mat */
+    playOwn: (mat) => start(null, false, mat),
     tap,
     /** Today's time is up while a level is open. The level goes on; Pip says it once. */
     timeUp() {
@@ -368,7 +379,7 @@ export function createGame({
       // Left while the last toy was still on its way: the level is solved all the same.
       if (session?.solved && !recorded) record();
       // A solved level starts fresh; one that was only looked at leaves the kept one alone.
-      else if (session && !session.solved && (session.taps || before)) kept = { session, before, visit, wished: wishes.on };
+      else if (!own && session && !session.solved && (session.taps || before)) kept = { session, before, visit, wished: wishes.on };
       session = null;
       before = null;
       level = null;

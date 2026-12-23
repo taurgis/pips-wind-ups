@@ -59,6 +59,14 @@ const PATHS = {
   parade: 'M4.5 9 2 18h5zM12 6 9 18h6zM19.5 9 17 18h5zM4.5 9V7M12 6V4M19.5 9V7M2 21h20',
   jack: 'M5 14h14v7H5zM9 14l6-2-6-2 6-2M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   mat: 'M4 4h16v16H4zM4 12h16M12 4v16',
+  // Making a mat of your own (ui/make/): a mat with a plus, a nightcap, the bin,
+  // a pencil, and a mat that grows or shrinks.
+  mats: 'M3 3h15v8M3 3v15h8M3 10.5h15M10.5 3v15M18 15v7M14.5 18.5h7',
+  nightcap: 'M4 17C6 9 10 5 14 5c4 0 6 3 6 7M16 17c-1-4 0-7 4-5M3 17h14v4H3zM20 12a2 2 0 1 0 .1 0',
+  bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  pencil: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM14 6.5l3.5 3.5',
+  grow: 'M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6',
+  shrink: 'M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6',
   // One per room: a block, a duck, a teapot, a flower, a roof with a window,
   // a fish, a tall clock, a teddy bear, a bed, a balloon.
   room1: 'M4 9h11v11H4zM4 9l5-5h11v11l-5 5M15 9l5-5',
@@ -77,7 +85,7 @@ const PATHS = {
 
 /**
  * @param {IconName} name
- * @param {'home'|'play'|'prompt'|'settings'|'gate'} screen whose style sheet draws it: the classes
+ * @param {'home'|'play'|'prompt'|'settings'|'gate'|'make'} screen whose style sheet draws it: the classes
  *   are `<screen>-icon` and `<screen>-icon--<name>`
  * @param {string} [extra] class names
  */

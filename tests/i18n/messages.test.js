@@ -29,7 +29,7 @@ function categories(locale) {
 const placeholders = (text) => [...new Set(text.match(/\{\w+\}/g) ?? [])].sort().join(' ');
 
 test('every messages.js speaks all 16 languages, without a missing or extra key', async () => {
-  assert.equal(files.length, 5);
+  assert.equal(files.length, 6);
   for (const file of files) {
     const messages = await load(file);
     assert.deepEqual(Object.keys(messages).sort(), [...LOCALE_IDS].sort(), file);
@@ -82,6 +82,19 @@ test('Pip says no more than six words in any language', async () => {
     const all = texts(play[locale]);
     for (const key of keys) {
       // Chinese and Japanese are not written in words; a short line has few signs.
+      const line = all.get(key);
+      if (locale === 'zh-Hans' || locale === 'ja') assert.ok(line.length <= 20, `${locale} ${key}: ${line}`);
+      else assert.ok(line.split(/\s+/).filter((word) => /\p{L}|\d/u.test(word)).length <= 6, `${locale} ${key}: ${line}`);
+    }
+  }
+});
+
+test('what Pip says of a mat of one\u2019s own is at most six words', async () => {
+  const make = await load('src/ui/make/messages.js');
+  const keys = ['start', 'works', 'turn', 'tooFull', 'allAsleep', 'capsFull', 'noRoom', 'lastOne'];
+  for (const locale of LOCALE_IDS) {
+    const all = texts(make[locale]);
+    for (const key of keys) {
       const line = all.get(key);
       if (locale === 'zh-Hans' || locale === 'ja') assert.ok(line.length <= 20, `${locale} ${key}: ${line}`);
       else assert.ok(line.split(/\s+/).filter((word) => /\p{L}|\d/u.test(word)).length <= 6, `${locale} ${key}: ${line}`);

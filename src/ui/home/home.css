@@ -111,6 +111,10 @@
 /* The same width on the other side keeps the name in the middle. */
 .home-head::after { content: ''; flex: none; width: var(--button); }
 .home-back { flex: none; padding: 0; }
+/* My mats stands where the name's counterweight was. */
+.home-head--mats::after { display: none; }
+.home-mats { flex: none; padding: 0; background: var(--mint); }
+.home-mats .home-icon { width: 36px; height: 36px; }
 
 .home-room--1 { --tone: #f9d0bb; }
 .home-room--2 { --tone: #c3e0fb; }

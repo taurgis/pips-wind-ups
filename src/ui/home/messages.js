@@ -1,5 +1,6 @@
 export default {
   nl: {
+    mats: 'Mijn matten',
     title: 'Pip’s Wind-Ups',
     play: 'Spelen',
     rooms: 'Kamers',
@@ -18,6 +19,7 @@ export default {
     pageNext: 'Meer kamers', pageBack: 'Vorige kamers',
   },
   en: {
+    mats: 'My mats',
     title: 'Pip’s Wind-Ups',
     play: 'Play',
     rooms: 'Rooms',
@@ -36,6 +38,7 @@ export default {
     pageNext: 'More rooms', pageBack: 'Earlier rooms',
   },
   de: {
+    mats: 'Meine Matten',
     title: 'Pip’s Wind-Ups', play: 'Spielen', rooms: 'Zimmer', shelf: 'Regal',
     soundOn: 'Ton an', askSound: 'Ton an?', language: 'Sprache', settings: 'Einstellungen', update: 'Aktualisieren', back: 'Zurück',
     level: 'Level {n}', levelDone: 'Level {n}, geschafft', levelLocked: 'Level {n}, noch zu',
@@ -44,6 +47,7 @@ export default {
     pageNext: 'Mehr Zimmer', pageBack: 'Zimmer davor',
   },
   fr: {
+    mats: 'Mes tapis',
     title: 'Pip’s Wind-Ups', play: 'Jouer', rooms: 'Pièces', shelf: 'Étagère',
     soundOn: 'Mettre le son', askSound: 'Avec le son ?', language: 'Langue', settings: 'Réglages', update: 'Mettre à jour', back: 'Retour',
     level: 'Niveau {n}', levelDone: 'Niveau {n}, réussi', levelLocked: 'Niveau {n}, encore fermé',
@@ -52,6 +56,7 @@ export default {
     pageNext: 'Plus de pièces', pageBack: 'Pièces d’avant',
   },
   es: {
+    mats: 'Mis alfombras',
     title: 'Pip’s Wind-Ups', play: 'Jugar', rooms: 'Cuartos', shelf: 'Estante',
     soundOn: 'Poner sonido', askSound: '¿Con sonido?', language: 'Idioma', settings: 'Ajustes', update: 'Actualizar', back: 'Atrás',
     level: 'Nivel {n}', levelDone: 'Nivel {n}, superado', levelLocked: 'Nivel {n}, aún cerrado',
@@ -60,6 +65,7 @@ export default {
     pageNext: 'Más cuartos', pageBack: 'Cuartos de antes',
   },
   pt: {
+    mats: 'Os meus tapetes',
     title: 'Pip’s Wind-Ups', play: 'Jogar', rooms: 'Cômodos', shelf: 'Prateleira',
     soundOn: 'Ligar som', askSound: 'Ligar o som?', language: 'Idioma', settings: 'Ajustes', update: 'Atualizar', back: 'Voltar',
     level: 'Fase {n}', levelDone: 'Fase {n}, concluída', levelLocked: 'Fase {n}, ainda trancada',
@@ -68,6 +74,7 @@ export default {
     pageNext: 'Mais cômodos', pageBack: 'Cômodos anteriores',
   },
   it: {
+    mats: 'I miei tappeti',
     title: 'Pip’s Wind-Ups', play: 'Gioca', rooms: 'Stanze', shelf: 'Mensola',
     soundOn: 'Attiva audio', askSound: 'Accendo l’audio?', language: 'Lingua', settings: 'Impostazioni', update: 'Aggiorna', back: 'Indietro',
     level: 'Livello {n}', levelDone: 'Livello {n}, finito', levelLocked: 'Livello {n}, ancora chiuso',
@@ -76,6 +83,7 @@ export default {
     pageNext: 'Altre stanze', pageBack: 'Stanze di prima',
   },
   pl: {
+    mats: 'Moje maty',
     title: 'Pip’s Wind-Ups', play: 'Graj', rooms: 'Pokoje', shelf: 'Półka',
     soundOn: 'Włącz dźwięk', askSound: 'Włączyć dźwięk?', language: 'Język', settings: 'Ustawienia', update: 'Aktualizuj', back: 'Wstecz',
     level: 'Poziom {n}', levelDone: 'Poziom {n}, ukończony', levelLocked: 'Poziom {n}, jeszcze zamknięty',
@@ -84,6 +92,7 @@ export default {
     pageNext: 'Więcej pokoi', pageBack: 'Poprzednie pokoje',
   },
   tr: {
+    mats: 'Matlarım',
     title: 'Pip’s Wind-Ups', play: 'Oyna', rooms: 'Odalar', shelf: 'Raf',
     soundOn: 'Sesi aç', askSound: 'Ses olsun mu?', language: 'Dil', settings: 'Ayarlar', update: 'Güncelle', back: 'Geri',
     level: 'Bölüm {n}', levelDone: 'Bölüm {n}, tamam', levelLocked: 'Bölüm {n}, henüz kilitli',
@@ -92,6 +101,7 @@ export default {
     pageNext: 'Diğer odalar', pageBack: 'Önceki odalar',
   },
   id: {
+    mats: 'Matrasku',
     title: 'Pip’s Wind-Ups', play: 'Main', rooms: 'Ruangan', shelf: 'Rak',
     soundOn: 'Nyalakan suara', askSound: 'Nyalakan suara?', language: 'Bahasa', settings: 'Pengaturan', update: 'Perbarui', back: 'Kembali',
     level: 'Level {n}', levelDone: 'Level {n}, selesai', levelLocked: 'Level {n}, masih terkunci',
@@ -100,6 +110,7 @@ export default {
     pageNext: 'Ruangan lainnya', pageBack: 'Ruangan sebelumnya',
   },
   ru: {
+    mats: 'Мои коврики',
     title: 'Pip’s Wind-Ups', play: 'Играть', rooms: 'Комнаты', shelf: 'Полка',
     soundOn: 'Включить звук', askSound: 'Включить звук?', language: 'Язык', settings: 'Настройки', update: 'Обновить', back: 'Назад',
     level: 'Уровень {n}', levelDone: 'Уровень {n}, пройден', levelLocked: 'Уровень {n}, пока закрыт',
@@ -108,6 +119,7 @@ export default {
     pageNext: 'Ещё комнаты', pageBack: 'Прошлые комнаты',
   },
   ar: {
+    mats: 'بساطاتي',
     title: 'Pip’s Wind-Ups', play: 'العب', rooms: 'الغرف', shelf: 'الرف',
     soundOn: 'تشغيل الصوت', askSound: 'تشغيل الصوت؟', language: 'اللغة', settings: 'الإعدادات', update: 'تحديث', back: 'رجوع',
     level: 'المستوى {n}', levelDone: 'المستوى {n}، مكتمل', levelLocked: 'المستوى {n}، مقفل بعد',
@@ -116,6 +128,7 @@ export default {
     pageNext: 'غرف أخرى', pageBack: 'الغرف السابقة',
   },
   hi: {
+    mats: 'मेरी चटाइयाँ',
     title: 'Pip’s Wind-Ups', play: 'खेलो', rooms: 'कमरे', shelf: 'ताक',
     soundOn: 'आवाज़ चालू', askSound: 'आवाज़ चालू करें?', language: 'भाषा', settings: 'सेटिंग', update: 'अपडेट करें', back: 'वापस',
     level: 'लेवल {n}', levelDone: 'लेवल {n}, पूरा', levelLocked: 'लेवल {n}, अभी बंद',
@@ -124,6 +137,7 @@ export default {
     pageNext: 'और कमरे', pageBack: 'पिछले कमरे',
   },
   'zh-Hans': {
+    mats: '我的垫子',
     title: 'Pip’s Wind-Ups', play: '开始玩', rooms: '房间', shelf: '架子',
     soundOn: '打开声音', askSound: '打开声音吗？', language: '语言', settings: '设置', update: '更新', back: '返回',
     level: '第{n}关', levelDone: '第{n}关，已完成', levelLocked: '第{n}关，还没打开',
@@ -132,6 +146,7 @@ export default {
     pageNext: '更多房间', pageBack: '之前的房间',
   },
   ja: {
+    mats: 'わたしの マット',
     title: 'Pip’s Wind-Ups', play: 'あそぶ', rooms: 'へや', shelf: 'たな',
     soundOn: 'おと オン', askSound: 'おとを だす？', language: 'ことば', settings: 'せってい', update: 'こうしん', back: 'もどる',
     level: 'レベル{n}', levelDone: 'レベル{n}、クリア', levelLocked: 'レベル{n}、まだ あかないよ',
@@ -140,6 +155,7 @@ export default {
     pageNext: 'つぎの へや', pageBack: 'まえの へや',
   },
   ko: {
+    mats: '내 매트',
     title: 'Pip’s Wind-Ups', play: '놀이 시작', rooms: '방', shelf: '선반',
     soundOn: '소리 켜기', askSound: '소리를 켤까요?', language: '언어', settings: '설정', update: '업데이트', back: '뒤로',
     level: '{n}단계', levelDone: '{n}단계, 완료', levelLocked: '{n}단계, 아직 잠김',

@@ -1,6 +1,7 @@
 /** Pip's lines and the play screen in German, French, Spanish, Portuguese (Brazil) and Italian. */
 export default {
   de: {
+    mine: 'Meine Matte', change: 'Ändern',
     level: 'Level {n}',
     inChest: '{count} von {total} in der Kiste',
     home: 'Zum Start',
@@ -77,6 +78,7 @@ export default {
     },
   },
   fr: {
+    mine: 'Mon tapis', change: 'Changer',
     level: 'Niveau {n}',
     inChest: '{count} sur {total} dans le coffre',
     home: 'Retour au début',
@@ -153,6 +155,7 @@ export default {
     },
   },
   es: {
+    mine: 'Mi alfombra', change: 'Cambiar',
     level: 'Nivel {n}',
     inChest: '{count} de {total} en el baúl',
     home: 'Ir al inicio',
@@ -229,6 +232,7 @@ export default {
     },
   },
   pt: {
+    mine: 'O meu tapete', change: 'Mudar',
     level: 'Fase {n}',
     inChest: '{count} de {total} no baú',
     home: 'Ir para o início',
@@ -305,6 +309,7 @@ export default {
     },
   },
   it: {
+    mine: 'Il mio tappeto', change: 'Cambia',
     level: 'Livello {n}',
     inChest: '{count} di {total} nel baule',
     home: 'Torna all’inizio',

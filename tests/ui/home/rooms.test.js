@@ -104,3 +104,8 @@ test('with everything solved the rooms open on the first page', () => {
   const at = open(80, upTo(80));
   assert.deepEqual(at.tabs(), tabsOf(1));
 });
+
+test('mats of one’s own open from the moment level 8 is solved', () => {
+  assert.equal(open(80, upTo(7)).browser.find('mats'), null);
+  assert.ok(open(80, upTo(8)).browser.find('mats'));
+});

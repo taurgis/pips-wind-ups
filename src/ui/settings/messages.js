@@ -54,7 +54,7 @@ export default {
     restoreFailed: 'Deze tekst is geen kopie van dit spel. Er is niets veranderd.',
 
     reset: 'Opnieuw beginnen',
-    resetQuestion: 'Alle opgeloste levels en het speelgoed op de plank verdwijnen. De instellingen blijven.',
+    resetQuestion: 'Alle opgeloste levels, het speelgoed op de plank en je eigen matten verdwijnen. De instellingen blijven.',
     resetYes: 'Ja, alles wissen',
     resetNo: 'Nee, bewaren',
     resetDone: 'De voortgang is gewist.',
@@ -139,7 +139,7 @@ export default {
     restoreFailed: 'This text is not a copy from this game. Nothing changed.',
 
     reset: 'Start over',
-    resetQuestion: 'All solved levels and the toys on the shelf go away. The settings stay.',
+    resetQuestion: 'All solved levels, the toys on the shelf and your own mats go away. The settings stay.',
     resetYes: 'Yes, erase it all',
     resetNo: 'No, keep it',
     resetDone: 'The progress is erased.',

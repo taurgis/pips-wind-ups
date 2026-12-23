@@ -21,6 +21,7 @@ import { isDialogOpen } from './ui/base/dialog.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
+import { createMake } from './app/make.js';
 import { createMenus } from './app/menus.js';
 import { createPlayTime } from './app/play-time.js';
 import { applyPreferences, applyToBoard } from './app/preferences.js';
@@ -46,7 +47,8 @@ function boot() {
   // The 3D side waits until the start screen is on the screen: the warm-up makes
   // it then, or the tap on Play if that comes first.
   let engine = null;
-  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createTapInput> } | null} */
+  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>,
+   *   input: ReturnType<typeof createTapInput>, make: ReturnType<typeof createMake> } | null} */
   let stage = null;
   const audio = createAudio();
   const reader = createReader({
@@ -73,7 +75,11 @@ function boot() {
     },
     always(dt) {
       stage?.game.update(dt);
-      if (playing && stage.game.running && playTime.add(dt)) stage.game.timeUp();
+      // Making a mat counts as play, as a level does.
+      if (playing && (stage.game.running || stage.make.running) && playTime.add(dt)) {
+        stage.game.timeUp();
+        stage.make.timeUp();
+      }
     },
     onHidden: () => audio.suspend(),
     onVisible: () => audio.resume(),
@@ -92,6 +98,14 @@ function boot() {
       ready.input.setEnabled(true);
       leaveLevel = back.push('level', () => leaveGame());
       ready.game.start(levelId);
+    },
+    onMake() {
+      warmUp.stop();
+      const ready = orExplain(openStage);
+      if (!ready) return;
+      playing = true;
+      loop.cover('home', false);
+      ready.make.open();
     },
     onUpdate: () => pwa?.applyUpdate(),
     onSettingsClosed: () => showHome(),
@@ -122,7 +136,16 @@ function boot() {
     input.setEnabled(false);
     applyToBoard(state.save, board);
     parts.board = board;
-    stage = { board, game, input };
+    const make = createMake({
+      root, canvas, board, audio, reader, game, back, loop, roomFor: roomAt, state: () => state,
+      taps: input.setEnabled,
+      allow: menus.allow,
+      onLeave() {
+        playTime.store();
+        showHome('rooms', 'mats');
+      },
+    });
+    stage = { board, game, input, make };
     return stage;
   }
 
@@ -136,13 +159,13 @@ function boot() {
     }
   }
 
-  /** @param {'start'|'shelf'} [name] */
-  function showHome(name) {
+  /** @param {'start'|'shelf'|'rooms'} [name] @param {string} [from] */
+  function showHome(name, from) {
     playing = false;
     stage?.input.setEnabled(false);
     loop.cover('home', true);
     audio.scene('menu');
-    menus.showHome(name);
+    menus.showHome(name, from);
   }
 
   /** From a level to the start screen or the shelf, by a button or the device's back. */
@@ -150,6 +173,8 @@ function boot() {
     leaveLevel();
     playTime.store();
     stage.game.close();
+    // From a mat of the child's own, when the day is used up.
+    stage.make.close();
     showHome(to);
   }
 
@@ -165,6 +190,7 @@ function boot() {
   window.addEventListener('resize', () => {
     engine?.resize();
     stage?.game.relayout();
+    stage?.make.relayout();
   });
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });

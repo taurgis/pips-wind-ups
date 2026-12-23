@@ -226,6 +226,8 @@ It replaces the first text of DS4 in [audit/design.md](audit/design.md). Finding
 
 **Done when** in a browser a mat is made, played, changed, kept over a reload and emptied, by touch and by keyboard; everything fits at 320x568 and 667x375, in German and Arabic; a full mat stays inside the drawing budget; the screens are shown in the conversation.
 
+- **Built** on 2026-12-22 ([progress/F6b.md](progress/F6b.md)). Beyond the texts above: `make.allAsleep` ("Everyone sleeps. One cap off?"), a button for the 5x6 mat, and `play.change` for Change on the card.
+
 ## 4. For the child test
 
 Add to `docs/playtest.md` in the package that builds it, in Dutch and English:
