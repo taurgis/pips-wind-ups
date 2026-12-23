@@ -136,7 +136,7 @@
 }
 
 /* Japanese with spaces between its phrases breaks there, not inside a word. */
-.settings-head h2:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
+.settings-toggle-label:lang(ja), .settings-head h2:lang(ja), .settings-part button.btn:lang(ja), .settings-grownups small:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 359px) {
   /* A long title ("wiederherstellen", Japanese) stays whole. */
