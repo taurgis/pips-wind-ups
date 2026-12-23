@@ -6,7 +6,7 @@
  */
 
 /** Pictures a second while nothing happens. */
-export const REST_FPS = 30;
+const REST_FPS = 30;
 /** A screen's frames arrive a few ms early or late. */
 const SLACK_MS = 5;
 

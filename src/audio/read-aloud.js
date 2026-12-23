@@ -28,6 +28,7 @@ const REGION_ORDER = {
   ko: ['ko-KR', 'ko'],
 };
 
+/** @internal */
 export const READ_RATE = 0.85;   // slower than normal for early readers
 const READ_PITCH = 1.08;
 const MAX_READ_CHARS = 400;
@@ -35,7 +36,7 @@ const VOICE_WAIT_MS = 1000;
 const WATCHDOG_MS_PER_CHAR = 160;
 const WATCHDOG_BUFFER_MS = 5000;
 
-/** Conservative upper bound for speech duration at `rate`, plus a safety buffer. */
+/** @internal Conservative upper bound for speech duration at `rate`, plus a safety buffer. */
 export function watchdogDelayMs(text, rate = READ_RATE) {
   const chars = String(text || '').length;
   const safeRate = rate > 0 ? rate : READ_RATE;
@@ -47,6 +48,8 @@ const normTag = (lang) => String(lang || '').replace('_', '-').toLowerCase();
 /**
  * Best voice for a locale or null, by region order. Skips nameless voices (iOS 14
  * bug), other languages, and online voices (`localService: false`).
+ *
+ * @internal
  */
 export function pickVoice(voices, locale) {
   const prefix = String(locale || '').toLowerCase().slice(0, 2);
@@ -68,8 +71,8 @@ export function pickVoice(voices, locale) {
 class LineReader {
   /**
    * @param {{
-   *   synth?: object,
-   *   Utterance?: Function,
+   *   synth?: SpeechSynthesis,
+   *   Utterance?: typeof SpeechSynthesisUtterance,
    *   voiceWaitMs?: number,
    *   watchdogMs?: (line: string) => number,
    *   setTimer?: (fn: () => void, ms: number) => any,

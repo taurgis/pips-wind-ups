@@ -17,7 +17,6 @@ import messages from './messages.js';
 registerMessages('prompts', messages);
 
 /**
- * @param {HTMLElement} root
  * @param {{ onLayer(kind: string, onBack: () => void): () => void,
  *           onReadAloud(text: string): void, canReadAloud(): boolean }} callbacks
  */
@@ -55,6 +54,7 @@ export function createPrompts({ onLayer, onReadAloud, canReadAloud }) {
     tired({ onMoreTime }) {
       let card = null;
       const text = t('prompts.tired');
+      /** @type {Element[]} */
       const children = [icon('moon', 'prompt'), el('p', { text })];
       if (canReadAloud()) {
         children.push(el('button', {

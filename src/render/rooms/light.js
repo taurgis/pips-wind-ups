@@ -14,6 +14,7 @@ import { FLOOR } from './anchors.js';
 
 /** The part of the floor the texture covers; further out it goes on as at its edge. */
 export const AREA = Object.freeze({ x: -9, z: -9.5, w: 18, d: 20 });
+/** @internal */
 export const TEXELS = 128;
 
 /** What is left of the light, per colour, where a spot sees nothing of the sky. */
@@ -69,6 +70,8 @@ function pane(x, z) {
  * @param {number} x
  * @param {number} z
  * @param {number[]} [out] red, green, blue
+ *
+ * @internal
  */
 export function lightAt({ cols, rows, light, outdoor }, x, z, out = [0, 0, 0]) {
   const { near, far, window, pool } = LIGHTS[light];

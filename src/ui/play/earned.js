@@ -31,6 +31,7 @@ export function createLine(text, callbacks) {
  * @returns {{ title: string, node: HTMLElement }}
  */
 export function createEarned(earned, prize, callbacks) {
+  /** @type {HTMLElement[]} */
   const picture = [el('div', { class: 'play-toy' }, [prize.picture ?? icon('key', 'play')])];
   if ('feat' in earned) picture.push(sign(earned.feat));
   const node = el('div', { class: 'play-earned' }, [

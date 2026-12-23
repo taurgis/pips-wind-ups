@@ -23,6 +23,8 @@ const SEAM_S = 0.04;
  * `rate`: samples a second. `loop`: the whole buffer repeats without a seam.
  * `hold`: a blown tone of any length; after `HOLD_FROM_S` the buffer repeats a
  * stretch that holds four or five waves of the vibrato.
+ *
+ * @internal
  */
 export const INSTRUMENTS = Object.freeze({
   kalimba: Object.freeze({ seconds: 1.2, soft: 0.85, rate: 24000 }),
@@ -293,11 +295,12 @@ function finish(data, sr, loop) {
  * @param {boolean} hard
  */
 export function noteJob(name, midi, hard) {
+  /** @type {{ seconds: number, rate: number, soft?: number, hold?: number, loop?: boolean }} */
   const spec = INSTRUMENTS[name];
   const seconds = hard || !spec.soft ? spec.seconds : spec.soft;
   const random = mulberry32(hashSeed('note', name, midi, hard ? 1 : 0));
   const hold = spec.hold ? spec.hold : 0;
-  const layers = LAYERS[name]({
+  const layers = /** @type {(note: object) => any} */ (LAYERS[name])({
     f: midiToFrequency(midi), midi, low: 2 ** ((60 - midi) / 12), h: hard ? 1 : 0.45, cap: seconds, seconds, hold, random,
   });
   const length = hold ? HOLD_FROM_S + hold : seconds;

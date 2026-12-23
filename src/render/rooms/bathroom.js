@@ -109,7 +109,7 @@ function rubberDuck(d, x, z) {
 function cup(d, x, z) {
   return [
     cyl({ c: [x, FLOOR + 0.24, z], r: 0.2, top: 0.24, len: 0.48, sides: d.sides + 2 }, MINT),
-    ...[[-1, CORAL], [1, SEA]].flatMap(([s, colour]) => [
+    .../** @type {[number, any][]} */ ([[-1, CORAL], [1, SEA]]).flatMap(([s, colour]) => [
       cyl({ c: [x + s * 0.11, FLOOR + 0.66, z], r: 0.032, len: 0.62, sides: 6, rot: [0, 0, -s * 0.3] }, colour),
       box({ c: [x + s * 0.21, FLOOR + 0.99, z + 0.03], size: [0.1, 0.15, 0.1], radius: 0.03, detail: d }, '#ffffff'),
     ]),

@@ -51,6 +51,8 @@ const difference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - f
  * @param {{ x: number, z: number }} from
  * @param {number} chest x of the chest's middle
  * @returns {{ leap: { x: number, z: number } | null, corners: { x: number, z: number }[], side: -1 | 1 }}
+ *
+ * @internal
  */
 export function rimWay({ cols, rows }, from, chest) {
   const x = cols / 2 + RIM;
@@ -71,7 +73,7 @@ export function rimWay({ cols, rows }, from, chest) {
     return { leap, corners: bottom(side), side };
   }
   if (near(Math.abs(start.x), x)) {
-    const side = Math.sign(start.x);
+    const side = /** @type {-1 | 1} */ (Math.sign(start.x));
     return { leap, corners: [{ x: start.x, z }, hopAt(side)], side };
   }
   // Along the far edge, then down the side that makes the shorter way.
@@ -97,6 +99,8 @@ export function cornering(mat, from, chest, turn, k) {
  * tile lies beside it, an arc over each missing one.
  *
  * @param {{ cols: number, rows: number, holes?: number[][] }} mat
+ *
+ * @internal
  */
 export function overGap({ cols, rows, holes = [] }, { x, z }) {
   if (!holes.length) return 0;

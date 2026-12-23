@@ -66,7 +66,10 @@ export function createMake({ root, canvas, board, audio, reader, roomFor, game, 
 
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
 
-  /** The mat as the board and the game take it. */
+  /**
+   * The mat as the board and the game take it.
+   * @returns {import('../contracts-mats.js').OwnLevel}
+   */
   const level = (id = 0) => ({ ...mat, id, room: ROOM, own: true });
 
   function drop(name) {

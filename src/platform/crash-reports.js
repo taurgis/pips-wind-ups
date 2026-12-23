@@ -9,7 +9,7 @@
  * - Turning them off stops sending at once.
  */
 
-/** Strip everything that is not needed to fix a crash. */
+/** @internal Strip everything that is not needed to fix a crash. */
 export function scrubEvent(event) {
   if (!event || typeof event !== 'object') return event;
   // Without an explicit null, Sentry's server stores the connection's address.
@@ -32,7 +32,7 @@ export function scrubEvent(event) {
   return event;
 }
 
-/** A real crash of the game, not an extension, a blocked script or browser noise. */
+/** @internal A real crash of the game, not an extension, a blocked script or browser noise. */
 export function isGameCrash(error, filename = '', origin = '') {
   if (!(error instanceof Error)) return false;
   if (error.name === 'AbortError' || error.name === 'NotAllowedError') return false;
@@ -52,6 +52,8 @@ const importSdk = import.meta.env?.VITE_SENTRY_DSN ? () => import('./crash-sdk.j
 /**
  * @param {{ dsn?: string, release?: string, environment?: string,
  *           loadSdk?: () => Promise<any> }} [config] the game uses the one instance below
+ *
+ * @internal
  */
 export function createCrashReports({
   dsn = '',
@@ -147,6 +149,7 @@ export function createCrashReports({
    * While reports are off, call `onCrashWhileOff` once per visit, so that the
    * game can invite an adult to turn them on. When on, Sentry listens itself.
    *
+   * @param {{ onCrashWhileOff?: () => void, target?: Window }} [options]
    * @returns {() => void} stop watching
    */
   function watch({ onCrashWhileOff, target = typeof window !== 'undefined' ? window : null } = {}) {

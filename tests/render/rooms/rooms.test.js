@@ -5,7 +5,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix4, Vector3 } from 'three';
-import { actorInk, sceneInk } from '../../../src/render/engine/materials.js';
 import { QUALITY } from '../../../src/render/engine/quality.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 import { roomFor } from '../../../src/render/rooms/index.js';
@@ -14,6 +13,7 @@ import playroom from '../../../src/render/rooms/playroom.js';
 import { buildPlates } from '../../../src/render/scene/extras/plates.js';
 import { createRibbons } from '../../../src/render/scene/extras/ribbons.js';
 import { createToyBatch } from '../../../src/render/toys/ToyBatch.js';
+import { workload } from '../../helpers/workload.mjs';
 
 const BUDGET = {
   high: { calls: 80, triangles: 200_000 },
@@ -29,28 +29,6 @@ const LATER = [6, 7, 8, 9, 10];
 const ROOMS = [...FIRST, ...LATER];
 const VISITS = [1, 2, 3];
 const SIZES = [[4, 4], [4, 6], [5, 7]];
-
-function workload(roots, preset) {
-  const { shadows, actorInk: actors, sceneInk: scenery } = QUALITY[preset];
-  let calls = 0;
-  let triangles = 0;
-  const visit = (object) => {
-    if (!object.visible) return;
-    if (object.isMesh) {
-      const count = object.isInstancedMesh ? object.count : 1;
-      const ink = object.material === actorInk ? actors : object.material === sceneInk ? scenery : true;
-      if (count > 0 && (!object.userData.ink || ink)) {
-        const passes = !object.userData.ink && object.castShadow && shadows ? 2 : 1;
-        const corners = object.geometry.index?.count ?? object.geometry.attributes.position.count;
-        calls += passes;
-        triangles += (corners / 3) * count * passes;
-      }
-    }
-    object.children.forEach(visit);
-  };
-  roots.forEach(visit);
-  return { calls, triangles };
-}
 
 /** A 5x7 level with friends and plates, so that the extras are counted too. */
 const extras = {
@@ -106,7 +84,7 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
       batch.update(1);
       ribbons.update(batch.toys);
       const room = roomFor(number, visit).build(5, 7, preset);
-      const { calls, triangles } = workload([room, batch.root, pip.group, plates, ribbons.mesh], preset);
+      const { calls, triangles } = workload([room, batch.root, pip.group, plates, ribbons.mesh], QUALITY[preset]);
       if (visit === 1) t.diagnostic(`room ${number}: ${calls} draw calls, ${Math.round(triangles)} triangles`);
       assert.ok(calls + BOARD.calls <= budget.calls, `room ${number}: ${calls} draw calls`);
       assert.ok(triangles + BOARD.triangles <= budget.triangles, `room ${number}: ${Math.round(triangles)} triangles`);

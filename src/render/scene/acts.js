@@ -44,15 +44,15 @@ const speedUp = (k) => (k < LEAP ? CROUCH - (k / LEAP) * (CROUCH + STRETCH) : -S
 /**
  * @param {Object} stage what one play works with
  * @param {import('../../contracts.js').Level} stage.level
- * @param {ReturnType<import('./cast.js').createCast>} stage.cast
- * @param {ReturnType<import('./timeline.js').createTimeline>} stage.timeline
- * @param {ReturnType<import('./effects.js').createEffects>} stage.effects
- * @param {ReturnType<import('./highlights.js').createHighlights>} stage.lights
- * @param {ReturnType<import('./companion.js').createCompanion>} stage.pip
+ * @param {ReturnType<typeof import('./cast.js').createCast>} stage.cast
+ * @param {ReturnType<typeof import('./timeline.js').createTimeline>} stage.timeline
+ * @param {ReturnType<typeof import('./effects.js').createEffects>} stage.effects
+ * @param {ReturnType<typeof import('./highlights.js').createHighlights>} stage.lights
+ * @param {ReturnType<typeof import('./companion.js').createCompanion>} stage.pip
  * @param {{ x: number, y: number, z: number }} stage.mouth where a toy drops into the chest
  * @param {boolean} stage.calm
  * @param {(cue: import('../../contracts.js').Cue, detail?: Object) => void} stage.cue
- * @param {ReturnType<import('./boxes.js').createBoxes>} stage.boxes
+ * @param {ReturnType<typeof import('./boxes.js').createBoxes>} stage.boxes
  */
 export function createActs({ level, cast, timeline, effects, lights, pip, mouth, calm, cue, boxes }) {
   const tween = (seconds, step) => timeline.tween(seconds, step);
@@ -215,6 +215,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
   }
 
   /** Along the road on its wheels. */
+  /** @param {number} i @param {{ track: any, end: number, pace: number, fire: (upTo: number) => void, marks?: number[] }} way */
   function roll(i, { track, end, pace, fire }) {
     const toy = toys[i];
     const half = halfOf(level, i);

@@ -8,7 +8,7 @@ import './brand.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** The part of each drawing that is filled, as in tools/brand/art.mjs. */
+/** @internal The part of each drawing that is filled, as in tools/brand/art.mjs. */
 export const BOXES = { pip: '20 -20 80 134', key: '30 -19 60 49', name: '-4 0 1106 262' };
 
 /** @param {string} box @param {string[]} ids @param {string} className */

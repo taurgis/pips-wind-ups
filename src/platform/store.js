@@ -54,9 +54,10 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 
 const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : 0);
 
+/** @returns {Save['mix']} */
 function mix(input) {
   const raw = isObject(input) ? input : {};
-  const out = {};
+  const out = /** @type {Save['mix']} */ ({});
   for (const [name, fallback] of Object.entries(DEFAULT_VOLUMES)) {
     out[name] = Number.isFinite(raw[name]) ? Math.max(0, Math.min(1, raw[name])) : fallback;
   }
@@ -247,7 +248,7 @@ export function exportSave(save = unwritten ?? loadStore()) {
 /**
  * Crash reports need a yes on this device, so an import never switches them on.
  *
- * @returns {{ status: 'ok', save: Save } | { status: 'invalid'|'storage_failed' }}
+ * @returns {{ status: 'ok', save: Save } | { status: 'invalid'|'storage_failed', save?: undefined }}
  *   `invalid`: the text is not a copy. `storage_failed`: it is, but the browser
  *   would not store it, so nothing changes
  */

@@ -18,12 +18,15 @@ export const MOST_MAT_TOYS = 10;
 export const MOST_MAT_SLEEPERS = 3;
 /** How many colours `ToyDef.color` can name (`TOY_COLOURS` in render/toys/palette.js). */
 export const MAT_COLOURS = 6;
-/** The ways a toy faces, in the order it turns: a quarter to the right each time. */
-export const MAT_TURNS = Object.freeze(['U', 'R', 'D', 'L']);
+/** @internal The ways a toy faces, in the order it turns: a quarter to the right each time. */
+export const MAT_TURNS = Object.freeze(/** @type {const} */ (['U', 'R', 'D', 'L']));
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-/** Only what is known, in a fixed order; null when the toy is none that a child can put down. */
+/**
+ * Only what is known, in a fixed order; null when the toy is none that a child can put down.
+ * @returns {ToyDef | null}
+ */
 function cleanToy(input) {
   if (!isObject(input)) return null;
   const { kind, at, dir, color, sleep } = input;
@@ -31,7 +34,7 @@ function cleanToy(input) {
   if (!Array.isArray(at) || at.length !== 2 || !Number.isInteger(at[0]) || !Number.isInteger(at[1])) return null;
   // A second nightcap, or anything else, would change the puzzle.
   if (sleep !== undefined && sleep !== 1) return null;
-  const toy = { kind, at: [at[0], at[1]], dir };
+  const toy = /** @type {ToyDef} */ ({ kind, at: [at[0], at[1]], dir });
   if (Number.isInteger(color) && color >= 0 && color < MAT_COLOURS) toy.color = color;
   if (sleep) toy.sleep = sleep;
   return toy;
@@ -78,7 +81,7 @@ export function turned(mat, i) {
       const col = left - (dx ? back : 0);
       const row = top - (dy ? back : 0);
       // `at` is the rear tile, so a toy that faces left or up has it at the far end.
-      const next = { ...toy, at: [col + (dx < 0 ? long : 0), row + (dy < 0 ? long : 0)], dir };
+      const next = { ...toy, at: /** @type {[number, number]} */ ([col + (dx < 0 ? long : 0), row + (dy < 0 ? long : 0)]), dir };
       if (!compile(withToy(mat, i, next)).problems.length) return next;
     }
   }

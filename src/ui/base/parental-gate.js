@@ -10,6 +10,7 @@
 import { numberWords } from '../../i18n/number-words.js';
 
 const GATE_MAX_TRIES = 3;
+/** @internal */
 export const GATE_COOLDOWN_MS = 30000;
 /** Longest answer the keypad accepts (sum of two two-digit numbers < 200). */
 export const GATE_MAX_DIGITS = 3;

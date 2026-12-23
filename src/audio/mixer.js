@@ -18,13 +18,16 @@ import { createReverb } from './music/reverb.js';
 const MUSIC_BUS_GAIN = 0.31;
 /** The effects' echo keeps the dull top it had when the whole music was that dull. */
 const SFX_ECHO_HZ = 2000;
+/** @internal */
 export const SFX_BUS_GAIN = 1.17;
+/** @internal */
 export const MASTER_GAIN = 0.8;
 export const DUCK_UNDER_SPEECH = 0.15; // -16 dB while a line is read aloud
 /** Where the music's lowpass stands: open, or dull while a line is read aloud. */
 export const MUSIC_CUTOFF_HZ = 9500;
 export const SPEECH_CUTOFF_HZ = 800;
 
+/** @internal */
 export function volumeGain(volume) {
   const v = Math.min(1, Math.max(0, Number(volume) || 0));
   return v * v * v;

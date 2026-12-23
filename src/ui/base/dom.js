@@ -1,10 +1,11 @@
 /** Small helpers to build screens without HTML strings. */
 
 /**
- * @param {string} tag
+ * @template {keyof HTMLElementTagNameMap} K
+ * @param {K} tag
  * @param {Record<string, any>} [props] `class`, `text`, `onClick`; anything else is an attribute
- * @param {Node[]} [children]
- * @returns {HTMLElement}
+ * @param {(Node|string)[]} [children]
+ * @returns {HTMLElementTagNameMap[K]}
  */
 export function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);

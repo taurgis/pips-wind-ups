@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import {
-  LOCALE_IDS, detectLocale, localeDir, onLocale, registerMessages, setLocale, t,
+  LOCALE_IDS, detectLocale, localeDir, registerMessages, setLocale, t,
 } from '../../src/i18n/index.js';
 import { TEACH_KEYS } from '../../src/contracts.js';
 import { numberWords } from '../../src/i18n/number-words.js';
@@ -44,15 +44,6 @@ test('plurals follow the language the text comes from', () => {
   assert.equal(t('demo.toys', { count: 3 }), 'f');
   setLocale('de'); // no German text: the English forms with English rules
   assert.equal(t('demo.toys', { count: 1 }), '1 toy');
-});
-
-test('listeners hear a change of language until they leave', () => {
-  const heard = [];
-  const leave = onLocale((id) => heard.push(id));
-  setLocale('nl');
-  leave();
-  setLocale('en');
-  assert.deepEqual(heard, ['nl']);
 });
 
 test('numbers can be written in words in every language', () => {

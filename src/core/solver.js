@@ -14,6 +14,7 @@ import { move, START } from './rules.js';
 const keyOf = ({ gone, stirred, lulled, beat }) => gone + stirred * 2 ** 16 + lulled * 2 ** 32 + beat * 2 ** 48;
 
 /** A position from outside may leave out what is 0. */
+/** @type {(position: Position) => Position} */
 const whole = ({ gone, stirred, lulled = 0, beat = 0 }) => ({ gone, stirred, lulled, beat });
 
 const countBits = (mask) => {
@@ -88,7 +89,7 @@ export function createSolver(compiled) {
   /**
    * A tap that keeps the level solvable, or null. It prefers one that takes a
    * sleeper along, then one that knocks off a first nightcap.
-   * @param {Position} position
+   * @param {Position} from
    */
   function hint(from) {
     const position = whole(from);

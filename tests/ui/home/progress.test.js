@@ -57,8 +57,7 @@ test('the toys from before stand in forty places, in the set of their level', ()
   assert.equal(sets[4][7].level, 40);
 });
 
-test('both languages have the same keys, with a name for every room', () => {
-  assert.deepEqual(Object.keys(messages.en), Object.keys(messages.nl));
+test('every language has a name for every room', () => {
   for (const text of Object.values(messages)) {
     assert.deepEqual(Object.keys(text.room), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
   }

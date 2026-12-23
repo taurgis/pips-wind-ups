@@ -19,6 +19,13 @@ const DROP = 0.25;
 /**
  * @param {Object} stage as `createActs` takes it, with what it shares
  * @param {any[]} stage.toys the toys of the batch
+ * @param {import('../../contracts.js').Level} stage.level
+ * @param {(seconds: number, step?: (k: number) => void) => Promise<boolean>} stage.tween
+ * @param {any} stage.effects
+ * @param {any} stage.cast
+ * @param {boolean} stage.calm
+ * @param {Function} stage.wake
+ * @param {Function} stage.throwCap
  */
 export function createSpells({ toys, level, tween, effects, cast, calm, wake, throwCap }) {
   /**

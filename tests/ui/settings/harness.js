@@ -46,7 +46,7 @@ export function setUp({
   const app = { save, voice, way, offline, asked: 0, changes: [], layers: [], sounds: [], closed: 0, resets: 0, extra: 0 };
   let voicesArrive = () => {};
   let installChanges = () => {};
-  const settings = createSettings(document.body, {
+  const settings = createSettings({
     getSave: () => app.save,
     onChange(patch) {
       app.changes.push(patch);

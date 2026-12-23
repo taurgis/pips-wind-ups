@@ -55,7 +55,11 @@ export function road(compiled, gone, i, beat = 0) {
  * out, because it only needs the position.
  * `choose` picks which of the woken toys that can leave goes next; the order
  * never changes the result, which a test checks.
+ * @param {ReturnType<typeof compile>} compiled
  * @param {Position} position
+ * @param {number} i
+ * @param {import('../contracts.js').Step[]} [steps]
+ * @param {(able: number[]) => number} [choose]
  */
 export function move(compiled, position, i, steps, choose) {
   let { gone, stirred, lulled = 0 } = position;
@@ -166,7 +170,7 @@ export function play(compiled, position, i) {
     type: 'drive',
     steps,
     before: { gone, stirred, lulled, beat },
-    after: reached,
+    after: /** @type {Position} */ (reached), // `beat ^ flip` stays 0 or 1
     solved: after.gone === compiled.all,
     stuck: false,
     ...(compiled.flip ? { beat: true } : {}),

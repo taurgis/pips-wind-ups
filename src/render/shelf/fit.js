@@ -3,7 +3,7 @@
 /** How far the camera looks down, in radians. */
 export const TILT = 0.33;
 /** A toy on the shelf shows its face and a bit of its side. */
-export const TURN = 0.55;
+export const SHELF_TURN = 0.55;
 /** Pixels between the feet of a toy and the bottom of its box. */
 const FOOT = 2;
 
@@ -15,8 +15,8 @@ const FOOT = 2;
 export function fitBody(body, box) {
   const { min, max } = body.boundingBox;
   const [wide, deep, high] = [max.x - min.x, max.z - min.z, max.y];
-  const across = wide * Math.cos(TURN) + deep * Math.sin(TURN);
-  const depth = wide * Math.sin(TURN) + deep * Math.cos(TURN);
+  const across = wide * Math.cos(SHELF_TURN) + deep * Math.sin(SHELF_TURN);
+  const depth = wide * Math.sin(SHELF_TURN) + deep * Math.cos(SHELF_TURN);
   const tall = high * Math.cos(TILT) + depth * Math.sin(TILT);
   const scale = Math.min((box.width * 0.9) / across, (box.height * 0.94) / tall);
   return { scale, feet: box.y + box.height - FOOT - (depth / 2) * Math.sin(TILT) * scale, across: across * scale };

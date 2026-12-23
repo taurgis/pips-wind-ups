@@ -1,8 +1,6 @@
 /**
  * @file The board: it shows a level and plays any Outcome. This is the conductor;
  * the toys are in cast.js, their moves in acts.js, the camera in fit.js.
- *
- * Beyond the Board contract it has `mark` and `marked` for the keyboard.
  */
 
 import { Group, Raycaster, Vector2, Vector3 } from 'three';
@@ -40,7 +38,7 @@ const samePosition = (a, b) => Boolean(a && b)
 
 /**
  * @param {import('../../contracts.js').Engine & { nextLevel?(): void }} engine
- * @returns {import('../../contracts.js').Board & { mark(way: number[]|null): number, readonly marked: number }}
+ * @returns {import('../../contracts.js').Board}
  */
 export function createBoard(engine) {
   const root = new Group();

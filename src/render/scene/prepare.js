@@ -33,6 +33,8 @@ export function glance(renderer, scene, camera) {
  * level will use. The others move off the camera's layer for this one picture;
  * a child of theirs is still drawn when its own turn comes.
  *
+ * @param {{ renderer: any, scene: any, camera: any }} engine
+ * @param {any} part
  * @param {boolean} shadows draw its shadow too, with a program of its own
  */
 function drawAlone({ renderer, scene, camera }, part, shadows) {

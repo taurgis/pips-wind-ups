@@ -77,7 +77,7 @@ export function openGate({ onPass, onClose }) {
   function wait() {
     const left = lockSecondsLeft(state, Date.now());
     // A button that is turned off would lose the focus to the page.
-    if (left > 0 && keys.includes(document.activeElement)) answer.focus();
+    if (left > 0 && keys.includes(/** @type {HTMLButtonElement} */ (document.activeElement))) answer.focus();
     for (const key of keys) key.disabled = left > 0;
     if (left > 0) {
       note.textContent = t('base.gate.locked', { seconds: left });

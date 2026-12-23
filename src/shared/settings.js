@@ -1,7 +1,7 @@
 /** @file The names of the settings and what they start at. */
 
 /** The picture qualities, from the lightest to the richest (`render/engine/quality.js`). */
-export const QUALITY_PRESETS = Object.freeze(['saver', 'balanced', 'high']);
+export const QUALITY_PRESETS = Object.freeze(/** @type {const} */ (['saver', 'balanced', 'high']));
 /** What a grown-up can choose, in the order shown; 'auto' lets the game pick a preset. */
 export const QUALITY_CHOICES = Object.freeze(['auto', ...[...QUALITY_PRESETS].reverse()]);
 

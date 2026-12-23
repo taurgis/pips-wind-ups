@@ -47,7 +47,7 @@ const LEAD_S = 0.008;
 export class MusicEngine {
   /**
    * @param ctx AudioContext / OfflineAudioContext
-   * @param {{ music: AudioNode, musicIn?: AudioNode }} graph destination for song buses
+   * @param {{ music: AudioNode, musicIn?: AudioNode, reverbSend?: GainNode }} graph destination for song buses
    * @param {{ seed?: number, now?: () => number }} options `now` (ms) measures the building
    */
   constructor(ctx, graph, { seed = 1, now } = {}) {
@@ -75,6 +75,7 @@ export class MusicEngine {
    * After a silence: a song with a tune starts again with its question at bar 1
    * instead of going on in the middle of a bar. The garden just goes on.
    */
+  // fallow-ignore-next-line unused-class-member
   restart() {
     this.restarting = Boolean(this.song);
   }
@@ -98,6 +99,7 @@ export class MusicEngine {
   }
 
   /** All notes of a theme at once, for tools and tests that do not run in real time. */
+  // fallow-ignore-next-line unused-class-member
   prepare(themeId = this.themeId || 'menu') {
     this.bank.use(THEMES[themeId]);
     this.bank.buildAll();
@@ -138,6 +140,7 @@ export class MusicEngine {
   }
 
   /** Called by the sequencer for every 16th-note step, `time` is on the audio clock. */
+  // fallow-ignore-next-line unused-class-member
   onStep(step, time) {
     if (!this.song) {
       this._startSong(this.pendingTheme || 'menu', step, time);

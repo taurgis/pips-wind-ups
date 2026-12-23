@@ -17,7 +17,7 @@ const OWN_KEYS = 'input, select, textarea, [role="dialog"], [role="tablist"]';
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {import('../contracts.js').Board & { mark?(way: number[]|null): number, marked?: number }} board
+ * @param {import('../contracts.js').Board} board
  * @param {{ onTap(i: number): void, onLook?(i: number): void }} handlers
  * @returns {import('../contracts.js').TapInput}
  */
@@ -87,6 +87,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
     if (WAYS[event.key]) {
       event.preventDefault();
       // So that Enter goes to the marked toy and not to a button tapped before.
+      // @ts-expect-error what has the focus may be a button, which can let go of it
       canvas.ownerDocument?.activeElement?.blur?.();
       board.mark?.(WAYS[event.key]);
       onLook(board.marked ?? -1);

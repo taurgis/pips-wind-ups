@@ -10,7 +10,7 @@
 
 /** After tapping Update, reload at the latest after this many ms. */
 const RELOAD_FALLBACK_MS = 2500;
-/** How often an open app looks for a new version. */
+/** @internal How often an open app looks for a new version. */
 export const UPDATE_CHECK_MS = 30 * 60 * 1000;
 
 /**
@@ -19,6 +19,8 @@ export const UPDATE_CHECK_MS = 30 * 60 * 1000;
  * asked there: a child would be the one to see it.
  *
  * @returns {Promise<boolean>} whether storage is now persistent
+ *
+ * @internal
  */
 export async function requestPersistentStorage(nav) {
   try {

@@ -6,7 +6,7 @@
 
 /**
  * @param {Object} deps
- * @param {import('../contracts.js').Board & { readonly marked?: number, mark?(way: null): number }} deps.board
+ * @param {import('../contracts.js').Board} deps.board
  * @param {() => import('../contracts.js').Session | null} deps.still the level on the mat while
  *   nothing moves there, else null
  * @param {(action: () => void) => void} deps.guard a broken picture must not end the level

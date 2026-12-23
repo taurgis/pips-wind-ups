@@ -15,13 +15,13 @@ export const SETS_PER_PAGE = 5;
  * tool reads it from set 6 on) and `light` which visit of the room it is: 1 is
  * by day, later visits get other light and other things on the floor.
  */
-export const SETS = Object.freeze([
+export const SETS = Object.freeze(/** @type {[room: number, rhythm: 'A'|'B', light: number][]} */ ([
   [1, 'A', 1], [2, 'B', 1], [3, 'A', 1], [4, 'B', 1], [5, 'A', 1],
   [6, 'B', 1], [1, 'A', 2], [7, 'B', 1], [2, 'A', 2], [8, 'B', 1],
   [3, 'A', 2], [9, 'B', 1], [4, 'A', 2], [6, 'B', 2], [10, 'A', 1],
   [5, 'B', 2], [7, 'A', 2], [1, 'B', 3], [9, 'A', 2], [2, 'B', 3],
   [8, 'A', 2], [3, 'B', 3], [10, 'A', 2], [4, 'B', 3], [5, 'A', 3],
-].map(([room, rhythm, light]) => Object.freeze({ room, rhythm, light })));
+]).map(([room, rhythm, light]) => Object.freeze({ room, rhythm, light })));
 /**
  * The sets the screens show in a game of `levelCount` levels: whole pages, and
  * only those that have a level.

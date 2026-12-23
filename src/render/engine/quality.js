@@ -28,7 +28,7 @@ export const QUALITY = Object.freeze({
  */
 const OLD_PIXEL_RATIO = 1.5;
 
-/** One step lower, or the same when there is none. @param {QualityPreset} preset */
+/** @internal One step lower, or the same when there is none. @param {QualityPreset} preset */
 export const lower = (preset) => QUALITY_PRESETS[Math.max(0, QUALITY_PRESETS.indexOf(preset) - 1)];
 
 /** One step higher, or the same when there is none. @param {QualityPreset} preset */
@@ -74,6 +74,8 @@ export function isOld(device) {
  * those are the oldest devices still around, and Safari tells little else about them.
  * @param {Device} device
  * @returns {QualityPreset}
+ *
+ * @internal
  */
 export function firstQuality(device) {
   const { cores = 8, memory = 8, maxTextureSize = 16384, maxTouchPoints = 0 } = device;
@@ -98,6 +100,8 @@ export function pixelRatioFor(preset, devicePixelRatio, width, height, old = fal
  * The limit is under 30 on purpose, so an iPad in Low Power Mode keeps its look.
  * `goodRun` windows in a row at `goodFps` or more earn a climb. A quality that was
  * climbed to is on trial: it has to stay at `trialFps`.
+ *
+ * @internal
  */
 export function createFrameWatch({
   slowFps = 26, window = 3, patience = 2, goodFps = 57, goodRun = 4, trialFps = 50,
@@ -190,7 +194,8 @@ export function createAutoQuality(device, choice) {
   };
   const watch = createFrameWatch();
   let automatic = !QUALITY[choice];
-  let preset = automatic ? guess() : choice;
+  /** @type {QualityPreset} */
+  let preset = automatic ? guess() : /** @type {QualityPreset} */ (choice);
   let fell = false;
 
   return {

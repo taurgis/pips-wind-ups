@@ -14,7 +14,7 @@ import { installToonShading } from '../engine/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { KINDS } from '../toys/kinds.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
-import { fitBody, TILT, TURN } from './fit.js';
+import { fitBody, TILT, SHELF_TURN } from './fit.js';
 import { PIP_SIZE, startLayout } from './startLayout.js';
 import { createStartToys } from './startToys.js';
 
@@ -64,7 +64,7 @@ export function createShelfScene() {
   function fitToy(kind, box) {
     const { scale, feet } = fitBody(batchGeometry(kind), box);
     const [x, y] = view.place(box.x + box.width / 2, feet);
-    return { x, y, z: 0, scale, turn: TURN };
+    return { x, y, z: 0, scale, turn: SHELF_TURN };
   }
 
   const measured = new Map();

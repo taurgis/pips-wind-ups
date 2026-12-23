@@ -146,7 +146,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     createShelfView,
   });
 
-  const settings = createSettings(root, {
+  const settings = createSettings({
     getSave: () => state().save,
     onChange: choose,
     onReset: () => state().replace(resetProgress(state().save)),

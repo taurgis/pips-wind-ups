@@ -13,7 +13,8 @@ import { SURPRISE_RECIPES, SURPRISE_TRIM } from './surprise-sounds.js';
 
 /** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
-  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button', ...Object.keys(SURPRISE_RECIPES),
+  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button',
+  .../** @type {import('../contracts.js').SurpriseSound[]} */ (Object.keys(SURPRISE_RECIPES)),
 ]);
 
 /**
@@ -23,10 +24,10 @@ export const SOUND_NAMES = Object.freeze([
  */
 const TUNE = Object.freeze([5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0, 1, 0]);
 
-/** The note of the next toy into the chest: `count` toys are in it already, of `total`. */
+/** @internal The note of the next toy into the chest: `count` toys are in it already, of `total`. */
 export const tuneNote = (count, total) => TUNE[Math.min(TUNE.length - 1, Math.max(0, total - 1 - count))];
 
-/** Note `index` of the major pentatonic scale in the theme's key; index 0 lies around C5. */
+/** @internal Note `index` of the major pentatonic scale in the theme's key; index 0 lies around C5. */
 export function keyNote(theme, index, octaveShift = 0) {
   return scaleNote('pentatonic', harmonyTonic(theme) + 24 + octaveShift * 12, index);
 }

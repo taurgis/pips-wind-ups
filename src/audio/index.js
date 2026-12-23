@@ -81,6 +81,7 @@ export function createAudio(env = {}) {
   let suspended = false;
   let speaking = false;
   let volumes = { ...DEFAULT_VOLUMES };
+  /** @type {'menu' | number} */
   let scene = 'menu';
   let waitingLine = null;
   let waitingSound = null;

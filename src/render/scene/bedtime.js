@@ -20,7 +20,7 @@ const CAP = 0.5;
 
 /**
  * @param {import('../../contracts.js').QualityPreset} preset
- * @param {ReturnType<import('./timeline.js').createTimeline>} timeline
+ * @param {ReturnType<typeof import('./timeline.js').createTimeline>} timeline
  */
 export function createBedtime(preset, timeline) {
   const batch = createToyBatch({ preset, capacity: 1, contact: true });

@@ -3,7 +3,7 @@
  * learn where the toys are on the screen. Without it nothing happens.
  */
 
-/** @param {Record<string, any>} api */
+/** @param {Record<string, unknown>} api */
 export function attachTestHook(api) {
   window.__PIP_TEST__?.attach(api);
 }

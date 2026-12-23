@@ -43,6 +43,9 @@ const make = ({ layers = {}, ...theme }) => ({
 /**
  * A theme with a written tune (tunes.js). `band` says which instrument does what;
  * `low` is the weight of the bass; `level` turns the whole theme up or down.
+ *
+ * @param {keyof typeof TUNES} id
+ * @param {{ band: Record<string, any>, level?: number, reverb: number, home?: number }} options
  */
 const song = (id, { band, level = 1, reverb, home }) => {
   const { tonic, bpm, beats, chords, tune } = TUNES[id];

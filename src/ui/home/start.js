@@ -18,7 +18,7 @@ const labelled = (drawing, key) => [icon(drawing, 'home'), el('span', { text: t(
 const playText = (level) => el('span', { class: 'home-play-text' }, [
   el('span', { text: t('home.play') }),
   ...(level ? [el('span', { class: 'home-play-level' }, [
-    icon(`room${level.room}`, 'home'),
+    icon(/** @type {import('../base/icons.js').IconName} */ (`room${level.room}`), 'home'),
     el('span', { text: t('home.level', { n: level.id }) }),
   ])] : []),
 ]);

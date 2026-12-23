@@ -16,6 +16,8 @@ import { LEVELS_PER_SET, SETS_PER_PAGE, levelAt, setCount, setOf } from '../../s
  * @param {{ id: number }[]} levels in playing order
  * @param {number[]} solved
  * @returns {number[]} in playing order
+ *
+ * @internal
  */
 export function openLevels(levels, solved) {
   const done = new Set(solved);
@@ -68,6 +70,7 @@ export const setOfLevel = (levels, id) => Math.min(setCount(levels.length), Math
  */
 export function setSlots(levels, solved) {
   const open = openLevels(levels, solved);
+  /** @type {(id: number) => Slot} */
   const slot = (id) => {
     if (!levels.some((level) => level.id === id)) return { id, state: 'locked' };
     if (solved.includes(id)) return { id, state: 'done' };

@@ -36,7 +36,7 @@ export function describeDevice(renderer) {
     maxTextureSize: renderer.capabilities.maxTextureSize,
     screenWidth: window.screen.width,
     screenHeight: window.screen.height,
-    modern: typeof Array.prototype.toSorted === 'function',
+    modern: typeof /** @type {any} */ (Array.prototype).toSorted === 'function',
   };
 }
 

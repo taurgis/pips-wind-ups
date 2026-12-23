@@ -22,7 +22,11 @@ const MAX_TOYS = 16;
 /** `by` passes toy `toy` at index `at` of its road (-1: while still parked). */
 /** @typedef {{ by: number, toy: number, at: number }} Pass */
 
-/** Cells a toy covers, rear to front. `at` is the rear cell. */
+/**
+ * Cells a toy covers, rear to front. `at` is the rear cell.
+ * @param {{ kind: string, at: Cell, dir: import('../contracts.js').Dir }} toy
+ * @returns {Cell[]}
+ */
 export function cellsOf(toy) {
   const [c, r] = toy.at;
   const [dx, dy] = DIRS[toy.dir];
@@ -147,9 +151,9 @@ function neighbours(toy, i, lane, wanted, { inside, id, standing }) {
 
 const maskOf = (list) => list.reduce((mask, { toy }) => mask | (1 << toy), 0);
 
-/** @param {Level} level */
+/** @param {Level | import('../contracts-mats.js').Mat} level */
 export function compile(level) {
-  const { cols, rows, toys, jacks = [] } = level;
+  const { cols, rows, toys, jacks = [] } = /** @type {Level} */ (level);
   const problems = dataProblems(level);
   const none = {
     level, cols, rows, n: 0, all: 0, pair: [], sleepers: 0, deep: 0,

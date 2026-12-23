@@ -14,6 +14,8 @@ import { deviceIsCalm } from '../base/calm.js';
  */
 export function childSwitches(screen) {
   const save = screen.save();
+  /** @type {(key: string, drawing: import('../base/icons.js').IconName, on: boolean, patch: object,
+   *          more?: { fixed?: boolean, state?: string, help?: string }) => any} */
   const make = (key, drawing, on, patch, { fixed = false, state, help = `settings.${key}Help` } = {}) => ({
     key, drawing, on, fixed, help: t(help), label: t(`settings.${key}`),
     state: t(state ?? (on ? 'settings.on' : 'settings.off')),

@@ -36,7 +36,7 @@ const FOOT = 0.45;
 
 /**
  * The points that must stay in view.
- * @param {{ cols: number, rows: number, toys?: import('../../contracts.js').ToyDef[] }} level
+ * @param {{ cols: number, rows: number, toys?: import('../../contracts.js').ToyDef[], own?: boolean }} level
  * @param {{ chest: { x: number, y: number, z: number }, pip: { x: number, y: number, z: number } }} anchors
  * @param {number} [width] of the screen, in CSS pixels
  * @returns {number[][]}

@@ -12,7 +12,10 @@ import { button } from './parts.js';
 
 const STEPS = 10;
 
-/** Name in `save.mix` and drawing. */
+/**
+ * Name in `save.mix` and drawing.
+ * @type {[string, import('../base/icons.js').IconName][]}
+ */
 const SLIDERS = [['master', 'soundOn'], ['music', 'music'], ['sfx', 'spark']];
 
 function slider(screen, [name, drawing]) {

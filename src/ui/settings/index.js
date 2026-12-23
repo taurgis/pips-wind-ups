@@ -30,11 +30,10 @@ const TITLES = {
 };
 
 /**
- * @param {HTMLElement} _root dialogs are mounted on the body
  * @param {import('../../contracts.js').SettingsCallbacks} callbacks
  * @returns {import('../../contracts.js').Screen}
  */
-export function createSettings(_root, callbacks) {
+export function createSettings(callbacks) {
   let dialog = null;
   let body = null;
   let gate = null;

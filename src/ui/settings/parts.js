@@ -6,6 +6,9 @@ import { icon } from '../base/icons.js';
 /**
  * A button. `key` names it, so that the focus stays on it when the screen is
  * drawn again.
+ *
+ * @param {{ key: string, text?: string, onClick(event?: Event): void, className?: string,
+ *           children?: (Node|string)[], [attribute: string]: any }} options
  */
 export function button({ key, text, onClick, className = '', children = null, ...attributes }) {
   return el('button', {

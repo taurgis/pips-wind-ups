@@ -17,7 +17,7 @@ export function createSession(level) {
   const compiled = compile(level);
   if (compiled.problems.length) throw new Error(`Level ${level.id}: ${compiled.problems.join(', ')}`);
   const solver = createSolver(compiled);
-  const startPosition = () => ({ ...START });
+  const startPosition = () => /** @type {import('../contracts.js').Position} */ ({ ...START });
   let position = startPosition();
   let history = [];
 

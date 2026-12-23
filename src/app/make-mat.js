@@ -35,7 +35,10 @@ function coloured(mat, i) {
   return withToy(mat, i, { ...toy, color });
 }
 
-/** A new toy on the tile. A long one lies to the right of it, or else wherever it fits over it. */
+/**
+ * A new toy on the tile. A long one lies to the right of it, or else wherever it fits over it.
+ * @returns {Change}
+ */
 function put(mat, kind, [col, row]) {
   if (mat.toys.length >= MOST_MAT_TOYS) return { refused: 'full' };
   const poses = [['R', col, row], ['R', col - 1, row], ['D', col, row], ['D', col, row - 1]];
@@ -49,6 +52,7 @@ function put(mat, kind, [col, row]) {
   return { refused: 'room' };
 }
 
+/** @returns {Change} */
 function nightcap(mat, i) {
   const { sleep, ...awake } = mat.toys[i];
   if (sleep) return { mat: withToy(mat, i, awake), toy: i, did: 'wake' };

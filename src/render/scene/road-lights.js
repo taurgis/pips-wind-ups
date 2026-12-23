@@ -27,7 +27,7 @@ const PURPLE = '#7449cf';
 const LILAC = '#bfa6f5';
 const PAPER = '#fffbf1';
 
-/** Vertices each mesh has room for; more than any mat can ask for. */
+/** @internal Vertices each mesh has room for; more than any mat can ask for. */
 export const ROOM = { floor: 9000, top: 900 };
 /** Above the floor, and under the lights of `highlights.js`. */
 const FLOOR = 0.011;

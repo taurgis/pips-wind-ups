@@ -12,6 +12,7 @@
  *   grown-ups' sum opens again.
  */
 
+/** @internal */
 export const NAV_STATE_KEY = '__pipNav';
 
 function makeSessionId() {
@@ -28,8 +29,8 @@ function buildHistoryState(baseState, session, depth, id) {
  * Create a central back-navigation stack synchronized with `window.history`.
  *
  * @param {object} [options]
- * @param {Window|object} [options.win] window-like EventTarget (`addEventListener`/`removeEventListener`)
- * @param {History|object} [options.history] history-like object (`state`, `pushState`, `replaceState`, `go`)
+ * @param {any} [options.win] window-like EventTarget (`addEventListener`/`removeEventListener`)
+ * @param {any} [options.history] history-like object (`state`, `pushState`, `replaceState`, `go`)
  */
 export function createBackNavigation(options = {}) {
   const win = options.win !== undefined ? options.win : (typeof window !== 'undefined' ? window : null);

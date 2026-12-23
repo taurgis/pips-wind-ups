@@ -12,7 +12,7 @@ import { firstPicture } from '../scene/prepare.js';
 import { KINDS } from '../toys/kinds.js';
 import { INK } from '../toys/palette.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
-import { fitBody, TURN } from './fit.js';
+import { fitBody, SHELF_TURN } from './fit.js';
 
 /** A finger finds a toy on the start screen in a square of at least this many pixels. */
 const FINGER = 48;
@@ -64,7 +64,7 @@ export function createStartToys(scene, camera) {
       body.computeBoundingBox();
       const { scale, feet, across } = fitBody(body, box);
       const [x, y, z] = onFloor(box.x + box.width / 2, feet);
-      const rest = { key: toys[i].key, x, y, z, scale, turn: face * TURN };
+      const rest = { key: toys[i].key, x, y, z, scale, turn: face * SHELF_TURN };
       Object.assign(toy, { x, y, z, scale, turn: rest.turn });
 
       const disc = new Mesh(shade.geometry, shade.material);

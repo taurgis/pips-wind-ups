@@ -1,7 +1,6 @@
 /** What the settings write is what the next visit reads. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import messages from '../../../src/ui/settings/messages.js';
 import { loadStore, saveStore } from '../../../src/platform/store.js';
 import { freshSave, setUp } from './harness.js';
 
@@ -29,9 +28,4 @@ test('every setting survives a reload', () => {
     assert.deepEqual(next[field], value, field);
     assert.notDeepEqual(freshSave()[field], value, `${field} was changed by the test`);
   }
-});
-
-test('Dutch and English have the same texts', () => {
-  const keys = (locale) => Object.keys(messages[locale]).sort();
-  assert.deepEqual(keys('nl'), keys('en'));
 });

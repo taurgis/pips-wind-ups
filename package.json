@@ -13,14 +13,15 @@
     "preview": "vite preview --host 0.0.0.0",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "deadcode": "fallow dead-code",
+    "deadcode": "fallow dead-code && fallow dead-code --production",
+    "typecheck": "tsc -p jsconfig.json",
     "test": "node --import ./tests/helpers/register.mjs --test \"tests/**/*.test.js\"",
     "lint:compat": "node tools/compat-lint.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
     "levels": "node tools/levels.mjs",
     "images": "node tools/brand/make-images.mjs",
     "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
-    "verify": "npm run lint && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses && npm run levels check",
+    "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses && npm run levels check",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
@@ -29,10 +30,12 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@types/three": "0.187.0",
     "acorn": "8.19.2",
     "fallow": "3.59.0",
     "oxlint": "1.98.0",
     "playwright": "1.63.0",
+    "typescript": "7.1.2",
     "vite": "8.4.4",
     "vite-plugin-pwa": "2.0.0"
   }

@@ -114,7 +114,16 @@ function openBar(phraseCtx, bar) {
   const swell = (step) => 0.84 + 0.2 * Math.sin(Math.PI * Math.min(1, ((bar + step / s) / BARS_PER_PHRASE) * 1.02) ** 1.3);
   const late = (step) => (bar === BARS_PER_PHRASE - 1 && step >= HALF ? 0.022 * ((step - HALF) / HALF) ** 2 : 0);
 
-  /** One note; `off` in seconds, `force`: also where it rubs against the tune. */
+  /**
+   * One note; `off` in seconds, `force`: also where it rubs against the tune.
+   * @param {string} layer
+   * @param {string} voice
+   * @param {number} midi
+   * @param {number} step
+   * @param {number} dur
+   * @param {number} velocity
+   * @param {{ off?: number, side?: number, force?: boolean }} [more]
+   */
   const put = (layer, voice, midi, step, dur, velocity, { off = 0, side, force = false } = {}) => {
     if (step >= s || (!force && rubs(midi, step))) return;
     if (voice !== 'pad' && voice !== 'brush' && voice !== 'wood') onsets.add(step);

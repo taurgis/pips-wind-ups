@@ -263,6 +263,8 @@ function alongTail(x, y, z) {
  * The making of him in parts, for a screen that may not stand still for all of it
  * at once: run every one of `steps`, then `join` gives the geometry.
  * @param {typeof import('../engine/geo.js').DETAIL['high']} detail
+ *
+ * @internal
  */
 export function pipShapes(detail) {
   const d = { arm: [Math.max(5, detail.tube[0] - 2), Math.max(6, detail.sides - 4)], ...detail };

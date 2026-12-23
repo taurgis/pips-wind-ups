@@ -26,7 +26,7 @@
     "no-throw-literal": "error",
     "max-depth": ["warn", 5],
     "max-params": ["warn", 8],
-    "complexity": ["warn", 40],
+    "complexity": ["error", 25],
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
     "import/no-self-import": "error",

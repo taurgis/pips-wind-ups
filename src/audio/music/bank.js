@@ -24,14 +24,14 @@ const TWO_TAKES = new Set(['kalimba', 'marimba']);
 /** Instruments without a pitch: one buffer does it all. */
 const UNPITCHED = new Set(['brush', 'wood']);
 /** The lowest and highest note the composer gives each part (tests keep this true). */
-const RANGE = Object.freeze({ lead: [57, 88], arp: [55, 86], bell: [72, 90], bass: [36, 59], pad: [48, 72] });
+const RANGE = Object.freeze(/** @type {Record<string, [number, number]>} */ ({ lead: [57, 88], arp: [55, 86], bell: [72, 90], bass: [36, 59], pad: [48, 72] }));
 
 const baseOf = (instrument, midi) => (UNPITCHED.has(instrument) ? 60 : Math.round(midi / SPACING) * SPACING);
 const groupOf = (instrument, hard) => `${instrument}:${hard ? 'hard' : 'soft'}`;
 /** Whether the part in `layer` gets the hard take of this instrument. */
 export const isHard = (instrument, layer) => TWO_TAKES.has(instrument) && layer === 'melody';
 
-/** Every note a theme can ask for, the most audible first. */
+/** @internal Every note a theme can ask for, the most audible first. */
 export function notesFor(theme) {
   const notes = new Map();
   const add = (voice, layer, [low, high]) => {

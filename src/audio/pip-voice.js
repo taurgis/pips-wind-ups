@@ -19,14 +19,16 @@ import { hashSeed, mulberry32 } from './music/theory.js';
 const PIP_MOODS = Object.freeze(['auto', 'ask', 'cheer', 'calm', 'oops', 'tired']);
 /** The game's moods of Pip; 'talk' and 'point' follow the punctuation of the line. */
 const GAME_MOODS = Object.freeze({ talk: 'auto', point: 'auto' });
+/** @internal */
 export const MAX_SYLLABLES = 16;
+/** @internal */
 export const MIN_GAP_S = 0.8;       // silence required after a line before the next may start
 const BASE_HZ = 470;
 const PENTATONIC = [0, 2, 4, 7, 9];
 const VOWEL_FORMANT = { a: 850, e: 1750, i: 2300, o: 1000, u: 1250, y: 2000 };
 const ACCENTED = { à: 'a', â: 'a', ä: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', î: 'i', ï: 'i', ô: 'o', ö: 'o', ù: 'u', û: 'u', ü: 'u', œ: 'e' };
 
-/** 'ask' for "?" (also Arabic and full-width), 'cheer' for "!", otherwise 'calm'; an explicit mood wins. */
+/** @internal 'ask' for "?" (also Arabic and full-width), 'cheer' for "!", otherwise 'calm'; an explicit mood wins. */
 export function pipMoodFor(text, gameMood = 'auto') {
   const mood = GAME_MOODS[gameMood] ?? gameMood;
   if (mood !== 'auto' && PIP_MOODS.includes(mood)) return mood;
@@ -59,6 +61,8 @@ function vowelsOf(word) {
 /**
  * Pure plan for one line.
  * @returns {{ mood: string, duration: number, syllables: Array<{at:number,dur:number,freq:number,formant:number,vel:number}> }}
+ *
+ * @internal
  */
 export function planPipLine(text, mood = 'auto') {
   const line = String(text || '').trim();

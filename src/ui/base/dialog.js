@@ -31,7 +31,7 @@ export const isDialogOpen = () => openCount > 0;
  * @param {string} [options.contentHtml] Inner HTML appended after the shared close button.
  * @param {string|((card: HTMLElement) => HTMLElement|null)} [options.initialFocus]
  * @param {(event: KeyboardEvent) => void} [options.onKeyDown] Extra key handler (e.g. arrow paging).
- * @param {() => void} [options.onClose] Called once when the dialog closes.
+ * @param {(options?: any) => void} [options.onClose] Called once when the dialog closes.
  * @param {Document} [options.doc] Document override for tests.
  */
 export function openDialog({
@@ -46,7 +46,7 @@ export function openDialog({
   onClose = null,
   doc = document,
 }) {
-  const opener = doc.activeElement;
+  const opener = /** @type {HTMLElement} */ (doc.activeElement);
   const overlay = doc.createElement('div');
   overlay.className = ['modal', overlayClass, calm ? 'is-calm' : ''].filter(Boolean).join(' ');
   overlay.setAttribute('role', 'presentation');
@@ -69,8 +69,9 @@ export function openDialog({
   const closeButton = card.querySelector('.modal-close');
   let closed = false;
 
+  /** @returns {HTMLElement[]} */
   function focusables() {
-    return [...card.querySelectorAll(FOCUSABLE)].filter(isVisibleFocusable);
+    return /** @type {HTMLElement[]} */ ([...card.querySelectorAll(FOCUSABLE)]).filter(isVisibleFocusable);
   }
 
   function close(options) {
@@ -99,7 +100,7 @@ export function openDialog({
       }
       const first = items[0];
       const last = items[items.length - 1];
-      const active = doc.activeElement;
+      const active = /** @type {HTMLElement} */ (doc.activeElement);
       const inside = typeof card.contains === 'function' ? card.contains(active) : items.includes(active);
       if (event.shiftKey) {
         if (!inside || active === first) {
@@ -116,7 +117,7 @@ export function openDialog({
   }
 
   overlay.addEventListener('click', (event) => {
-    const closer = event.target?.closest?.('[data-dialog-close]');
+    const closer = /** @type {Element} */ (event.target)?.closest?.('[data-dialog-close]');
     if (closer) close();
   });
 
@@ -128,8 +129,8 @@ export function openDialog({
     if (closed) return;
     const target = typeof initialFocus === 'function'
       ? initialFocus(card)
-      : card.querySelector(initialFocus);
-    (target || closeButton)?.focus?.();
+      : /** @type {HTMLElement} */ (card.querySelector(initialFocus));
+    /** @type {HTMLElement} */ (target || closeButton)?.focus?.();
   };
 
   focusInitial();

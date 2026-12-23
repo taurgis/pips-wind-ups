@@ -120,8 +120,8 @@ export const CLAY = Object.freeze({ dark: new Color(0.7, 0.7, 0.7), light: new C
 const matrix = new Matrix4();
 const euler = new Euler();
 function place(geometry, c, rot) {
-  if (rot) geometry.applyMatrix4(matrix.makeRotationFromEuler(euler.set(...rot)));
-  if (c) geometry.translate(...c);
+  if (rot) geometry.applyMatrix4(matrix.makeRotationFromEuler(euler.set(.../** @type {[number, number, number]} */ (rot))));
+  if (c) geometry.translate(.../** @type {[number, number, number]} */ (c));
   return geometry;
 }
 
@@ -141,7 +141,13 @@ export function blob({ c, r, seg, shape = null, rot = null }, spec, tint) {
   return paint(smooth(geometry), spec, tint);
 }
 
-/** Rounded box. The coarsest quality makes a squared-off ball, at a third of the cost. */
+/**
+ * Rounded box. The coarsest quality makes a squared-off ball, at a third of the cost.
+ * @param {{ c?: number[], size: number[], radius: number, rot?: number[],
+ *           detail: { box: number, [more: string]: any } }} shape
+ * @param {any} spec see `paint`
+ * @param {number} [tint]
+ */
 export function box({ c, size: [w, h, d], radius, rot = null, detail }, spec, tint) {
   if (detail.box === 0) {
     const square = (value) => Math.sign(value) * Math.abs(value) ** 0.5;
@@ -176,7 +182,7 @@ export function ring({ c, radius, tube: thickness, rot = null, seg, arc = Math.P
 
 /** Flat box without rounding, for strokes and planks. */
 export function slab({ c, size, rot = null }, spec, tint) {
-  const geometry = new BoxGeometry(...size);
+  const geometry = new BoxGeometry(.../** @type {[number, number, number]} */ (size));
   geometry.deleteAttribute('uv');
   place(geometry, c, rot);
   return paint(geometry, spec, tint);

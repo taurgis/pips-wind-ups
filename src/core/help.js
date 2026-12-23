@@ -15,7 +15,8 @@ function firstWoken(compiled, position, solver, asleep) {
   while (at.gone !== compiled.all) {
     const toy = solver.hint(at);
     if (toy === null) break;
-    const outcome = play(compiled, at, toy);
+    // The solver only names a toy that drives.
+    const outcome = /** @type {import('../contracts.js').DriveOutcome} */ (play(compiled, at, toy));
     for (const step of outcome.steps) {
       const driver = step.kind === 'drive' ? step.drivers.find((one) => (asleep >> one.toy) & 1) : undefined;
       if (driver) return driver.toy;

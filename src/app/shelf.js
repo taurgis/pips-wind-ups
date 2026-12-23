@@ -16,12 +16,14 @@ const COLOURS = 6;
  * The toy of each room, and the colour of its first visit. The toy shop (room 8)
  * and the fairground (10) have no shape of their own: a mouse and a robot.
  */
+/** @type {[kind: string, color: number][]} */
 const ROOM_TOYS = [
   ['robot', 0], ['duck', 3], ['teapot', 4], ['ladybird', 1], ['horse', 5],
   ['frog', 5], ['clock', 1], ['mouse', 3], ['music', 3], ['robot', 5],
 ];
 
 /** What the toy of a room wears on each visit; on the first it is plain. */
+/** @type {(import('../contracts.js').Finish | undefined)[]} */
 const FINISHES = [undefined, 'spots', 'stripes'];
 
 /** A robot, mouse or train for each clever moment. No set has the same kind in the same colour. */
@@ -73,7 +75,7 @@ const ROOM_KINDS = { 2: 'duck', 3: 'teapot', 4: 'ladybird', 5: 'horse' };
 /** Places on a room's board (0 to 7) that held its own toy, so it led and ended the row. */
 const OWN_PLACES = [0, 2, 4, 6, 7];
 
-/** @param {number} levelId */
+/** @internal @param {number} levelId */
 export function levelToy(levelId) {
   const room = roomOf(levelId);
   const own = OWN_PLACES.indexOf(placeInSet(levelId));
@@ -81,7 +83,7 @@ export function levelToy(levelId) {
   return { kind: KINDS[(levelId - 1) % KINDS.length], color: (levelId - 1) % COLOURS };
 }
 
-/** @param {number[]} solved @returns {number[]} the sets with all eight levels solved */
+/** @internal @param {number[]} solved @returns {number[]} the sets with all eight levels solved */
 export function tidiedSets(solved) {
   const done = new Set(solved);
   return SETS.map((_, i) => i + 1)

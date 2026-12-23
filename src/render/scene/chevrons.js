@@ -39,7 +39,12 @@ const PAST = 0.62;
 /** A frog's chevron that another one crowds moves on over its tile instead of back. */
 const FURTHER = 0.4;
 
-/** Tiles between the frog and the edge of the mat, the way it faces. */
+/**
+ * Tiles between the frog and the edge of the mat, the way it faces.
+ * @param {{ cols: number, rows: number }} mat
+ * @param {number[]} at
+ * @param {number[]} way
+ */
 function tilesAhead({ cols, rows }, [c, r], [dx, dz]) {
   if (dx) return dx > 0 ? cols - 1 - c : c;
   return dz > 0 ? rows - 1 - r : r;

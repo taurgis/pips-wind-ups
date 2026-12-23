@@ -13,6 +13,7 @@ import { actorInk } from '../../../src/render/engine/materials.js';
 import { createShelfScene } from '../../../src/render/shelf/shelfScene.js';
 import { KINDS } from '../../../src/render/toys/kinds.js';
 import { SETS } from '../../../src/shared/campaign.js';
+import { workload } from '../../helpers/workload.mjs';
 
 const WIDTH = 360;
 const HEIGHT = 500;
@@ -23,22 +24,11 @@ const boxes = (toys, across = 5) => toys.map((toy, i) => ({
   box: { x: 20 + (i % across) * 64, y: 20 + Math.floor(i / across) * 66, width: 56, height: 60 },
 }));
 
+/** This view casts no shadows, and has no ink line but that of the toys. */
+const drawn = (scene) => workload([scene], { shadows: false, actorInk: actorInk.visible, sceneInk: true });
+
 const EARNED = [...SETS.map((_, i) => prizeOf({ set: i + 1 })), ...FEATS.map((feat) => prizeOf({ feat }))];
 const BEFORE = Array.from({ length: 40 }, (_, i) => ({ key: `level:${i + 1}`, ...levelToy(i + 1) }));
-
-/** Draw calls and triangles; this view casts no shadows. */
-function workload(scene) {
-  let calls = 0;
-  let triangles = 0;
-  scene.traverseVisible((object) => {
-    if (!object.isMesh) return;
-    const count = object.isInstancedMesh ? object.count : 1;
-    if (!count || (object.userData.ink && object.material === actorInk && !actorInk.visible)) return;
-    calls += 1;
-    triangles += (object.geometry.index.count / 3) * count;
-  });
-  return { calls, triangles };
-}
 
 function shelf(spots) {
   const view = createShelfScene();
@@ -97,7 +87,7 @@ for (const [label, spots] of [
 ]) {
   // The smallest budget of the three is Battery saver's: 40 draw calls and 40,000 triangles.
   test(`${label} stays inside the budget of all three qualities`, (t) => {
-    const { calls, triangles } = workload(shelf(spots).scene);
+    const { calls, triangles } = drawn(shelf(spots).scene);
     t.diagnostic(`${calls} draw calls, ${Math.round(triangles)} triangles`);
     assert.ok(calls <= 40, `${calls} draw calls`);
     assert.ok(triangles <= 40_000, `${triangles} triangles`);
@@ -341,7 +331,7 @@ test('the start screen with any three toys stays inside the budget of Balanced',
   let worst = { calls: 0, triangles: 0 };
   for (let first = 0; first < KINDS_ALL.length; first++) {
     const view = corner(343, 299, trio([0, 1, 2].map((n) => KINDS_ALL[(first + n) % KINDS_ALL.length])));
-    const load = workload(view.scene);
+    const load = drawn(view.scene);
     worst = { calls: Math.max(worst.calls, load.calls), triangles: Math.max(worst.triangles, load.triangles) };
     view.dispose();
   }

@@ -16,7 +16,12 @@ import { savesPart } from './corner-saves.js';
 import { timePart } from './corner-time.js';
 import { button } from './parts.js';
 
-/** In the order of Pocket Forts. `about` has a name of its own: this game has no support link. */
+/**
+ * In the order of Pocket Forts. `about` has a name of its own: this game has no support link.
+ * Each view takes what it needs from the screen.
+ * @type {{ id: string, drawing: import('../base/icons.js').IconName, title: string,
+ *          view(screen: any): HTMLElement[] }[]}
+ */
 export const PARTS = [
   { id: 'time', drawing: 'clock', title: 'settings.time', view: timePart },
   { id: 'game', drawing: 'spark', title: 'settings.game', view: gamePart },
@@ -55,8 +60,8 @@ function tabs(open, showPart) {
 }
 
 /**
- * @param {{ part(): string, showPart(id: string, focus?: boolean): void, note(): string }} screen
- *   and what the open part asks for
+ * @param {{ part(): string, showPart(id: string, focus?: boolean): void, note(): string,
+ *           [more: string]: any }} screen and what the open part asks for
  * @returns {HTMLElement[]}
  */
 export function grownupsView(screen) {

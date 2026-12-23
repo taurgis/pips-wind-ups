@@ -49,7 +49,7 @@ export function createRoomKeeper(parent) {
       const key = JSON.stringify(wanted);
       if (next === room && key === args) return;
       dispose();
-      built = next.build(...wanted);
+      built = next.build(.../** @type {Parameters<typeof next.build>} */ (wanted));
       room = next;
       args = key;
       parent.add(built);

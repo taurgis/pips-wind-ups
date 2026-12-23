@@ -9,7 +9,7 @@
 import './mini-mat.css';
 import { t } from '../../i18n/index.js';
 
-/** Kinds that cover two tiles. A test holds this to `lengthOf` of core/toys.js. */
+/** @internal Kinds that cover two tiles. A test holds this to `lengthOf` of core/toys.js. */
 export const LONG_KINDS = Object.freeze(['train']);
 
 const STEP = { R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1] };

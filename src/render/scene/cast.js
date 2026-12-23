@@ -11,7 +11,7 @@ import { createTrips } from './rim.js';
 
 /** How large a toy is once it lies in the chest. */
 export const BOXED = 0.42;
-/** At rest, one toy that can go gives a small hop after this long, then the next one after as long. */
+/** @internal At rest, one toy that can go gives a small hop after this long, then the next one after as long. */
 export const HOP_AFTER = 4;
 const HOP_SECONDS = 0.5;
 const HOP_HIGH = 0.1;
@@ -37,7 +37,7 @@ export function heapSpot(mouth, i, long = false) {
   };
 }
 
-/** Nightcaps a sleeper still wears in a position; a toy the music box put to sleep has one. */
+/** @internal Nightcaps a sleeper still wears in a position; a toy the music box put to sleep has one. */
 export const capsOf = (def, stirred, lulled = 0) => (lulled ? 1 : Math.max(0, (def.sleep ?? 0) - (stirred ? 1 : 0)));
 
 /** @param {import('../../contracts.js').QualityPreset} preset */

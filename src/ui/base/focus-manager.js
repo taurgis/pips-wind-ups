@@ -25,7 +25,7 @@ function isNativelyFocusable(element) {
  * @param {{ preventScroll?: boolean }} [options]
  * @returns {boolean} True when focus was applied to a connected element.
  */
-export function focusScreen(element, options = {}) {
+function focusScreen(element, options = {}) {
   if (!element || typeof element.focus !== 'function') return false;
   if (element.isConnected === false) return false;
   if (!isNativelyFocusable(element) && !element.hasAttribute?.('tabindex')) {
@@ -77,7 +77,8 @@ export function bindTablist(container, options = {}) {
     container.setAttribute?.('role', 'tablist');
   }
 
-  const getTabs = () => [...container.querySelectorAll(tabSelector)].filter((tab) => !tab.disabled);
+  const getTabs = () => /** @type {HTMLButtonElement[]} */ ([...container.querySelectorAll(tabSelector)])
+    .filter((tab) => !tab.disabled);
 
   const activate = (tabOrIndex, opts = {}) => {
     const tabs = getTabs();

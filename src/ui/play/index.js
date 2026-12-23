@@ -95,7 +95,7 @@ export function createPlayUi(root, callbacks) {
   /** The toys are still arriving: the hand and Pip's line come after them. */
   let held = false;
 
-  /** Pip's chirps. Optional until app/ passes `onPipSay` on to the sound. */
+  /** Pip's chirps, for a caller that has sound. */
   const pipVoice = (text, mood) => callbacks.onPipSay?.(text, mood);
 
   /**
@@ -290,11 +290,6 @@ export function createPlayUi(root, callbacks) {
       coach.tapped(toy, type);
       render();
     },
-    pipSays(key, mood) {
-      if (!view) return;
-      coach.say(key, mood);
-      render();
-    },
     pipSaysAfter(key, mood) {
       // It shows at the next frame that has room for it (`update`).
       if (view) coach.sayAfter(key, mood);
@@ -305,9 +300,6 @@ export function createPlayUi(root, callbacks) {
       placePip();
       placeBubble();
       placeCard();
-    },
-    hand(point) {
-      if (view) placeHand(point);
     },
     busy(next) {
       moving = next;

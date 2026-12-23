@@ -23,6 +23,7 @@ const BANG_SECONDS = 0.9;
 const LULL = '#7449cf';
 /** A note that stays behind a driving music box, */
 const PUFF_NOTE = 0.7;
+/** @internal */
 export const MAX_DUST = 24;
 /** A puff of dust is this light in the middle and this dark at its rim, so it looks round without any light. */
 const DUST = ['#f3e8d3', '#c4ab88'];

@@ -15,7 +15,7 @@ const APART = 0.03;
 const overshoot = (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 
 /**
- * @param {ReturnType<import('./timeline.js').createTimeline>} timeline
+ * @param {ReturnType<typeof import('./timeline.js').createTimeline>} timeline
  * @param {() => void} stood called when the toys of a wave all stand, however it ended
  */
 export function createArrivals(timeline, stood) {

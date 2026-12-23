@@ -5,7 +5,7 @@ import { key } from '../toys/parts.js';
 
 /** How far the key leans back out of him, in radians. */
 const LEAN = 1.05;
-const AT = [0, 0.34, -0.13];
+const AT = /** @type {[number, number, number]} */ ([0, 0.34, -0.13]);
 /** The key turns about its own stem. */
 const STEM = new Vector3(0, Math.cos(LEAN), -Math.sin(LEAN));
 
@@ -19,6 +19,7 @@ export function extraParts(d) {
   return [['key', [geometry]]];
 }
 
+/** @type {(bones: Record<string, any>, out: { key: number }, size?: number) => void} */
 export function moveExtras(bones, out) {
   bones.key.quaternion.setFromAxisAngle(STEM, out.key);
 }

@@ -71,7 +71,7 @@ export function createRooms({ callbacks, back }) {
     return el('button', {
       class: `btn home-tab home-room--${room}${locked ? ' is-locked' : ''}`,
       'data-key': `room-${set}`, role: 'tab', 'aria-label': setName(set), 'aria-selected': 'false',
-    }, [icon(`room${room}`, 'home')]);
+    }, [icon(/** @type {import('../base/icons.js').IconName} */ (`room${room}`), 'home')]);
   }
 
   /** The tabs of a page, on the set with Next when it is there, else on its first. */

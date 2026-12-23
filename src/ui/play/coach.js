@@ -15,18 +15,18 @@
 
 import { wishLine } from './wish.js';
 
-/** Seconds without a sign of life before the next step. Each ignored hand adds this much again. */
+/** @internal Seconds without a sign of life before the next step. Each ignored hand adds this much again. */
 export const QUIET = 25;
-/** Seconds a helping hand stays before it counts as ignored. */
+/** @internal Seconds a helping hand stays before it counts as ignored. */
 export const SHOWN = 8;
-/** Seconds a passing line stays. */
+/** @internal Seconds a passing line stays. */
 export const PASSING = 5;
-/** Seconds without a tap on a toy before a tap on Pip may bring the hand. */
+/** @internal Seconds without a tap on a toy before a tap on Pip may bring the hand. */
 export const UNTAPPED = 10;
-/** Seconds the hand of a new idea waits, so that the child tries first. */
+/** @internal Seconds the hand of a new idea waits, so that the child tries first. */
 export const TRY_FIRST = 8;
 /** The first level where it waits: levels 1 to 40 keep their opening. */
-export const TRY_FIRST_FROM = 41;
+const TRY_FIRST_FROM = 41;
 /** Dead ends in one level before the first help. */
 const DEAD_ENDS = 2;
 /** The question of step 1 and of step 2. */
@@ -103,6 +103,7 @@ export function createCoach({ getHint, getHelp = () => null }) {
     return facts.by >= 0 || facts.jack !== undefined ? { to: 2, view: facts.way } : { to: 3 };
   }
 
+  /** @param {{ to: number, view?: import('../../contracts.js').Look }} next */
   function ask({ to, view }) {
     step = to;
     asked = view;
@@ -147,7 +148,7 @@ export function createCoach({ getHint, getHelp = () => null }) {
       return teach && !unsaid ? { key: teach, mood: 'talk' } : null;
     },
 
-    /** @returns {{ toy: number } | { undo: true } | null} what the hand points at */
+    /** @returns {{ toy: number, undo?: undefined } | { undo: true, toy?: undefined } | null} what the hand points at */
     get target() {
       if (!level || done) return null;
       if (help) return help.toy === null ? { undo: true } : { toy: help.toy };

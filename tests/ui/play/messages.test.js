@@ -21,8 +21,3 @@ for (const locale of ['nl', 'en']) {
     assert.deepEqual(TEACH_KEYS.filter((key) => !known.has(key)), []);
   });
 }
-
-test('Dutch and English have the same keys', () => {
-  const keys = (locale) => texts(messages[locale]).map(([key]) => key).sort();
-  assert.deepEqual(keys('nl'), keys('en'));
-});

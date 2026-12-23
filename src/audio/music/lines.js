@@ -25,7 +25,7 @@ function inChord(theme, midi, step) {
   return [0, 2, 4].includes(mod(degreeOf(theme, midi) - chord, 7));
 }
 
-/** One half of the written tune (0 the question, 1 the answer), counted from its start. */
+/** @internal One half of the written tune (0 the question, 1 the answer), counted from its start. */
 export function phraseOf(theme, half) {
   const length = BARS_PER_PHRASE * stepsOf(theme);
   return theme.song.tune
@@ -40,6 +40,8 @@ export function phraseOf(theme, half) {
 function faults(theme, line, start, next) {
   const s = stepsOf(theme);
   const found = [];
+  // A list of rules for one note, each a test of its own: splitting it would only spread them.
+  // oxlint-disable-next-line complexity
   line.forEach(([step, midi, dur], i) => {
     const after = line[i + 1];
     const [nextStep, nextMidi] = after ?? [BARS_PER_PHRASE * s, next];

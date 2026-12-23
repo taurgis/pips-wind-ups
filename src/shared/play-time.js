@@ -10,7 +10,7 @@ export const BREAK_CHOICES = Object.freeze([0, 3, 5, 10]);
 /** Minutes a grown-up can add once the daily limit is reached. */
 export const EXTRA_MINUTES = 15;
 
-/** @returns {string} the local day as YYYY-MM-DD */
+/** @internal @returns {string} the local day as YYYY-MM-DD */
 export function localDay(now = new Date()) {
   const date = now instanceof Date ? now : new Date(now);
   const pad = (n) => String(n).padStart(2, '0');

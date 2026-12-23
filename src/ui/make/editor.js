@@ -9,7 +9,10 @@ import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 
-/** The tray: the toys, the nightcap and the bin. A toy shows its model, the others a drawing. */
+/**
+ * The tray: the toys, the nightcap and the bin. A toy shows its model, the others a drawing.
+ * @type {{ name: string, label: string, drawing?: import('../base/icons.js').IconName }[]}
+ */
 const TOOLS = [
   { name: 'robot', label: 'make.kind.robot' },
   { name: 'mouse', label: 'make.kind.mouse' },

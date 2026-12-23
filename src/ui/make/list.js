@@ -42,5 +42,5 @@ export function createList({ mats, taken, focus }, callbacks) {
     el('header', { class: 'make-head' }, [back, el('h1', { text: t('make.title') })]),
     el('div', { class: 'make-places' }, places),
   ]);
-  return { node, focus: places[focus].children[0] };
+  return { node, focus: /** @type {HTMLElement} */ (places[focus].children[0]) };
 }

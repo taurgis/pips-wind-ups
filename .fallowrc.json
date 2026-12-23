@@ -10,14 +10,16 @@
   ],
   "ignorePatterns": ["docs/**"],
   "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],
+  // Errors, so that they stop `npm run verify`. An export that only a test or a tool uses
+  // says so with `@internal` in its comment (tests/tooling/internal.test.js).
   "rules": {
     "circular-dependencies": "error",
     "unresolved-imports": "error",
-    "unused-files": "warn",
-    "unused-exports": "warn",
-    "unused-class-members": "warn",
-    "unlisted-dependencies": "warn",
+    "unused-files": "error",
+    "unused-exports": "error",
+    "unused-class-members": "error",
+    "unlisted-dependencies": "error",
     "unlisted-binaries": "off",
-    "duplicate-exports": "warn"
+    "duplicate-exports": "error"
   }
 }

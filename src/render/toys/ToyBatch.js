@@ -57,11 +57,17 @@ const scaling = new Vector3();
 const rotation = new Quaternion();
 const euler = new Euler();
 
-/** A matrix from a place, a turn [x, y, z] and a size (one number or three). */
+/**
+ * A matrix from a place, a turn [x, y, z] and a size (one number or three).
+ * @param {Matrix4} out
+ * @param {number[]} place
+ * @param {number[]} turn
+ * @param {number | number[]} size
+ */
 function compose(out, [x, y, z], [rx, ry, rz], size) {
   rotation.setFromEuler(euler.set(rx, ry, rz, 'YXZ'));
   if (typeof size === 'number') scaling.setScalar(size);
-  else scaling.set(...size);
+  else scaling.set(.../** @type {[number, number, number]} */ (size));
   return out.compose(position.set(x, y, z), rotation, scaling);
 }
 

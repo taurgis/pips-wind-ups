@@ -11,6 +11,8 @@ const REFLECTIONS = 8;
 /**
  * Stereo IR as plain Float32Arrays [left, right]. Deterministic in (sampleRate, seconds, seed).
  * Energy is normalized so the wet gain alone sets the reverb level.
+ *
+ * @internal
  */
 export function generateImpulse(sampleRate, seconds = 1.5, seed = 7, rt60 = 1.25) {
   const length = Math.max(1, Math.floor(sampleRate * seconds));

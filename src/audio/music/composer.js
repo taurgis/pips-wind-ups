@@ -15,12 +15,14 @@ import {
 } from './theory.js';
 import { composeSongBar } from './song.js';
 
+/** @internal */
 export const STEPS_PER_BAR = 16;
 /** A theme with a song may be in three quarter time: 12 steps a bar. */
 export const stepsPerBar = (theme) => (theme.song ? theme.song.beats * 4 : STEPS_PER_BAR);
 const BARS_PER_PHRASE = 8;
 
 // Layer names double as keys of every theme's `layers` weights.
+/** @internal */
 export const LAYERS = Object.freeze(['pad', 'keys', 'arp', 'melody', 'counter', 'bass', 'shaker', 'tick', 'bell', 'fill']);
 
 const MELODY_LOW = 57;
@@ -41,7 +43,7 @@ export const harmonyTonic = (theme) => theme.home ?? 48 + (((theme.tonic % 12) +
 
 const ROLES = Object.freeze(['statement', 'develop', 'break', 'return']);
 
-/** Phrase-level plan: every choice that stays constant for 8 bars. Pure and cached by createSong. */
+/** @internal Phrase-level plan: every choice that stays constant for 8 bars. Pure and cached by createSong. */
 export function planPhrase(theme, seed, phraseIndex) {
   const rng = mulberry32(hashSeed(seed, theme.id, 'phrase', phraseIndex));
   const role = phraseIndex === 0 ? 'intro' : ROLES[Math.floor(rng() * ROLES.length)];

@@ -20,7 +20,8 @@ registerMessages('home', messages);
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
- * @returns {import('../../contracts.js').Screen & { refresh(): void, syncSound(): void }}
+ * @returns {{ open(name?: string, from?: string): void, refresh(): void, syncSound(): void, close(): void }}
+ *   `from`: the screen left, for the focus
  */
 export function createHome(root, callbacks) {
   const stage = createStage(callbacks.createShelfView);

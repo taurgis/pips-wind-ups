@@ -21,8 +21,8 @@ import { thingsOf } from './surprise.js';
 
 export { FLOOR };
 
-/** The light of the first, second and third time a child comes into a room. */
-export const VISITS = Object.freeze(['day', 'evening', 'morning']);
+/** @internal The light of the first, second and third time a child comes into a room. */
+export const VISITS = Object.freeze(/** @type {const} */ (['day', 'evening', 'morning']));
 
 /**
  * What stands at one place on this visit: the makers are for the first, second
@@ -30,6 +30,7 @@ export const VISITS = Object.freeze(['day', 'evening', 'morning']);
  * @param {number} visit from 1
  * @param {...() => any[]} makers
  */
+/** @type {<T>(visit: number, ...makers: (() => T)[]) => T} */
 export const byVisit = (visit, ...makers) => makers[Math.min(visit, makers.length) - 1]();
 /** Height of a flat layer above the floor: higher numbers lie on top. */
 const layer = (n) => FLOOR + 0.004 + n * 0.008;
@@ -150,7 +151,7 @@ function floorOf(parts, texture) {
  * @param {(cols: number, rows: number) => any[]} room.ground flat things
  * @param {(cols: number, rows: number, d: any, visit: number) => any[]} room.props standing things, the chest included
  * @param {boolean} [room.outdoor] no window lights it
- * @returns {import('../../contracts.js').Room & { anchors: Function, visits: import('../../contracts.js').Room[] }}
+ * @returns {import('../../contracts.js').Room & { visits: import('../../contracts.js').Room[] }}
  */
 export function createRoom({ background, mat, base, ground, props, outdoor = false }) {
   /** @param {keyof typeof LIGHTS} light @param {number} visit */

@@ -85,7 +85,7 @@ const PATHS = {
 
 /**
  * @param {IconName} name
- * @param {'home'|'play'|'prompt'|'settings'|'gate'|'make'} screen whose style sheet draws it: the classes
+ * @param {'home'|'play'|'prompt'|'settings'|'gate'|'make'|'sign'} screen whose style sheet draws it: the classes
  *   are `<screen>-icon` and `<screen>-icon--<name>`
  * @param {string} [extra] class names
  */

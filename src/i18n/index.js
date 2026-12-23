@@ -9,15 +9,14 @@
 
 import { LOCALES, LOCALE_IDS, matchLocale } from './locale-list.js';
 
-export { LOCALES, LOCALE_IDS };
+export { LOCALE_IDS };
 
 const FALLBACKS = ['en', 'nl'];
 const namespaces = new Map();
-const listeners = new Set();
 const pluralRules = new Map();
 let locale = 'nl';
 
-/** @param {string} id */
+/** @internal @param {string} id */
 export function localeDir(id) {
   return LOCALES.find((entry) => entry.id === id)?.dir || 'ltr';
 }
@@ -26,16 +25,14 @@ export function getLocale() {
   return locale;
 }
 
-/** Set the language, mirror it on `<html lang dir>` and tell the listeners. */
+/** Set the language and mirror it on `<html lang dir>`. */
 export function setLocale(next) {
-  const previous = locale;
   locale = LOCALE_IDS.includes(next) ? next : 'en';
   const root = typeof document !== 'undefined' ? document.documentElement : null;
   if (root) {
     root.lang = locale;
     root.dir = localeDir(locale);
   }
-  if (locale !== previous) for (const listener of [...listeners]) listener(locale);
   return locale;
 }
 
@@ -51,12 +48,6 @@ export function detectLocale(nav = typeof navigator !== 'undefined' ? navigator 
     if (id) return id;
   }
   return 'en';
-}
-
-/** @param {(locale: string) => void} listener @returns {() => void} unsubscribe */
-export function onLocale(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
 }
 
 /** @param {string} namespace @param {Record<string, object>} byLocale */

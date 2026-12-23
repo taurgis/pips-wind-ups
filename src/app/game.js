@@ -59,7 +59,7 @@ const BOARD_MOODS = ['point', 'tired'];
 /**
  * @param {Object} deps
  * @param {HTMLElement} deps.root
- * @param {import('../contracts.js').Board & { readonly marked?: number }} deps.board
+ * @param {import('../contracts.js').Board} deps.board
  * @param {import('../contracts.js').Audio} deps.audio
  * @param {import('../contracts.js').Reader} deps.reader
  * @param {import('../contracts.js').Level[]} deps.levels
