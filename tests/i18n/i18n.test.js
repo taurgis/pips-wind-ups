@@ -46,6 +46,12 @@ test('plurals follow the language the text comes from', () => {
   assert.equal(t('demo.toys', { count: 1 }), '1 toy');
 });
 
+test('a French line never breaks before its ! ? : ; or inside « »', () => {
+  registerMessages('french', { fr: { shout: 'Où ça ? « Ici » ; là : oui !' } });
+  setLocale('fr');
+  assert.equal(t('french.shout'), 'Où ça\u00a0? «\u00a0Ici\u00a0»\u00a0; là\u00a0: oui\u00a0!');
+});
+
 test('numbers can be written in words in every language', () => {
   for (const locale of LOCALE_IDS) assert.ok(numberWords(42, locale), locale);
 });
