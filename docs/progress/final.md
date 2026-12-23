@@ -23,6 +23,11 @@ On the production build, in headless Chromium with a software renderer on Linux.
 - **Pictures for the install window** (`docs/audit/pwa.md`, finding 10): four in the manifest and three in the README, all made by `npm run images`. They are not in the offline files. A second start now uses the window that is open (`launch_handler`).
 - **Documents for a finished game** (`docs/audit/code-structure.md`, finding 14): `CLAUDE.md` rewritten, a new [how-to](../how-to.md), `architecture.md` without owners, and the plans marked as record. `plan.md` and `progress/` did not move to a history folder: many documents link to them.
 
+Added after the move, in a pull request:
+
+- **Words broke in two on small phones:** Again in Portuguese and Italian and the line in the mat maker (phone held sideways), the button at the end of a room in Russian and the title over the own mats in Spanish (320 px), and Korean wherever a part's own rule won over the one for the language. Measured again in all 16 languages at 320x568 and 667x375 on the start screen, rooms, own mats, maker, settings, shelf, a level and the cards: no word breaks. Chinese had not been measured by the first overflow script (it asked for a code the game does not have); it has now.
+- **The first tap built the whole echo of the sound** (45 ms with the processor four times slower). It is now made afterwards in small bits, while nothing moves, so the first seconds sound a little drier. As in Pip's Fireflies.
+
 ## Stutter, as far as it can be measured here
 
 With the processor four times slower, the longest single step was:

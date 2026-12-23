@@ -166,3 +166,22 @@ test('no note is built while the music is off', () => {
   for (const timer of win.intervals) timer.fn();
   assert.equal(win.contexts[0].buffersMade, made);
 });
+
+test('the room is made after the first tap, a bit at a time, while nothing moves', () => {
+  const win = fakeWindow();
+  const clock = { ms: 0 };
+  const audio = createAudio({ window: win, document: { hidden: false }, seed: 1, now: () => clock.ms });
+  audio.unlock();
+  const room = win.contexts[0].nodes.find((node) => node.kind === 'convolver');
+  const beat = (ms) => {
+    clock.ms += ms;
+    win.contexts[0].currentTime += ms / 1000;
+    for (const timer of win.intervals) timer.fn();
+  };
+  beat(100);
+  assert.ok(!room.buffer, 'the tap makes no room');
+  let beats = 0;
+  for (; !room.buffer && beats < 100; beats++) beat(2100);
+  assert.ok(beats > 2, 'in several bits');
+  assert.equal(room.buffer.getChannelData(1).length, Math.floor(win.contexts[0].sampleRate * 1.5));
+});

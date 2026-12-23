@@ -164,6 +164,7 @@ export class FakeContext {
     this.state = state;
     this.allowResume = true;
     this.nodes = [];
+    this.buffersMade = 0;
     this.destination = new Node(this, 'destination');
   }
 
@@ -194,7 +195,7 @@ export class FakeContext {
   }
 
   createBuffer(channels, length, sampleRate) {
-    this.buffersMade = (this.buffersMade ?? 0) + 1;
+    this.buffersMade += 1;
     const data = Array.from({ length: channels }, () => new Float32Array(length));
     return { length, sampleRate, getChannelData: (i) => data[i] };
   }

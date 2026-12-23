@@ -48,7 +48,8 @@ export function busGains(volumes, muted = false) {
   };
 }
 
-export function buildGraph(ctx) {
+/** @param {any} ctx @param {{ later?: boolean }} [options] `later`: the reverb waits for `fillRoom` */
+export function buildGraph(ctx, { later = false } = {}) {
   const master = ctx.createGain();
   const sfx = ctx.createGain();
   const sfxSend = ctx.createGain();
@@ -62,7 +63,7 @@ export function buildGraph(ctx) {
   const reverbSend = ctx.createGain();
   const compressor = ctx.createDynamicsCompressor();
   const limiter = ctx.createDynamicsCompressor();
-  const reverb = createReverb(ctx, { seconds: 1.5, seed: 11 });
+  const reverb = createReverb(ctx, { seconds: 1.5, seed: 11, later });
   sfxSend.gain.value = 0.1;
   sfxTone.type = 'lowpass';
   sfxTone.frequency.value = SFX_ECHO_HZ;
@@ -108,5 +109,5 @@ export function buildGraph(ctx) {
   master.connect(compressor);
   compressor.connect(limiter);
   limiter.connect(ctx.destination);
-  return { master, sfx, music, musicIn, duck, musicFilter, reverbSend };
+  return { master, sfx, music, musicIn, duck, musicFilter, reverbSend, fillRoom: reverb.fill };
 }
