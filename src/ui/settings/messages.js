@@ -60,7 +60,7 @@ export default {
     resetDone: 'De voortgang is gewist.',
 
     about: 'Over dit spel',
-    privacy: 'Geen reclame, volgen, accounts of aankopen. De voortgang blijft op dit apparaat.',
+    privacy: 'Geen reclame, tracking, accounts of aankopen. De voortgang blijft op dit apparaat.',
     privacyCrash: 'Alleen als je crashrapporten aanzet, gaat er iets het apparaat uit.',
     privacyLink: 'Lees de hele privacypagina',
     installApp: 'App op dit apparaat',
@@ -83,7 +83,7 @@ export default {
     importStorageFailed: 'De back-up is geldig, maar deze browser kan hem nu niet opslaan.',
     soundGroup: 'Geluid & stem', comfortGroup: 'Fijn spelen', volume: 'Volume', volumeTitle: 'Hoe luid?',
     vol_master: 'Alles', vol_music: 'Muziek', vol_sfx: 'Effecten', volMuted: 'Het geluid staat nu uit.',
-    volTurnOn: 'Geluid aanzetten', noVoice: 'Dit toestel heeft geen stem voor deze taal.',
+    volTurnOn: 'Geluid aanzetten', noVoice: 'Dit apparaat heeft geen stem voor deze taal.',
     cornerHint: 'Voor ouders: speeltijd, bewaren.',
     sections: 'Onderdelen', time: 'Speeltijd', limit: 'Speeltijd per dag', breakEvery: 'Pauzeherinnering',
     minutes: '{count} min', game: 'Het spel', access: 'Toegankelijkheid',

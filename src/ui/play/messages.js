@@ -68,7 +68,7 @@ export default {
     sleeper: 'Rijd er vlak langs.',
     try: 'Probeer deze eens.',
     teach: {
-      tap: 'Tik op speelgoed met een pijl.',
+      tap: 'Tik op een speeltje met pijl.',
       bump: 'Dit speeltje kan nog niet weg.',
       look: 'Welk speeltje kan eerst weg?',
       wake: 'Rijd langs het slapende speeltje.',

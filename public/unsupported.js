@@ -53,7 +53,7 @@
       detail: 'Falta compatibilidad',
       loadTitle: 'No se ha podido cargar',
       loadText: 'Comprueba la conexión a internet e inténtalo de nuevo.',
-      reload: 'Volver a cargar'
+      reload: 'Recargar'
     },
     pt: {
       title: 'Seu navegador precisa de atualização',
