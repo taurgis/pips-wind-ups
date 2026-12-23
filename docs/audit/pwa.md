@@ -101,6 +101,8 @@ Below it, one status line: "Ready to play without internet", from `onOfflineRead
 **Fix.** Unless someone tapped Update, reload only while hidden and allowed; otherwise wait for the next quiet moment and show the Update button. **Files.** `src/platform/pwa-core.js`, `tests/platform/pwa.test.js`. **Size** S. **Risk** medium: do not break the 2.5 s fallback after a tap.
 
 ### 10. The install window has no pictures
+**Fixed** in `17d5b12` (PWA-4, pictures): four pictures made by `npm run images`, and `launch_handler`. Not tried in a real install window. The text below is the state at 82073a9.
+
 **Evidence.** The manifest has no `screenshots`; Forts has three. Chrome then shows its plain window (Docs). It helps the parent, not the child.
 **Fix.** Two upright and two wide pictures, with `form_factor`, longest side at most 2.3 times the shortest, outside the precache. Add `launch_handler: focus-existing` as in Forts, so that a second start does not open a second window. Skip Forts' shortcuts: they are English only, and one tap on Play does the same.
 **Files.** `vite.config.js`, `public/screenshots/`, `tests/tooling/manifest.test.js`. **Size** S. **Risk** none. Make the pictures last, after the design and graphics fixes.
@@ -144,7 +146,7 @@ Each ends with `npm run verify` and `npm run e2e` green, a push to `develop` and
 | **PWA-1 Safe updates and saves** | 3, 4, 9, 11 | `src/platform/{pwa-core,store}.js`, `src/app/{state,menus}.js`, `src/main.js`, `tests/platform/`, new `tests/e2e/pwa.e2e.mjs`, `docs/architecture.md` | M | After CS4 of the code structure audit, which rewrites `state.js` and `menus.js`. If CS4 is dropped: first |
 | **PWA-2 Start and swipe** | 5, 8 | `public/unsupported.js`, `src/ui/base/base.css`, `tests/tooling/unsupported.test.js` | S | Any time |
 | **PWA-3 Installing** | 1, 2 | `src/platform/install.js` (new), `src/platform/pwa*.js`, `src/main.js`, `src/app/menus.js`, `src/contracts.js`, `src/ui/settings/`, tests | M | After PWA-1 and the settings fixes (CS2 is then already in) |
-| **PWA-4 Icon and launch screen** (6 and 7 done in `f033dcc`; 10 open) | 6, 7, 10 | `public/icons/`, `public/favicon.svg`, `public/splash/`, `public/screenshots/`, `index.html`, `vite.config.js`, `tools/`, `tests/tooling/manifest.test.js` | M | Icon and launch images any time; screenshots last of all |
+| **PWA-4 Icon and launch screen** (6 and 7 done in `f033dcc`, 10 in `17d5b12`) | 6, 7, 10 | `public/icons/`, `public/favicon.svg`, `public/splash/`, `public/screenshots/`, `index.html`, `vite.config.js`, `tools/`, `tests/tooling/manifest.test.js` | M | Icon and launch images any time; screenshots last of all |
 
 **Done when**
 - **PWA-1.** The new browser test covers finding 11 and fails on today's code for finding 3. A unit test shows no automatic reload while visible, one that a tap still reloads within 2.5 s, and one that a second tab's levels survive a change here. Starting again in one tab is not undone by the other. `docs/architecture.md` has the `VERSION` rule.
