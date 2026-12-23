@@ -1,10 +1,14 @@
 name: Checks and deploy
 
+# A pull request runs the checks, a push to main also publishes.
 on:
   push:
-    branches: [develop]
+    branches: [main]
     # A report or a plan changes nothing in the game. docs/reference/ is not
     # listed: tests read it.
+    paths-ignore: ['docs/*.md', 'docs/audit/**', 'docs/progress/**', 'docs/screenshots/**']
+  pull_request:
+    branches: [main]
     paths-ignore: ['docs/*.md', 'docs/audit/**', 'docs/progress/**', 'docs/screenshots/**']
   workflow_dispatch:
     inputs:
@@ -51,7 +55,7 @@ jobs:
             echo "::notice::GitHub Pages is not on yet, so nothing is deployed."
           fi
       - uses: actions/upload-pages-artifact@v5
-        if: steps.pages.outputs.enabled == 'true'
+        if: steps.pages.outputs.enabled == 'true' && github.event_name != 'pull_request'
         with:
           path: dist
 
@@ -81,7 +85,7 @@ jobs:
 
   deploy:
     needs: [checks, e2e]
-    if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/develop'
+    if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

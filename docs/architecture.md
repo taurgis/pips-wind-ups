@@ -1,6 +1,6 @@
 # Architecture
 
-A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-wind-ups/`, built from the `develop` branch.
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-wind-ups/`, built from the `main` branch.
 
 ## 1. How the parts fit
 

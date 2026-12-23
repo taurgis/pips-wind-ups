@@ -1,6 +1,6 @@
 # Final round: release check, pictures, documents
 
-Status: done on `develop`. Not yet moved to `main`: the owner tries the game first.
+Status: done. The game moved to `main` on 2026-12-23, on the owner's word; changes go by pull request from there.
 
 ## What was checked
 
@@ -54,15 +54,12 @@ The long ones happen once, while a screen changes, and were left as they are. A 
 
 ## The move to `main`
 
-`main` holds only the first commit and is an ancestor of `develop`, so it can move forward without a merge. In one step:
+`main` held only the first commit, so it moved forward to `develop` without a merge. Changed with it:
 
-1. **Setting, by the owner** (only if needed): [Settings, Environments](https://github.com/taurgis/pips-wind-ups/settings/environments), `github-pages`, "Deployment branches and tags" must allow `main`. It could not be read from here. Without it the publish step fails and the old version stays live.
-2. **`.github/workflows/deploy.yml`:** `push.branches: [main]`; add `pull_request` for `main` with the same `paths-ignore`, so a pull request runs the checks; skip the upload of the Pages artifact on a pull request; the deploy job's `if` asks for `refs/heads/main`.
-3. **`CLAUDE.md`:** "Working on the code" and "Pushing to `develop`" become: a branch from `main`, `npm run verify` (and `npm run e2e` where it applies), a pull request to `main`, merged when the checks are green.
-4. **`docs/architecture.md`, line 3:** built from `main`.
-5. **Push:** commit 2-4 on `develop`, then `git push origin develop:main`. Look at the checks and at the published page.
+- `.github/workflows/deploy.yml` runs on pushes to `main` and on pull requests to it, and publishes only from `main`.
+- `CLAUDE.md` and `docs/architecture.md` describe a branch and a pull request.
 
-The default branch stays as it is. `develop` stays too, and can be deleted later.
+The publish step needs `main` among the allowed branches of the `github-pages` environment ([Settings, Environments](https://github.com/taurgis/pips-wind-ups/settings/environments)). The default branch did not change. `develop` is still there and publishes nothing; it can be deleted later.
 
 ## What suits the other Pip games
 

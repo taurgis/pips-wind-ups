@@ -21,24 +21,26 @@ The game is built: 200 levels, 16 languages, online. Read this, then [docs/how-t
 - One thread, one topic. Say which files you will touch, and keep to them when others work at the same time.
 - Keep files under 400 lines. Split by responsibility before you pass that.
 - Each feature keeps its own CSS file and its own messages file. There is no shared stylesheet to append to.
-- There are no pull requests. Push finished, green work straight to `develop`; every push that changes more than documents goes live. Leave `main` alone; only the owner decides when it moves.
+- Every change to the game goes to `main` through a pull request. Nothing is pushed to `main` directly, and `main` is what is live: a merge that changes more than documents publishes the game.
 
-## Pushing to `develop`
-1. Name the files in `git add`; do not use `git add -A`.
-2. `git fetch origin develop && git rebase origin/develop`
-3. `npm run verify`. It must be green after the rebase, not only before it.
-4. `git push origin HEAD:develop`. If it is rejected, someone was first: go back to step 2.
+## Changing the game
+1. `git fetch origin main`, then start a branch from `origin/main`.
+2. Name the files in `git add`; do not use `git add -A`.
+3. `npm run verify`, after merging or rebasing on the newest `origin/main`.
+4. Push the branch and open a pull request to `main`.
+5. The checks on GitHub run on the pull request (one that changes only documents starts none). Merge only when they are green.
+6. After the merge, look at the checks and the publish step on `main`. If something is red or broken, fix it or revert it with a new pull request before anything else.
 
-- Push in small steps that each leave the game working.
-- Never force-push, and never rewrite a commit that is on `develop`.
-- Look at the checks on GitHub after your push (a push that changes only documents starts none). If your commit turned `develop` red, fix it or `git revert` it before anything else.
+- Keep pull requests small, each leaving the game working.
+- Never force-push `main`, and never rewrite a commit that is on it.
+- `develop` is where the game was built. Nothing is published from it any more.
 
 ## Before you call a change done
 - `npm run verify` is green. Never skip, weaken or delete a test to get there.
-- If you changed a screen, the board or `app/`, `npm run e2e` is green too. It runs on GitHub and holds back the deploy.
+- If you changed a screen, the board or `app/`, `npm run e2e` is green too. It also runs on GitHub, on the pull request and again on `main`, where it holds back the deploy.
 - For anything visible, take screenshots at 375x667 and 1024x768. Show them in your conversation, not in the repository.
 - State what you did not check. A phone-sized browser is not a phone, and draw calls are not frames per second.
-- Update the document your change makes wrong, in the same push.
+- Update the document your change makes wrong, in the same pull request.
 
 The reports in `docs/progress/` and the plans (`plan.md`, `level-plan.md`, `fun-plan.md`) are the record of how the game was built. They are not tasks, and what they say about who may touch which file is over.
 
