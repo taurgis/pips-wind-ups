@@ -43,7 +43,7 @@ export function createStart({ callbacks, go }) {
     playText(allDone ? null : levels.find((level) => level.id === next)),
   ]);
   const place = (name) => el('button', {
-    class: `btn home-place home-place--${name}`, 'data-key': name, onClick: () => go(name),
+    class: `btn home-go home-go--${name}`, 'data-key': name, onClick: () => go(name),
   }, labelled(name, `home.${name}`));
   const places = { rooms: place('rooms'), shelf: place('shelf') };
 
