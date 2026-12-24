@@ -15,6 +15,10 @@ export const STEM = new Vector3(0, Math.cos(LEAN - SAT), -Math.sin(LEAN - SAT));
 /** How much longer its shaft is than a toy's, so that it shows past his head, and its size. */
 const SHAFT = 0.2;
 const LARGE = 1.4;
+/** How much further it leans back while he leaps, clear of the head he throws back. */
+const LEAPING = 0.18;
+const ACROSS = new Vector3(1, 0, 0);
+const turned = new Quaternion();
 
 export const extraBones = [{ name: 'key', parent: 'mid', at: AT }];
 
@@ -31,12 +35,12 @@ export function extraParts(d) {
 }
 
 /** How far out to his left each part of his tail goes, from its third, when he throws it up. */
-const ASIDE = [0.03, 0.08, 0.14];
+const ASIDE = [0.045, 0.13, 0.22];
 
 /** @type {(bones: Record<string, any>, out: { key: number }, size: number) => void} */
 export function moveExtras(bones, out, size) {
-  bones.key.quaternion.setFromAxisAngle(STEM, out.key);
-  // Up for joy, his tail would come to where the key turns.
+  // Up for joy, his head and his tail would come to where the key turns.
   const up = Math.min(1, Math.max(0, (bones.tail5.position.y - bones.pelvis.position.y) / (0.15 * size)));
+  bones.key.quaternion.setFromAxisAngle(ACROSS, -LEAPING * up).multiply(turned.setFromAxisAngle(STEM, out.key));
   ASIDE.forEach((far, i) => { bones[`tail${i + 3}`].position.x += far * size * up; });
 }

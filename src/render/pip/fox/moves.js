@@ -133,7 +133,8 @@ function mood(s, motion, air, back, tucked, down) {
   // Only what sits or hops bobs: on his four paws it would push his chest into the floor.
   const bob = clamp(at.hipsY, -0.06, 0.02) * clamp(s.free + air, 0, 1);
   for (const key of BODY) sheet[key] += hop + bob;
-  for (const name of PAWS) sheet[`${name}y`] += hop;
+  // The hop's sheet has his hind paws under the floor: they are there only once he is up.
+  for (const name of PAWS) sheet[`${name}y`] = max(PAW_FLOOR, sheet[`${name}y`] + hop);
   // Pointing he stands as still as a stone, but for his face.
   const still = 1 - 0.8 * sheet.point;
   for (const key of ['p', ...UPPER]) {

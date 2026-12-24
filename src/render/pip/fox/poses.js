@@ -129,29 +129,30 @@ export function sitting() {
  *  @param {number} [tucked] 0 to 1 @returns {Sheet} */
 export function hopping(tucked = 0) {
   const s = sitting();
-  spine(s, [[0.125, -0.13], [0.215, -0.078], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
+  spine(s, [[0.17, -0.14], [0.235, -0.075], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
   Object.assign(s, { free: 0, hp: -0.2, ear: -0.15, mouth: 1, lids: 1, knee: 0.05 });
-  // Up beside his chest, and his hind legs under him. Further apart or further back, the skin of his
-  // chest and thighs is drawn out between them, which a child sees from the front.
+  // Up beside his chest, and his hind legs down under him. Further apart or further back, the skin of
+  // his chest and thighs is drawn out between them, and with his hind legs drawn up his rump hangs
+  // down between them: a child sees both from the front.
   pair(s, 'f', 0.15, 0.38, 0.2, 0.4, -0.5);
-  pair(s, 'h', 0.09, 0.04, -0.08, -0.3, 0.4);
+  pair(s, 'h', 0.09, -0.02, -0.1, -0.3, 0.6);
   tail(s, TAIL_JOY);
   if (tucked > 0) {
-    const near = { ...s, turn: 0.55, hw: -0.4 };
-    paw(near, 'fL', 0.31, 0.45, 0.2, 0.3, -0.7);
-    paw(near, 'fR', -0.35, 0.45, 0.08, 0.3, -0.7);
+    const near = { ...s, turn: 0.2, hw: -0.15 };
+    pair(near, 'f', 0.15, 0.4, 0.26, 0.2, -0.9);
     tail(near, TAIL_JOY_ASIDE);
     return mix(s, near, clamp(tucked));
   }
   return s;
 }
 
-/** Coming down from it: his front paws reach for the floor first, his haunches still up.
+/** Coming down from it: his front paws reach for the floor first, his haunches still up and his
+ *  knees drawn in, or they stick out beside him.
  *  @param {Sheet} s the top of the hop @returns {Sheet} */
 export function landing(s) {
-  const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0 };
+  const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0, knee: -0.25 };
   pair(down, 'f', 0.1, 0.01, 0.17, -0.15);
-  pair(down, 'h', 0.13, 0.1, -0.13, -0.8, 0.3);
+  pair(down, 'h', 0.085, 0.0, -0.14, -0.45, 0.6);
   return down;
 }
 

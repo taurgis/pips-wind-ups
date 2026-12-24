@@ -123,6 +123,27 @@ function alongTail(p) {
   return far;
 }
 
+/** Which way his skin faces at a point. */
+function facing(x, y, z) {
+  const e = 0.002;
+  const n = [skin(x + e, y, z) - skin(x - e, y, z), skin(x, y + e, z) - skin(x, y - e, z), skin(x, y, z + e) - skin(x, y, z - e)];
+  const long = Math.hypot(...n) || 1;
+  return n.map((v) => v / long);
+}
+
+/**
+ * How much of a point is his underside: belly, the insides of his thighs, under
+ * his rump and on under his tail. It shows between his legs when he sits up or
+ * leaps, and orange there, in its own shade, looks like bare skin.
+ */
+function under([x, y, z], tailShare) {
+  const [nx, ny] = facing(x, y, z);
+  const down = ramp(0.1, -0.35, ny);
+  if (tailShare > 0.5) return down * ramp(0.42, 0.2, alongTail([x, y, z]));
+  const inwards = ramp(0.15, 0.55, -nx * Math.sign(x)) * ramp(0.075, 0.05, Math.abs(x));
+  return Math.max(down, inwards) * ramp(0.09, 0.06, Math.abs(x)) * ramp(-0.42, -0.34, z) * ramp(0.04, -0.04, z) * ramp(0.34, 0.3, y);
+}
+
 /** The colour of a point of the skin, in sRGB. */
 export function colour(p) {
   const { share } = carriers(p);
@@ -130,6 +151,8 @@ export function colour(p) {
   const { fur, dark, cream, sock } = COLOURS;
   let c = blend(fur, dark, 0.5 * ramp(0.355, 0.4, y) * ramp(0.06, 0.01, Math.abs(x)) * share('torso'));
   c = blend(c, cream, ramp(0.008, -0.006, bib(x, y, z)) * (1 - share('tail')));
+  const below = under(p, share('tail'));
+  c = blend(c, cream, below);
   const zig = 0.008 * Math.sin(x * 260) * Math.sin((z + ORIGIN) * 210);
   c = blend(c, sock, ramp(0.165, 0.11, y + zig) * ramp(0.2, 0.6, share('frontL') + share('frontR')));
   c = blend(c, sock, ramp(0.135, 0.085, y + zig) * ramp(0.2, 0.6, share('hindL') + share('hindR')));

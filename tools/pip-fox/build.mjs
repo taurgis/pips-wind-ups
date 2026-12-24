@@ -6,11 +6,11 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { HEAD_CENTRE, HEAD_SCALE } from '../../src/render/pip/fox/rig.js';
+import { BONES, HEAD_CENTRE, HEAD_SCALE } from '../../src/render/pip/fox/rig.js';
 import { surface } from './field.mjs';
 import { muzzle, MUZZLE_BOX, muzzleColour } from './muzzle.mjs';
 import { simplify } from './simplify.mjs';
-import { BOX, carriers, colour, inked, skin } from './shapes.mjs';
+import { BOX, carriers, colour, inked, ramp, skin } from './shapes.mjs';
 
 /** Triangles of his skin and of his muzzle, per quality. */
 export const SIZES = { high: [3000, 260], balanced: [1520, 150], saver: [700, 70] };
@@ -35,6 +35,18 @@ function smoothed(mesh) {
       return w;
     });
   }
+  // Down the middle of his underside the skin goes with his hips and not with his legs, which
+  // would draw it out between them as they swing.
+  const pelvis = BONES.findIndex(([name]) => name === 'pelvis');
+  table.forEach((w, i) => {
+    const [x, y, z] = mesh.points[i];
+    const k = ramp(0.055, 0.02, Math.abs(x)) * ramp(0.15, 0.2, y) * ramp(-0.1, -0.16, z) * ramp(-0.36, -0.3, z);
+    for (const [bone, share] of [...w]) {
+      if (!/^(thigh|shank|foot|toes)/.test(BONES[bone][0])) continue;
+      w.set(bone, share * (1 - k));
+      w.set(pelvis, (w.get(pelvis) ?? 0) + share * k);
+    }
+  });
   return table;
 }
 

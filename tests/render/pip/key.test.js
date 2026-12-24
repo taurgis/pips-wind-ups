@@ -1,7 +1,7 @@
 /** His wind-up key goes into the middle of his back, and through nothing else, whatever he does. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { STEM } from '../../../src/render/pip/extras.js';
 import { NAMES, pipGeometry } from '../../../src/render/pip/fox/shape.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
@@ -61,6 +61,7 @@ function shapes() {
 
 const way = new Vector3(0.531, 0.713, 0.459).normalize();
 const [e1, e2, p, q, s] = Array.from({ length: 5 }, () => new Vector3());
+const turn = new Quaternion();
 /** Whether a ray from `from` passes through the triangle. */
 function crosses(from, a, b, c) {
   e1.subVectors(b, a);
@@ -94,7 +95,8 @@ test('the key goes through his head, ears, scarf and tail in no pose, and its bo
     const spun = pip.bones.key.quaternion.clone();
     const swept = [];
     for (let n = 0; n < 8; n++) {
-      pip.bones.key.quaternion.setFromAxisAngle(STEM, (n * Math.PI) / 8);
+      // A turn on top of how it leans in this pose.
+      pip.bones.key.quaternion.copy(spun).multiply(turn.setFromAxisAngle(STEM, (n * Math.PI) / 8));
       pip.bones.key.updateMatrixWorld(true);
       for (const k of keyPoints) swept.push({ k, point: skin.applyBoneTransform(k, new Vector3().fromBufferAttribute(position, k)) });
     }
