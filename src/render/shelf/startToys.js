@@ -7,10 +7,9 @@
  * once: the programs are there.
  */
 
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import { Group } from 'three';
 import { firstPicture } from '../scene/prepare.js';
 import { KINDS } from '../toys/kinds.js';
-import { INK } from '../toys/palette.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 import { fitBody, SHELF_TURN } from './fit.js';
 
@@ -22,16 +21,12 @@ const PIP_FIRST = 3;
 /**
  * @param {import('three').Scene} scene
  * @param {import('three').Camera} camera
+ * @param {ReturnType<typeof import('./shades.js').createShades>} shades
  */
-export function createStartToys(scene, camera) {
+export function createStartToys(scene, camera, shades) {
   const group = new Group();
   group.visible = false;
   scene.add(group);
-  // Kept for as long as the canvas: a new material would mean a new program.
-  const shade = {
-    geometry: new CircleGeometry(1, 24).rotateX(-Math.PI / 2),
-    material: new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.14, depthWrite: false, toneMapped: false }),
-  };
   let batch = null;
   let shapes = [];
   let hits = [];
@@ -60,16 +55,16 @@ export function createStartToys(scene, camera) {
   function stand({ toys, layout, onFloor }) {
     shapes = batch.toys.map((toy, i) => {
       const { box, face } = layout.toys[i];
-      const body = /** @type {Mesh} */ (batch.root.getObjectByName(KINDS[toy.kind] ? toy.kind : 'robot')).geometry;
+      const body = /** @type {import('three').Mesh} */ (batch.root.getObjectByName(KINDS[toy.kind] ? toy.kind : 'robot')).geometry;
       body.computeBoundingBox();
       const { scale, feet, across } = fitBody(body, box);
       const [x, y, z] = onFloor(box.x + box.width / 2, feet);
       const rest = { key: toys[i].key, x, y, z, scale, turn: face * SHELF_TURN };
       Object.assign(toy, { x, y, z, scale, turn: rest.turn });
 
-      const disc = new Mesh(shade.geometry, shade.material);
+      const disc = shades.disc();
       disc.position.set(x, y - 0.5, z);
-      disc.scale.set(across * 0.55, 1, across * 0.4);
+      disc.scale.set(across * 0.72, 1, across * 0.55);
       group.add(disc);
 
       const wide = Math.max(FINGER, box.width);
@@ -161,10 +156,6 @@ export function createStartToys(scene, camera) {
       ? hits.find(({ box }) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height)?.key ?? null
       : null),
     clear,
-    dispose() {
-      clear();
-      shade.geometry.dispose();
-      shade.material.dispose();
-    },
+    dispose: clear,
   };
 }

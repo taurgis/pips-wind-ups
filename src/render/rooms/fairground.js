@@ -71,7 +71,14 @@ function cloth(cols, rows) {
   return parts;
 }
 
-function ground(cols, rows) {
+/**
+ * On the start screen with the screen on its side the name stands over the far
+ * rays, too red to read it on. There a pale path runs past.
+ */
+const path = () => slab({ c: [0, FLOOR - 0.02, -10], size: [32, 0.1, 10.4] }, '#fbe7bd');
+
+/** @param {import('./around.js').Stage} [stage] */
+function ground(cols, rows, stage) {
   const w = cols / 2;
   const h = rows / 2;
   // Dropped tickets.
@@ -82,6 +89,7 @@ function ground(cols, rows) {
     rays(28),
     ...cloth(cols, rows),
     ...tickets.flatMap(([x, z, turn]) => [flat(x, z, 0.6, 0.32, '#6fd3c4', 2, turn), flat(x, z, 0.38, 0.16, '#fdfaf3', 3, turn)]),
+    ...(stage && !stage.tall ? [path()] : []),
   ].reverse();
 }
 

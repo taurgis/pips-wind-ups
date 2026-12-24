@@ -9,6 +9,8 @@
 export const PIP_SIZE = Object.freeze({ width: 1.7, height: 2.58 });
 /** Under his feet there is room for the front of the rug. */
 const UNDER_PIP = 0.28;
+/** Beside him the lower toy stands a little before his feet, so the room under him is this much. */
+const UNDER_TOYS = 0.34;
 /** The box of a toy, in Pip's units. */
 const TOY = Object.freeze({ width: 0.66, height: 0.62 });
 
@@ -18,12 +20,15 @@ const TOY = Object.freeze({ width: 0.66, height: 0.62 });
  */
 const ARRANGEMENTS = [
   {
+    tall: true,
     width: PIP_SIZE.width + 2 * TOY.width,
-    under: UNDER_PIP,
-    toys: [{ x: 1.18, y: 0.08, face: -1 }, { x: -1.18, y: 0.14, face: 1 }, { x: -1.14, y: -0.52, face: 1 }],
+    under: UNDER_TOYS,
+    // All three stand on the floor well below the foot of the wall behind them.
+    toys: [{ x: 1.18, y: 0.08, face: -1 }, { x: -1.18, y: 0.34, face: 1 }, { x: -1.14, y: -0.24, face: 1 }],
     rug: { y: -0.2, rx: 1.5, ry: 0.475 },
   },
   {
+    tall: false,
     width: 2.2,
     under: 0.78,
     toys: [{ x: 0, y: 0.74, face: 1 }, { x: -0.7, y: 0.62, face: 1 }, { x: 0.7, y: 0.62, face: -1 }],
@@ -42,6 +47,8 @@ export function startLayout(width, height) {
   const middle = width / 2;
   const feet = (height - unit * tallOf(best)) / 2 + unit * (PIP_SIZE.height - UNDER_PIP);
   return {
+    /** The toys stand beside Pip: the name is above him, the buttons below. */
+    tall: best.tall,
     unit,
     middle,
     feet,

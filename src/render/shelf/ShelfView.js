@@ -7,6 +7,7 @@ import { WebGLRenderer } from 'three';
 import { describeDevice } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
+import { createBackdrop } from './backdrop.js';
 import { createShelfScene } from './shelfScene.js';
 
 /**
@@ -21,17 +22,25 @@ export function createShelfView(canvas) {
   const old = isOld(describeDevice(renderer));
   let lost = false;
 
+  const backdrop = createBackdrop(renderer);
+
   function draw() {
-    if (!lost) renderer.render(content.scene, content.camera);
+    if (lost) return;
+    const { behind } = content;
+    renderer.autoClear = !behind;
+    if (behind) backdrop.draw(behind);
+    else backdrop.free();
+    renderer.render(content.scene, content.camera);
   }
 
-  function resize() {
+  function resize(own) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
     renderer.setPixelRatio(pixelRatioFor('balanced', window.devicePixelRatio, width, height, old));
     renderer.setSize(width, height, false);
-    content.resize(width, height);
+    backdrop.forget();
+    content.resize(width, height, own);
     content.update(0);
     draw();
   }
@@ -42,6 +51,7 @@ export function createShelfView(canvas) {
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
+    backdrop.forget();
     draw();
   });
 
@@ -54,13 +64,18 @@ export function createShelfView(canvas) {
     setCalm: content.setCalm,
     get lively() { return content.lively; },
     get lost() { return lost; },
-    redraw: draw,
+    redraw() {
+      backdrop.forget();
+      draw();
+    },
+    release: backdrop.free,
     update(dt) {
       if (content.update(dt, lost ? undefined : renderer)) draw();
     },
     resize,
     dispose() {
       content.dispose();
+      backdrop.dispose();
       renderer.dispose();
     },
   };

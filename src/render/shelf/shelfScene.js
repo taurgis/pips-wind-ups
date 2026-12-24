@@ -16,6 +16,8 @@ import { KINDS } from '../toys/kinds.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
 import { fitBody, TILT, SHELF_TURN } from './fit.js';
 import { PIP_SIZE, startLayout } from './startLayout.js';
+import { createShades } from './shades.js';
+import { createStartRoom } from './startRoom.js';
 import { createStartToys } from './startToys.js';
 
 installToonShading();
@@ -35,6 +37,11 @@ export function createShelfScene() {
   camera.lookAt(0, 0, 0);
   addLights(scene);
 
+  const room = createStartRoom();
+  /** Pip's own part of the canvas, when the canvas is the whole screen. */
+  let own = null;
+  const shades = createShades();
+
   let width = 300;
   let height = 300;
   let mode = null;
@@ -45,7 +52,7 @@ export function createShelfScene() {
   let pip = null;
   let rug = null;
   /** The start screen: its toys, and where its wall meets the floor. */
-  const corner = createStartToys(scene, camera);
+  const corner = createStartToys(scene, camera, shades);
   let front = [];
   let floor = 0;
   let calm = false;
@@ -93,7 +100,7 @@ export function createShelfScene() {
 
   function clearPip() {
     if (!pip) return;
-    scene.remove(pip.group, rug);
+    scene.remove(pip.group, rug, shades.pip);
     pip.dispose();
     rug.geometry.dispose();
     for (const disc of [rug, ...rug.children]) disc.material.dispose();
@@ -114,7 +121,7 @@ export function createShelfScene() {
     middle.scale.set(1 - EDGE, 1, 1 - EDGE);
     middle.position.y = 0.5;
     rug.add(middle);
-    scene.add(rug, pip.group);
+    scene.add(rug, pip.group, shades.pip);
   }
 
   /** Pip with his feet at this point of the canvas, `unit` pixels to one of his. */
@@ -126,8 +133,17 @@ export function createShelfScene() {
     return at;
   }
 
+  /** The rug lies there until the room has its own floor under him. */
+  function cover() {
+    const behind = mode === 'pip' && Boolean(room.behind);
+    if (rug) rug.visible = !behind;
+    shades.show(behind);
+  }
+
   /** Pip on his round rug in a box. */
   function placePip(box) {
+    rug.visible = true;
+    shades.show(false);
     const scale = Math.min(box.width / PIP_SIZE.width, box.height / PIP_SIZE.height);
     // Under his feet there is room for the rug, which reaches 0.8 x sin(TILT) = 0.26.
     const feet = box.y + (box.height + scale * PIP_SIZE.height) / 2 - scale * 0.28;
@@ -141,10 +157,21 @@ export function createShelfScene() {
 
   /** The start screen: Pip, the rug under all of them, and then the toys on it. */
   function placeStart() {
-    const layout = startLayout(width, height);
+    const part = own ?? { x: 0, y: 0, width, height };
+    const layout = startLayout(part.width, part.height);
+    layout.middle += part.x;
+    layout.feet += part.y;
+    layout.rug.x += part.x;
+    layout.rug.y += part.y;
+    for (const { box } of layout.toys) {
+      box.x += part.x;
+      box.y += part.y;
+    }
     floor = layout.floor;
     addPip();
-    standPip(layout.middle, layout.feet, layout.unit);
+    room.aim(width, height, { middle: layout.middle, feet: layout.feet, unit: layout.unit, tall: layout.tall });
+    const at = standPip(layout.middle, layout.feet, layout.unit);
+    shades.under(at, layout.unit);
     // A pixel below the floor, so that nothing on it is cut into; the point it is aimed at is as much higher.
     const [rx, ry, rz] = onFloor(layout.rug.x, layout.rug.y - view.cos, layout.feet);
     rug.position.set(rx, ry - 1, rz);
@@ -152,6 +179,7 @@ export function createShelfScene() {
 
     clearShelf();
     corner.lay({ toys: front, layout, onFloor: (x, y) => onFloor(x, y, layout.feet) });
+    cover();
   }
 
   function placeShelf() {
@@ -200,9 +228,14 @@ export function createShelfScene() {
   return {
     scene,
     camera,
+    /** What is drawn first, behind everything. */
+    get behind() { return mode === 'pip' ? room.behind : null; },
+    /** The room itself, for the tests. */
+    room,
     /** Pip jumps or a toy dances: more than breathing, so every frame is drawn. */
     get lively() { return jumping > 0 || dancing.size > 0; },
-    resize(nextWidth, nextHeight) {
+    resize(nextWidth, nextHeight, part = null) {
+      own = part;
       width = Math.max(1, nextWidth);
       height = Math.max(1, nextHeight);
       Object.assign(camera, { left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2 });
@@ -216,8 +249,12 @@ export function createShelfScene() {
       dancing.clear();
       apply();
     },
-    /** @param {import('../../contracts.js').FrontToy[]} [toys] */
-    showPip(toys = []) {
+    /**
+     * @param {import('../../contracts.js').FrontToy[]} [toys]
+     * @param {import('../../contracts.js').StartRoom | null} [behind] the room behind him
+     */
+    showPip(toys = [], behind = null) {
+      room.want(behind);
       clearShelf();
       dancing.clear();
       mode = 'pip';
@@ -244,6 +281,7 @@ export function createShelfScene() {
     },
     setCalm(next) {
       calm = Boolean(next);
+      room.setCalm(calm);
       pip?.setCalm(calm);
       dirty = true;
     },
@@ -253,7 +291,17 @@ export function createShelfScene() {
      * @returns {boolean} whether the picture changed
      */
     update(dt, renderer) {
-      if (mode === 'pip' && dt > 0 && corner.step(renderer)) dirty = true;
+      if (mode === 'pip' && dt > 0) {
+        // The room first, then the toys on its floor.
+        if (room.building) {
+          room.step(renderer);
+          if (!room.building) {
+            cover();
+            dirty = true;
+          }
+        } else if (corner.step(renderer)) dirty = true;
+        if (room.update(dt)) dirty = true;
+      }
       if (pip && !calm) {
         if (jumping > 0) {
           jumping -= dt;
@@ -281,6 +329,8 @@ export function createShelfScene() {
       clearShelf();
       clearPip();
       corner.dispose();
+      room.dispose();
+      shades.dispose();
     },
   };
 }

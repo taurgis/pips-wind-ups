@@ -15,6 +15,7 @@ import { Color, Group, Mesh, PlaneGeometry } from 'three';
 import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo.js';
 import { bareFloorMaterial, floorMaterial, lightFloor, plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
+import { around } from './around.js';
 import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
 import { enclosed, missing, shapedEdge } from './shaped.js';
 import { thingsOf } from './surprise.js';
@@ -148,7 +149,8 @@ function floorOf(parts, texture) {
  * @param {number} room.background the colour of the floor, for beyond its edge
  * @param {[string, string]} room.mat the two shades of the play mat
  * @param {string} room.base the thick edge of the play mat
- * @param {(cols: number, rows: number) => any[]} room.ground flat things
+ * @param {(cols: number, rows: number, stage?: import('./around.js').Stage) => any[]} room.ground flat things;
+ *   `stage` is given when it is the floor round Pip on the start screen
  * @param {(cols: number, rows: number, d: any, visit: number) => any[]} room.props standing things, the chest included
  * @param {boolean} [room.outdoor] no window lights it
  * @returns {import('../../contracts.js').Room & { visits: import('../../contracts.js').Room[] }}
@@ -191,6 +193,11 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
       group.add(floor, standing);
       return group;
     },
+
+    /** The room round Pip on the start screen (around.js). */
+    around: (preset, stage) => around({
+      ground, floorOf, light, outdoor, props: (cols, rows, d) => props(cols, rows, d, visit),
+    }, preset, stage),
 
     anchors,
   });

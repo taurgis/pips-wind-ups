@@ -8,7 +8,6 @@ function open({ hit = null, calm = false } = {}) {
   const browser = installBrowser();
   if (calm) browser.document.documentElement.classList.add('calm');
   const seen = { shown: null, dances: [], sounds: [] };
-  let canvas;
   const home = createHome(browser.document.body, {
     getState: () => ({
       solved: [], muted: false, soundChosen: true, updateReady: false, evening: false,
@@ -16,7 +15,6 @@ function open({ hit = null, calm = false } = {}) {
     }),
     onSfx: (name, detail) => seen.sounds.push([name, detail?.kind]),
     createShelfView(element) {
-      canvas = element;
       element.getBoundingClientRect = () => ({ left: 0, top: 0 });
       return {
         showPip: (toys) => { seen.shown = toys; },
@@ -29,7 +27,9 @@ function open({ hit = null, calm = false } = {}) {
     },
   });
   home.open('start');
-  const tap = () => canvas.onclick({ clientX: 0, clientY: 0 });
+  // Pip's part of the screen takes the tap; the canvas lies behind the whole page.
+  const stageArea = [...browser.document.body.walk()].find((node) => node.className === 'home-stage');
+  const tap = () => stageArea.onclick({ clientX: 0, clientY: 0 });
   return { seen, tap, home };
 }
 
