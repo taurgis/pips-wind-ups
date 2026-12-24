@@ -123,7 +123,7 @@ export function sitting() {
 }
 
 /** Up off the floor for joy, at the top of a hop: his back arched and his head thrown back, eyes shut
- *  and mouth open with laughing, both front paws up and apart and his tail up behind him. With
+ *  and mouth open with laughing, both front paws up and his tail up behind him. With
  *  something round about his head (`tucked` 1) he cannot get them up beside it: then he turns a little
  *  and reaches forward and up with them, under it.
  *  @param {number} [tucked] 0 to 1 @returns {Sheet} */
@@ -131,9 +131,10 @@ export function hopping(tucked = 0) {
   const s = sitting();
   spine(s, [[0.125, -0.13], [0.215, -0.078], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
   Object.assign(s, { free: 0, hp: -0.2, ear: -0.15, mouth: 1, lids: 1, knee: 0.05 });
-  // Well apart and up beside his cheeks: a cheer has to change his outline, or a phone does not show it.
-  pair(s, 'f', 0.22, 0.4, 0.13, 0.5, -0.5);
-  pair(s, 'h', 0.1, 0.02, -0.17, -0.45, 0.8);
+  // Up beside his chest, and his hind legs under him. Further apart or further back, the skin of his
+  // chest and thighs is drawn out between them, which a child sees from the front.
+  pair(s, 'f', 0.15, 0.38, 0.2, 0.4, -0.5);
+  pair(s, 'h', 0.09, 0.04, -0.08, -0.3, 0.4);
   tail(s, TAIL_JOY);
   if (tucked > 0) {
     const near = { ...s, turn: 0.55, hw: -0.4 };
