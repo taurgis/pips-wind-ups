@@ -10,6 +10,7 @@ import { LOCALES } from '../../i18n/locale-list.js';
 import { wordmark } from '../base/brand.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { visitOf } from '../../shared/campaign.js';
 import { nextLevel } from './progress.js';
 
 const labelled = (drawing, key) => [icon(drawing, 'home'), el('span', { text: t(key) })];
@@ -34,7 +35,9 @@ export function createStart({ callbacks, go }) {
   // With every level solved there is no next one: the child picks.
   const allDone = levels.every((level) => solved.includes(level.id));
   // Behind Pip: the room of the next level, or of the last one when all are solved.
-  const { room } = allDone ? levels.at(-1) : levels.find((level) => level.id === next);
+  const here = allDone ? levels.at(-1) : levels.find((level) => level.id === next);
+  const { room } = here;
+  const behind = { number: room, visit: visitOf(here.id), evening: Boolean(evening) };
 
   const play = el('button', {
     class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => (allDone ? go('rooms') : callbacks.onPlay(next)),
@@ -89,7 +92,9 @@ export function createStart({ callbacks, go }) {
   }
 
   const stage = el('div', { class: 'home-stage' });
+  const open = el('div', { class: 'home-open', 'aria-hidden': 'true' });
   const node = el('main', { class: `home home--start home-room--${room}${evening ? ' home--evening' : ''}` }, [
+    open,
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
     // The name is drawn, the same on every device; its words are for a screen reader.
     el('h1', { class: 'home-title' }, [
@@ -99,5 +104,5 @@ export function createStart({ callbacks, go }) {
     stage,
     el('div', { class: 'home-actions' }, actions),
   ]);
-  return { node, stage, focus: { play, ...places }, syncSound };
+  return { node, stage, open, behind, focus: { play, ...places }, syncSound };
 }

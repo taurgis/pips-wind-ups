@@ -56,17 +56,17 @@ export function createHome(root, callbacks) {
   /** Pip and his toys in the canvas of the start screen: a tap winds up what it hits. */
   function showCorner() {
     const toys = frontToys(callbacks.getState().shelf);
-    const { node, stage: area } = screen;
+    const { node, stage: area, open: wide, behind } = screen;
     // The wall meets the floor where the picture has it.
-    const placed = (view) => node.style.setProperty('--floor', `${Math.round(area.offsetTop + view.floor)}px`);
-    const canvas = stage.mount(area, (view) => view.showPip(toys), placed);
+    const placed = (view) => node.style.setProperty('--floor', `${Math.round(view.floor)}px`);
+    const canvas = stage.mount(wide, (view) => view.showPip(toys, behind), placed, area);
     if (!canvas) return;
     canvas.setAttribute('aria-hidden', 'true');
     canvas.removeAttribute('tabindex');
     canvas.removeAttribute('role');
     canvas.removeAttribute('aria-label');
     canvas.onkeydown = null;
-    canvas.onclick = (event) => {
+    area.onclick = (event) => {
       const box = canvas.getBoundingClientRect();
       const key = stage.pick(event.clientX - box.left, event.clientY - box.top);
       const toy = toys.find((entry) => entry.key === key);
@@ -113,6 +113,8 @@ export function createHome(root, callbacks) {
     close() {
       leave();
       clear();
+      // A level is up: the picture of the room is not needed until the child comes back.
+      stage.release();
     },
   };
 }

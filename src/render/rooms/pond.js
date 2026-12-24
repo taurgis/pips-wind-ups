@@ -44,7 +44,23 @@ function raft(cols, rows) {
   return parts;
 }
 
-function ground(cols, rows) {
+/**
+ * The raft round Pip on the start screen is larger than the mat's: it carries him
+ * and all his toys, wherever they stand (render/shelf/roomView.js).
+ */
+function deck(tall) {
+  const long = tall ? [-3.1, 1.5] : [-1.7, 2.9];
+  return raft(3.9, long[1] - long[0] - 0.95).map((part) => part.translate(0, 0, (long[0] + long[1]) / 2));
+}
+
+/**
+ * With the screen on its side the name stands where the far water would be, too
+ * dark to read it on. There the pond ends in a pale bank.
+ */
+const bank = () => slab({ c: [0, FLOOR - 0.02, -10], size: [32, 0.2, 10.4] }, '#bbe09c');
+
+/** @param {import('./around.js').Stage} [stage] */
+function ground(cols, rows, stage) {
   const w = cols / 2;
   const h = rows / 2;
   const ripples = [
@@ -54,6 +70,7 @@ function ground(cols, rows) {
   // The top layer first: what it covers is then never painted.
   return [
     slab({ c: [0, FLOOR - 0.13, 0], size: [32, 0.2, 40] }, '#3c9fbd'),
+    ...(stage && !stage.tall ? [bank()] : []),
     ...ripples.flatMap(([x, z, r]) => [circle(x, z, r, 0.07, '#8fd8e6'), circle(x, z, r * 0.55, 0.05, '#7ccadc')]),
     ...lily(-w - 2, -h - 0.5, 0.45, 0.4, true),
     ...lily(w + 2.1, -h - 0.9, 0.4, 2.2),
@@ -63,10 +80,12 @@ function ground(cols, rows) {
     ...lily(w + 1.9, h + 2, 0.42, 5.2),
     ...lily(0.2, -h - 2.5, 0.35, 3.3),
     // Pip sits on a lily pad of his own, and the boat floats.
-    ...lily(-1.3, h + 1.5, 0.92, 4.4),
-    circle(0.9, h + 1.3, 1.45, 0.07, '#8fd8e6', 0, 24),
-    circle(0.9, h + 1.3, 1.75, 0.05, '#7ccadc', 0, 24),
-    ...raft(cols, rows),
+    ...(stage ? deck(stage.tall) : [
+      ...lily(-1.3, h + 1.5, 0.92, 4.4),
+      circle(0.9, h + 1.3, 1.45, 0.07, '#8fd8e6', 0, 24),
+      circle(0.9, h + 1.3, 1.75, 0.05, '#7ccadc', 0, 24),
+      ...raft(cols, rows),
+    ]),
   ].reverse();
 }
 

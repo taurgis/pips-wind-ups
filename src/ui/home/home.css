@@ -34,8 +34,9 @@
 .home-icon--play { fill: currentColor; }
 :root[dir="rtl"] .home-icon--back { transform: scaleX(-1); }
 
-/* Pip's corner of the room: wall, skirting board and floor, in the colour of the
-   room. `--floor` is where the picture has the foot of the wall (index.js). */
+/* Behind the start screen, until the room is drawn and on a device that cannot draw
+   it: wall, skirting board and floor, in the colour of the room. `--floor` is where
+   the picture has the foot of the wall (index.js). */
 .home--start {
   --floor: 56%;
   --sky: transparent;
@@ -65,12 +66,17 @@
 
 /* The canvas of Pip takes what is left; on the shelf it lies over the page (shelf.css). */
 .home > .home-stage { position: relative; flex: 1 1 0; width: 100%; min-height: 0; }
+.home--start { overflow-x: hidden; }
+.home--start > * { position: relative; }
+.home--start > .home-open { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.home--start .home-tools { position: relative; z-index: 1; }
+.home--start .home-title { filter: drop-shadow(0 0 5px #fffbf1) drop-shadow(0 0 9px #fffbf1); }
 .home-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: manipulation; }
 
 /* The top row stays at the top; the rest stands in the middle of what is left. */
 .home--start > .home-top, .home-actions { margin-bottom: auto; }
 .home--start > .home-stage { max-width: 520px; max-height: 340px; }
-.home--start .home-canvas { cursor: pointer; }
+.home--start > .home-stage { cursor: pointer; touch-action: manipulation; }
 .home-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; max-width: 440px; }
 .home .btn--primary { gap: var(--space-2); min-width: 240px; min-height: 92px; font-size: 32px; }
 .home .btn--primary .home-icon { width: 36px; height: 36px; }
@@ -179,19 +185,9 @@
 .home-level .mini-mat { height: 44px; }
 @keyframes home-glow { to { transform: scale(1.06); } }
 
-/* The evening after a tidied room, the same in every room: dusk on the wall,
-   lamplight on the floor, and a moon behind Pip. */
+/* The evening after a tidied room, the same in every room: dusk on the wall and
+   lamplight on the floor, until the room itself is there in its evening light. */
 .home.home--evening { --sky: #7c84bd; --light: transparent; --skirting: #f3ddcb; --tone: #b79dbb; --boards: #d8a48f; }
-.home--evening > .home-stage::before {
-  content: '';
-  position: absolute;
-  top: 8%;
-  left: 12%;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  box-shadow: inset -13px 9px 0 #ffe9a8;
-}
 
 @media (max-width: 359px) {
   .home h1 { font-size: 32px; }
@@ -218,8 +214,6 @@
   .home--start .home-lang { grid-column: 1; grid-row: 1; justify-self: start; z-index: 1; }
   .home--start .home-tools { grid-column: 2; grid-row: 1; justify-self: end; }
   .home--start > .home-stage { grid-column: 1; grid-row: 1 / -1; align-self: stretch; max-height: none; }
-  /* The stage reaches the top here: the moon stands clear of the globe. */
-  .home--start.home--evening > .home-stage::before { top: 24%; left: 4%; }
   .home--start > h1 { grid-column: 2; grid-row: 3; }
   .home--start .home-actions { grid-column: 2; grid-row: 4; margin: 0; }
 

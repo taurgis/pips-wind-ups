@@ -25,6 +25,8 @@ export function createStage(createShelfView) {
   let holder = null;
   let frame = 0;
   let size = '';
+  /** The part of the canvas that is Pip's, when the canvas is larger than that. */
+  let part = null;
   /** Told when the picture was laid out anew, or moved on the page. */
   let placed = null;
   let top = null;
@@ -46,11 +48,12 @@ export function createStage(createShelfView) {
   });
 
   function fit() {
-    const next = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    const own = part && { x: part.offsetLeft, y: part.offsetTop, width: part.offsetWidth, height: part.offsetHeight };
+    const next = `${canvas.clientWidth}x${canvas.clientHeight} ${own ? Object.values(own) : ''}`;
     const resized = next !== size;
     if (resized) {
       size = next;
-      view.resize();
+      view.resize(own);
     }
     const at = canvas.parentElement?.offsetTop ?? null;
     if (placed && (resized || at !== top)) placed(view);
@@ -93,6 +96,7 @@ export function createStage(createShelfView) {
     frame = 0;
     canvas?.remove();
     placed = null;
+    part = null;
   }
 
   return {
@@ -101,9 +105,10 @@ export function createStage(createShelfView) {
      * @param {HTMLElement} parent already on the page
      * @param {(view: any) => void} setup says what to show
      * @param {(view: any) => void} [onPlaced] told when the picture was laid out
+     * @param {HTMLElement} [own] the part of the canvas that is Pip's, placed as `parent` is
      * @returns {HTMLCanvasElement | null}
      */
-    mount(parent, setup, onPlaced) {
+    mount(parent, setup, onPlaced, own) {
       stop();
       holder = parent;
       create();
@@ -111,6 +116,7 @@ export function createStage(createShelfView) {
       if (!view) return null;
       parent.append(canvas);
       placed = onPlaced ?? null;
+      part = own ?? null;
       size = '';
       try {
         view.setCalm(isCalm());
@@ -127,5 +133,7 @@ export function createStage(createShelfView) {
     dance: (key) => view?.dance(key),
     pick: (x, y) => view?.pick(x, y) ?? null,
     stop,
+    /** Give back what the view holds only for the screen. */
+    release: () => view?.release?.(),
   };
 }

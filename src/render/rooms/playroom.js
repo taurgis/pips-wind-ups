@@ -16,13 +16,34 @@ const BLUE = soft('#3a86ff');
 const LILAC = soft('#b79ced');
 const TEAL = soft('#2ec4b6');
 
-/** Planks of the floor and the rug that peeks out around the mat. */
-function ground(cols, rows) {
+/** A flat oval on the floor, its top `up` above it. */
+function oval(rx, rz, up, colour) {
+  return cyl({ c: [0, 0, 0], r: 1, len: 0.02, sides: 40 }, colour).scale(rx, 1, rz).translate(0, FLOOR + up - 0.01, 0.1);
+}
+
+/**
+ * The round rug under Pip on the start screen. The one under the mat is as warm
+ * as the floor and the wall, and with no mat on it the room would be all one colour.
+ */
+function carpet() {
+  const dots = Array.from({ length: 18 }, (_, i) => {
+    const turn = (i / 18) * Math.PI * 2;
+    return cyl({ c: [Math.cos(turn) * 2.3, FLOOR + 0.05, 0.1 + Math.sin(turn) * 1.95], r: 0.11, len: 0.02, sides: 10 }, '#ffe08a');
+  });
+  return [oval(2.8, 2.45, 0.02, '#8f7bd0'), oval(2.55, 2.2, 0.03, '#fff3dc'), oval(2.42, 2.08, 0.04, '#b4a2ea'), ...dots];
+}
+
+/**
+ * Planks of the floor and the rug that peeks out around the mat.
+ * @param {import('./around.js').Stage} [stage]
+ */
+function ground(cols, rows, stage) {
   const parts = [];
   for (let i = -12; i <= 12; i++) {
     parts.push(plank(i * 1.3, 1.27, PLANKS[(i + 12) % PLANKS.length]));
   }
   parts.push(slab({ c: [0, FLOOR - 0.12, 0], size: [32, 0.2, 40] }, '#d9b98a'));
+  if (stage) return [...parts, ...carpet()];
   parts.push(box({ c: [0, FLOOR, 0.5], size: [cols + 2.6, 0.06, rows + 3.6], radius: 0.03, detail: { box: 1 } }, '#f7b7a3'));
   parts.push(box({ c: [0, FLOOR + 0.015, 0.5], size: [cols + 2.1, 0.06, rows + 3.1], radius: 0.03, detail: { box: 1 } }, '#fbd3bd'));
   return parts;

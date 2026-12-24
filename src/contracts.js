@@ -133,9 +133,8 @@ export const TEACH_KEYS = Object.freeze([
 // render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
 
-/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. `anchors`: where the chest and Pip stand. */
-/** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[]): any,
- *              anchors?(cols: number, rows: number): ReturnType<typeof import('./render/rooms/anchors.js').anchors> }} Room */
+/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. `anchors`: where the chest and Pip stand. */ /** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[]): any,
+ *              anchors?(cols: number, rows: number): any, around?(preset: QualityPreset, stage: any): Generator<undefined, any> }} Room */
 /** What a toy of a room that came back wears, on the shelf; without it it is plain. @typedef {'spots'|'stripes'} Finish */
 
 /** Space in CSS pixels that the buttons take, which the camera keeps free. @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
@@ -207,6 +206,8 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
 
+/** The room behind Pip on the start screen; `visit` as `visitOf` says, `evening` after a tidied room. @typedef {{ number: number, visit: number, evening: boolean }} StartRoom */
+
 /**
  * The toys of the shelf, and Pip, drawn in one canvas. Made by `render/shelf/ShelfView.js`:
  * `createShelfView(canvas)`. `ui/home` gets it through a callback, because `ui/` may not import `render/`.
@@ -215,8 +216,8 @@ export const TEACH_KEYS = Object.freeze([
  * `showPip` is the start screen: Pip on his rug with up to three toys beside or before him.
  * There the scene places everything itself. `pick` says which of those toys is at a point of the
  * canvas (null: Pip's part), and `floor` is how far down the canvas, in CSS pixels, the floor
- * meets the wall behind him.
- * `lost`: the browser took the canvas away. `redraw`: the same picture again, after a hidden page.
+ * meets the wall behind him. A `StartRoom` is drawn once behind him, on a canvas that may be the whole screen
+ * (`resize` says which part is Pip's). `lost`: the browser took the canvas away. `redraw`: after a hidden page.
  * `dance` winds up the toy with that key; on the start screen without a toy's key, Pip jumps.
  */
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
@@ -230,12 +231,11 @@ export const TEACH_KEYS = Object.freeze([
  *  (null after the last), and the key of the one earned last. */
 /** @typedef {{ rooms: ShelfToy[], moments: ShelfToy[], before: (ShelfToy & { level: number })[],
  *              next: number | null, newest: string | null }} ShelfPage */
-/** A toy of the start screen; the first is the one that stands out. @typedef {{ key: string, kind: string, color: number, finish?: Finish }} FrontToy */
-/** @typedef {{
- *   showPip(toys?: FrontToy[]): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
+/** A toy of the start screen; the first is the one that stands out. @typedef {{ key: string, kind: string, color: number, finish?: Finish }} FrontToy */ /** @typedef {{
+ *   showPip(toys?: FrontToy[], room?: StartRoom): void, show(places: () => ShelfSpot[]): void, dance(key?: string): void,
  *   pick(x: number, y: number): string | null, readonly floor: number,
- *   setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
- *   readonly lively: boolean, readonly lost: boolean, redraw(): void
+ *   setCalm(calm: boolean): void, update(dt: number): void, resize(part?: Box | null): void, dispose(): void,
+ *   readonly lively: boolean, readonly lost: boolean, redraw(): void, release(): void
  * }} ShelfView */
 
 /* ---------------------------------------------------------------- the screens */
