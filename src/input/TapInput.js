@@ -81,6 +81,10 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
   // A long look must not open the device's menu.
   const menu = (event) => event.preventDefault();
 
+  // A quick swipe must not fling: `touch-action: none` does not stop Chromium
+  // from using the next tap, on a button too, to end the fling.
+  const still = (event) => event.preventDefault();
+
   const key = (event) => {
     if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target?.closest?.(OWN_KEYS)) return;
@@ -106,6 +110,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
     contextmenu: menu,
   };
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener);
+  canvas.addEventListener('touchmove', still, { passive: false });
   view?.addEventListener('keydown', key);
 
   return {
@@ -121,6 +126,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
     },
     dispose() {
       for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);
+      canvas.removeEventListener('touchmove', still);
       view?.removeEventListener('keydown', key);
     },
   };
