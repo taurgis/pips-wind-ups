@@ -152,7 +152,7 @@ export function hopping(tucked = 0) {
 export function landing(s) {
   const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0, knee: -0.25 };
   pair(down, 'f', 0.1, 0.01, 0.17, -0.15);
-  pair(down, 'h', 0.085, 0.0, -0.14, -0.45, 0.6);
+  pair(down, 'h', 0.085, 0.07, -0.14, -0.45, 0.6);
   return down;
 }
 
