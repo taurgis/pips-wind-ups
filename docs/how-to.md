@@ -73,4 +73,4 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 | `src/platform/play-limits.js`, `src/render/engine/quality.js`, `src/audio/pip-voice.js`, `src/audio/read-aloud.js` | partly |
 | `src/platform/pwa-core.js`, `crash-reports.js` | much |
 
-Pip's figure (`src/render/pip/`) is the same in the other Pip games; change it in all of them.
+Pip's figure (`src/render/pip/` without `extras.js`, and `tools/pip-fox/`) is the same in the other Pip games; change it in all of them. After a change to his shapes run `npm run pip`, which writes `fox/data.js`.

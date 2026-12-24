@@ -33,13 +33,14 @@ export function eyeShut(detail) {
 }
 
 /** A brass butterfly on a stem, lying flat so it reads from above. */
-export function key(detail) {
+export function key(detail, longer = 0) {
   const gold = { dark: '#c9820a', light: '#ffd65c' };
   const flat = [Math.PI / 2, 0, 0];
+  const top = 0.18 + longer;
   return merge([
-    cyl({ c: [0, 0.075, 0], r: 0.036, len: 0.2, sides: detail.sides }, gold),
-    ...[-1, 1].map((s) => ring({ c: [s * 0.108, 0.18, 0], radius: 0.072, tube: 0.038, rot: flat, seg: detail.ring }, gold)),
-    blob({ c: [0, 0.18, 0], r: [0.055, 0.05, 0.055], seg: detail.small }, gold),
+    cyl({ c: [0, 0.075 + longer / 2, 0], r: 0.036, len: 0.2 + longer, sides: detail.sides }, gold),
+    ...[-1, 1].map((s) => ring({ c: [s * 0.108, top, 0], radius: 0.072, tube: 0.038, rot: flat, seg: detail.ring }, gold)),
+    blob({ c: [0, top, 0], r: [0.055, 0.05, 0.055], seg: detail.small }, gold),
   ]);
 }
 

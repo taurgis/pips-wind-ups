@@ -112,7 +112,7 @@ export function createShelfScene() {
   function addPip() {
     if (pip) return;
     // Nothing else casts or competes here, so he can be his roundest.
-    pip = createPip({ preset: 'high' });
+    pip = createPip({ preset: 'high', chin: 0.2 });
     pip.setCalm(calm);
     const disc = new CircleGeometry(1, 48).rotateX(-Math.PI / 2);
     // The edge lies under the middle, half a pixel lower: closer and the two flicker.
@@ -129,7 +129,7 @@ export function createShelfScene() {
     const at = view.place(x, feet);
     pip.group.position.set(...at);
     pip.group.scale.setScalar(unit);
-    pip.group.rotation.y = 0.25;
+    pip.group.rotation.y = 0.45;
     return at;
   }
 

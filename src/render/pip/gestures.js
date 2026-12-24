@@ -49,10 +49,46 @@ export const HOPS = Object.freeze({
 });
 
 /** The moment that shows a pose best, for calm motion. */
-export const STILL = Object.freeze({ idle: 0, jump: 3.3, wave: 0.72, point: 0.8, oops: 0.9, tired: 3.2, think: 1, shake: 0 });
+export const STILL = Object.freeze({
+  idle: 0, jump: 3.3, wave: 0.72, point: 0.8, oops: 0.9, tired: 3.2, think: 1, shake: 0, lean: 1, heave: 0.3,
+});
+
+/** Low on his chest with both paws planted far ahead, on an edge; he looks over his shoulder. */
+function onEdge(T, t, aim) {
+  if (aim) turn(T, t, max(-1.3, min(1.3, Math.atan2(aim[0], aim[2]))), 0);
+  T.hipsY += -0.05;
+  T.chestX += 0.6;
+  T.headX += -0.45;
+  T.wag = 0.06;
+  T.wagSpeed = 2;
+  T.keySpeed = 0.5;
+  // a little loose, or an elbow has nowhere to go when he sits up from here
+  paw(T, 'L', 0.11, 0.075, 0.4, 0.25);
+  paw(T, 'R', -0.11, 0.075, 0.4, 0.25);
+}
 
 export const POSES = Object.freeze({
   idle() {},
+
+  /** He holds something down by its edge, at rest. */
+  lean(T, t, { aim }) {
+    onEdge(T, t, aim);
+  },
+
+  /** It comes up under his paws: all his weight on it, teeth together. */
+  heave(T, t, { aim }) {
+    onEdge(T, t, aim);
+    const push = during(t, 0, 0.1, 0.6, 0.95);
+    T.hipsY += -0.035 * push;
+    T.hipsZ += 0.02 * push;
+    T.chestX += 0.2 * push;
+    T.headX += -0.12 * push;
+    T.lids = 0.85 * push;
+    T.mouth = 0.3 * push;
+    both(T, 'x', -0.4 * push);
+    T.wag = 0.06 + 0.3 * push;
+    T.wagSpeed = 2 + 8 * push;
+  },
 
   /** Cheering: a fox's leap. Crouch, wiggle, up; then sit up and clap. */
   jump(T, t, now) {

@@ -61,7 +61,6 @@ export function createMotion({ seed = 7 } = {}) {
   const tailSpeed = new Float64Array(TAIL);
   const liftSpeed = new Float64Array(TAIL);
 
-  /** @type {keyof typeof POSES} */
   let pose = 'idle';
   let time = 0;
   let clock = 0;
