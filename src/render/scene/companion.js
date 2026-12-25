@@ -6,6 +6,13 @@ import { createPip } from '../pip/Pip.js';
 const RUG = 0.045;
 /** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
 const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', 1.2] };
+/** The mat is seen from above, so he holds his chin up. */
+const CHIN = 0.35;
+/** He sits turned this much further than his place says, so that his key shows beside his head. */
+const KEY_SHOWS = 0.3;
+/** Where he looks to point at a toy: this high over the floor and this far before him. */
+const SPOTTED_UP = 2;
+const SPOTTED_AHEAD = 1.6;
 /** How high above its wheels he looks at a toy. */
 const AT_TOY = 0.3;
 /** How long his eyes stay on a toy after nothing happens to it any more, in seconds. */
@@ -19,7 +26,7 @@ const AT_CHILD = ['jump', 'wave', 'tired'];
  */
 export function createCompanion(parent, preset) {
   let detail = preset;
-  let pip = createPip({ preset });
+  let pip = createPip({ preset, chin: CHIN, sits: true });
   let calm = false;
   let left = 0;
   /** The board's own object of the toy he looks at, so his eyes follow it; or null. */
@@ -28,9 +35,11 @@ export function createCompanion(parent, preset) {
   parent.add(pip.group);
 
   const see = () => {
-    // The mat lies behind him, and the camera shows that as higher up: so he points up.
-    const up = pip.pose === 'point' ? Math.max(0, pip.group.position.z - watched.z) : 0;
-    pip.look({ x: watched.x, y: watched.y + AT_TOY + up, z: watched.z });
+    const { y, z } = pip.group.position;
+    // Pointing he stays seated: up on the screen is up for him, on the side where the toy is.
+    // Turned to where it really lies, the child would see the back of his head.
+    if (pip.pose === 'point') pip.look([watched.x, y + SPOTTED_UP, z + SPOTTED_AHEAD]);
+    else pip.look([watched.x, watched.y + AT_TOY, watched.z]);
   };
   const unwatch = () => {
     if (!watched) return;
@@ -65,7 +74,7 @@ export function createCompanion(parent, preset) {
     /** @param {{ x: number, y: number, z: number, turn?: number }} spot */
     place({ x, y, z, turn = 0 }) {
       pip.group.position.set(x, y + RUG, z);
-      pip.group.rotation.y = turn;
+      pip.group.rotation.y = turn + KEY_SHOWS;
       rest();
     },
     strike,
@@ -91,7 +100,7 @@ export function createCompanion(parent, preset) {
       if (next === detail) return;
       detail = next;
       const { position, rotation } = pip.group;
-      const fresh = createPip({ preset: detail });
+      const fresh = createPip({ preset: detail, chin: CHIN, sits: true });
       fresh.group.position.copy(position);
       fresh.group.rotation.copy(rotation);
       fresh.setCalm(calm);

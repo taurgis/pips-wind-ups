@@ -59,7 +59,8 @@ const spot = (bone) => {
   return bone.getWorldPosition(new Vector3());
 };
 
-test('a hint points up at its toy on the mat, with one paw', async () => {
+test('a hint keeps him sitting, lifts one paw and turns his head to the side of its toy', async () => {
+  const turned = [];
   for (const toy of [0, 1]) {
     const { engine, board } = makeBoard(LEVEL);
     board.show(createSession(LEVEL).position, []);
@@ -67,9 +68,12 @@ test('a hint points up at its toy on the mat, with one paw', async () => {
     board.pipMood('point', toy);
     await step(board, 1);
     const paws = ['pawL', 'pawR'].map((name) => spot(boneOf(engine, name)).y);
-    // Above his shoulder, at about 0.7: on the screen the mat is above him.
-    assert.ok(Math.max(...paws) > 0.8 && Math.min(...paws) < 0.4, `toy ${toy}: ${paws}`);
+    // One front paw up, as a fox that has spotted something; the other stays on the floor.
+    assert.ok(Math.max(...paws) - Math.min(...paws) > 0.3, `toy ${toy}: ${paws}`);
+    turned.push(boneOf(engine, 'head').rotation.y);
   }
+  // The train lies left on the screen and the robot right: the board's hand points, his head follows.
+  assert.ok(turned[1] - turned[0] > 0.3, `head ${turned}`);
 });
 
 test('he sees a tapped toy off before he says oops at the bump', async () => {

@@ -35,7 +35,7 @@ test('one that does not fit even then stays under the top bar', () => {
 });
 
 test('a card that changes is measured at its own size again', () => {
-  const changing = card(380);
+  const changing = card(360);
   cardTop(changing, PIP, CHEST, 68);
   cardTop(changing, PIP, CHEST, 0);
   assert.equal(changing.tight, false);

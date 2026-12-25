@@ -1,237 +1,167 @@
 /**
- * @file Pip in the scene: the skinned fox and the bones that follow motion.js.
- * Place and turn `group`; its origin is the floor under him.
+ * @file Pip as every game uses him: a fox on four legs (fox/), in his scarf, with
+ * the moods of the contract. His moods are numbers (motion.js, gestures.js) and
+ * what his body does with them is fox/moves.js. This file, fox/, motion.js and
+ * gestures.js are the same in every Pip game that has him; only extras.js differs.
  */
 
-import { Bone, BufferGeometry, Group, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
-import { PIP_DETAIL } from '../engine/geo.js';
-import { actorInk, plainMaterial } from '../engine/materials.js';
-import { moveExtras } from './extras.js';
+import { Group, Vector3 } from 'three';
+import { createFigure } from './fox/figure.js';
+import { createMoves } from './fox/moves.js';
+import { pipGeometry, pipShapes, SIZE } from './fox/shape.js';
 import { createMotion } from './motion.js';
-import { BONES, pipGeometry, SIZE } from './pipModel.js';
 
-/** Chin up, so his face shows to a camera that looks down. */
-const CHIN = -0.2;
-/** An arm may grow this much before it lets go of what it reaches for. */
-const REACH = 1.14;
+/** The moods of the contract that have no pose of their own name. 'talk' keeps the pose he rests in. */
+const POSE_OF = { cheer: 'jump' };
+/** Seconds after which a short mood ends by itself, so that he goes on living. */
+const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25, heave: 1.1 };
+/** Seconds his mouth moves for one line. */
+const TALK_S = 2.4;
+/** How many leaps a cheer makes before it can be ended. */
+const LEAPS = 2;
+/** His eyes, over the floor, as he sits. */
+const EYES = 0.55;
 
-/** A neck turns only so far. */
-const clamp = (value, most) => Math.min(most, Math.max(-most, value));
+/** Shapes made ahead, waiting for their Pip. */
+const ahead = new Map();
 
-function buildBones() {
-  const bones = {};
-  for (const { name, parent, at } of BONES) {
-    const bone = new Bone();
-    bone.name = name;
-    const from = parent ? BONES.find((entry) => entry.name === parent).at : [0, 0, 0];
-    bone.position.set((at[0] - from[0]) * SIZE, (at[1] - from[1]) * SIZE, (at[2] - from[2]) * SIZE);
-    bone.userData.home = bone.position.clone();
-    if (parent) bones[parent].add(bone);
-    bones[name] = bone;
-  }
-  return bones;
-}
-
-const inside = new Matrix4();
-const [target, line, bend, way, elbow, middle] = Array.from({ length: 6 }, () => new Vector3());
-const [level, upper, lower, spare] = Array.from({ length: 4 }, () => new Quaternion());
-
-/** An arm of two bones that brings its paw to a place, with the elbow back or out. */
-function createArm(bones, side) {
-  const s = side === 'L' ? 1 : -1;
-  const [arm, fore, paw] = [bones[`arm${side}`], bones[`fore${side}`], bones[`paw${side}`]];
-  const upperRest = fore.userData.home.clone().normalize();
-  const lowerRest = paw.userData.home.clone().normalize();
-  const [long1, long2] = [fore.userData.home.length(), paw.userData.home.length()];
-  return (at, hop, face, guard) => {
-    const free = Math.min(1, Math.max(0, at[`paw${side}free`]));
-    const y = at[`paw${side}y`] + hop * free + Math.max(0, hop - 0.02) * (1 - free);
-    target.set(at[`paw${side}x`], y, at[`paw${side}z`]).multiplyScalar(SIZE).applyMatrix4(inside);
-    // Something round his head: a paw stops at the glass.
-    if (guard > 0 && target.distanceTo(face) < guard) target.sub(face).setLength(guard).add(face);
-    line.copy(target).sub(arm.position);
-    const reach = Math.max(0.09 * SIZE, line.length());
-    const grow = Math.min(REACH, Math.max(1, reach / (long1 + long2 - 1e-4)));
-    const [a, b] = [long1 * grow, long2 * grow];
-    const far = Math.min(reach, (a + b) * 0.9999);
-    way.copy(line).normalize();
-    // The elbow lies on a circle around the line from shoulder to paw.
-    const along = (a * a - b * b + far * far) / (2 * far);
-    const off = Math.sqrt(Math.max(0, a * a - along * along));
-    bend.set(s * 0.85 * free, -0.75 * free, -1 + 0.55 * free);
-    bend.addScaledVector(way, -bend.dot(way)).normalize();
-    elbow.copy(way).multiplyScalar(along).addScaledVector(bend, off);
-
-    line.copy(elbow).normalize();
-    upper.setFromUnitVectors(upperRest, line);
-    arm.quaternion.copy(upper);
-    fore.position.copy(fore.userData.home).multiplyScalar(grow);
-    elbow.multiplyScalar(-1).addScaledVector(way, far).normalize();
-    spare.copy(upper).invert();
-    elbow.applyQuaternion(spare);
-    lower.setFromUnitVectors(lowerRest, elbow);
-    fore.quaternion.copy(lower);
-    paw.position.copy(paw.userData.home).multiplyScalar(grow);
-    // Flat on the floor, or in line with the arm.
-    spare.multiplyQuaternions(upper, lower).invert().multiply(level);
-    paw.quaternion.copy(spare).slerp(lower.identity(), free);
-  };
+/**
+ * The longest part of making Pip, in steps of one picture each. Run them all,
+ * then `createPip` of the same quality takes what they made.
+ * @internal
+ * @param {import('../../contracts.js').QualityPreset} [preset]
+ * @returns {(() => void)[]}
+ */
+export function pipSteps(preset = 'balanced') {
+  const { steps, join } = pipShapes(preset);
+  return [...steps, () => { ahead.set(preset, join()); }];
 }
 
 /**
- * `geometry`: his shape, if it was made ahead (`pipShapes`). He disposes of it.
- * @param {{ preset?: import('../../contracts.js').QualityPreset, chin?: number, seed?: number,
- *           geometry?: BufferGeometry }} [options]
+ * Place and turn `group`; its origin is the floor under him. `chin`: how far he holds it up, in
+ * radians, for a camera that looks down on him. `sits`: he points without getting up, for a game
+ * in which what he points at lies behind him.
+ * @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, chin?: number,
+ *           sits?: boolean }} [options]
  */
-export function createPip({ preset = 'balanced', chin = CHIN, seed = 7, geometry = pipGeometry(PIP_DETAIL[preset]) } = {}) {
-  const bones = buildBones();
-  const list = BONES.map(({ name }) => bones[name]);
+export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false } = {}) {
+  const figure = createFigure({ preset, geometry: ahead.get(preset) ?? pipGeometry(preset) });
+  ahead.delete(preset);
   const motion = createMotion({ seed });
-
-  const fox = new SkinnedMesh(geometry, plainMaterial);
-  fox.name = 'pip';
-  fox.castShadow = true;
-  for (const { name, parent } of BONES) if (!parent) fox.add(bones[name]);
-  fox.updateMatrixWorld(true);
-  const skeleton = new Skeleton(list);
-  fox.bind(skeleton);
-
-  // The same points, up to where the ink line stops.
-  const outline = new BufferGeometry();
-  for (const [name, attribute] of Object.entries(geometry.attributes)) outline.setAttribute(name, attribute);
-  outline.setIndex(geometry.index);
-  outline.setDrawRange(0, geometry.userData.line);
-  const ink = new SkinnedMesh(outline, actorInk);
-  ink.name = 'pip ink';
-  ink.userData.ink = true;
-  ink.bind(skeleton, fox.bindMatrix);
-  // A pose reaches outside the resting bounds, and Pip is always in view anyway.
-  fox.frustumCulled = false;
-  ink.frustumCulled = false;
-
+  // The caller places `group`; inside it he hops and turns.
   const group = new Group();
-  group.add(fox, ink);
-
-  const arms = [createArm(bones, 'L'), createArm(bones, 'R')];
-  const tail = [bones.tail1, bones.tail2, bones.tail3, bones.tail4];
-  const move = (bone, x, y, z) => {
-    const { home } = bone.userData;
-    bone.position.set(home.x + x * SIZE, home.y + y * SIZE, home.z + z * SIZE);
-  };
-
-  let guard = 0;
-
-  function apply() {
-    const { at, out } = motion;
-    const { hips, chest, head, earL, earR, gaze, lids, mouth, scarf, footL, footR } = bones;
-    const thin = 1 / Math.sqrt(out.stretch);
-    move(hips, at.hipsX, at.hipsY + out.hop, at.hipsZ);
-    hips.rotation.set(at.hipsTip, 0, at.hipsLean);
-    hips.scale.set(thin, out.stretch, thin);
-
-    const air = 1 + 0.014 * out.breathe;
-    move(chest, 0, 0.0035 * out.breathe, 0);
-    chest.rotation.set(at.chestX - 0.012 * out.breathe, at.chestY + at.chestTwist, at.chestLean);
-    chest.scale.set(air, 1, air);
-
-    // The head keeps its shape while the body gives.
-    head.rotation.set(
-      clamp(at.headX - at.chestX * 0.45 + 0.012 * out.breathe, 0.6) + chin,
-      clamp(at.headY + at.headTwist, 0.95),
-      clamp(at.headZ + at.headTwist * 0.4, 0.5),
-    );
-    const keep = 0.75;
-    head.scale.set((1 + (1 / thin - 1) * keep) / air, 1 + (1 / out.stretch - 1) * keep, (1 + (1 / thin - 1) * keep) / air);
-
-    earL.rotation.set(at.earLx, 0, at.earLz);
-    earR.rotation.set(at.earRx, 0, at.earRz);
-    move(gaze, at.gazeX * 0.0125, at.gazeY * 0.01, -Math.abs(at.gazeX) * 0.002);
-    const shut = Math.min(1, Math.max(0, at.lids));
-    // Less than this would look like a brow, not like a lid.
-    lids.scale.setScalar(shut < 0.3 ? 0.001 : 1);
-    if (shut >= 0.3) lids.scale.y = shut;
-    const open = Math.min(1.35, Math.max(0, at.mouth));
-    mouth.scale.set(open < 0.04 ? 0.001 : 0.75 + 0.25 * open, Math.max(0.001, open), open < 0.04 ? 0.001 : 1);
-    scarf.rotation.set(Math.max(-1.5, Math.min(0.12, at.scarfX)), 0, clamp(at.scarfZ, 0.7));
-
-    // His tail lies on the floor, also when he ducks.
-    move(tail[0], 0, Math.max(0, -at.hipsY - out.hop) / out.stretch, 0);
-    tail.forEach((bone, i) => {
-      const part = i === 0 ? 0.55 : 0.4;
-      bone.rotation.set(-out.lift[i] * part * 0.5, out.tail[i] * part + at.tailTwist * 0.3, out.lift[i] * part);
-    });
-
-    const lift = Math.max(0, Math.min(at.feet, out.hop));
-    for (const foot of [footL, footR]) {
-      const side = foot === footL ? 1 : -1;
-      move(foot, at.hipsX * (lift > 0 ? 1 : 0) - side * Math.min(0.03, lift * 0.3), lift, -Math.min(0.05, lift * 0.4));
-      // No toes through the floor.
-      foot.rotation.x = Math.min(Math.max(0, at.feetTip), lift * 7);
-    }
-
-    hips.updateMatrix();
-    chest.updateMatrix();
-    inside.multiplyMatrices(hips.matrix, chest.matrix).invert();
-    level.setFromEuler(hips.rotation).multiply(chest.quaternion).invert();
-    middle.set(0, 0.16 * SIZE, 0.03 * SIZE).applyQuaternion(head.quaternion).add(head.position);
-    for (const arm of arms) arm(at, out.hop, middle, guard);
-    moveExtras(bones, out, SIZE);
-  }
-  apply();
-
+  group.add(figure.group);
+  const moves = createMoves(figure, motion, chin, group, sits);
   const spot = new Vector3();
-  /** From his own eyes: how far left (+) and how far down (+) a place in the world is. */
-  function angles(place) {
-    group.updateWorldMatrix(true, false);
-    group.worldToLocal(spot.set(place.x, place.y, place.z));
-    spot.y -= 0.62 * SIZE;
-    return [Math.atan2(spot.x, Math.max(0.2, spot.z)), -Math.atan2(spot.y, Math.hypot(spot.x, spot.z))];
+
+  let calm = false;
+  /** The pose he goes back to: sitting, or holding what is in front of him. */
+  let rest = 'idle';
+  /** Seconds the present pose has been held. */
+  let held = 0;
+  /** A cheer that was ended before its leaps were made. */
+  let owed = 0;
+  let ending = false;
+
+  /** @param {any} next a pose of gestures.js */
+  function take(next) {
+    motion.setPose(next);
+    held = 0;
+    ending = false;
   }
+
+  // Sitting, before anybody asks anything of him.
+  moves.update(0, 0);
 
   return {
     group,
-    /** To hang something on him, such as a helmet on `head`. */
-    bones,
+    bones: figure.bones,
     get pose() { return motion.pose; },
-    /** Worth every frame the screen has: see motion.js. */
-    get busy() { return motion.busy; },
+    /** He needs every frame now: a leap or the start of a pose. */
+    get busy() { return motion.busy || moves.moving; },
     get landed() { return motion.landed; },
-    /** @param {keyof typeof import('./gestures.js').POSES} next */
-    setPose(next) { motion.setPose(next); },
-    /** Prick up both ears, once per thing in a chain. */
-    perk() { motion.perk(); },
-    /** One hop on the spot, on top of any pose. */
-    hop(height) { motion.hop(height); },
-    /** Move his mouth for so many seconds. */
-    say(seconds) { motion.say(seconds); },
-    /** Look at a place in the world, and point there; null lets him look round again. */
-    look(place) {
-      if (!place) {
-        motion.look(null);
-        motion.aim(null);
+    /** Whether he has something to hold down: then he rests with his paws on it. @param {boolean} on */
+    holds(on) {
+      const next = on ? 'lean' : 'idle';
+      if (next === rest) return;
+      if (motion.pose === rest) take(next);
+      rest = next;
+    },
+    /** @param {string|null} mood a mood of the contract or a pose of gestures.js; null is sitting as usual */
+    setPose(mood) {
+      const next = mood === null || mood === 'talk' ? rest : POSE_OF[mood] ?? mood;
+      // Ending a cheer early would leave out a leap.
+      if (mood === null && motion.pose === 'jump' && !calm && motion.landed < owed) {
+        ending = true;
         return;
       }
-      motion.look(...angles(place));
-      spot.y += (0.62 - 0.36) * SIZE;
+      // With both paws on something he does not point: he keeps holding and says it.
+      if (next === 'point' && (motion.pose === 'lean' || motion.pose === 'heave')) {
+        motion.say(TALK_S);
+        if (motion.pose !== rest) take(rest);
+        return;
+      }
+      if (mood === 'talk') motion.say(TALK_S);
+      if (next === 'jump' && motion.pose === 'jump') {
+        ending = false;
+        return;
+      }
+      if (next === 'jump') owed = motion.landed + LEAPS;
+      // The same short mood again starts it again.
+      if (next in LASTS && motion.pose === next) take(rest);
+      take(next);
+    },
+    /**
+     * A leap that the caller carries him through: gathered (`k` 0 to 1), in the air (0 to 1),
+     * standing where he came down, and null to sit again. The caller places and turns `group`.
+     * @param {'gather'|'leap'|'stand'|null} how @param {number} [k]
+     */
+    act(how, k = 0) { moves.set(how && { how, k }); },
+    /** Prick up both ears, once per thing in a chain. */
+    perk() { motion.perk(); },
+    /** One hop on the spot. @param {number} [height] */
+    hop(height) { motion.hop(height); },
+    /** Move his mouth for so many seconds. @param {number} seconds */
+    say(seconds) { motion.say(seconds); },
+    /** Look at a point of the world, and point there; null lets him look round again.
+     *  @param {[number, number, number]|null} at */
+    look(at) {
+      if (!at) {
+        motion.look(null);
+        motion.aim(null);
+        moves.aim(null);
+        return;
+      }
+      group.updateWorldMatrix(true, false);
+      group.worldToLocal(spot.set(...at));
+      spot.y -= EYES * SIZE;
+      motion.look(Math.atan2(spot.x, Math.max(0.2, spot.z)), -Math.atan2(spot.y, Math.hypot(spot.x, spot.z)));
+      spot.y += 0.26 * SIZE;
       const { x, y, z } = spot.normalize();
       motion.aim([x, y, z]);
+      moves.aim([x, y, z]);
     },
-    /** 0 on land, 1 under water: he falls slower, and what hangs loose floats. */
+    /** 0 on land, 1 under water: he falls slower, and what hangs loose floats. @param {number} next */
     setWet(next) { motion.setWet(next); },
-    /** How far his paws stay from the middle of his head, for a helmet; 0 for none. */
-    setGuard(radius) { guard = radius; },
+    /** What he has round his head and keeps his front paws out of; null: nothing.
+     *  @param {import('./fox/moves.js').Guard|null} ball */
+    setGuard(ball) { moves.setGuard(ball); },
     setCalm(next) {
-      motion.setCalm(next);
-      apply();
+      calm = Boolean(next);
+      if (calm) ending = false;
+      motion.setCalm(calm);
+      moves.setCalm(calm);
+      moves.update(0, held);
     },
+    /** @param {number} dt in seconds */
     update(dt) {
+      held += dt;
+      if ((ending && motion.landed >= owed) || held >= (LASTS[motion.pose] ?? Infinity)) take(rest);
       motion.step(dt);
-      apply();
+      moves.update(dt, held);
     },
     dispose() {
-      geometry.dispose();
-      outline.dispose();
-      skeleton.dispose();
+      figure.dispose();
     },
   };
 }

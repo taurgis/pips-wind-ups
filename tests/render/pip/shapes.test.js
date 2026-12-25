@@ -1,13 +1,11 @@
 /** Making Pip in parts, for a screen that may not stall, gives the same Pip. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PIP_DETAIL } from '../../../src/render/engine/geo.js';
-import { pipGeometry, pipShapes } from '../../../src/render/pip/pipModel.js';
+import { pipGeometry, pipShapes } from '../../../src/render/pip/fox/shape.js';
 
 test('run one by one, the parts give his geometry to the last number', () => {
-  const detail = PIP_DETAIL.balanced;
-  const whole = pipGeometry(detail);
-  const { steps, join } = pipShapes(detail);
+  const whole = pipGeometry('balanced');
+  const { steps, join } = pipShapes('balanced');
   for (const make of steps) make();
   const joined = join();
   assert.deepEqual(joined.attributes.position.array, whole.attributes.position.array);

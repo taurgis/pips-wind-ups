@@ -5,8 +5,9 @@
  * (`play-card--tight`); when even that does not fit, it lies over his ears.
  */
 
-/** Pip's ears above the point that stands for him, as a part of his distance to the chest. */
-const HEAD = 0.42;
+/** Pip's ears at the top of his leap, above the point that stands for him, as a part of his distance
+ *  to the chest. */
+const HEAD = 0.64;
 const EDGE = 8;
 
 /**
