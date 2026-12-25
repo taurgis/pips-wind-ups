@@ -159,17 +159,21 @@
     ['private brand checks (15+)', 'class A { #x; static h(o) { return #x in o; } }']
   ];
 
+  // The first language of the device that the game speaks, as the game itself picks it.
   function detectLocale() {
-    var lang = 'en';
     try {
       var list = navigator.languages && navigator.languages.length
         ? navigator.languages
-        : [navigator.language || navigator.userLanguage || 'en'];
-      lang = String(list[0] || 'en').toLowerCase().slice(0, 2);
+        : [navigator.language || navigator.userLanguage];
+      var i, lang;
+      for (i = 0; i < list.length; i++) {
+        lang = String(list[i] || '').toLowerCase().split(/[-_]/)[0];
+        if (Object.prototype.hasOwnProperty.call(MESSAGES, lang)) return lang;
+      }
     } catch (e) {
-      lang = 'en';
+      // No language to go by.
     }
-    return MESSAGES[lang] ? lang : 'en';
+    return 'en';
   }
 
   function probeSyntax(source) {
@@ -220,6 +224,7 @@
     if (loading && loading.classList) loading.classList.add('is-hidden');
     if (unsupported) {
       if (unsupported.classList) unsupported.classList.remove('is-hidden');
+      unsupported.setAttribute('lang', locale === 'zh' ? 'zh-Hans' : locale);
       if (locale === 'ar') unsupported.setAttribute('dir', 'rtl');
       var title = unsupported.getElementsByTagName('h1')[0];
       var text = unsupported.getElementsByTagName('p')[0];
