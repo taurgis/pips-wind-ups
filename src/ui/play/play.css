@@ -148,14 +148,17 @@
 @keyframes play-poke { to { transform: translate(5px, 9px) scale(0.92); } }
 
 .play-card {
+  /* Where card-place.js wants it, and never so high that the status bar covers it. */
+  --card-from: max(var(--card-top, 8px), calc(8px + var(--safe-top)));
   position: absolute;
-  top: max(var(--card-top, 8px), calc(8px + var(--safe-top)));
+  top: var(--card-from);
   left: 0;
   right: 0;
   margin: 0 auto;
   width: 84%;
   max-width: 320px;
-  max-height: calc(100% - 16px);
+  /* What is below its top: the rest of the screen, and not the whole of it. */
+  max-height: calc(100% - var(--card-from) - max(8px, var(--safe-bottom)));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -246,6 +249,7 @@
 /* The calm end of a tidied room (room-end.js): the card stands at the lower
  * edge, so that the empty mat, the room and Pip stay in view. */
 .play-card.play-end {
+  --card-from: 8px;
   top: auto;
   bottom: max(var(--space-2), var(--safe-bottom));
   width: calc(100% - 2 * var(--space-2));
