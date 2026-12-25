@@ -1,12 +1,13 @@
 // The mix graph and its levels. Music and effects meet on a master bus behind a
 // gentle compressor and a safety limiter:
-//   musicIn -> glue -> music -> duck -> body -> lowpass --\
-//                                \-> reverb -> lowpass ---> master -> compressor -> limiter
+//   musicIn -> glue -> music -> duck -> body -> deep -> lowpass --\
+//                                \-> highpass -> reverb -> lowpass ---> master -> compressor -> limiter
 //   effects (and Pip) -----------------------------------/
 //                       \-> lowpass -> reverb
 // Songs play into musicIn, where a gentle compressor holds the struck notes
 // together before the player's volume; `body` takes a little mud out of the low
-// middle. The lowpass is open for the music and closes while a voice speaks.
+// middle and `deep` gives the bass some weight; the echo gets no bass. The
+// lowpass is open for the music and closes while a voice speaks.
 
 import { createReverb } from './music/reverb.js';
 
@@ -24,7 +25,7 @@ export const SFX_BUS_GAIN = 1.17;
 export const MASTER_GAIN = 0.8;
 export const DUCK_UNDER_SPEECH = 0.15; // -16 dB while a line is read aloud
 /** Where the music's lowpass stands: open, or dull while a line is read aloud. */
-export const MUSIC_CUTOFF_HZ = 9500;
+export const MUSIC_CUTOFF_HZ = 12000;
 export const SPEECH_CUTOFF_HZ = 800;
 
 /** @internal */
@@ -59,6 +60,8 @@ export function buildGraph(ctx, { later = false } = {}) {
   const musicIn = ctx.createGain();
   const glue = ctx.createDynamicsCompressor();
   const body = ctx.createBiquadFilter();
+  const deep = ctx.createBiquadFilter();
+  const sendTone = ctx.createBiquadFilter();
   const musicFilter = ctx.createBiquadFilter();
   const reverbSend = ctx.createGain();
   const compressor = ctx.createDynamicsCompressor();
@@ -69,16 +72,24 @@ export function buildGraph(ctx, { later = false } = {}) {
   sfxTone.frequency.value = SFX_ECHO_HZ;
   sfxTone.Q.value = 0.35;
   reverbSend.gain.value = 0.3;
-  reverb.output.gain.value = 0.9;
+  reverb.output.gain.value = 0.72;
   glue.threshold.value = -26;
   glue.knee.value = 14;
   glue.ratio.value = 3;
   glue.attack.value = 0.006;
   glue.release.value = 0.16;
+  // Measured against twelve finished tracks of this kind of music: less around 250 Hz, more under 120.
   body.type = 'peaking';
-  body.frequency.value = 330;
+  body.frequency.value = 250;
   body.Q.value = 0.8;
-  body.gain.value = -2;
+  body.gain.value = -4;
+  deep.type = 'lowshelf';
+  deep.frequency.value = 120;
+  deep.gain.value = 5;
+  // The echo of a bass only makes a room dull.
+  sendTone.type = 'highpass';
+  sendTone.frequency.value = 220;
+  sendTone.Q.value = 0.5;
   musicFilter.type = 'lowpass';
   musicFilter.frequency.value = MUSIC_CUTOFF_HZ;
   musicFilter.Q.value = 0.35;
@@ -97,8 +108,10 @@ export function buildGraph(ctx, { later = false } = {}) {
   glue.connect(music);
   music.connect(duck);
   duck.connect(body);
-  body.connect(musicFilter);
-  duck.connect(reverbSend);
+  body.connect(deep);
+  deep.connect(musicFilter);
+  duck.connect(sendTone);
+  sendTone.connect(reverbSend);
   reverbSend.connect(reverb.input);
   reverb.output.connect(musicFilter);
   musicFilter.connect(master);

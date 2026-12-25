@@ -36,8 +36,10 @@ const LAYERS = { pad: 1, keys: 1, arp: 0.75, melody: 0.85, counter: 1, bass: 0.6
 /** A song writes its own loudness into every note; these only turn a whole layer down. */
 const SONG_LAYERS = { pad: 1, keys: 1, arp: 1, melody: 1, counter: 1, bass: 1, shaker: 1, tick: 1, bell: 1, fill: 1 };
 
-const make = ({ layers = {}, ...theme }) => ({
-  melody: 'pentatonic', swing: 0, reverb: 0.34, leadOctave: 12, cadence: 4, ...theme, layers: { ...LAYERS, ...layers },
+/** `level` turns every layer of a theme without a written tune up or down together. */
+const make = ({ layers = {}, level = 1, ...theme }) => ({
+  melody: 'pentatonic', swing: 0, reverb: 0.34, leadOctave: 12, cadence: 4, ...theme,
+  layers: Object.fromEntries(Object.entries({ ...LAYERS, ...layers }).map(([name, weight]) => [name, weight * level])),
 });
 
 /**
@@ -56,35 +58,36 @@ const song = (id, { band, level = 1, reverb, home }) => {
 const BASE_THEMES = {
   // The start screens.
   menu: song('menu', {
-    reverb: 0.38,
+    reverb: 0.38, level: 1.37,
     band: { lead: 'kalimba', lead2: 'marimba', keys: 'felt', arp: 'marimba', counter: 'clarinet', top: 'celesta', shaker: true, swing: 0.04, low: 0.68 },
   }),
   playroom: song('playroom', {
-    reverb: 0.34,
+    reverb: 0.34, level: 1.456,
     // The effects an octave up: at the low C the chest is 3 dB louder than its target.
     home: 60,
     band: { lead: 'marimba', lead2: 'kalimba', keys: 'felt', arp: 'pizz', counter: 'clarinet', top: 'celesta', wood: true, swing: 0.05, low: 0.62 },
   }),
   bathroom: song('bathroom', {
-    reverb: 0.46,
+    reverb: 0.46, level: 1.305,
     band: { lead: 'marimba', lead2: 'celesta', keys: 'pad', arp: 'kalimba', counter: 'clarinet', top: 'celesta', swing: 0.05, low: 0.62 },
   }),
   kitchen: song('kitchen', {
-    reverb: 0.34,
+    reverb: 0.34, level: 1.057,
     band: { lead: 'clarinet', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', shaker: true, swing: 0.14, low: 0.62 },
   }),
   garden: make({
     id: 'garden', tonic: 69, harmony: 'major', bpm: 92,
     progressions: MAJOR_PROGS, leads: ['flute', 'kalimba'], arps: ['kalimba', 'pluck'],
     arpPatterns: [ARPS.lull, ARPS.up, ARPS.wide], bass: [BASS.sway, BASS.steady], perc: [PERC.brush, PERC.hush],
+    level: 1.152,
     layers: { melody: 0.75 },
   }),
   attic: song('attic', {
-    reverb: 0.5,
+    reverb: 0.5, level: 1.432,
     band: { lead: 'felt', lead2: 'celesta', keys: 'felt', arp: 'kalimba', counter: 'clarinet', top: 'celesta', pad: true, low: 0.5 },
   }),
   fairground: song('fairground', {
-    reverb: 0.34, level: 0.8,
+    reverb: 0.34, level: 0.901,
     band: { lead: 'organ', lead2: 'clarinet', keys: 'pizz', arp: 'pizz', counter: 'marimba', top: 'celesta', wood: true, low: 0.62 },
   }),
 };
@@ -101,11 +104,11 @@ const sibling = (id, of, level = 1) => {
 
 export const THEMES = deepFreeze({
   ...BASE_THEMES,
-  pond: sibling('pond', BASE_THEMES.bathroom),
-  clockmaker: sibling('clockmaker', BASE_THEMES.playroom),
+  pond: sibling('pond', BASE_THEMES.bathroom, 1.072),
+  clockmaker: sibling('clockmaker', BASE_THEMES.playroom, 0.919),
   // With the marimba in front it measures a little softer than the kitchen.
-  toyshop: sibling('toyshop', BASE_THEMES.kitchen, 1.08),
-  bedroom: sibling('bedroom', BASE_THEMES.attic),
+  toyshop: sibling('toyshop', BASE_THEMES.kitchen, 1.131),
+  bedroom: sibling('bedroom', BASE_THEMES.attic, 1.117),
 });
 
 /** The theme of each room, room 1 first. */
