@@ -65,7 +65,10 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
-        // No skipWaiting or clientsClaim: the update is applied on purpose.
+        // The first worker takes the page that brought it. Without this that page asks the network for whatever
+        // it has not loaded yet, until it is opened again, and that fails for a child who is in the car by then.
+        clientsClaim: true,
+        // No skipWaiting: a new version waits, the update is applied on purpose.
       },
     }),
   ],
