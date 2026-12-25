@@ -202,3 +202,10 @@ test('a long look opens no menu', () => {
   const s = setup();
   assert.equal(s.send(s.canvas, 'contextmenu', {}).defaultPrevented, true);
 });
+
+test('a swipe over the board never becomes a fling that eats the next tap', () => {
+  const s = setup();
+  assert.equal(s.send(s.canvas, 'touchmove', {}).defaultPrevented, true);
+  s.input.dispose();
+  assert.equal(s.send(s.canvas, 'touchmove', {}).defaultPrevented, false, 'dispose lets go');
+});
