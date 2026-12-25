@@ -10,6 +10,7 @@
 
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { addLights } from '../engine/lights.js';
+import { floorTwin } from '../engine/materials.js';
 import { createWall } from '../land/walls.js';
 import { freeAround } from '../rooms/around.js';
 import { FLOOR } from '../rooms/anchors.js';
@@ -82,6 +83,9 @@ export function createStartRoom() {
         break;
       }
     }
+    // This canvas has a renderer of its own, so a floor shader of its own.
+    const ground = group.getObjectByName('ground');
+    if (ground) ground.material = floorTwin(ground.material);
     let wall = null;
     yield () => {
       wall = createWall(number, { light: LIGHT_NAMES[Math.min(which, 3) - 1], tall: how.tall });

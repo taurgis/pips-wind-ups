@@ -5,12 +5,14 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { bareFloorMaterial, floorMaterial } from '../../../src/render/engine/materials.js';
 import { createWall } from '../../../src/render/land/walls.js';
 import { roomFor } from '../../../src/render/rooms/index.js';
 import { FLOOR } from '../../../src/render/rooms/anchors.js';
 import { createBackdrop } from '../../../src/render/shelf/backdrop.js';
 import { CORNER, LIES, clearIn, meets, seen } from '../../../src/render/shelf/roomView.js';
 import { createShelfScene } from '../../../src/render/shelf/shelfScene.js';
+import { createStartRoom } from '../../../src/render/shelf/startRoom.js';
 import { workload } from '../../helpers/workload.mjs';
 
 const ROOMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -279,4 +281,16 @@ test('a room gives back its shapes and its light when it goes', () => {
   assert.equal(freed.size, new Set(meshes.map((mesh) => mesh.geometry)).size);
   assert.ok(textureGone);
   assert.equal(view.behind, null);
+});
+
+test('the floor behind Pip shares no lit shader with the board, which has another renderer', () => {
+  for (const visit of VISITS) {
+    const room = createStartRoom();
+    room.aim(375, 667, { middle: 187, feet: 500, unit: 60, tall: true });
+    room.want({ number: 1, visit, evening: false });
+    while (room.building) room.step();
+    const { material } = room.group.getObjectByName('ground');
+    assert.ok(material !== floorMaterial && material !== bareFloorMaterial, `visit ${visit}`);
+    room.want(null);
+  }
 });
