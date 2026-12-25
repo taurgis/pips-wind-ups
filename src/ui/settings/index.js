@@ -19,6 +19,7 @@ import { languageView } from './language.js';
 import messages from './messages.js';
 import { PAGES } from './pages.js';
 import { button } from './parts.js';
+import { watchMore } from './more.js';
 import { volumeView } from './volume.js';
 
 registerMessages('settings', messages);
@@ -44,6 +45,7 @@ export function createSettings(callbacks) {
   let note = '';
   /** The part of the grown-ups corner that is open. */
   let part = PARTS[0].id;
+  let stopMore = () => {};
   /** Set while this dialog makes room for the sum, which is not a real close. */
   let stepping = false;
   /** The first page: the settings, or the picker alone for the start screen's globe. */
@@ -131,6 +133,8 @@ export function createSettings(callbacks) {
     body.className = `settings settings--${view}`;
     // The corner keeps one size, so that its parts do not move when another opens.
     dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
+    // What is behind the sum may be zoomed; what a child reaches stays still (ui/base/zoom.js).
+    dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
   }
@@ -168,6 +172,7 @@ export function createSettings(callbacks) {
       closeLabel: t('base.close'),
       cardClass: 'settings-card',
       onClose: () => {
+        stopMore();
         if (stepping) return;
         dialog = null;
         finish();
@@ -176,6 +181,7 @@ export function createSettings(callbacks) {
     body = el('div', { class: 'settings' });
     dialog.card.append(body);
     render();
+    stopMore = watchMore(dialog.card, body);
   }
 
   function finish() {

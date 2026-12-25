@@ -243,15 +243,31 @@ export const floorMaterial = floorShader(true);
 /** The floor of a room without: by day on Battery saver, which has no time for the lookup. */
 export const bareFloorMaterial = floorShader(false);
 
+const twins = new WeakMap();
+
+/**
+ * The same floor shader for the second canvas. A lit shader keeps the lamps of the
+ * scene it was last made ready for in its own uniforms, so two renderers must not
+ * share one: the board then drew with the start screen's lamps, and lost a frame.
+ *
+ * @param {ShaderMaterial} material `floorMaterial` or `bareFloorMaterial`
+ * @returns {ShaderMaterial}
+ */
+export function floorTwin(material) {
+  if (!twins.has(material)) twins.set(material, material.clone());
+  return twins.get(material);
+}
+
 /**
  * The painted light of the floor that is drawn next. Every room has a texture of
  * its own and they share the one program, so a floor asks just before it draws.
  * @param {import('three').Texture | null} texture
+ * @param {ShaderMaterial} [material] the floor that is about to draw: the board's or its twin
  */
-export function lightFloor(texture) {
-  if (floorMaterial.uniforms.uLight.value === texture) return;
-  floorMaterial.uniforms.uLight.value = texture;
-  floorMaterial.uniformsNeedUpdate = true;
+export function lightFloor(texture, material = floorMaterial) {
+  if (material.uniforms.uLight.value === texture) return;
+  material.uniforms.uLight.value = texture;
+  material.uniformsNeedUpdate = true;
 }
 
 /**

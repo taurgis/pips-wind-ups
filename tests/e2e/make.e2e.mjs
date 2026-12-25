@@ -5,7 +5,7 @@
  * and that the fullest mat stays within the drawing budget.
  */
 import assert from 'node:assert/strict';
-import { openDevice, SCREENS, shot, storedSave, testInTurn, useGame, withSave } from './helpers.mjs';
+import { listening, openDevice, SCREENS, shot, storedSave, testInTurn, useGame, withSave } from './helpers.mjs';
 
 const game = useGame();
 const BEYOND_EIGHT = { solved: [1, 2, 3, 4, 5, 6, 7, 8], soundChosen: true, muted: true };
@@ -56,6 +56,7 @@ testInTurn('a mat is made, played, changed, kept and emptied by touch', { timeou
 
   await page.click('[data-key="make-play"]');
   await page.waitForSelector('.play');
+  await listening(page);
   const at = await page.evaluate(() => window.__pip.screenOf([0, 1]));
   await page.touchscreen.tap(at.x, at.y);
   await page.click('.play-card [data-key="change"]', { timeout: 30_000 });

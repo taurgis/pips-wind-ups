@@ -6,6 +6,7 @@
  */
 
 import { t } from '../../i18n/index.js';
+import { handGrow } from '../../shared/hand.js';
 import { el, nameToRead } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 
@@ -133,6 +134,7 @@ export function createEditor({ n, tool, pictures }, callbacks) {
         current = Math.min(current, spots.length - 1);
       }
       cells = spots.map((spot) => spot.cell);
+      hand.style.setProperty('--grow', String(handGrow(w)));
       spots.forEach((spot, i) => {
         Object.assign(tiles[i].style, {
           left: `${spot.x - w / 2}px`, top: `${spot.y - h / 2}px`, width: `${w}px`, height: `${h}px`,

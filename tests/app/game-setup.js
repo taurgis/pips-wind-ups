@@ -43,10 +43,11 @@ export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
  * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any,
  *           rest?: 'limit'|'break'|null, levels?: import('../../src/contracts.js').Level[] }} [options]
  *   `broken`: every sound throws; `solved` stands in for `app/state.js` (and may give its own list of
- *   solved levels); `rest` is what follows a level
+ *   solved levels); `rest` is what follows a level; `halfway` stands in for the save's half-played level
  */
 export function setUp({
   broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }), rest = null, levels = LEVELS,
+  halfway,
 } = {}) {
   const browser = installBrowser();
   const seen = {
@@ -102,6 +103,7 @@ export function setUp({
     onMoreTime: (granted) => seen.moreTime.push(granted),
     onHome() {},
     onShelf() {},
+    halfway,
     releaseFingers: () => { seen.releases += 1; },
     createUi(_root, given) {
       callbacks = given;

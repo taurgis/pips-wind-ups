@@ -94,9 +94,8 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ roads: LookRoad[], marks: { toy: number, effect: 'awake'|'cap'|'lull' }[],
  *              tiles: Cell[] }} Look */
 
-/** What Pip can ask about (core/help.js, docs/fun-plan.md F2b): the first sleeper that a way
- *  out of this position sends off, and what is in its way now: the toy `by`, or with `by` -1 the
- *  box `jack`, or nothing. `wake` lights the sleeper and where a toy has to pass, `way` its road. */
+/** What Pip can ask about (core/help.js, docs/fun-plan.md F2b): the first sleeper that a way out of this position sends off, and
+ *  what is in its way now: the toy `by`, or with `by` -1 the box `jack`, or nothing. `wake` lights the sleeper and where a toy has to pass, `way` its road. */
 /** @typedef {{ sleeper: number, by: number, jack?: number, wake: Look, way: Look }} Help */
 
 /** `trail`: the positions from the start to now, one per tap that made something leave. */
@@ -109,8 +108,9 @@ export const TEACH_KEYS = Object.freeze([
  *   canGo(): number[],
  *   hint(): number | null,
  *   help(): Help | null,
- *   readonly stuck: boolean, readonly solved: boolean, readonly taps: number
+ *   readonly stuck: boolean, readonly solved: boolean, readonly taps: number, readonly path: number[]
  * }} Session */
+/** A half-played level as it is saved (app/kept-level.js). @typedef {{ level: number, taps: number[], wished: boolean, seen: { stuck: boolean, slept: boolean, pointed: boolean, wished: string[] } }} Halfway */
 
 /* ---------------------------------------------------------------- the picture */
 
@@ -152,8 +152,8 @@ export const TEACH_KEYS = Object.freeze([
  * toys in the chest before it are those gone before this tap plus `step`.
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
  * A toy on its way to the chest drives on, unless the position puts it back on the mat.
- * `pick` returns the toy under a viewport point, or -1; `mark` moves the keyboard marker one toy that
- * way (null takes it away) and returns the toy it is on, as `marked` does, or -1.
+ * `pick` returns the toy under a viewport point, or -1 (`landing`: a finger coming down reaches further on a
+ * small screen). `mark` moves the keyboard marker one toy that way (null: away); it and `marked` say which.
  * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
  * colour behind it, paper without one; with `hat` it wears a party hat. `hat(i)` puts one on toy
  * `i` (-1: none) until `load`; `tossHat(i)` throws it up, or with calm leaves it on. `party` throws the large confetti, for what a child
@@ -178,7 +178,7 @@ export const TEACH_KEYS = Object.freeze([
  *   load(level: Level, position: Position, room: Room): void,
  *   play(outcome: Outcome, onCue?: (cue: Cue, detail?: { step?: number, toy?: number }) => void): Promise<void>,
  *   show(position: Position, canGo: number[]): void,
- *   pick(x: number, y: number): number, mark(way: number[] | null): number, readonly marked: number,
+ *   pick(x: number, y: number, landing?: boolean): number, mark(way: number[] | null): number, readonly marked: number,
  *   screenOf(what: number | Cell | 'pip' | 'chest' | 'bed' | `surprise${number}`): Point,
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,
@@ -203,8 +203,8 @@ export const TEACH_KEYS = Object.freeze([
  * Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i), onLook(i) })`.
  * A finger that lands on a toy calls `onLook` with it and taps when it lifts there; -1: no toy
  * is looked at any more. `release` forgets the fingers that are down: lifting them does nothing.
- */
-/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
+ * After `rest`, for a mat that has just opened, a finger does nothing for half a second (`fresh`). */
+/** @typedef {{ setEnabled(on: boolean): void, release(): void, rest(): void, fresh: boolean, dispose(): void }} TapInput */
 
 /** The room behind Pip on the start screen; `visit` as `visitOf` says, `evening` after a tidied room. @typedef {{ number: number, visit: number, evening: boolean }} StartRoom */
 
@@ -276,7 +276,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onLight?(view: Look | null): void,
  *   onPip?(): void,
  *   onMoreTime(granted: () => void): void,
- *   locate(what: number | 'pip' | 'chest'): Point,
+ *   locate(what: number | 'pip' | 'chest' | [number, number]): Point,
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
 

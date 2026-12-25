@@ -37,3 +37,16 @@ test('past the chest, when it has room there', () => {
   assert.ok(side.left >= 375 + 56 && side.left + side.maxWidth <= 667);
   assert.equal(pastChest({ x: 375 }, 568), null);
 });
+
+test('on a phone on its side it stays out of the button column, and comes closer to Pip before it would go under one', () => {
+  // 568 wide, buttons from 444: Pip leaves 132 px at his left with the wished gap.
+  const free = { from: 0, to: 444 };
+  const side = bubbleSide({ x: 200 }, 568, 'left', undefined, free);
+  assert.equal(side.left, null);
+  assert.ok(568 - side.right - side.maxWidth >= 0 && side.maxWidth >= 150);
+  // No room at his left at all: at his right, up to the buttons and no further.
+  const right = bubbleSide({ x: 150 }, 568, 'left', undefined, free);
+  assert.ok(right.left + right.maxWidth <= 444);
+  // Between two sides that are both too narrow it takes the middle.
+  assert.equal(bubbleSide({ x: 160 }, 568, 'left', undefined, { from: 0, to: 300 }), null);
+});

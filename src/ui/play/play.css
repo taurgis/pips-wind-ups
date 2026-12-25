@@ -27,6 +27,8 @@
  * see-through edge reaches past what is drawn (6 px and the 3 px border). */
 .play-top [data-key="home"] { position: relative; min-width: 52px; min-height: 52px; }
 .play-top [data-key="home"]::after { content: ''; position: absolute; top: -9px; right: -9px; bottom: -9px; left: -9px; }
+/* The same edge again, on up to the edge of the screen. */
+.play-top [data-key="home"]::before { content: ''; position: absolute; top: calc(-3px - max(var(--space-2), var(--safe-top))); right: -13px; bottom: -9px; left: -13px; }
 .play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-family: var(--display); font-size: 20px; font-weight: 800; text-align: center; word-break: break-word; }
 .play-count { flex: none; display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 
@@ -44,6 +46,12 @@
 /* A button with one long word is as wide as the word: "Recommencer" stays whole. */
 .play-bottom .btn span { min-width: 0; }
 .left-handed .play-bottom { flex-direction: row-reverse; }
+/* No dead strip under these or beside them: a child misses there, so an unseen
+ * rim (3 px of it the border) reaches to the edge of the screen. Where the two
+ * rims meet, between the buttons, Step back wins. */
+.play-bottom .btn { position: relative; }
+.play-bottom .btn::after { content: ''; position: absolute; top: -3px; right: -13px; bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); left: -13px; }
+.play-bottom [data-key="undo"] { z-index: 1; }
 
 /* Pip himself: a see-through button over the toy the board draws. */
 .play-pip {
@@ -127,35 +135,39 @@
 .play-hand {
   position: fixed;
   z-index: 2;
-  width: 48px;
-  height: 60px;
-  /* The fingertip (11, 2 of 32 by 40, drawn 1.5 times) lands on the point. */
-  margin: -3px 0 0 -16px;
+  /* Grows with the tiles (`shared/hand.js`); the fingertip (11, 2 of 32 by 40) stays on the point. */
+  --grow: 1;
+  width: calc(48px * var(--grow));
+  height: calc(60px * var(--grow));
+  margin: calc(-3px * var(--grow)) 0 0 calc(-16px * var(--grow));
   pointer-events: none;
-  -webkit-transform-origin: 16px 3px;
-  transform-origin: 16px 3px;
+  -webkit-transform-origin: calc(16px * var(--grow)) calc(3px * var(--grow));
+  transform-origin: calc(16px * var(--grow)) calc(3px * var(--grow));
 }
 .play-hand--above { transform: rotate(180deg); }
 .play-hand .play-icon {
   display: block;
-  width: 48px;
-  height: 60px;
+  width: 100%;
+  height: 100%;
   fill: var(--paper);
   stroke: var(--ink);
   stroke-width: 2;
   animation: play-poke 0.8s ease-in-out infinite alternate;
 }
-@keyframes play-poke { to { transform: translate(5px, 9px) scale(0.92); } }
+@keyframes play-poke { to { transform: translate(10%, 15%) scale(0.92); } }
 
 .play-card {
+  /* Where card-place.js wants it, and never so high that the status bar covers it. */
+  --card-from: max(var(--card-top, 8px), calc(8px + var(--safe-top)));
   position: absolute;
-  top: max(var(--card-top, 8px), calc(8px + var(--safe-top)));
+  top: var(--card-from);
   left: 0;
   right: 0;
   margin: 0 auto;
   width: 84%;
   max-width: 320px;
-  max-height: calc(100% - 16px);
+  /* What is below its top: the rest of the screen, and not the whole of it. */
+  max-height: calc(100% - var(--card-from) - max(8px, var(--safe-bottom)));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -184,8 +196,9 @@
 .play-card .play-again--wish { flex-direction: column; justify-content: center; gap: 0; align-self: stretch; min-width: 0; padding: var(--space-1); }
 /* The drawing stands in the line of its word, so that a long word wraps around it. */
 .play-again-word { display: block; min-width: 0; text-align: center; }
-.play-again--wish .play-again-word .play-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 4px; vertical-align: -0.16em; }
-:root[dir="rtl"] .play-again--wish .play-again-word .play-icon { margin-right: 0; margin-left: 4px; }
+/* As high as its letters, on a tight card and beside the other mat too. */
+.play-card .play-again--wish .play-again-word .play-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 4px; vertical-align: -0.16em; }
+:root[dir="rtl"] .play-card .play-again--wish .play-again-word .play-icon { margin-right: 0; margin-left: 4px; }
 .play-again--wish .play-wish-toy { width: 44px; height: 44px; }
 .play-again--wish .play-wish-toy canvas { width: 44px !important; height: 44px !important; }
 .play-again--wish .play-wish-art .play-icon--parade { width: 40px; height: 40px; }
@@ -203,10 +216,8 @@
 
 /* A tall card on a small upright phone: smaller, so that it covers neither the
  * top bar nor Pip (card-place.js). */
-.play-card.play-card--tight { gap: var(--space-1); padding: var(--space-2); }
+.play-card.play-card--tight { --toy: 60px; gap: var(--space-1); padding: var(--space-2); }
 .play-card--tight h2 { font-size: 24px; }
-.play-card--tight .play-toy { height: 60px; }
-.play-card--tight .play-toy > * { max-height: 60px; }
 .play-card--tight .play-toy .play-icon { width: 52px; height: 52px; }
 .play-card--tight .btn--primary .mini-mat { height: 34px; }
 .play-card--tight .play-others .mini-mat { height: 30px; }
@@ -215,17 +226,20 @@
 /* Only an achievement has a toy. */
 .play-earned { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
 .play-picture { position: relative; display: flex; flex-direction: column; align-items: center; }
-.play-toy { display: flex; align-items: center; justify-content: center; height: 96px; animation: play-hop 0.5s ease-out 0.15s both; }
+.play-toy { display: flex; align-items: center; justify-content: center; height: var(--toy, 96px); animation: play-hop 0.5s ease-out 0.15s both; }
 /* contain: a lower card makes the picture smaller, not squashed. */
-.play-toy > * { max-width: 100%; max-height: 96px; object-fit: contain; border-radius: var(--radius); }
+.play-toy > * { max-width: 100%; max-height: var(--toy, 96px); object-fit: contain; border-radius: var(--radius); }
+/* portrait.js sets 96 px on the picture itself. Square at every size, so that its
+ * round corners are those of the picture and not of an empty box around it. */
+.play-toy canvas { width: var(--toy, 96px) !important; height: var(--toy, 96px) !important; }
 .play-toy .play-icon { width: 80px; height: 80px; stroke-width: 1.8; }
 @keyframes play-hop {
   from { transform: translateY(24px) scale(0.3); opacity: 0; }
   60% { transform: translateY(-14px) scale(1.05); opacity: 1; }
   80% { transform: translateY(2px); }
 }
-/* The small picture of the moment, on the lower edge of the toy's. */
-.play-picture .sign { position: relative; margin-top: -16px; }
+/* The small picture of the moment, on the corner of the toy's and not over its face. */
+.play-picture .sign { position: absolute; bottom: -4px; inset-inline-end: -18px; }
 .play-line--read {
   display: flex;
   align-items: center;
@@ -244,6 +258,7 @@
 /* The calm end of a tidied room (room-end.js): the card stands at the lower
  * edge, so that the empty mat, the room and Pip stay in view. */
 .play-card.play-end {
+  --card-from: 8px;
   top: auto;
   bottom: max(var(--space-2), var(--safe-bottom));
   width: calc(100% - 2 * var(--space-2));
@@ -303,8 +318,7 @@
   .play-wish .play-wish-keys .play-icon { width: 19px; height: 23px; }
   .play-wish .play-wish-art .play-icon--parade { width: 36px; height: 36px; }
   .play-card { gap: var(--space-1); padding: var(--space-2); }
-  .play-toy { height: 72px; }
-  .play-toy > * { max-height: 72px; }
+  .play-card { --toy: 72px; }
   .play-toy .play-icon { width: 60px; height: 60px; }
   .play-others .mini-mat { height: 36px; }
   .play-card .btn--primary .mini-mat { height: 40px; }
@@ -333,6 +347,11 @@
   .play-bottom .btn { flex: none; width: 100%; max-width: none; padding-left: 0; padding-right: 0; font-size: 15px; }
   .left-handed .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
+}
+
+/* The narrowest of them: "Recommencer" keeps clear of the edge of its button. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 599px) {
+  .play-bottom .btn { font-size: 14px; }
 }
 
 /* The end of a room on a phone on its side: the card in the empty corner, buttons stacked. */
@@ -369,7 +388,5 @@
   .play-card .play-others .mini-mat { height: 64px; }
   .play-card .btn--primary .mini-mat { height: 64px; }
   .play-others .play-icon { width: 56px; height: 56px; }
-  .play-toy { height: 150px; }
-  /* portrait.js sets 96 px on the picture itself. */
-  .play-toy canvas { width: 150px !important; height: 150px !important; max-height: 150px; }
+  .play-card { --toy: 150px; }
 }
