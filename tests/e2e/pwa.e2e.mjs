@@ -155,3 +155,15 @@ testInTurn('a second tab shows the progress of the first and does not write over
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+testInTurn('the first page gets what it had not loaded yet, without a network', { timeout: 90_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SCREENS.portrait);
+  // The worker takes the page that brought it once it has stored all of the game.
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30_000 });
+  await context.setOffline(true);
+  // The licences in the grown-ups corner are asked for only when they are opened.
+  const late = await page.evaluate(() => fetch('THIRD_PARTY_NOTICES.txt').then((response) => response.ok, () => false));
+  assert.equal(late, true);
+  assert.deepEqual(problems, []);
+  await context.close();
+});
