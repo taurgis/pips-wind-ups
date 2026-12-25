@@ -188,26 +188,29 @@ export const POSES = Object.freeze({
   },
 
   /** Something went wrong, and it is nobody's fault: a start, ears down, and he rubs his nose over
-   *  his wrist. An animal brings its head to its paw, not its paw to its head. Then up again. */
+   *  his wrist. An animal brings its head to its paw, not its paw to its head. After a moment he
+   *  looks up at the child over that paw, who may want help just then. Then up again. */
   oops(T, t) {
     const start = during(t, 0, 0.03, 0.14, 0.28);
     const sad = from(t, 0.2, 0.42);
     const again = from(t, 1.95, 2.2);
     const down = during(t, 0.4, 0.62, 1.7, 2);
     const rub = sin((t - 0.6) * 9.5) * during(t, 0.6, 0.7, 1.5, 1.7);
+    // His eyes are shut for the start of it only.
+    const peek = from(t, 0.75, 0.95);
     // He shrinks back, his weight on his haunches.
     T.hipsZ += -0.03 * start;
     T.chestX += -0.22 * start + 0.2 * sad + 0.42 * down - 0.2 * again;
     T.hipsX += 0.012 * sad * (1 - again);
     T.chestLean += -0.1 * down;
-    T.headX += -0.1 * start + 0.12 * sad + (0.2 + 0.1 * rub) * down - 0.2 * again;
+    T.headX += -0.1 * start + 0.12 * sad + (0.2 + 0.1 * rub) * down * (1 - 0.6 * peek) - 0.2 * again;
     T.headY += (-0.16 + 0.05 * rub) * down;
     T.headZ += 0.05 * sad + 0.12 * down - 0.24 * again;
     both(T, 'x', -0.35 * start - 0.3 * sad + 0.25 * again);
     both(T, 'z', -0.3 * start - 0.72 * sad + 0.6 * again);
-    T.gazeY = -0.7 * sad * (1 - again);
-    T.gazeX = -0.3 * sad * (1 - again);
-    T.lids = 0.7 * down;
+    T.gazeY = sad * (1 - again) * (-0.7 * (1 - peek) + 0.5 * peek);
+    T.gazeX = -0.3 * sad * (1 - again) * (1 - peek);
+    T.lids = 0.7 * during(t, 0.4, 0.55, 0.75, 0.95);
     T.mouth = 0.5 * start;
     T.tailX += -0.1 * sad;
     T.wag = 0.1 * again;

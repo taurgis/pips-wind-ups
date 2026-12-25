@@ -2,8 +2,8 @@
  * @file Where the bubble goes: beside Pip, above the buttons. No DOM.
  */
 
-/** From Pip's centre to the bubble: about half of Pip on screen. */
-const PIP_HALF = 38;
+/** From Pip's centre to the bubble: clear of his nose when he reaches forward in a bow. */
+const PIP_HALF = 50;
 const EDGE = 8;
 /** Above Pip's centre, little enough to stay below the mat. */
 const ABOVE = 22;
