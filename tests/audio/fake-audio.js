@@ -188,6 +188,7 @@ export class FakeContext {
   createBufferSource() { return this.node('noise', { buffer: null, loop: false, playbackRate: new Param(1) }); }
   createStereoPanner() { return this.node('panner', { pan: new Param(0) }); }
   createConvolver() { return this.node('convolver'); }
+  createChannelMerger() { return this.node('merger'); }
   createDynamicsCompressor() {
     return this.node('compressor', {
       threshold: new Param(-24), knee: new Param(30), ratio: new Param(12), attack: new Param(0.003), release: new Param(0.25),
