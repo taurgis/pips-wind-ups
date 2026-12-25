@@ -45,6 +45,13 @@ export function useGame() {
   return game;
 }
 
+/**
+ * As long as a person takes before pressing what has just come in the place of
+ * the button they pressed: sooner than that the game takes it for the same tap
+ * (src/ui/base/ghost-taps.js).
+ */
+export const aMoment = (page) => page.waitForTimeout(500);
+
 /** The start screen's large button. */
 export const pressPlay = (page) => page.click('.home [data-key="play"]');
 

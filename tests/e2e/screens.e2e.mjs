@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import {
-  answerGate, expectGate, openDevice, SCREENS, shot, storedSave, tapToy, testInTurn, useGame, withSave,
+  aMoment, answerGate, expectGate, openDevice, SCREENS, shot, storedSave, tapToy, testInTurn, useGame, withSave,
 } from './helpers.mjs';
 
 const game = useGame();
@@ -111,8 +111,10 @@ testInTurn('a grown-up saves the progress, starts again and puts it back', { tim
   await page.click('[data-key="reset-yes"]');
   assert.deepEqual((await storedSave(page)).solved, []);
 
+  await aMoment(page);
   await page.click('[data-key="restore"]');
   await page.fill('.settings-field', backup);
+  await aMoment(page);
   await page.click('[data-key="restore-now"]');
   assert.deepEqual((await storedSave(page)).solved, [1, 2, 3]);
   await page.click('.modal-close');
