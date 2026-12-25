@@ -7,6 +7,8 @@
  * Every finger counts by itself, so a resting palm blocks nothing.
  */
 
+import { isZoomed } from '../shared/zoom.js';
+
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 /** A second tap on the same toy this soon is the same tap, from a jumpy finger. */
 const BOUNCE_MS = 250;
@@ -83,7 +85,11 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
 
   // A quick swipe must not fling: `touch-action: none` does not stop Chromium
   // from using the next tap, on a button too, to end the fling.
-  const still = (event) => event.preventDefault();
+  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
+  const still = (event) => {
+    // A gesture that the browser is busy with cannot be cancelled any more.
+    if (event.cancelable !== false && !isZoomed(view)) event.preventDefault();
+  };
 
   const key = (event) => {
     if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;

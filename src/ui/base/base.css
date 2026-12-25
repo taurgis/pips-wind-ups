@@ -14,6 +14,15 @@ h1, h2, h3 { font-family: var(--display); }
 #scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #ui-root { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 #ui-root > * { pointer-events: auto; }
+
+/* No zoom under a child's fingers (zoom.js). A browser takes what every ancestor
+ * allows together, so this holds for each button inside, whatever that says
+ * itself. What scrolls still scrolls, up and down. */
+#ui-root > * { touch-action: none; }
+#ui-root > .home, .make-list, .play-card, .modal:not([data-grownup="true"]) { touch-action: pan-y; }
+/* A page that is zoomed all the same can be pinched back, and moved about. */
+:root[data-zoomed] #scene { touch-action: pinch-zoom; }
+:root[data-zoomed] #ui-root *, :root[data-zoomed] .modal, :root[data-zoomed] .modal * { touch-action: manipulation; }
 [hidden] { display: none !important; }
 
 .card {
