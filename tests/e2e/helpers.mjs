@@ -78,6 +78,8 @@ const settled = (page) => page.waitForFunction(() => !window.__pip.busy(), null,
 
 /** Tap a toy where the board draws it. Fails when a button or a line lies over it. */
 export async function tapToy(page, session, toy) {
+  // A level that has just opened takes no finger (input/TapInput.js).
+  await page.waitForFunction(() => !window.__pip.fresh());
   const point = await page.evaluate((i) => {
     const { x, y } = window.__pip.screenOf(i);
     return { x, y, under: document.elementFromPoint(x, y)?.id ?? '' };

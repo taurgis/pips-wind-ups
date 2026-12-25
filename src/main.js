@@ -131,6 +131,7 @@ function boot() {
       onHome: leaveGame,
       onShelf: () => leaveGame('shelf'),
       releaseFingers: () => input.release(),
+      restTaps: () => input.rest(),
     });
     const input = createTapInput(canvas, board, { onTap: game.tap, onLook: game.look });
     // A level on the screen switches it on.
@@ -208,6 +209,7 @@ function boot() {
     screenOf: (what) => stage.board.screenOf(what),
     busy: () => Boolean(stage?.game.busy),
     drawn: () => ({ ...openEngine().renderer.info.render, quality: openEngine().preset }),
+    fresh: () => Boolean(stage?.input.fresh),
     marked: () => stage?.board.marked ?? -1,
     setQuality: (preset) => openStage().board.setQuality(preset),
   });

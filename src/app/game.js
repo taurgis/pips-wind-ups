@@ -10,9 +10,8 @@
  * and Home act at once: the board snaps to the new position, and the old
  * animation and the waiting taps are forgotten.
  *
- * Start over and Home are easy to hit by accident, so neither loses the level
- * at once: Step back brings back what Start over took away, and after Home the
- * level goes on where it was.
+ * Start over and Home are easy to hit by accident, so neither loses the level:
+ * Step back brings back what Start over took away, and after Home it goes on.
  *
  * What the child achieved is followed for one visit (`core/feats.js`): Start
  * over and Home make no dead end forgotten.
@@ -73,11 +72,12 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
  * @param {() => void} [deps.releaseFingers] the fingers that are down no longer count
+ * @param {() => void} [deps.restTaps] a level has just opened: its mat takes no tap yet
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  */
 export function createGame({
   root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onHome, onShelf,
-  releaseFingers = () => {}, createUi = createPlayUi,
+  releaseFingers = () => {}, restTaps, createUi = createPlayUi,
 }) {
   let level = null;
   /** Set while a mat of the child's own is played. @type {import('../contracts-mats.js').OwnPlay | null} */
@@ -142,7 +142,7 @@ export function createGame({
     },
   });
 
-  const arrival = createArrival(board, ui, report);
+  const arrival = createArrival(board, ui, report, restTaps);
   const finale = createFinale({ board, ui, sfx, guard });
   const wishes = createWishPlay({ board, guard });
 

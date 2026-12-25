@@ -14,18 +14,24 @@ const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDo
 const BOUNCE_MS = 250;
 /** A finger that stays this close to where it landed, in CSS pixels, still means its toy. */
 const DRIFT_PX = 24;
+/** A mat that has just opened takes no finger for this long: a child taps on, and the tap on Next
+ *  is followed by one or two more where a toy now stands. */
+const FRESH_MS = 500;
 /** Keys inside these belong to them. */
 const OWN_KEYS = 'input, select, textarea, [role="dialog"], [role="tablist"]';
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').Board} board
- * @param {{ onTap(i: number): void, onLook?(i: number): void }} handlers
+ * @param {{ onTap(i: number): void, onLook?(i: number): void, now?(): number }} handlers
+ *   `now`: milliseconds, for the tests
  * @returns {import('../contracts.js').TapInput}
  */
-export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
+export function createTapInput(canvas, board, { onTap, onLook = () => {}, now }) {
   const view = canvas.ownerDocument?.defaultView;
+  const clock = now ?? (() => globalThis.performance.now());
   let enabled = true;
+  let freshUntil = -Infinity;
   let last = { toy: -1, time: -Infinity };
   /** The fingers that landed on a toy, the newest last: `{ toy, x, y, on }`. `on`: lifting here taps. */
   const fingers = new Map();
@@ -39,7 +45,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
   const down = (event) => {
     // At once, so that the answer to a finger is never held back by the resting rate.
     board.stir?.();
-    if (!enabled || event.button > 0) return;
+    if (!enabled || event.button > 0 || clock() < freshUntil) return;
     board.mark?.(null);
     const toy = board.pick(event.clientX, event.clientY);
     fingers.delete(event.pointerId);
@@ -129,6 +135,13 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
     },
     release() {
       fingers.clear();
+    },
+    rest() {
+      fingers.clear();
+      freshUntil = clock() + FRESH_MS;
+    },
+    get fresh() {
+      return clock() < freshUntil;
     },
     dispose() {
       for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);

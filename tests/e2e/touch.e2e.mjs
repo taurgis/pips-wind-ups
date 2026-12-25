@@ -4,7 +4,9 @@
  * only, with its mobile viewport: Safari's own pinch needs a real iPad.
  */
 import assert from 'node:assert/strict';
-import { openDevice, pressPlay, testInTurn, useGame, withSave, answerGate, expectGate } from './helpers.mjs';
+import { createSession } from '../../src/core/session.js';
+import { LEVELS } from '../../src/levels/index.js';
+import { answerGate, expectGate, openDevice, pressPlay, solve, testInTurn, useGame, withSave } from './helpers.mjs';
 import { pinch, swipeUp } from './fingers.mjs';
 
 const game = useGame();
@@ -84,6 +86,26 @@ testInTurn('a page that is zoomed all the same can be pinched back', { timeout: 
   assert.equal(await scale(page), 1, 'on the mat of a level');
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-zoomed'));
 
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+testInTurn('three quick taps on Next make no move in the level it opens', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, PHONE);
+  await withSave(page, { solved: [1], soundChosen: true, muted: true });
+  await pressPlay(page);
+  await page.waitForSelector('.play-top h1');
+  await solve(page, createSession(LEVELS[1]));
+  const next = await middle(page, '.play-card [data-key="next"]');
+  for (let taps = 0; taps < 3; taps++) {
+    await page.touchscreen.tap(next.x, next.y);
+    await page.waitForTimeout(120);
+  }
+  await page.waitForSelector('.play-card', { state: 'detached' });
+  // Long enough for a toy to have reached the chest.
+  await page.waitForTimeout(1500);
+  assert.match(await page.textContent('.play-top h1'), /\b3$/);
+  assert.match(await page.textContent('.play-count'), /^0\//);
   assert.deepEqual(problems, []);
   await context.close();
 });

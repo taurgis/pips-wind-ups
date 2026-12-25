@@ -203,8 +203,8 @@ export const TEACH_KEYS = Object.freeze([
  * Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i), onLook(i) })`.
  * A finger that lands on a toy calls `onLook` with it and taps when it lifts there; -1: no toy
  * is looked at any more. `release` forgets the fingers that are down: lifting them does nothing.
- */
-/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
+ * After `rest`, for a mat that has just opened, a finger does nothing for half a second (`fresh`). */
+/** @typedef {{ setEnabled(on: boolean): void, release(): void, rest(): void, fresh: boolean, dispose(): void }} TapInput */
 
 /** The room behind Pip on the start screen; `visit` as `visitOf` says, `evening` after a tidied room. @typedef {{ number: number, visit: number, evening: boolean }} StartRoom */
 
