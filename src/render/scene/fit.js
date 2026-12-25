@@ -16,6 +16,7 @@ export function defaultAnchors(cols, rows) {
   return {
     chest: { x: 0.9, y: -0.3, z: h + 1.3 },
     mouth: { x: 0.9, y: 0.25, z: h + 1.3 },
+    beside: 0,
     pip: { x: -1.3, y: -0.3, z: h + 1.45, turn: 0.4 },
   };
 }
@@ -37,11 +38,11 @@ const FOOT = 0.45;
 /**
  * The points that must stay in view.
  * @param {{ cols: number, rows: number, toys?: import('../../contracts.js').ToyDef[], own?: boolean }} level
- * @param {{ chest: { x: number, y: number, z: number }, pip: { x: number, y: number, z: number } }} anchors
+ * @param {{ chest: { x: number, y: number, z: number }, pip: { x: number, y: number, z: number }, beside?: -1|0|1 }} anchors
  * @param {number} [width] of the screen, in CSS pixels
  * @returns {number[][]}
  */
-export function framePoints({ cols, rows, toys = [], own = false }, { chest, pip }, width = 375) {
+export function framePoints({ cols, rows, toys = [], own = false }, { chest, pip, beside = 0 }, width = 375) {
   const w = cols / 2;
   const h = rows / 2;
   const points = [];
@@ -49,14 +50,16 @@ export function framePoints({ cols, rows, toys = [], own = false }, { chest, pip
     points.push(
       [side * (w + 0.38), 0, -h + 0.5], [side * (w + 0.38), 0, h - 0.5], // chevrons at the sides
       [side * (w - 0.3), HEAD, -h + 0.35], [side * w, 0, -h], // the far row and the heads on it
-      // The front of the chest.
-      [chest.x + side, chest.y + FOOT, chest.z + 0.52],
     );
+    // Beside the mat the chest and Pip may stand where the buttons' columns are,
+    // and the mat takes the height: its lower edge must stay whole.
+    if (beside) points.push([side * (w + 0.25), -0.3, h + 0.35]);
+    else points.push([chest.x + side, chest.y + FOOT, chest.z + 0.52]); // the front of the chest
   }
   // Only a toy that is awake can have a chevron. `at` is its rear cell. A mat that
   // is being made keeps room for one, so that the tiles stay where the finger knows them.
   if (own || toys.some(({ kind, at, dir, sleep }) => !sleep && dir === 'U' && at[1] === lengthOf(kind) - 1)) points.push([0, 0, -h - beyond(width)]);
-  points.push([pip.x, pip.y + FOOT, pip.z + 0.35], [pip.x, pip.y + 1.75, pip.z], [pip.x - 0.65, pip.y + 0.5, pip.z]);
+  if (!beside) points.push([pip.x, pip.y + FOOT, pip.z + 0.35], [pip.x, pip.y + 1.75, pip.z], [pip.x - 0.65, pip.y + 0.5, pip.z]);
   return points;
 }
 

@@ -118,6 +118,8 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
      * @param {'gather'|'leap'|'stand'|null} how @param {number} [k]
      */
     act(how, k = 0) { moves.set(how && { how, k }); },
+    /** Which way he turns to cheer from now on, as `side` above. @param {number} next */
+    turnsTo(next) { motion.turnsTo(next); },
     /** Prick up both ears, once per thing in a chain. */
     perk() { motion.perk(); },
     /** One hop on the spot. @param {number} [height] */

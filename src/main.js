@@ -31,6 +31,7 @@ import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
 import { attachTestHook } from './app/test-hook.js';
 import { createWarmUp, prepareNext } from './app/warm-up.js';
+import { readInsets } from './ui/base/layout.js';
 
 /** The room of a level, in the light of this visit to it. */
 const roomAt = (room, levelId) => roomFor(room, visitOf(levelId));
@@ -64,7 +65,9 @@ function boot() {
     yield () => orExplain(openEngine);
     if (!engine) return;
     yield () => orExplain(openStage);
-    if (stage) yield* prepareNext(stage.board, LEVELS, state.save.solved, roomAt);
+    if (!stage) return;
+    stage.board.setInsets(readInsets()); // so that it builds the room for this screen
+    yield* prepareNext(stage.board, LEVELS, state.save.solved, roomAt);
   });
 
   const loop = createLoop({

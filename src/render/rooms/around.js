@@ -8,6 +8,7 @@ import { Box3, Group, Mesh, Vector3 } from 'three';
 import { DETAIL, merge, ROUND } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
+import { gather } from './gather.js';
 import { footOf, lightShapes, paintLight } from './light.js';
 
 /** The mat that the room is asked to furnish. */
@@ -25,28 +26,6 @@ const FLAT = FLOOR + 0.1;
  * @property {(low: number[], high: number[]) => boolean} clear heights are above the floor
  * @property {number[] | null} corner `[x, z]` of a free place for one thing that had to go
  */
-
-/**
- * Shapes that touch, gathered into things.
- * @param {import('three').BufferGeometry[]} shapes
- * @returns {{ box: Box3, shapes: import('three').BufferGeometry[] }[]}
- */
-function gather(shapes) {
-  const things = [];
-  for (const shape of shapes) {
-    shape.computeBoundingBox();
-    let thing = { box: shape.boundingBox.clone(), shapes: [shape] };
-    const near = () => thing.box.clone().expandByScalar(0.02);
-    for (let i = things.length - 1; i >= 0; i--) {
-      if (!near().intersectsBox(things[i].box)) continue;
-      thing = { box: thing.box.union(things[i].box), shapes: [...things[i].shapes, ...thing.shapes] };
-      things.splice(i, 1);
-      i = things.length;
-    }
-    things.push(thing);
-  }
-  return things;
-}
 
 const low = ({ min }) => [min.x, Math.max(0, min.y - FLOOR), min.z];
 const high = ({ max }) => [max.x, Math.max(0, max.y - FLOOR), max.z];

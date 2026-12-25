@@ -58,6 +58,29 @@ test('from every side the way goes round the mat to beside the chest', () => {
   }
 });
 
+test('to a chest beside the mat the way goes round to its side and stops next to it', () => {
+  const x = MAT.cols / 2 + RIM;
+  const z = MAT.rows / 2 + RIM;
+  const starts = [{ x: -x, z: -2 }, { x: -x, z: 2 }, { x, z: -2 }, { x, z: 2 }, { x: -2, z: -z }, { x: 2, z: -z }, { x: -2, z }, { x: 2, z }];
+  for (const chestSide of [-1, 1]) {
+    const chest = chestSide * (MAT.cols / 2 + 1.45);
+    for (const from of starts) {
+      const { corners, side } = rimWay(MAT, from, chest, 2.5);
+      assert.equal(side, chestSide);
+      let at = from;
+      for (const corner of corners) {
+        for (let k = 0; k <= 1; k += 0.05) {
+          const point = { x: at.x + (corner.x - at.x) * k, z: at.z + (corner.z - at.z) * k };
+          assert.ok(!onTiles(point, MAT), `from ${from.x},${from.z} over the mat at ${point.x},${point.z}`);
+        }
+        at = corner;
+      }
+      assert.deepEqual(at, { x: chestSide * x, z: 2.5 }, `from ${from.x},${from.z}`);
+    }
+  }
+  assert.deepEqual(rimWay(MAT, { x, z: 2.5 }, MAT.cols / 2 + 1.45, 2.5).corners, []);
+});
+
 test('a toy that leaves right above the chest hops in from there', () => {
   assert.deepEqual(rimWay(MAT, { x: 1, z: 3.67 }, CHEST).corners, []);
 });

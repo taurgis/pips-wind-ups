@@ -157,6 +157,16 @@ export function createCast(preset) {
       crowned = -1;
       tossing = -1;
     },
+    /** The chest stands elsewhere now: what drives there arrives at once, and what lies in it moves along. */
+    move(chest) {
+      const before = mouth;
+      mouth = chest;
+      for (const toy of batch.toys) {
+        if (toy.scale !== BOXED) continue;
+        Object.assign(toy, { x: toy.x + chest.x - before.x, z: toy.z + chest.z - before.z });
+      }
+      trips.finish();
+    },
     /** Snap every toy to `position`. @param {number[]} canGo the toys that can drive */
     show(position, canGo) {
       acting.clear();
@@ -199,7 +209,7 @@ export function createCast(preset) {
      * Toy `i` has left the mat: it drives along the edge and hops in.
      * @param {() => void} arrived when it lies in the chest
      */
-    depart: (i, arrived) => trips.start(i, mouth.x, arrived),
+    depart: (i, arrived) => trips.start(i, mouth, arrived),
     /** Those on their way hurry. @returns {Promise<void>} when they all lie in the chest */
     hurry: () => trips.hurry(),
     /** The party hat goes on toy `i`, or with -1 comes off. */

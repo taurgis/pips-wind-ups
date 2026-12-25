@@ -25,3 +25,27 @@ export function cardTop(card, pip, chest, ceiling = 0) {
   if (wanted() < highest) card.classList.add('play-card--tight');
   return Math.max(highest, wanted());
 }
+
+/** From Pip's middle, in tiles: what he takes beside the mat when he cheers. */
+const PIP_ROOM = 0.95;
+/** From the labels at the other side. */
+const FROM_LABELS = 6;
+const WIDEST = 480;
+
+/**
+ * On a phone on its side Pip cheers beside the mat: the card keeps between him
+ * and the labels across from him.
+ *
+ * @param {{ x: number }} pip
+ * @param {number} width of the screen
+ * @param {number} tile one tile of the mat, in pixels
+ * @param {{ left: number, right: number }[]} labels where the labels at the top stand
+ * @returns {{ left: number, right: number, maxWidth: number }} how far it keeps from both sides
+ */
+export function cardBetween(pip, width, tile, labels) {
+  const room = tile * PIP_ROOM;
+  const atRight = pip.x > width / 2;
+  const left = atRight ? Math.max(...labels.map((label) => label.right)) + FROM_LABELS : pip.x + room;
+  const right = atRight ? width - pip.x + room : width - Math.min(...labels.map((label) => label.left)) + FROM_LABELS;
+  return { left, right, maxWidth: Math.min(WIDEST, width - left - right) };
+}

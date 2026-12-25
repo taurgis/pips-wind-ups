@@ -320,6 +320,8 @@ export function createMotion({ seed = 7, side = 1 } = {}) {
       if (calm) return fade > 0;
       return out.hop > 0 || queue !== null || (pose !== 'idle' && time < (pose === 'jump' ? 4 : 1));
     },
+    /** Which way he turns to cheer from now on: see `createPip`. */
+    turnsTo(next) { now.side = next; },
     setPose(next) {
       if (!POSES[next] || next === pose) return;
       pose = next;

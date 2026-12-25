@@ -116,7 +116,7 @@ export function createMake({ root, canvas, board, audio, reader, roomFor, game, 
   function draw() {
     const shown = level();
     ui.mat({ toys: mat.toys.length, resizable: Boolean(resized(mat)), larger: mat.cols === 4 });
-    board.setInsets(ui.insets(readInsets()));
+    board.setInsets({ ...ui.insets(readInsets()), beside: 0 }); // the tray takes the sides
     board.load(shown, START, roomFor(ROOM, shown.id));
     board.show(START, mat.toys.length ? createSession(shown).canGo() : []);
     measure();

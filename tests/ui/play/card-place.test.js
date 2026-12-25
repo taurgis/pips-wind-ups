@@ -1,7 +1,7 @@
 /** Where the card after a level stands (src/ui/play/card-place.js). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardTop } from '../../../src/ui/play/card-place.js';
+import { cardBetween, cardTop } from '../../../src/ui/play/card-place.js';
 
 /** A card that is `tight` pixels high once it is drawn smaller. */
 function card(height, tight = height - 60) {
@@ -39,4 +39,14 @@ test('a card that changes is measured at its own size again', () => {
   cardTop(changing, PIP, CHEST, 68);
   cardTop(changing, PIP, CHEST, 0);
   assert.equal(changing.tight, false);
+});
+
+test('on a phone on its side the card keeps between Pip and the labels', () => {
+  const labels = [{ left: 10, right: 93 }, { left: 10, right: 60 }];
+  const atRight = cardBetween({ x: 540 }, 667, 50, labels);
+  assert.ok(atRight.left >= 93 && 667 - atRight.right <= 540 - 40);
+  assert.equal(atRight.maxWidth, 667 - atRight.left - atRight.right);
+  const atLeft = cardBetween({ x: 127 }, 667, 50, [{ left: 574, right: 657 }]);
+  assert.ok(atLeft.left >= 127 + 40 && 667 - atLeft.right <= 574);
+  assert.equal(cardBetween({ x: 1100 }, 1400, 50, labels).maxWidth, 480);
 });

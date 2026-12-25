@@ -13,11 +13,12 @@ import { registerMessages, t } from '../../i18n/index.js';
 import { handGrow } from '../../shared/hand.js';
 import { el, nameToRead } from '../base/dom.js';
 import { createCard } from './card.js';
-import { cardTop } from './card-place.js';
 import { createCoach } from './coach.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
-import { bubbleSide, bubbleTop, pastChest } from './place.js';
+import { besideMat } from '../base/layout.js';
+import { cardBetween, cardTop } from './card-place.js';
+import { bubbleOver, bubbleSide, bubbleTop } from './place.js';
 import { createWishStrip } from './wish.js';
 
 registerMessages('play', messages);
@@ -114,9 +115,9 @@ export function createPlayUi(root, callbacks) {
     // From the bottom up.
     const shown = [wish.node, bubble].filter((node) => !node.hidden);
     if (!shown.length) return;
-    stack(shown);
+    const fits = stack(shown);
     // Without Pip's place the board has drawn nothing to cover yet.
-    if (shown.length < 2 || !pip || !covers(shown)) return;
+    if (shown.length < 2 || !pip || (fits && !covers(shown))) return;
     wish.node.classList.add('is-tucked');
     stack([bubble]);
   }
@@ -133,22 +134,21 @@ export function createPlayUi(root, callbacks) {
     });
   }
 
-  /** Stand these above each other, the first one lowest. */
+  /** Stand these above each other, the first one lowest. @returns {boolean} whether they fit over Pip */
   function stack(shown) {
     const { bubble, bar } = view;
     const { clientWidth, clientHeight } = view.node;
-    const sideButtons = bar.offsetHeight > bar.offsetWidth;
-    const leftHanded = callbacks.leftHanded();
-    // On a wide screen nothing is at Pip's left, and the chest is on his right.
-    // With the buttons at the left of a phone on its side, it goes past the chest.
-    const buttonsAtLeft = sideButtons && leftHanded;
-    const preferLeft = clientWidth > clientHeight && !buttonsAtLeft;
+    // A phone on its side: Pip stands beside the mat, and speaks from over his head.
+    const sideButtons = Boolean(besideMat());
     const tablet = clientWidth >= 700 && clientHeight >= 700;
-    // Buttons at a side take their column: the bubble never goes under one.
-    const column = sideButtons ? bar.getBoundingClientRect() : null;
-    const free = column && { from: leftHanded ? column.right : 0, to: leftHanded ? clientWidth : column.left };
-    const side = pip && ((buttonsAtLeft && pastChest(callbacks.locate('chest'), clientWidth))
-      || bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 96 : undefined, free));
+    let side = null;
+    if (pip && sideButtons) {
+      const { cols } = view.level;
+      side = bubbleOver(pip, clientWidth, [0, 1, cols - 1].map((col) => callbacks.locate([col, 0])));
+    } else if (pip) {
+      // On a wide screen nothing is at Pip's left, and the chest is on his right.
+      side = bubbleSide(pip, clientWidth, clientWidth > clientHeight ? 'left' : null, tablet ? 96 : undefined);
+    }
     for (const node of shown) {
       node.classList.toggle('is-beside', Boolean(side));
       node.removeAttribute('style');
@@ -156,25 +156,26 @@ export function createPlayUi(root, callbacks) {
     if (!side) {
       // In the middle, above the buttons: the bubble makes room for the strip.
       if (shown.length > 1) bubble.style.marginBottom = `${shown[0].offsetHeight + STACK_GAP}px`;
-      return;
+      return true;
     }
     for (const node of shown) {
       node.style.left = side.left === null ? 'auto' : `${side.left}px`;
       node.style.right = side.right === null ? 'auto' : `${side.right}px`;
       node.style.maxWidth = `${side.maxWidth}px`;
     }
-    // Buttons at the sides (a phone on its side) leave the whole height free.
-    const floor = sideButtons ? clientHeight : bar.getBoundingClientRect().top;
+    const floor = bar.getBoundingClientRect().top;
     // Upright, they rest on the buttons, below the chest.
     const upright = clientHeight > clientWidth;
     const heights = shown.map((node) => node.offsetHeight);
     const total = heights.reduce((sum, height) => sum + height, STACK_GAP * (shown.length - 1));
-    let top = bubbleTop(upright ? { y: floor } : pip, total, floor) + total;
+    let top = sideButtons ? Math.max(STACK_GAP, side.bottom - total) + total
+      : bubbleTop(upright ? { y: floor } : pip, total, floor) + total;
     shown.forEach((node, i) => {
       top -= heights[i];
       node.style.top = `${top}px`;
       top -= STACK_GAP;
     });
+    return !sideButtons || total <= side.bottom - STACK_GAP;
   }
 
   /** Put the hand's fingertip on a point; from above when it points at a button. */
@@ -252,6 +253,13 @@ export function createPlayUi(root, callbacks) {
     const { card, top, node } = view;
     // Upright the top bar is a row over the card; on a phone on its side it stands beside the mat.
     const ceiling = node.clientHeight > node.clientWidth ? top.offsetTop + top.offsetHeight + CARD_GAP : 0;
+    card.style.left = card.style.right = card.style.maxWidth = '';
+    if (besideMat()) {
+      const [first, second] = [callbacks.locate([0, 0]), callbacks.locate([1, 0])];
+      const labels = [...top.children].map((label) => label.getBoundingClientRect()).filter((box) => box.width);
+      const { left, right, maxWidth } = cardBetween(callbacks.locate('pip'), node.clientWidth, second.x - first.x, labels);
+      Object.assign(card.style, { left: `${left}px`, right: `${right}px`, maxWidth: `${maxWidth}px` });
+    }
     card.style.setProperty('--card-top', `${cardTop(card, callbacks.locate('pip'), callbacks.locate('chest'), ceiling)}px`);
   }
 

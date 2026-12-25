@@ -1,5 +1,5 @@
 /**
- * The card after a level on a phone on its side: the toy and its line stand
+ * A phone on its side. The card after a level: the toy and its line stand
  * beside the title and the buttons. The rest of the card is in play.css.
  */
 
@@ -41,4 +41,11 @@
   .play-card--won .play-others .btn { font-size: 15px; }
   /* The speaker above the line, so that a long word has the whole side. */
   .play-card--won .play-line--read { flex-direction: column; }
+}
+
+/* Pip's words over him, beside the mat: on the narrowest phones there is little
+ * room there, so they are a size smaller. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 599px) {
+  .play-bubble.is-beside { gap: 2px; padding: var(--space-1); font-size: 15px; line-height: 1.2; }
+  .play-bubble.is-beside .play-icon { width: 18px; height: 18px; }
 }

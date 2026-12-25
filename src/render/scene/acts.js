@@ -49,7 +49,7 @@ const speedUp = (k) => (k < LEAP ? CROUCH - (k / LEAP) * (CROUCH + STRETCH) : -S
  * @param {ReturnType<typeof import('./effects.js').createEffects>} stage.effects
  * @param {ReturnType<typeof import('./highlights.js').createHighlights>} stage.lights
  * @param {ReturnType<typeof import('./companion.js').createCompanion>} stage.pip
- * @param {{ x: number, y: number, z: number }} stage.mouth where a toy drops into the chest
+ * @param {{ x: number, y: number, z: number, beside?: -1|0|1 }} stage.mouth where a toy drops into the chest
  * @param {boolean} stage.calm
  * @param {(cue: import('../../contracts.js').Cue, detail?: Object) => void} stage.cue
  * @param {ReturnType<typeof import('./boxes.js').createBoxes>} stage.boxes
@@ -211,7 +211,7 @@ export function createActs({ level, cast, timeline, effects, lights, pip, mouth,
   function shrink(i, off, exit) {
     const toy = toys[i];
     toy.scale = 1 - (1 - (halfOf(level, i) ? LONG_ON_RIM : ON_RIM)) * off;
-    toy.turn = cornering(level, exit, mouth.x, toy.turn, off);
+    toy.turn = cornering(level, exit, mouth.x, toy.turn, off, mouth.beside ? mouth.z : null);
   }
 
   /** Along the road on its wheels. */

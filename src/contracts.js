@@ -133,11 +133,11 @@ export const TEACH_KEYS = Object.freeze([
 // render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
 
-/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. `anchors`: where the chest and Pip stand. */ /** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[]): any,
- *              anchors?(cols: number, rows: number): any, around?(preset: QualityPreset, stage: any): Generator<undefined, any> }} Room */
+/** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. `anchors`: where the chest and Pip stand. */ /** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[], beside?: -1|0|1): any,
+ *              anchors?(cols: number, rows: number, beside?: -1|0|1): any, around?(preset: QualityPreset, stage: any): Generator<undefined, any> }} Room */
 /** What a toy of a room that came back wears, on the shelf; without it it is plain. @typedef {'spots'|'stripes'} Finish */
 
-/** Space in CSS pixels that the buttons take, which the camera keeps free. @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
+/** Space in CSS pixels that the buttons take, which the camera keeps free. `beside`: the buttons stand at the sides, so the chest and Pip stand beside the mat, Pip at the right (1) or the left (-1). @typedef {{ top: number, right: number, bottom: number, left: number, beside?: -1|0|1 }} Insets */
 
 /** A point in viewport CSS pixels (like `event.clientX` / `clientY`). @typedef {{ x: number, y: number }} Point */
 

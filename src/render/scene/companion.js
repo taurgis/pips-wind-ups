@@ -34,6 +34,8 @@ export function createCompanion(parent, preset) {
   /** The board's own object of the toy he looks at, so his eyes follow it; or null. */
   let watched = null;
   let linger = 0;
+  /** Which way he turns to cheer (`createPip`). */
+  let cheersTo = 1;
   parent.add(pip.group);
 
   const see = () => {
@@ -68,6 +70,14 @@ export function createCompanion(parent, preset) {
     see();
   };
 
+  /** @param {{ x: number, y: number, z: number, turn?: number, side?: number }} spot */
+  function stand({ x, y, z, turn = 0, side = 1 }) {
+    pip.group.position.set(x, y + RUG, z);
+    pip.group.rotation.y = turn + KEY_SHOWS;
+    cheersTo = side;
+    pip.turnsTo(side);
+  }
+
   return {
     get pose() { return pip.pose; },
     /** The toy his eyes are on, or null. */
@@ -75,12 +85,13 @@ export function createCompanion(parent, preset) {
     get group() { return pip.group; },
     /** More than breathing: see `busy` in Pip.js. */
     get busy() { return left > 0 || pip.busy; },
-    /** @param {{ x: number, y: number, z: number, turn?: number }} spot */
-    place({ x, y, z, turn = 0 }) {
-      pip.group.position.set(x, y + RUG, z);
-      pip.group.rotation.y = turn + KEY_SHOWS;
+    /** @param {{ x: number, y: number, z: number, turn?: number, side?: number }} spot */
+    place(spot) {
+      stand(spot);
       rest();
     },
+    /** The same without ending what he does: the screen was turned. */
+    stand,
     strike,
     rest,
     watch,
@@ -104,7 +115,7 @@ export function createCompanion(parent, preset) {
       if (next === detail) return;
       detail = next;
       const { position, rotation } = pip.group;
-      const fresh = createPip({ preset: detail, chin: CHIN, sits: true });
+      const fresh = createPip({ preset: detail, chin: CHIN, sits: true, side: cheersTo });
       fresh.group.position.copy(position);
       fresh.group.rotation.copy(rotation);
       fresh.setCalm(calm);

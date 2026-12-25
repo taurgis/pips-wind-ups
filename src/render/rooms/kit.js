@@ -16,6 +16,7 @@ import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo
 import { bareFloorMaterial, floorMaterial, lightFloor, plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
 import { around } from './around.js';
+import { makeWay } from './aside.js';
 import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
 import { enclosed, missing, shapedEdge } from './shaped.js';
 import { thingsOf } from './surprise.js';
@@ -161,13 +162,14 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
     // The day leaves the colour as it was: the floor covers every screen.
     background: light === 'day' ? background : beyond(background, light),
 
-    build(cols, rows, preset, holes) {
+    build(cols, rows, preset, holes, beside = /** @type {-1|0|1} */ (0)) {
       // Big flat boxes stay true boxes even on Battery saver.
       const d = { high: ROUND, balanced: DETAIL.balanced, saver: { ...DETAIL.saver, box: 1 } }[preset];
       // Battery saver paints no light by day: the lookup cost more than it has to
       // spare. An evening or a morning is nothing without it.
       const lit = preset === 'saver' && light === 'day' ? null : { cols, rows, light, outdoor };
-      const stands = props(cols, rows, d, visit);
+      let stands = props(cols, rows, d, visit);
+      if (beside) stands = makeWay(stands, cols, rows, beside);
       // Where they stand, before the merge takes the parts.
       const feet = stands.map(footOf).filter(Boolean);
       const floor = floorOf([...ground(cols, rows), ...matTiles(cols, rows, mat, holes, background)], lit && paintLight(lit, feet));
@@ -209,5 +211,8 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
 /** Move a container built around its own origin to the place of the chest. */
 export function atChest(cols, rows, parts) {
   const { chest } = anchors(cols, rows);
-  return parts.map((geometry) => geometry.translate(chest.x, chest.y, chest.z));
+  return parts.map((geometry) => {
+    geometry.userData.chest = true;
+    return geometry.translate(chest.x, chest.y, chest.z);
+  });
 }
