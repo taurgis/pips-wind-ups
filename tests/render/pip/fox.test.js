@@ -71,7 +71,7 @@ test('every pose has a moment for calm motion, and asks only for things that Pip
   const moves = [...Object.values(POSES), ...Object.values(FIDGETS).map(({ move }) => move)];
   for (const move of moves) {
     for (let t = 0; t < 9; t += 0.13) {
-      for (const now of [{ air: 0, wet: 0, aim: null }, { air: 1, wet: 1, aim: [-0.6, 0.8, 0] }]) {
+      for (const now of [{ air: 0, wet: 0, side: 1, aim: null }, { air: 1, wet: 1, side: -1, aim: [-0.6, 0.8, 0] }]) {
         const want = Object.fromEntries([...channels].map((name) => [name, 0]));
         move(want, t, now);
         for (const [name, value] of Object.entries(want)) {
@@ -162,16 +162,27 @@ test('slow frames skip no hop, and end where quick frames end', () => {
   assert.equal(hops(1 / 60), HOPS.jump.at.length);
 });
 
-test('sitting and breathing, his paws stay where they are', () => {
-  const pip = createPip({ seed: 3 });
-  const paws = ['pawL', 'pawR'].map((name) => where(pip, name));
-  run(pip, 5, () => {
-    for (const [i, name] of ['pawL', 'pawR'].entries()) {
-      // a fidget may lift one; a paw that is down stays on its spot
-      const now = where(pip, name);
-      if (now.y < paws[i].y + 0.01) assert.ok(now.distanceTo(paws[i]) < 0.05, `${name} slid to ${now.toArray()}`);
-    }
+test('a paw on the floor never slides: it steps', () => {
+  const pip = createPip({ preset: 'saver', seed: 3 });
+  const names = ['pawL', 'pawR', 'toesL', 'toesR'];
+  // The end of a leg tips about its toes, and he sways: what counts is what is left of the way it goes.
+  let before = names.map((name) => where(pip, name));
+  const calmly = (seconds) => run(pip, seconds, () => {
+    const now = names.map((name) => where(pip, name));
+    now.forEach((at, i) => {
+      if (at.y > 0.085 || before[i].y > 0.085 || Math.abs(at.y - before[i].y) > 0.0008) return;
+      const slid = Math.hypot(at.x - before[i].x, at.z - before[i].z);
+      assert.ok(slid < 0.012, `${names[i]} slid ${slid.toFixed(4)} in a sixtieth, ${pip.pose}`);
+    });
+    before = now;
   });
+  calmly(20);
+  for (const mood of ['oops', 'tired', 'wave', 'shake', 'point']) {
+    pip.setPose(mood);
+    calmly(4);
+    pip.setPose(null);
+    calmly(2);
+  }
 });
 
 test('whatever happens to him, he stays in one piece', () => {

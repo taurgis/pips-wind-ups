@@ -13,10 +13,20 @@ const SAT = 1.2;
 /** The way it goes out of him, as he stands: the line it turns about. @internal */
 export const STEM = new Vector3(0, Math.cos(LEAN - SAT), -Math.sin(LEAN - SAT));
 /** How much longer its shaft is than a toy's, so that it shows past his head, and its size. */
-const SHAFT = 0.2;
+const SHAFT = 0.24;
 const LARGE = 1.4;
-/** How much further it leans back while he leaps, clear of the head he throws back. */
-const LEAPING = 0.18;
+/** How the middle of his back is tipped while he sits, in radians. */
+const SITTING = -1.18;
+/** On his four legs the key stands straight up out of his back, this much further back than when he sits; it is there a
+ *  little before he is. */
+const BACK = 0.98;
+const SOON = 1.15;
+/** So much further back again while his head goes down first, and so far out of its way his ears turn. */
+const DIVING = 0.05;
+/** And so far back goes its foot then, or his neck would come over it as he sits down from a leap. */
+const ROOM = 0.015;
+const EARS = -0.15;
+const ROUND = -0.35;
 const ACROSS = new Vector3(1, 0, 0);
 const turned = new Quaternion();
 
@@ -39,8 +49,19 @@ const ASIDE = [0.045, 0.13, 0.22];
 
 /** @type {(bones: Record<string, any>, out: { key: number }, size: number) => void} */
 export function moveExtras(bones, out, size) {
-  // Up for joy, his head and his tail would come to where the key turns.
+  const { x, w } = bones.mid.quaternion;
+  const pitch = 2 * Math.atan2(x, w);
+  const tipped = Math.min(1, Math.max(0, SOON * (1 - pitch / SITTING)));
+  const dives = Math.min(1, Math.max(0, pitch / 0.4));
+  bones.key.quaternion.setFromAxisAngle(ACROSS, -BACK * tipped - DIVING * dives).multiply(turned.setFromAxisAngle(STEM, out.key));
+  bones.key.position.copy(bones.key.userData.home);
+  bones.key.position.z -= ROOM * size * dives;
+  // As he looks round, one ear comes back towards the key: that one turns further.
+  const round = bones.head.rotation.y;
+  for (const [ear, near] of [[bones.earL, round], [bones.earR, -round]]) {
+    ear.quaternion.multiply(turned.setFromAxisAngle(ACROSS, (EARS + ROUND * Math.max(0, near)) * tipped));
+  }
+  // Up for joy, his tail would come to where the key turns.
   const up = Math.min(1, Math.max(0, (bones.tail5.position.y - bones.pelvis.position.y) / (0.15 * size)));
-  bones.key.quaternion.setFromAxisAngle(ACROSS, -LEAPING * up).multiply(turned.setFromAxisAngle(STEM, out.key));
   ASIDE.forEach((far, i) => { bones[`tail${i + 3}`].position.x += far * size * up; });
 }

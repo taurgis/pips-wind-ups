@@ -8,25 +8,10 @@
  */
 
 import { FIDGETS, HOPS, POSES, STILL } from './gestures.js';
+import { PAW_REST, SPRINGS } from './springs.js';
 
-/** Height of a paw that stands. */
-const PAW_REST = 0.075;
+/** The paws, which the floor stops. */
 const PAWS = ['pawLy', 'pawRy'];
-/** Per channel: swings per second, damping (1 does not overshoot) and where it rests. */
-const SPRINGS = {
-  hipsX: [2.2, 0.7], hipsY: [6, 0.6], hipsZ: [6, 0.7], hipsTip: [5, 0.6], hipsLean: [7, 0.6],
-  squash: [4.6, 0.32], breath: [3, 1],
-  chestX: [4.4, 0.55], chestY: [3.6, 0.65], chestLean: [3.6, 0.6], chestTwist: [14, 0.8],
-  headX: [3.8, 0.55], headY: [3.8, 0.62], headZ: [3.3, 0.52], headTwist: [14, 0.8],
-  earLx: [4.6, 0.26], earLz: [4.2, 0.3], earRx: [4.9, 0.26], earRz: [4.4, 0.3],
-  gazeX: [15, 1], gazeY: [15, 1], lids: [15, 1], mouth: [8, 0.7],
-  scarfX: [2.6, 0.22], scarfZ: [2.3, 0.22],
-  pawLx: [5.4, 0.55, 0.072], pawLy: [5.4, 0.6, PAW_REST], pawLz: [5.4, 0.6, 0.108], pawLfree: [9, 1],
-  pawRx: [5.4, 0.55, -0.072], pawRy: [5.4, 0.6, PAW_REST], pawRz: [5.4, 0.6, 0.108], pawRfree: [9, 1],
-  feet: [7, 0.8], feetTip: [4, 0.4],
-  tailX: [2.4, 0.4], tailY: [2.2, 0.4], tailTwist: [14, 0.8],
-  keySpeed: [0.7, 1],
-};
 const NAMES = Object.keys(SPRINGS);
 const TAIL = 4;
 /** The longest step of a spring, in seconds: also on a slow device they stay calm. */
@@ -34,7 +19,7 @@ const STEP = 1 / 120;
 /** Seconds that calm motion takes to fade from one still pose into the next. */
 const FADE = 0.35;
 /** Falling, in model units per second². Under water he floats down. */
-const GRAVITY = { air: 8.6, water: 2.3 };
+const GRAVITY = { air: 7, water: 2.3 };
 
 const { sin, min, max, abs, PI } = Math;
 const clamp = (x, a, b) => min(b, max(a, x));
@@ -48,8 +33,8 @@ function dice(seed) {
   };
 }
 
-/** @param {{ seed?: number }} [options] */
-export function createMotion({ seed = 7 } = {}) {
+/** @param {{ seed?: number, side?: number }} [options] */
+export function createMotion({ seed = 7, side = 1 } = {}) {
   const random = dice(seed);
   const between = (a, b) => a + random() * (b - a);
   /** Where everything is, how fast it goes, and where it wants to be. */
@@ -57,7 +42,9 @@ export function createMotion({ seed = 7 } = {}) {
   const speed = {};
   const want = {};
   /** What the bones read: `at` plus what is not a spring. */
-  const out = { hop: 0, stretch: 1, breathe: 0, key: 0, tail: new Float64Array(TAIL), lift: new Float64Array(TAIL) };
+  // `fly`: how far through a hop he is, 0 to 1; `leap`: how much of a leap it is, 0 for a little hop.
+  // `foot`: where he has shifted his front paws to, left and right, sideways and forward.
+  const out = { hop: 0, fly: 0, leap: 0, foot: [0, 0, 0, 0], stretch: 1, breathe: 0, key: 0, tail: new Float64Array(TAIL), lift: new Float64Array(TAIL) };
   const tailSpeed = new Float64Array(TAIL);
   const liftSpeed = new Float64Array(TAIL);
 
@@ -65,6 +52,7 @@ export function createMotion({ seed = 7 } = {}) {
   let time = 0;
   let clock = 0;
   let rise = 0; // upward speed
+  let launch = 1; // and how fast that was when he left the ground
   let wet = 0;
   let calm = false;
   let fade = 0;
@@ -74,7 +62,7 @@ export function createMotion({ seed = 7 } = {}) {
   let landed = 0;
   let queue = null; // [seconds until he pushes off, height]
   let wagging = 0;
-  const now = { air: 0, wet: 0, aim: null };
+  const now = { air: 0, wet: 0, side, aim: null };
   const life = {
     side: 1, shift: 2, yaw: 0, pitch: 0, glance: 1.5, sinceGlance: 9, tilt: 0,
     blink: 2, blinkFor: 9, ear: 3, earSide: 'L', earFor: 9, earTurn: 0, fidget: null, fidgetFor: 0, next: 7, last: '',
@@ -114,6 +102,10 @@ export function createMotion({ seed = 7 } = {}) {
     }
     if ((life.shift -= dt) < 0) {
       life.side = -life.side;
+      // The paw he takes his weight off stands a little elsewhere after it.
+      const foot = life.side > 0 ? 2 : 0;
+      out.foot[foot] = between(-0.012, 0.012);
+      out.foot[foot + 1] = between(-0.03, 0.022);
       life.shift = between(3, 7);
     }
     if ((life.glance -= dt) < 0) {
@@ -161,6 +153,9 @@ export function createMotion({ seed = 7 } = {}) {
       if (pose === 'idle' || (look && (pose === 'jump' || pose === 'wave'))) {
         want.gazeX = clamp(yaw * 2.6, -1, 1);
         want.gazeY = clamp(-pitch * 2.6, -1, 1);
+        // His ears are there first.
+        want.earLy += clamp(yaw * 0.9, -0.5, 0.7);
+        want.earRy += clamp(yaw * 0.9, -0.7, 0.5);
         if (soon > 0.09) {
           want.headY += yaw * 0.72;
           want.headX += pitch * 0.72;
@@ -172,7 +167,8 @@ export function createMotion({ seed = 7 } = {}) {
         }
       }
       if (life.earFor < 0.7) {
-        want[`ear${life.earSide}x`] += life.earTurn * 0.6;
+        want[`ear${life.earSide}x`] += life.earTurn * 0.4;
+        want[`ear${life.earSide}y`] += life.earTurn * (life.earSide === 'L' ? -2 : 2);
         want[`ear${life.earSide}z`] += life.earTurn * (life.earSide === 'L' ? 1 : -1);
       }
     }
@@ -180,6 +176,8 @@ export function createMotion({ seed = 7 } = {}) {
     POSES[pose](want, t, now);
     if (life.fidget && !still) FIDGETS[life.fidget].move(want, life.fidgetFor);
     if (still) return;
+    // First he turns to the child on his four paws, then he sits down.
+    if (abs(at.aside) > 0.3) want.stand = 1;
 
     if (talk > 0) {
       const word = max(0, sin(clock * 17) * 0.6 + sin(clock * 11.3 + 1) * 0.5);
@@ -239,7 +237,9 @@ export function createMotion({ seed = 7 } = {}) {
 
   const gravity = () => mix(GRAVITY.air, GRAVITY.water, wet);
   function push(height) {
-    rise = Math.sqrt(2 * gravity() * height);
+    rise = launch = Math.sqrt(2 * gravity() * height);
+    out.leap = clamp((height - 0.06) / 0.1, 0, 1);
+    out.fly = 0;
     speed.squash += 2.2;
   }
 
@@ -247,9 +247,10 @@ export function createMotion({ seed = 7 } = {}) {
     if (rise === 0 && out.hop === 0) return;
     rise -= gravity() * dt;
     out.hop += rise * dt;
+    out.fly = clamp((launch - rise) / (2 * launch), 0, 1);
     if (out.hop > 0) return;
-    speed.squash += clamp(rise, -2.6, 0) * 1.7; // his weight comes down on him
-    speed.headX += -rise * 1.1;
+    speed.squash += clamp(rise, -2.6, 0) * 0.9; // his weight comes down on him
+    speed.headX += -rise * 0.8;
     out.hop = 0;
     rise = 0;
     landed++;
@@ -305,6 +306,7 @@ export function createMotion({ seed = 7 } = {}) {
 
   return {
     at,
+    speed,
     out,
     get pose() { return pose; },
     get calm() { return calm; },
