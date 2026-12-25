@@ -7,23 +7,31 @@
  * Every finger counts by itself, so a resting palm blocks nothing.
  */
 
+import { isZoomed } from '../shared/zoom.js';
+
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 /** A second tap on the same toy this soon is the same tap, from a jumpy finger. */
 const BOUNCE_MS = 250;
 /** A finger that stays this close to where it landed, in CSS pixels, still means its toy. */
 const DRIFT_PX = 24;
+/** A mat that has just opened takes no finger for this long: a child taps on, and the tap on Next
+ *  is followed by one or two more where a toy now stands. */
+const FRESH_MS = 500;
 /** Keys inside these belong to them. */
 const OWN_KEYS = 'input, select, textarea, [role="dialog"], [role="tablist"]';
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').Board} board
- * @param {{ onTap(i: number): void, onLook?(i: number): void }} handlers
+ * @param {{ onTap(i: number): void, onLook?(i: number): void, now?(): number }} handlers
+ *   `now`: milliseconds, for the tests
  * @returns {import('../contracts.js').TapInput}
  */
-export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
+export function createTapInput(canvas, board, { onTap, onLook = () => {}, now }) {
   const view = canvas.ownerDocument?.defaultView;
+  const clock = now ?? (() => globalThis.performance.now());
   let enabled = true;
+  let freshUntil = -Infinity;
   let last = { toy: -1, time: -Infinity };
   /** The fingers that landed on a toy, the newest last: `{ toy, x, y, on }`. `on`: lifting here taps. */
   const fingers = new Map();
@@ -34,12 +42,15 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
   const holds = (finger, event) => Math.hypot(event.clientX - finger.x, event.clientY - finger.y) <= DRIFT_PX
     || board.pick(event.clientX, event.clientY) === finger.toy;
 
+  /** Whether the finger landed while the mat was new. A slow device may hear of it only later. */
+  const tooSoon = (event) => Math.min(event.timeStamp || Infinity, clock()) < freshUntil;
+
   const down = (event) => {
     // At once, so that the answer to a finger is never held back by the resting rate.
     board.stir?.();
-    if (!enabled || event.button > 0) return;
+    if (!enabled || event.button > 0 || tooSoon(event)) return;
     board.mark?.(null);
-    const toy = board.pick(event.clientX, event.clientY);
+    const toy = board.pick(event.clientX, event.clientY, true);
     fingers.delete(event.pointerId);
     if (toy >= 0) {
       fingers.set(event.pointerId, { toy, x: event.clientX, y: event.clientY, on: true });
@@ -81,6 +92,14 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
   // A long look must not open the device's menu.
   const menu = (event) => event.preventDefault();
 
+  // A quick swipe must not fling: `touch-action: none` does not stop Chromium
+  // from using the next tap, on a button too, to end the fling.
+  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
+  const still = (event) => {
+    // A gesture that the browser is busy with cannot be cancelled any more.
+    if (event.cancelable !== false && !isZoomed(view)) event.preventDefault();
+  };
+
   const key = (event) => {
     if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target?.closest?.(OWN_KEYS)) return;
@@ -106,6 +125,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
     contextmenu: menu,
   };
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener);
+  canvas.addEventListener('touchmove', still, { passive: false });
   view?.addEventListener('keydown', key);
 
   return {
@@ -119,8 +139,16 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {} }) {
     release() {
       fingers.clear();
     },
+    rest() {
+      fingers.clear();
+      freshUntil = clock() + FRESH_MS;
+    },
+    get fresh() {
+      return clock() < freshUntil;
+    },
     dispose() {
       for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);
+      canvas.removeEventListener('touchmove', still);
       view?.removeEventListener('keydown', key);
     },
   };

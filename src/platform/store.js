@@ -20,6 +20,8 @@ const VERSION = 1;
 /** Far above the number of levels, so a newer save is not cut short. */
 const HIGHEST_LEVEL = 999;
 const HIGHEST_SET = Math.ceil(HIGHEST_LEVEL / LEVELS_PER_SET);
+/** Far above the toys of any mat. */
+const MOST_TOYS = 64;
 
 /**
  * @typedef {Object} Save
@@ -28,6 +30,7 @@ const HIGHEST_SET = Math.ceil(HIGHEST_LEVEL / LEVELS_PER_SET);
  * @property {number[]} kept the levels whose toy the child had before a toy came only for an achievement;
  *   nothing is ever added by playing
  * @property {{ set: number } | { feat: string } | null} newest the achievement whose toy came last
+ * @property {import('../contracts.js').Halfway | null} halfway the level that was left half played
  * @property {(import('../contracts-mats.js').Mat | null)[]} mats the mats the child made, one to each
  *   of the `MAT_PLACES` places (`core/mats.js`)
  * @property {boolean} muted sound starts off, so that nothing plays unasked
@@ -96,6 +99,26 @@ function achievement(input) {
   return FEATS.includes(input.feat) ? { feat: input.feat } : null;
 }
 
+/** The half-played level: the toys that were tapped, in order, and what that visit had seen. */
+function halfPlayed(input) {
+  if (!isObject(input) || !Number.isInteger(input.level) || input.level < 1 || input.level > HIGHEST_LEVEL) return null;
+  const taps = Array.isArray(input.taps) ? input.taps : [];
+  const toy = (i) => Number.isInteger(i) && i >= 0 && i < MOST_TOYS;
+  if (!taps.length || taps.length > MOST_TOYS || !taps.every(toy)) return null;
+  const seen = isObject(input.seen) ? input.seen : {};
+  return {
+    level: input.level,
+    taps: [...taps],
+    wished: input.wished === true,
+    seen: {
+      stuck: seen.stuck === true,
+      slept: seen.slept === true,
+      pointed: seen.pointed === true,
+      wished: ['parade', 'wish'].filter((name) => Array.isArray(seen.wished) && seen.wished.includes(name)),
+    },
+  };
+}
+
 /** Every place, each with its mat or null. Anything past the last place is not looked at. */
 function matPlaces(input) {
   const list = Array.isArray(input) ? input : [];
@@ -114,6 +137,7 @@ function sanitize(input) {
     // A save of before this field gave a toy for every solved level: those toys stay.
     kept: Array.isArray(raw.kept) ? levelList(raw.kept) : [...solved],
     newest: achievement(raw.newest),
+    halfway: halfPlayed(raw.halfway),
     mats: matPlaces(raw.mats),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
@@ -265,7 +289,7 @@ export function importSave(text) {
 
 /** Progress and the child's own mats are gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [], kept: [], newest: null, mats: matPlaces([]) };
+  const next = { ...save, solved: [], feats: [], kept: [], newest: null, halfway: null, mats: matPlaces([]) };
   saveStore(next);
   return next;
 }

@@ -136,9 +136,9 @@ function floorOf(parts, texture) {
   floor.receiveShadow = true;
   if (!texture) return floor;
   floor.userData.light = texture;
-  floor.onBeforeRender = () => lightFloor(texture);
+  floor.onBeforeRender = () => lightFloor(texture, /** @type {import('three').ShaderMaterial} */ (floor.material));
   floor.userData.free = () => {
-    lightFloor(null);
+    lightFloor(null, /** @type {import('three').ShaderMaterial} */ (floor.material));
     texture.dispose();
   };
   return floor;

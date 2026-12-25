@@ -20,6 +20,8 @@ export function createSession(level) {
   const startPosition = () => /** @type {import('../contracts.js').Position} */ ({ ...START });
   let position = startPosition();
   let history = [];
+  /** The toys that drove, one for each position in `history`. */
+  let path = [];
 
   return {
     level,
@@ -27,6 +29,7 @@ export function createSession(level) {
     get taps() { return history.length; },
     /** The positions from the start to now: what a wish is judged by (core/wish.js). */
     get trail() { return [...history, position]; },
+    get path() { return [...path]; },
     get solved() { return position.gone === compiled.all; },
     get stuck() { return !solver.isSolvable(position); },
 
@@ -34,6 +37,7 @@ export function createSession(level) {
       const outcome = play(compiled, position, i);
       if (outcome.type !== 'drive') return outcome;
       history.push(position);
+      path.push(i);
       position = outcome.after;
       outcome.stuck = !solver.isSolvable(position);
       return outcome;
@@ -45,14 +49,17 @@ export function createSession(level) {
     /** One tap back. From a dead end: back to the last position that can still be solved. */
     undo() {
       if (!history.length) return null;
-      do position = history.pop();
-      while (history.length && !solver.isSolvable(position));
+      do {
+        position = history.pop();
+        path.pop();
+      } while (history.length && !solver.isSolvable(position));
       return position;
     },
 
     restart() {
       position = startPosition();
       history = [];
+      path = [];
     },
 
     /** The toys that drive when tapped: the ones that carry a chevron. */

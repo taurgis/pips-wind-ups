@@ -106,6 +106,25 @@ test('a tap beside a toy picks it, a tap far from every toy picks none', async (
   assert.equal(board.pick(...toPixel(engine, -0.5, 0, 0)), -1, 'a toy in the chest cannot be tapped');
 });
 
+test('on a small screen a finger that lands a little further from a toy still means it', () => {
+  const level = { id: 1, room: 1, cols: 5, rows: 7, toys: [{ kind: 'mouse', at: [0, 3], dir: 'R' }] };
+  const session = createSession(level);
+  for (const [screen, small] of [[[320, 454], true], [[1024, 768], false]]) {
+    const { board, engine } = makeBoard(level, undefined, fakeEngine(...screen));
+    board.show(session.position, session.canGo());
+    const [x, y] = toPixel(engine, -2, 0, 0);
+    const tile = toPixel(engine, -1, 0, 0)[0] - x;
+    assert.equal(tile < 44, small, `a tile of ${Math.round(tile)} px on ${screen}`);
+    // Most of a tile to the side: further than 0.6 of a tile, nearer than a finger on the small screen.
+    const beside = x + tile * 0.8;
+    assert.equal(board.pick(beside, y), -1, 'a finger that slides or looks keeps to the toy itself');
+    assert.equal(board.pick(beside, y, true), small ? 0 : -1, `${screen}`);
+    // Outside the mat, past its rim, nothing is reached however small the screen is.
+    assert.equal(board.pick(...toPixel(engine, -3.3, 0, 0), true), -1);
+    assert.equal(board.pick(...toPixel(engine, -2, 0, 4.3), true), -1);
+  }
+});
+
 test('the arrow keys walk the marker from toy to toy', () => {
   const { board, engine } = makeBoard(FULL);
   board.show({ gone: 0, stirred: 0 }, []);

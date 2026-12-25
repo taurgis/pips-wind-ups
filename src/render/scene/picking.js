@@ -6,11 +6,28 @@ import { halfOf } from './grid.js';
 
 /** A tap this far from a toy, in tiles, still counts when nothing is under the finger. */
 const REACH = 0.6;
+/** Where a tile is smaller than a finger, a finger that lands this far from a toy still means it, in CSS pixels. */
+const FINGER_PX = 44;
+/** Further outside the mat than this, in tiles, that wider reach does not count. */
+const RIM = 0.5;
 const BODY = 0.6;
 
 const box = new Box3();
 const hit = new Vector3();
 const ground = new Plane(new Vector3(0, 1, 0), 0);
+const here = new Vector3();
+const beside = new Vector3();
+
+/**
+ * The reach of a finger that lands, in tiles: more than `REACH` where the screen is small.
+ * @param {import('three').Camera} camera
+ * @param {number} width of the screen, in CSS pixels
+ */
+export function fingerReach(camera, width) {
+  here.set(0, 0, 0).project(camera);
+  beside.set(1, 0, 0).project(camera);
+  return Math.max(REACH, FINGER_PX / ((Math.abs(beside.x - here.x) / 2) * width));
+}
 
 /**
  * The toy under the finger; if there is none, the nearest one close by.
@@ -18,8 +35,9 @@ const ground = new Plane(new Vector3(0, 1, 0), 0);
  * @param {import('../../contracts.js').Level} level
  * @param {{ x: number, z: number }[]} toys where each toy is now
  * @param {number[]} standing the toys that can be tapped
+ * @param {number} [reach] how far beside a toy still counts, on and around the mat (`fingerReach`)
  */
-export function pickToy(ray, level, toys, standing) {
+export function pickToy(ray, level, toys, standing, reach = REACH) {
   let best = -1;
   let nearest = Infinity;
   for (const i of standing) {
@@ -38,7 +56,8 @@ export function pickToy(ray, level, toys, standing) {
   }
   if (best >= 0 || !ray.intersectPlane(ground, hit)) return best;
 
-  nearest = REACH;
+  const onMat = Math.abs(hit.x) <= level.cols / 2 + RIM && Math.abs(hit.z) <= level.rows / 2 + RIM;
+  nearest = onMat ? reach : REACH;
   for (const i of standing) {
     const [dx, dz] = DIRS[level.toys[i].dir];
     const half = halfOf(level, i);

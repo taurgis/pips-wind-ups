@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTapInput } from '../../src/input/TapInput.js';
 
-function setup() {
+function setup({ now } = {}) {
   const view = new EventTarget();
   const canvas = new EventTarget();
   let blurred = 0;
@@ -23,6 +23,7 @@ function setup() {
   const input = createTapInput(canvas, board, {
     onTap: (i) => taps.push(i),
     onLook: (i) => looks.push(i),
+    now,
   });
   const send = (target, type, props) => {
     const event = new Event(type, { cancelable: true });
@@ -201,4 +202,59 @@ test('the marker of the keyboard is looked at, until a finger takes over', () =>
 test('a long look opens no menu', () => {
   const s = setup();
   assert.equal(s.send(s.canvas, 'contextmenu', {}).defaultPrevented, true);
+});
+
+test('a swipe over the board never becomes a fling that eats the next tap', () => {
+  const s = setup();
+  assert.equal(s.send(s.canvas, 'touchmove', {}).defaultPrevented, true);
+  s.input.dispose();
+  assert.equal(s.send(s.canvas, 'touchmove', {}).defaultPrevented, false, 'dispose lets go');
+});
+
+test('a mat that has just opened takes no finger for half a second, and then does', () => {
+  let time = 1000;
+  const s = setup({ now: () => time });
+  s.input.rest();
+  assert.equal(s.input.fresh, true);
+  for (const at of [1000, 1250, 1499]) {
+    time = at;
+    s.down(50, { time: at });
+    s.up(50, { time: at + 1 });
+  }
+  assert.deepEqual(s.taps, []);
+  assert.deepEqual(s.looks, []);
+  time = 1500;
+  assert.equal(s.input.fresh, false);
+  s.down(50, { time });
+  s.up(50, { time: time + 80 });
+  assert.deepEqual(s.taps, [0]);
+});
+
+test('a finger that landed on a new mat does not count when a slow device hears of it late', () => {
+  let time = 1000;
+  const s = setup({ now: () => time });
+  s.input.rest();
+  time = 1900;
+  s.down(50, { time: 1240 });
+  s.up(50, { time: 1300 });
+  assert.deepEqual(s.taps, []);
+  s.down(50, { time: 1800 });
+  s.up(50, { time: 1850 });
+  assert.deepEqual(s.taps, [0]);
+});
+
+test('a finger that was down as the mat opened does not tap when it lifts', () => {
+  const s = setup({ now: () => 1000 });
+  s.down(50);
+  s.input.rest();
+  s.up(50, { time: 900 });
+  assert.deepEqual(s.taps, []);
+});
+
+test('the keys are not held back by a new mat', () => {
+  const s = setup({ now: () => 1000 });
+  s.input.rest();
+  s.key('ArrowRight');
+  s.key('Enter');
+  assert.deepEqual(s.taps, [3]);
 });

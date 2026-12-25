@@ -136,6 +136,11 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
       change({ mats: save.mats.map((kept, i) => (i === place ? clean : kept)) });
       return true;
     },
+    /** The half-played level: written at once, for the app may be closed any moment. No screen shows it. */
+    keepHalfway(halfway) {
+      save = { ...save, halfway };
+      if (write()) takeOver();
+    },
     /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
     keep(patch) {
       save = { ...save, ...patch };

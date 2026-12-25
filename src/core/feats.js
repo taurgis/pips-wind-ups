@@ -20,15 +20,16 @@ const lulled = (outcome) => outcome.type === 'drive'
 
 /**
  * @param {import('../contracts.js').Level} level
- * @param {{ own?: boolean }} [options] `own`: the child made this mat
+ * @param {{ own?: boolean, seen?: import('../contracts.js').Halfway['seen'] }} [options]
+ *   `own`: the child made this mat. `seen`: what this visit had seen before the app was closed
  */
-export function createVisit(level, { own = false } = {}) {
-  let stuck = false;
-  let slept = false;
+export function createVisit(level, { own = false, seen } = {}) {
+  let stuck = Boolean(seen?.stuck);
+  let slept = Boolean(seen?.slept);
   // A lesson that shows the way with a hand is not solved without help.
-  let pointed = Boolean(level.hand?.length);
+  let pointed = Boolean(level.hand?.length || seen?.pointed);
   /** The kinds of wish that came true: they stay, also after Start over or Step back. */
-  const wished = new Set();
+  const wished = new Set(seen?.wished);
 
   return {
     /** Every tap of the visit, also one that is taken back right after. */
@@ -47,6 +48,9 @@ export function createVisit(level, { own = false } = {}) {
     granted(name) {
       wished.add(name);
     },
+
+    /** What the visit has seen, to be kept with a half-played level. */
+    seen: () => ({ stuck, slept, pointed, wished: [...wished] }),
 
     /** The mat is empty. @returns {string[]} the moments of this visit, in the order of `FEATS` */
     moments() {

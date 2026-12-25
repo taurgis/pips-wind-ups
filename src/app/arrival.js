@@ -7,8 +7,9 @@
  * @param {import('../contracts.js').Board} board
  * @param {import('../contracts.js').PlayUi} ui
  * @param {(error: unknown) => void} report
+ * @param {() => void} [rest] the tap that opened the level does not reach into it (`input/TapInput.js`)
  */
-export function createArrival(board, ui, report) {
+export function createArrival(board, ui, report, rest = () => {}) {
   let room = null;
   let latest = 0;
 
@@ -18,6 +19,7 @@ export function createArrival(board, ui, report) {
       const newRoom = room !== null && next !== room;
       room = next;
       const mine = ++latest;
+      rest();
       try {
         await board.arrive(newRoom);
       } catch (error) {

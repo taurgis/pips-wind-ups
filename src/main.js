@@ -18,6 +18,7 @@ import { createBoard } from './render/scene/BoardScene.js';
 import { visitOf } from './shared/campaign.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { guardZoom } from './ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
@@ -130,6 +131,8 @@ function boot() {
       onHome: leaveGame,
       onShelf: () => leaveGame('shelf'),
       releaseFingers: () => input.release(),
+      restTaps: () => input.rest(),
+      halfway: { get: () => state.save.halfway, set: (next) => state.keepHalfway(next) },
     });
     const input = createTapInput(canvas, board, { onTap: game.tap, onLook: game.look });
     // A level on the screen switches it on.
@@ -192,6 +195,7 @@ function boot() {
     stage?.game.relayout();
     stage?.make.relayout();
   });
+  guardZoom();
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
   onSystemCalm(() => applyPreferences(state.save, state.save, parts));
@@ -206,6 +210,7 @@ function boot() {
     screenOf: (what) => stage.board.screenOf(what),
     busy: () => Boolean(stage?.game.busy),
     drawn: () => ({ ...openEngine().renderer.info.render, quality: openEngine().preset }),
+    fresh: () => Boolean(stage?.input.fresh),
     marked: () => stage?.board.marked ?? -1,
     setQuality: (preset) => openStage().board.setQuality(preset),
   });

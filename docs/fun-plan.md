@@ -71,7 +71,7 @@ Part of L2 (the measure) and L7 (the choice of levels). The text is in [level-pl
 | `think` | emptied a two-dot mat without a dead end | R1 |
 | `again` | was stuck, stepped back or started over, and emptied the mat | R1 |
 
-- A visit lasts from opening a level until it is solved or another one opens. Start over and Home do not make a dead end forgotten. "Without a dead end" does not count when Pip's hand pointed at a toy in this visit. Step back without a dead end is fine.
+- A visit lasts from opening a level until it is solved or another one opens. What it has seen is kept with a half-played level, so a reload in between changes nothing. Start over and Home do not make a dead end forgotten. "Without a dead end" does not count when Pip's hand pointed at a toy in this visit. Step back without a dead end is fine.
 - A replayed level counts too, or a child who has finished everything could earn nothing.
 - **At most one achievement after a level.** The solved level completes its set: that is the one, and a moment of the same visit is not stored, so it gets another chance. Otherwise the first in the table that is not in the save yet. Everything after that is silent: no counter, no second time.
 - `ui.solved` gets `earned`: `{ set }`, `{ feat }` or null. A set is complete when all eight levels are solved, in any order, because F4 lets a child pass one over.

@@ -10,9 +10,8 @@
  * and Home act at once: the board snaps to the new position, and the old
  * animation and the waiting taps are forgotten.
  *
- * Start over and Home are easy to hit by accident, so neither loses the level
- * at once: Step back brings back what Start over took away, and after Home the
- * level goes on where it was.
+ * Start over and Home are easy to hit by accident, so neither loses the level:
+ * Step back brings back what Start over took away, and after Home it goes on.
  *
  * What the child achieved is followed for one visit (`core/feats.js`): Start
  * over and Home make no dead end forgotten.
@@ -35,6 +34,7 @@ import { isCalm } from '../ui/base/calm.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { createArrival } from './arrival.js';
+import { catchUp, createKept, leaveDeadEnd } from './kept-level.js';
 import { dusk } from './evening.js';
 import { cuesFor } from './cues.js';
 import { createFinale } from './finale.js';
@@ -73,11 +73,13 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
  * @param {() => void} [deps.releaseFingers] the fingers that are down no longer count
+ * @param {() => void} [deps.restTaps] a level has just opened: its mat takes no tap yet
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
+ * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  */
 export function createGame({
   root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onHome, onShelf,
-  releaseFingers = () => {}, createUi = createPlayUi,
+  releaseFingers = () => {}, restTaps, createUi = createPlayUi, halfway = { get: () => null, set() {} },
 }) {
   let level = null;
   /** Set while a mat of the child's own is played. @type {import('../contracts-mats.js').OwnPlay | null} */
@@ -87,8 +89,7 @@ export function createGame({
   let before = null;
   /** `{ level, feats, result }`: the visit to a level; `result` is what solving it brought. */
   let visit = null;
-  /** `{ session, before, visit, wished }` of the last unsolved level that was left, in memory only. */
-  let kept = null;
+  const kept = createKept(halfway);
   let busy = false;
   /** The toy of the last hint: Pip looks at it before he points. */
   let hinted;
@@ -100,6 +101,7 @@ export function createGame({
   let onward = null;
   let aside = null;
 
+  const note = () => kept.note(session, visit, wishes.on);
   const newVisit = () => ({ level, feats: createVisit(level, { own: Boolean(own) }), result: null });
 
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
@@ -126,7 +128,10 @@ export function createGame({
     getHint() {
       const toy = session.hint();
       hinted = toy ?? undefined;
-      if (toy !== null) visit.feats.pointed();
+      if (toy !== null) {
+        visit.feats.pointed();
+        note();
+      }
       return toy;
     },
     getHelp: () => session.help(),
@@ -142,7 +147,7 @@ export function createGame({
     },
   });
 
-  const arrival = createArrival(board, ui, report);
+  const arrival = createArrival(board, ui, report, restTaps);
   const finale = createFinale({ board, ui, sfx, guard });
   const wishes = createWishPlay({ board, guard });
 
@@ -198,21 +203,6 @@ export function createGame({
     return wished;
   }
 
-  /**
-   * Back in the middle of a level: the lesson's hand moves on past the toys that
-   * have gone already, as if they had just been tapped.
-   */
-  function catchUp() {
-    const gone = (i) => Boolean((session.position.gone >> i) & 1);
-    const hand = level.hand ?? [];
-    const others = level.toys.map((_, i) => i).filter((i) => !hand.includes(i));
-    for (const toy of [...hand, ...others].filter(gone)) ui.tapped(toy, 'drive');
-  }
-
-  /** A saved position is never given back as a dead end. */
-  function leaveDeadEnd() {
-    if (session.stuck) session.undo();
-  }
 
   /** @param {number|null} levelId @param {boolean} [wished] with Pip's wish, from Again
    *  @param {import('../contracts-mats.js').OwnPlay|null} [mat] a mat of the child's own instead */
@@ -220,13 +210,12 @@ export function createGame({
     cancel();
     own = mat;
     level = own?.level ?? levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-    const resumed = kept?.session.level === level ? kept : null;
-    if (resumed) kept = null;
+    const resumed = kept.take(level);
     ({ session, before } = resumed ?? { session: createSession(level), before: null });
     // The same visit while its position comes back, or no other level has opened.
     const same = visit?.level === level && !visit.result;
     visit = resumed?.visit ?? (same ? visit : newVisit());
-    leaveDeadEnd();
+    leaveDeadEnd(session);
     recorded = false;
     onward = null;
     aside = null;
@@ -239,7 +228,7 @@ export function createGame({
     // In the middle of a level Pip does not introduce it again.
     ui.start(level, session.taps > 0);
     ui.pipAt(board.screenOf('pip'));
-    catchUp();
+    catchUp(session, ui);
     refresh();
     arrival.begin(level.room);
   }
@@ -294,7 +283,10 @@ export function createGame({
       return;
     }
     // A toy drives: what Start over took away is not coming back.
-    if (outcome.type === 'drive') before = null;
+    if (outcome.type === 'drive') {
+      before = null;
+      note();
+    }
     const mine = run;
     setBusy(true);
     let failed = false;
@@ -337,11 +329,12 @@ export function createGame({
     if (before) {
       session = before;
       before = null;
-      leaveDeadEnd();
-      catchUp();
+      leaveDeadEnd(session);
+      catchUp(session, ui);
     } else if (!session.undo()) return;
     else if (missed) while (!wishes.canGrant(session.trail) && session.undo());
     sfx('undo');
+    note();
     refresh();
   }
 
@@ -359,6 +352,7 @@ export function createGame({
     }
     sfx('button');
     ui.start(level);
+    note();
     refresh();
   }
 
@@ -379,7 +373,7 @@ export function createGame({
       // Left while the last toy was still on its way: the level is solved all the same.
       if (session?.solved && !recorded) record();
       // A solved level starts fresh; one that was only looked at leaves the kept one alone.
-      else if (!own && session && !session.solved && (session.taps || before)) kept = { session, before, visit, wished: wishes.on };
+      else if (!own && session && !session.solved && (session.taps || before)) kept.leave({ session, before, visit, wished: wishes.on });
       session = null;
       before = null;
       level = null;
