@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import {
-  answerGate, expectGate, levelTitle, openDevice, PART, pressPlay, SCREENS, shot, solve, storedSave, tapToy, testInTurn,
+  answerGate, expectGate, levelTitle, listening, openDevice, PART, pressPlay, SCREENS, shot, solve, storedSave, tapToy, testInTurn,
   useGame, withSave,
 } from './helpers.mjs';
 import { chosen, cut, inOneGo } from './parts.mjs';
@@ -236,6 +236,7 @@ testInTurn('quick taps all count, and neither Start over nor Home loses the leve
   );
 
   // Three toys that can go, tapped faster than one can drive.
+  await listening(page);
   const toys = createSession(LEVELS[0]).canGo();
   const points = await page.evaluate((list) => list.map((i) => window.__pip.screenOf(i)), toys);
   assert.equal(points.length, 3);
@@ -263,6 +264,7 @@ testInTurn('a finger looks before it taps: sliding away takes the tap back, a sm
   await withSave(page, { solved: [], soundChosen: true, muted: true });
   await pressPlay(page);
   await page.waitForSelector('.play-top h1');
+  await listening(page);
   const [toy] = createSession(LEVELS[0]).canGo();
   const { x, y } = await page.evaluate((i) => window.__pip.screenOf(i), toy);
   // Playwright can tap, but not hold: the finger comes from the browser itself.
