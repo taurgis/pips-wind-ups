@@ -20,7 +20,7 @@ function shownFor(language) {
     getElementById: (id) => (id === 'unsupported' ? unsupported : null),
   };
   const source = readFileSync(join(root, 'public/unsupported.js'), 'utf8');
-  new Function('window', 'document', 'navigator', source)({ console }, document, { languages: [language] });
+  new Function('window', 'document', 'navigator', source)({ console }, document, { languages: [language].flat() });
   return { title: nodes.h1.textContent, text: nodes.p.textContent, ...attributes };
 }
 
@@ -105,4 +105,10 @@ test('the loading message speaks every language of the game', () => {
   });
   assert.ok(titles.every(Boolean));
   assert.equal(new Set(titles).size, LOCALES.length);
+});
+
+test('a second language counts when the first is not spoken, and the screen says which it shows', () => {
+  assert.equal(shownFor(['sv-SE', 'nl-BE']).lang, 'nl');
+  assert.equal(shownFor(['en-US', 'nl']).lang, 'en');
+  assert.equal(shownFor('zh-TW').lang, 'zh-Hans');
 });
