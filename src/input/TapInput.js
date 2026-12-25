@@ -42,10 +42,13 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, now })
   const holds = (finger, event) => Math.hypot(event.clientX - finger.x, event.clientY - finger.y) <= DRIFT_PX
     || board.pick(event.clientX, event.clientY) === finger.toy;
 
+  /** Whether the finger landed while the mat was new. A slow device may hear of it only later. */
+  const tooSoon = (event) => Math.min(event.timeStamp || Infinity, clock()) < freshUntil;
+
   const down = (event) => {
     // At once, so that the answer to a finger is never held back by the resting rate.
     board.stir?.();
-    if (!enabled || event.button > 0 || clock() < freshUntil) return;
+    if (!enabled || event.button > 0 || tooSoon(event)) return;
     board.mark?.(null);
     const toy = board.pick(event.clientX, event.clientY, true);
     fingers.delete(event.pointerId);

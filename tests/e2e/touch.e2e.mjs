@@ -97,10 +97,14 @@ testInTurn('three quick taps on Next make no move in the level it opens', { time
   await page.waitForSelector('.play-top h1');
   await solve(page, createSession(LEVELS[1]));
   const next = await middle(page, '.play-card [data-key="next"]');
+  // Sent as a child taps, without waiting for the game to have heard the one before: a slow
+  // machine that opens the level for half a second must not spread them out.
+  const sent = [];
   for (let taps = 0; taps < 3; taps++) {
-    await page.touchscreen.tap(next.x, next.y);
-    await page.waitForTimeout(120);
+    sent.push(page.touchscreen.tap(next.x, next.y));
+    await new Promise((resolve) => setTimeout(resolve, 120));
   }
+  await Promise.all(sent);
   await page.waitForSelector('.play-card', { state: 'detached' });
   // Long enough for a toy to have reached the chest.
   await page.waitForTimeout(1500);

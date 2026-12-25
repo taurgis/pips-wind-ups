@@ -230,6 +230,19 @@ test('a mat that has just opened takes no finger for half a second, and then doe
   assert.deepEqual(s.taps, [0]);
 });
 
+test('a finger that landed on a new mat does not count when a slow device hears of it late', () => {
+  let time = 1000;
+  const s = setup({ now: () => time });
+  s.input.rest();
+  time = 1900;
+  s.down(50, { time: 1240 });
+  s.up(50, { time: 1300 });
+  assert.deepEqual(s.taps, []);
+  s.down(50, { time: 1800 });
+  s.up(50, { time: 1850 });
+  assert.deepEqual(s.taps, [0]);
+});
+
 test('a finger that was down as the mat opened does not tap when it lifts', () => {
   const s = setup({ now: () => 1000 });
   s.down(50);
