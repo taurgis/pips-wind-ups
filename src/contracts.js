@@ -152,8 +152,8 @@ export const TEACH_KEYS = Object.freeze([
  * toys in the chest before it are those gone before this tap plus `step`.
  * `show` snaps to a position at once: it cancels a running `play`, whose promise then resolves.
  * A toy on its way to the chest drives on, unless the position puts it back on the mat.
- * `pick` returns the toy under a viewport point, or -1; `mark` moves the keyboard marker one toy that
- * way (null takes it away) and returns the toy it is on, as `marked` does, or -1.
+ * `pick` returns the toy under a viewport point, or -1 (`landing`: a finger coming down reaches further on a
+ * small screen). `mark` moves the keyboard marker one toy that way (null: away); it and `marked` say which.
  * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
  * colour behind it, paper without one; with `hat` it wears a party hat. `hat(i)` puts one on toy
  * `i` (-1: none) until `load`; `tossHat(i)` throws it up, or with calm leaves it on. `party` throws the large confetti, for what a child
@@ -178,7 +178,7 @@ export const TEACH_KEYS = Object.freeze([
  *   load(level: Level, position: Position, room: Room): void,
  *   play(outcome: Outcome, onCue?: (cue: Cue, detail?: { step?: number, toy?: number }) => void): Promise<void>,
  *   show(position: Position, canGo: number[]): void,
- *   pick(x: number, y: number): number, mark(way: number[] | null): number, readonly marked: number,
+ *   pick(x: number, y: number, landing?: boolean): number, mark(way: number[] | null): number, readonly marked: number,
  *   screenOf(what: number | Cell | 'pip' | 'chest' | 'bed' | `surprise${number}`): Point,
  *   setCalm(calm: boolean): void,
  *   setQuality(preset: QualityPreset): void,

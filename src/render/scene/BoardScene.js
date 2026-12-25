@@ -18,7 +18,7 @@ import { createEffects, HANDFUL } from './effects.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
 import { homeOf, spotOf } from './grid.js';
 import { createHighlights, ON_CUSHION } from './highlights.js';
-import { neighbour, pickToy } from './picking.js';
+import { fingerReach, neighbour, pickToy } from './picking.js';
 import { createPortraits } from './portrait.js';
 import { firstPicture } from './prepare.js';
 import { createProps } from './props.js';
@@ -276,13 +276,13 @@ export function createBoard(engine) {
     play,
     show,
     prepare,
-    pick(x, y) {
+    pick(x, y, landing = false) {
       if (!level) return -1;
       refit();
       const box = engine.canvas.getBoundingClientRect();
       pointer.set(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2);
       ray.setFromCamera(pointer, engine.camera);
-      return pickToy(ray.ray, level, cast.toys, cast.standing());
+      return pickToy(ray.ray, level, cast.toys, cast.standing(), landing ? fingerReach(engine.camera, engine.width) : undefined);
     },
     screenOf(what) {
       if (!level) return { x: engine.width / 2, y: engine.height / 2 };

@@ -38,7 +38,7 @@ These are exact. `docs/reference/rules.mjs` implements them and `docs/reference/
 2. A toy with something on its road drives up to it, bumps, and rolls back. Nothing changes. It is not a mistake and is not counted.
 3. A sleeper cannot be tapped awake. It wobbles, and the tiles next to it light up to show where a toy must pass.
 
-**Looking first.** A finger that rests on a toy shows what a tap would do, and lifting it there is the tap. Sliding away takes it back (more than 24 px and off the toy). The keyboard's marker shows the same. It shows facts and never says right or wrong:
+**Looking first.** A finger that rests on a toy shows what a tap would do, and lifting it there is the tap. A finger that lands beside a toy on the mat still means it: up to 0.6 tile away, and on a small screen up to 44 px (`fingerReach`), but not further out than half a tile past the mat. Sliding away takes it back (more than 24 px and off the toy). The keyboard's marker shows the same. It shows facts and never says right or wrong:
 
 | Sign | Means |
 | --- | --- |

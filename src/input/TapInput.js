@@ -47,7 +47,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, now })
     board.stir?.();
     if (!enabled || event.button > 0 || clock() < freshUntil) return;
     board.mark?.(null);
-    const toy = board.pick(event.clientX, event.clientY);
+    const toy = board.pick(event.clientX, event.clientY, true);
     fingers.delete(event.pointerId);
     if (toy >= 0) {
       fingers.set(event.pointerId, { toy, x: event.clientX, y: event.clientY, on: true });
