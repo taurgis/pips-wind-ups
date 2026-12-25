@@ -15,10 +15,11 @@ import { chevronSpots, createChevrons } from './chevrons.js';
 import { CHEER_S, createCompanion } from './companion.js';
 import { createSurprises } from './extras/surprises.js';
 import { createEffects, HANDFUL } from './effects.js';
-import { defaultAnchors, fitCamera, framePoints } from './fit.js';
+import { fitCamera, framePoints } from './fit.js';
 import { homeOf, spotOf } from './grid.js';
 import { createHighlights, ON_CUSHION } from './highlights.js';
 import { fingerReach, neighbour, pickToy } from './picking.js';
+import { createPlaces } from './places.js';
 import { createPortraits } from './portrait.js';
 import { firstPicture } from './prepare.js';
 import { createProps } from './props.js';
@@ -54,11 +55,11 @@ export function createBoard(engine) {
   engine.scene.add(root);
   const rooms = createRoomKeeper(root);
   const surprises = createSurprises({ engine, root, rooms, bedtime, calm: () => calm, stir });
+  const places = createPlaces({ engine, rooms, cast, pip, surprises });
   const portraits = createPortraits(engine);
   const props = createProps(root);
 
   let level = null;
-  let anchors = null;
   let canGo = [];
   let insets = { top: 0, right: 0, bottom: 0, left: 0 };
   let fitted = '';
@@ -84,7 +85,7 @@ export function createBoard(engine) {
     const key = `${engine.width}x${engine.height}:${Object.values(insets)}:${surprises.dark}`;
     if (key === fitted) return;
     fitted = key;
-    fitCamera(engine, framePoints(level, anchors, engine.width).concat(surprises.frame()), insets);
+    fitCamera(engine, framePoints(level, places.anchors, engine.width).concat(surprises.frame()), insets);
     stir();
   }
 
@@ -182,7 +183,7 @@ export function createBoard(engine) {
     playing = true;
     const acts = createActs({
       level, cast, timeline, effects, lights, pip, calm,
-      mouth: anchors.mouth,
+      mouth: places.anchors.mouth,
       boxes: props.boxes,
       cue: (name, detail) => {
         // A toy reaches the chest when it gets there, also after the next tap.
@@ -237,16 +238,15 @@ export function createBoard(engine) {
     marked = -1;
     expected = null;
     fitted = '';
-    anchors = room.anchors?.(level.cols, level.rows) ?? defaultAnchors(level.cols, level.rows);
     engine.setBackground(room.background);
     engine.nextLevel?.(); // before anything is built at its quality
     cast.setPreset(engine.preset);
     pip.setPreset(engine.preset);
     bedtime.setPreset(engine.preset);
-    cast.load(level, anchors.mouth);
-    rooms.show(room, level.cols, level.rows, engine.preset, level.holes);
+    places.load(level, room, insets.beside);
+    cast.load(level, places.anchors.mouth);
     props.load(level, engine.preset);
-    pip.place(anchors.pip);
+    pip.place(places.anchors.pip);
     show(position, []);
     cast.update(0, calm);
     refit();
@@ -259,7 +259,7 @@ export function createBoard(engine) {
    */
   function* prepare(next, position, can, room, card) {
     // The room is the largest single piece, so it has a step of its own.
-    yield () => rooms.show(room, next.cols, next.rows, engine.preset, next.holes);
+    yield () => places.load(next, room, insets.beside);
     yield () => {
       load(next, position, room);
       show(position, can);
@@ -286,8 +286,9 @@ export function createBoard(engine) {
       if (!level) return { x: engine.width / 2, y: engine.height / 2 };
       if (what === 'bed') surprises.fall();
       refit();
-      if (what === 'pip') return screenPoint(anchors.pip.x, anchors.pip.y + 0.55, anchors.pip.z);
-      if (what === 'chest') return screenPoint(anchors.mouth.x, anchors.mouth.y, anchors.mouth.z);
+      const { pip: stands, mouth } = places.anchors;
+      if (what === 'pip') return screenPoint(stands.x, stands.y + 0.55, stands.z);
+      if (what === 'chest') return screenPoint(mouth.x, mouth.y, mouth.z);
       if (what === 'bed') return screenPoint(BED.x, 0.4, BED.z);
       if (typeof what === 'string') return screenPoint(...surprises.middle(Number(what.at(-1))).toArray());
       const home = Array.isArray(what) ? spotOf(level, what) : homeOf(level, what); // [col, row]: a tile of a mat being made
@@ -308,6 +309,7 @@ export function createBoard(engine) {
     },
     setInsets(next) {
       insets = next;
+      if (places.turn(insets.beside)) fitted = '';
       refit();
       // Asked after every resize, which clears the canvas, even one that keeps the size.
       stir();
@@ -327,7 +329,7 @@ export function createBoard(engine) {
       surprises.wake(onCue);
       props.boxes.hide();
       stir();
-      await bedtime.play(toy, anchors.mouth, calm, onCue);
+      await bedtime.play(toy, places.anchors.mouth, calm, onCue);
     },
     /** A tap that waits its turn: the toy's tiles light up, longer further down the line. */
     look,

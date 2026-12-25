@@ -172,6 +172,16 @@ export function createSurprises({ engine, root: board, rooms, bedtime, calm, sti
       dark = true;
     },
     get dark() { return dark; },
+    /**
+     * Put the things back while the room is built anew.
+     * @returns {(() => void) | null} takes them out again, null when none were out
+     */
+    sleep() {
+      if (!awake) return null;
+      const { cue } = awake;
+      still();
+      return () => this.wake(cue);
+    },
     /** The points that the camera keeps in view as well, at the end of a room. */
     frame() {
       if (!dark) return [];

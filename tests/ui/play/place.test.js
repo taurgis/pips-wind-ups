@@ -1,7 +1,7 @@
 /** Where Pip's bubble goes. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bubbleSide, bubbleTop, pastChest } from '../../../src/ui/play/place.js';
+import { bubbleOver, bubbleSide, bubbleTop } from '../../../src/ui/play/place.js';
 
 test('the bubble takes the side of Pip with the most room and stays on the screen', () => {
   const right = bubbleSide({ x: 100 }, 375);
@@ -32,21 +32,17 @@ test('a preferred left side is taken when it has room, and only then', () => {
   assert.equal(bubbleSide({ x: 100 }, 667, 'left').right, null);
 });
 
-test('past the chest, when it has room there', () => {
-  const side = pastChest({ x: 375 }, 667);
-  assert.ok(side.left >= 375 + 56 && side.left + side.maxWidth <= 667);
-  assert.equal(pastChest({ x: 375 }, 568), null);
-});
+/** The middles of the first two and the last tile of a row, for `cols` tiles of 50 px around `middle`. */
+const row = (cols, middle) => [0, 1, cols - 1].map((c) => ({ x: middle + (c - (cols - 1) / 2) * 50 }));
 
-test('on a phone on its side it stays out of the button column, and comes closer to Pip before it would go under one', () => {
-  // 568 wide, buttons from 444: Pip leaves 132 px at his left with the wished gap.
-  const free = { from: 0, to: 444 };
-  const side = bubbleSide({ x: 200 }, 568, 'left', undefined, free);
-  assert.equal(side.left, null);
-  assert.ok(568 - side.right - side.maxWidth >= 0 && side.maxWidth >= 150);
-  // No room at his left at all: at his right, up to the buttons and no further.
-  const right = bubbleSide({ x: 150 }, 568, 'left', undefined, free);
-  assert.ok(right.left + right.maxWidth <= 444);
-  // Between two sides that are both too narrow it takes the middle.
-  assert.equal(bubbleSide({ x: 160 }, 568, 'left', undefined, { from: 0, to: 300 }), null);
+test('on a phone on its side Pip speaks from over his head, between the mat and the edge of the screen', () => {
+  const right = bubbleOver({ x: 540, y: 160 }, 667, row(5, 333));
+  assert.equal(right.right, null);
+  assert.ok(right.left > 333 + 2.5 * 50, 'clear of the mat');
+  assert.ok(right.left + right.maxWidth <= 667);
+  assert.ok(right.bottom < 160 - 30, 'over his ears');
+  const left = bubbleOver({ x: 127, y: 160 }, 667, row(5, 333));
+  assert.equal(left.left, null);
+  assert.ok(667 - left.right < 333 - 2.5 * 50, 'clear of the mat');
+  assert.ok(667 - left.right - left.maxWidth >= 0);
 });

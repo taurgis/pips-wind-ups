@@ -50,11 +50,12 @@ const difference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - f
  * @param {{ cols: number, rows: number }} mat
  * @param {{ x: number, z: number }} from
  * @param {number} chest x of the chest's middle
+ * @param {number|null} [beside] its z when it stands beside the mat, null below it
  * @returns {{ leap: { x: number, z: number } | null, corners: { x: number, z: number }[], side: -1 | 1 }}
  *
  * @internal
  */
-export function rimWay({ cols, rows }, from, chest) {
+export function rimWay({ cols, rows }, from, chest, beside = null) {
   const x = cols / 2 + RIM;
   const z = rows / 2 + RIM;
   const near = (a, b) => Math.abs(a - b) < 0.05;
@@ -65,6 +66,7 @@ export function rimWay({ cols, rows }, from, chest) {
     leap = edges.reduce((best, edge) => (distance(from, edge) < distance(from, best) ? edge : best));
     start = leap;
   }
+  if (beside !== null) return { leap, ...wayAside({ x, z }, start, chest < 0 ? -1 : 1, beside) };
   const hopAt = (side) => ({ x: chest + side * BESIDE, z });
   const bottom = (side) => (side * (start.x - chest) > BESIDE ? [hopAt(side)] : []);
 
@@ -83,12 +85,36 @@ export function rimWay({ cols, rows }, from, chest) {
 }
 
 /**
+ * The way to a chest beside the mat: along the edge to the chest's side, and on
+ * that side to beside its end, from where the toy hops in.
+ *
+ * @param {{ x: number, z: number }} edge how far out the toys drive
+ * @param {{ x: number, z: number }} start a point on the edge
+ * @param {-1 | 1} side the chest's
+ * @param {number} at z of the chest
+ */
+function wayAside(edge, start, side, at) {
+  const near = (a, b) => Math.abs(a - b) < 0.05;
+  const corners = [];
+  if (near(start.x, -side * edge.x) && !near(Math.abs(start.z), edge.z)) {
+    // From the far side: round by the end that makes the shorter way.
+    const round = start.z + at < 0 ? -edge.z : edge.z;
+    corners.push({ x: start.x, z: round }, { x: side * edge.x, z: round });
+  } else if (!near(start.x, side * edge.x)) {
+    corners.push({ x: side * edge.x, z: start.z });
+  }
+  corners.push({ x: side * edge.x, z: at });
+  // A corner it already stands on would give it no heading.
+  return { corners: corners.filter((corner, n) => distance(n ? corners[n - 1] : start, corner) > 0.05), side };
+}
+
+/**
  * The heading of a toy that left the mat at `from`, part of the way (`k`, 0 to 1)
  * from `turn` to the way it drives on along the edge. It takes the corner while
  * it still drives off the mat. A toy that hops from where it is does not turn.
  */
-export function cornering(mat, from, chest, turn, k) {
-  const { leap, corners } = rimWay(mat, from, chest);
+export function cornering(mat, from, chest, turn, k, beside = null) {
+  const { leap, corners } = rimWay(mat, from, chest, beside);
   if (leap || !corners.length) return turn;
   const next = corners[0];
   return turn + difference(turn, Math.atan2(next.x - from.x, next.z - from.z)) * k;
@@ -211,12 +237,12 @@ export function createTrips({ toys, spot, boxed }) {
     },
     /**
      * Toy `i` has just left the mat.
-     * @param {number} chest x of the chest's middle
+     * @param {{ x: number, z: number, beside?: number }} chest where it drops in
      * @param {() => void} arrived when it lies in the chest
      */
     start(i, chest, arrived) {
       const toy = toys()[i];
-      const way = rimWay(level, toy, chest);
+      const way = rimWay(level, toy, chest.x, chest.beside ? chest.z : null);
       const long = lengthOf(level.toys[i].kind) > 1;
       const scale = long ? LONG_ON_RIM : ON_RIM;
       const from = way.leap ?? { x: toy.x, z: toy.z };
