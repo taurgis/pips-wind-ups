@@ -164,6 +164,8 @@ The sum has its own number keys, so no keyboard opens. Closing it keeps the same
 
 A play-time limit never stops a level. Once the level ends, the card says "Pip is tired" and offers the way home, with a small button for a grown-up: 15 more minutes, behind the sum, counted from that moment. Next is then back on the same card. The card that keeps Play closed has the same button, and then offers Play.
 
+A card comes by itself and may come under a finger that is still tapping on the mat, so its buttons count after half a second without taps, or after two seconds. A tap on a button also counts when the finger slides a little (up to 30 px), and a second quick tap on the same place does not press what has just come there.
+
 A break reminder is only a nudge: after 3, 5 or 10 levels the card asks to stretch and drink some water, with a glass instead of the moon, and Next and Again stay.
 
 After a crash, in a build that can send reports, a question over the start screen says that a grown-up can turn crash reports on. It links to the privacy page. "Grown-ups" leads through the sum to the part of the corner about this game, where the switch is, still off; "No thanks" ends the asking.

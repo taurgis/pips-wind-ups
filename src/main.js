@@ -18,6 +18,8 @@ import { createBoard } from './render/scene/BoardScene.js';
 import { visitOf } from './shared/campaign.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { guardGhostTaps } from './ui/base/ghost-taps.js';
+import { countSlidTaps } from './ui/base/slid-taps.js';
 import { guardZoom } from './ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
@@ -37,6 +39,9 @@ import { readInsets } from './ui/base/layout.js';
 const roomAt = (room, levelId) => roomFor(room, visitOf(levelId));
 
 function boot() {
+  // Before anything else listens for taps.
+  guardGhostTaps();
+  countSlidTaps();
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
   const root = document.getElementById('ui-root');
   // First: the browser offers to install early, and only once.

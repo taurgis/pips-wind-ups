@@ -13,6 +13,7 @@ import { registerMessages, t } from '../../i18n/index.js';
 import { handGrow } from '../../shared/hand.js';
 import { el, nameToRead } from '../base/dom.js';
 import { createCard } from './card.js';
+import { createSettle } from './settle.js';
 import { createCoach } from './coach.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -95,6 +96,7 @@ export function createPlayUi(root, callbacks) {
     getHint: () => callbacks.getHint(),
     getHelp: () => callbacks.getHelp?.() ?? null,
   });
+  const settle = createSettle(globalThis.document);
   let view = null;
   let pip = null;
   let moving = false;
@@ -345,6 +347,7 @@ export function createPlayUi(root, callbacks) {
         next.focus();
       });
       view.card = node;
+      settle.come(node);
       view.bar.hidden = true;
       showWish();
       placePip();
