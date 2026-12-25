@@ -4,8 +4,10 @@ import { createPip } from '../pip/Pip.js';
 
 /** The rugs lie this much above the floor; on it, his boots would stand inside them. */
 const RUG = 0.045;
+/** One pounce of his cheer with the play bow after it. He is on the floor again by then. */
+export const CHEER_S = 1.9;
 /** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
-const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', 1.2] };
+const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', CHEER_S] };
 /** The mat is seen from above, so he holds his chin up. */
 const CHIN = 0.35;
 /** He sits turned this much further than his place says, so that his key shows beside his head. */
@@ -53,6 +55,8 @@ export function createCompanion(parent, preset) {
   };
   /** A pose for a while; without `seconds` until the next one. */
   const strike = (name, seconds = 0) => {
+    // A cheer that is running goes on as it is: timed anew, it could end with him in the air.
+    if (name === 'jump' && pip.pose === 'jump') return;
     if (AT_CHILD.includes(name)) unwatch();
     pip.setPose(name);
     left = seconds;
@@ -105,6 +109,8 @@ export function createCompanion(parent, preset) {
       fresh.group.rotation.copy(rotation);
       fresh.setCalm(calm);
       fresh.setPose(pip.pose);
+      // The new Pip begins his cheer at its start, so it gets its full time again.
+      if (left > 0 && pip.pose === 'jump') left = CHEER_S;
       parent.remove(pip.group);
       pip.dispose();
       pip = fresh;

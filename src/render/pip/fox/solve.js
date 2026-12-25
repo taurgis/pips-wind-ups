@@ -4,7 +4,7 @@
  * wrist or hock. No Three.js here.
  */
 
-import { FRONT, HIND, HOCK, SIDES, TOE, WRIST } from './rig.js';
+import { FRONT, HIND, HOCK, SIDES, TAIL_R, TOE, WRIST } from './rig.js';
 
 /** @typedef {import('./poses.js').Sheet} Sheet */
 /** @typedef {[number, number, number]} V */
@@ -51,6 +51,11 @@ function within(J, root, end, more, most) {
   for (const name of [end, ...more]) J[name] = add(J[name], back);
 }
 
+/** A front leg turns about the top of its shoulder blade, which lies loose against his ribs: the
+ *  shoulder goes along with the paw, this share of the way and at most so far. */
+const BLADE = 0.16;
+const BLADE_MOST = 0.03;
+
 /**
  * Every joint of rig.js for a sheet.
  * @param {Sheet} s @returns {Record<string, any>}
@@ -66,7 +71,10 @@ export function solve(s) {
   const length = sqrt(ay * ay + az * az) || 1;
   const [uy, uz] = [ay / length, az / length];
   for (const [side, x] of SIDES) {
-    const sh = J[`sh${side}`] = add(J.chest, [0.062 * x, s.shy, s.shz]);
+    const sh = add(J.chest, [0.062 * x, s.shy, s.shz]);
+    sh[2] += max(-BLADE_MOST, min(BLADE_MOST, (s[`f${side}z`] - sh[2]) * BLADE));
+    sh[1] += min(BLADE_MOST, max(0, s[`f${side}y`] - 0.03) * 0.12);
+    J[`sh${side}`] = sh;
     const hip = J[`hip${side}`] = add(J.pelvis, [0.06 * x, s.hpy, s.hpz]);
     const fp = J[`fp${side}`] = [s[`f${side}x`], s[`f${side}y`], s[`f${side}z`]];
     const hp = J[`hp${side}`] = [s[`h${side}x`], s[`h${side}y`], s[`h${side}z`]];
@@ -79,6 +87,15 @@ export function solve(s) {
     J[`el${side}`] = bend(sh, J[`ca${side}`], FRONT[0], FRONT[1], [s.elbow * x, -uy, -uz]);
     J[`kn${side}`] = bend(hip, J[`hk${side}`], HIND[0], HIND[1], [s.knee * x, uy, uz]);
   }
-  J.tail = [0, 1, 2, 3, 4, 5].map((i) => add(J.pelvis, [s[`t${i}x`], s[`t${i}y`], s[`t${i}z`]]));
+  J.tail = [add(J.pelvis, [s.t0x, s.t0y, s.t0z])];
+  for (let i = 1; i < 6; i++) {
+    // As long as it is, whichever way it is swinging, and never into the floor.
+    const [a, b] = [i - 1, i].map((n) => [s[`t${n}x`], s[`t${n}y`], s[`t${n}z`]]);
+    const way = b.map((v, axis) => v - a[axis]);
+    const k = s[`t${i}l`] / max(0.012, sqrt(way[0] ** 2 + way[1] ** 2 + way[2] ** 2));
+    const next = add(J.tail[i - 1], [way[0] * k, way[1] * k, way[2] * k]);
+    next[1] = max(next[1], TAIL_R[min(i, 4)] * s.tr + 0.008);
+    J.tail.push(next);
+  }
   return J;
 }

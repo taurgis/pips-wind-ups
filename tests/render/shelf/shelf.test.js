@@ -222,9 +222,13 @@ test('on the start screen every toy is whole in the canvas and none is in front 
       };
       clear('at rest');
       view.dance();
-      for (let n = 0; n < 12; n++) {
-        view.update(0.1);
+      // The whole of a pounce and its bow: stretched out in both, with his tail behind him.
+      for (let n = 0; n < 36; n++) {
+        view.update(0.05);
         clear('while he jumps');
+        for (const { x, y } of pipPoints(view, width, height)) {
+          assert.ok(x >= 0 && x <= width && y >= 0 && y <= height, `${width}x${height}: Pip leaves the canvas`);
+        }
       }
       view.dispose();
     }

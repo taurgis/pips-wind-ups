@@ -143,7 +143,7 @@ export function createPlayUi(root, callbacks) {
     const preferLeft = clientWidth > clientHeight && !buttonsAtLeft;
     const tablet = clientWidth >= 700 && clientHeight >= 700;
     const side = pip && ((buttonsAtLeft && pastChest(callbacks.locate('chest'), clientWidth))
-      || bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 66 : undefined));
+      || bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 96 : undefined));
     for (const node of shown) {
       node.classList.toggle('is-beside', Boolean(side));
       node.removeAttribute('style');

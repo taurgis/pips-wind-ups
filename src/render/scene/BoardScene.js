@@ -12,7 +12,7 @@ import { createArrivals } from './arrive.js';
 import { BED, createBedtime } from './bedtime.js';
 import { createCast } from './cast.js';
 import { chevronSpots, createChevrons } from './chevrons.js';
-import { createCompanion } from './companion.js';
+import { CHEER_S, createCompanion } from './companion.js';
 import { createSurprises } from './extras/surprises.js';
 import { createEffects, HANDFUL } from './effects.js';
 import { defaultAnchors, fitCamera, framePoints } from './fit.js';
@@ -30,8 +30,6 @@ import { createTimeline } from './timeline.js';
 const SETTLE = 1;
 /** How long Pip waves a tidied room goodnight. */
 const WAVE_SECONDS = 7;
-/** One hop of Pip's cheering, for a room that the child has just come into. */
-const ONE_HOP = 1;
 
 const samePosition = (a, b) => Boolean(a && b)
   && ['gone', 'stirred', 'lulled', 'beat'].every((key) => (a[key] ?? 0) === (b[key] ?? 0));
@@ -137,7 +135,7 @@ export function createBoard(engine) {
   function arrive(newRoom = false) {
     arrivals.finish();
     if (!level || calm) return Promise.resolve();
-    if (newRoom) pip.strike('jump', ONE_HOP);
+    if (newRoom) pip.strike('jump', CHEER_S);
     const over = arrivals.start(cast.standing().map((i) => cast.toys[i]));
     // No arrow, and no ribbon, for a toy that is not there yet.
     chevrons.set([]);
