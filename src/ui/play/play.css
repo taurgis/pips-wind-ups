@@ -27,6 +27,8 @@
  * see-through edge reaches past what is drawn (6 px and the 3 px border). */
 .play-top [data-key="home"] { position: relative; min-width: 52px; min-height: 52px; }
 .play-top [data-key="home"]::after { content: ''; position: absolute; top: -9px; right: -9px; bottom: -9px; left: -9px; }
+/* The same edge again, on up to the edge of the screen. */
+.play-top [data-key="home"]::before { content: ''; position: absolute; top: calc(-3px - max(var(--space-2), var(--safe-top))); right: -13px; bottom: -9px; left: -13px; }
 .play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-family: var(--display); font-size: 20px; font-weight: 800; text-align: center; word-break: break-word; }
 .play-count { flex: none; display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 
@@ -44,6 +46,12 @@
 /* A button with one long word is as wide as the word: "Recommencer" stays whole. */
 .play-bottom .btn span { min-width: 0; }
 .left-handed .play-bottom { flex-direction: row-reverse; }
+/* No dead strip under these or beside them: a child misses there, so an unseen
+ * rim (3 px of it the border) reaches to the edge of the screen. Where the two
+ * rims meet, between the buttons, Step back wins. */
+.play-bottom .btn { position: relative; }
+.play-bottom .btn::after { content: ''; position: absolute; top: -3px; right: -13px; bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); left: -13px; }
+.play-bottom [data-key="undo"] { z-index: 1; }
 
 /* Pip himself: a see-through button over the toy the board draws. */
 .play-pip {

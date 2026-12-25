@@ -75,10 +75,58 @@ testInTurn('the settings say when they go on below the screen, and stop at their
   await page.waitForSelector('.settings-card[data-more]');
   await page.evaluate(() => { document.querySelector('.settings-card').scrollTop = 1000; });
   await page.waitForSelector('.settings-card:not([data-more])');
-  // A short page has nothing below it.
-  await page.click('.settings [data-key="volume"]');
-  await page.waitForSelector('.settings--volume');
+  // On a screen with room for all of it there is nothing to say, also after turning.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.evaluate(() => { document.querySelector('.settings-card').scrollTop = 0; });
   await page.waitForSelector('.settings-card:not([data-more])');
+  await page.setViewportSize(SMALLEST);
+  await page.waitForSelector('.settings-card[data-more]');
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+/** Which button a tap 2 px from the edge of the screen reaches, straight out from `selector`. */
+const atEdge = (page, selector, edge) => page.evaluate(([wanted, side]) => {
+  const box = document.querySelector(wanted).getBoundingClientRect();
+  const x = { left: 2, right: window.innerWidth - 2 }[side] ?? box.left + box.width / 2;
+  const y = { top: 2, bottom: window.innerHeight - 2 }[side] ?? box.top + box.height / 2;
+  return Boolean(document.elementFromPoint(x, y)?.closest(wanted));
+}, [selector, edge]);
+
+async function reaches(page, list) {
+  for (const [selector, edge] of list) {
+    assert.ok(await atEdge(page, selector, edge), `${selector} reaches the ${edge} of the screen`);
+  }
+}
+
+testInTurn('no dead strip between a button and the edge of the screen', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, { width: 375, height: 667 });
+  await withSave(page, { solved: [1, 2, 3, 4, 5, 6, 7, 8], soundChosen: true, muted: true });
+  await reaches(page, [
+    ['.home [data-key="language"]', 'top'], ['.home [data-key="language"]', 'left'], ['.home [data-key="sound"]', 'top'],
+    ['.home [data-key="settings"]', 'top'], ['.home [data-key="settings"]', 'right'],
+    ['.home [data-key="rooms"]', 'bottom'], ['.home [data-key="shelf"]', 'bottom'],
+  ]);
+  await page.click('.home [data-key="rooms"]');
+  await reaches(page, [['.home [data-key="back"]', 'top']]);
+  await page.click('.home [data-key="mats"]');
+  await reaches(page, [['.make-back', 'top']]);
+  await page.click('[data-key="place-0"]');
+  // The tray finds its place once the mat is on the board.
+  await page.waitForTimeout(800);
+  await reaches(page, [['.make-top .btn', 'top'], ['.make-say', 'bottom'], ['.make-play', 'bottom']]);
+  await page.reload();
+  await page.waitForFunction(() => window.__pip);
+  await pressPlay(page);
+  await page.waitForSelector('.play-bottom');
+  await reaches(page, [
+    ['.play [data-key="home"]', 'top'], ['.play [data-key="home"]', 'left'],
+    ['.play [data-key="undo"]', 'bottom'], ['.play [data-key="undo"]', 'left'],
+    ['.play [data-key="restart"]', 'bottom'], ['.play [data-key="restart"]', 'right'],
+  ]);
+  // On its side the two stand above each other.
+  await page.setViewportSize({ width: 667, height: 375 });
+  await reaches(page, [['.play [data-key="undo"]', 'right'], ['.play [data-key="restart"]', 'right'], ['.play [data-key="restart"]', 'bottom']]);
   assert.deepEqual(problems, []);
   await context.close();
 });

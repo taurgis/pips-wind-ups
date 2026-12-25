@@ -140,6 +140,13 @@
   .make-head h1 { font-size: 22px; }
 }
 
+/* No dead strip above or under a button at the edge of the screen: an unseen rim
+ * reaches out, up and down only, so that no button grows wider than itself. */
+.make-head .make-back, .make-top .btn, .make-play, .make-say { position: relative; }
+.make-head .make-back::after, .make-top .btn::after, .make-play::after, .make-say::after { content: ''; position: absolute; top: -3px; right: 0; bottom: -3px; left: 0; }
+.make-head .make-back::after, .make-top .btn::after { top: calc(-3px - max(var(--space-3), var(--safe-top))); }
+.make-play::after, .make-say::after { bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); }
+
 /* On its side: three places in a row. */
 @media (orientation: landscape) {
   .make-places { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
