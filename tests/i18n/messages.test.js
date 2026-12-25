@@ -29,7 +29,7 @@ function categories(locale) {
 const placeholders = (text) => [...new Set(text.match(/\{\w+\}/g) ?? [])].sort().join(' ');
 
 test('every messages.js speaks all 16 languages, without a missing or extra key', async () => {
-  assert.equal(files.length, 6);
+  assert.equal(files.length, 7);
   for (const file of files) {
     const messages = await load(file);
     assert.deepEqual(Object.keys(messages).sort(), [...LOCALE_IDS].sort(), file);

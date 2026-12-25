@@ -6,6 +6,8 @@
 import { registerMessages } from '../../i18n/index.js';
 import './focus-ring.js';
 import './font.js';
+import drawMessages from './draw-messages.js';
 import messages from './messages.js';
 
 registerMessages('base', messages);
+registerMessages('draw', drawMessages);
