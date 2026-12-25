@@ -104,7 +104,7 @@ Sound names for `sfx`: `wind`, `drive`, `chest` (with `count` and `total` for th
 | `src/render/land/` | The walls and the land behind the room on the start screen |
 | `src/render/shelf/` | The second canvas: the shelf and Pip on the start screen |
 | `src/input/` | Tapping and the keyboard on the board |
-| `src/ui/base/` | Colours, buttons, dialog, focus, the sum for grown-ups, drawings |
+| `src/ui/base/` | Colours, buttons, dialog, focus, the sum for grown-ups, drawings; `slid-taps.js` (a tap that slides still counts) and `ghost-taps.js` (a second quick tap does not press what has just come), as in Pip's Burrow |
 | `src/ui/play/`, `home/`, `make/`, `settings/`, `prompts/` | The screens: play, start and rooms and shelf, own mats, settings and grown-ups, the questions over the start screen |
 | `src/audio/` | Music, effects, Pip's voice, read-aloud |
 | `src/platform/` | Save, offline and updates, install, play limits, crash reports |
