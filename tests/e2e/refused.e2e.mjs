@@ -18,7 +18,9 @@ test('a level whose shaders are refused says so instead of staying empty', { tim
       };
     });
     await page.goto(server.resolvedUrls.local[0]);
-    await page.click('.home [data-key="play"]');
+    // The board is made ready behind the start screen or when a level opens, whichever comes first: the notice may
+    // already lie over the button, so the button is pressed from inside the page.
+    await page.locator('.home [data-key="play"]').dispatchEvent('click');
     await page.waitForSelector('.notice-detail', { timeout: 60_000 });
     assert.equal(await page.textContent('.notice p'), 'Something cannot be drawn here. Please show this to a grown-up.');
     assert.match(await page.textContent('.notice-detail') ?? '', /.+ · .+/);
