@@ -41,9 +41,8 @@
 }
 /* The drawing above the word: a child finds the button by its drawing. */
 .play-bottom .btn { flex: 1 1 0; flex-direction: column; gap: 2px; min-width: min-content; max-width: 240px; padding: var(--space-1); font-family: var(--display); }
-.play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; }
 /* A button with one long word is as wide as the word: "Recommencer" stays whole. */
-.play-bottom .btn span, .play-others .btn span { word-break: normal; }
+.play-bottom .btn span { min-width: 0; }
 .left-handed .play-bottom { flex-direction: row-reverse; }
 
 /* Pip himself: a see-through button over the toy the board draws. */
@@ -173,6 +172,11 @@
 .play-card > * { flex: none; max-width: 100%; }
 .play-card h2 { font-size: 30px; word-break: break-word; }
 .play-card .btn--primary { width: 100%; }
+/* A word on the card is never cut in two. Where it does not fit beside its
+ * drawing, it goes below it. Chinese and Japanese break at a space or a mark. */
+.play-card .btn--primary { flex-wrap: wrap; }
+.play-card .btn span, .play-line, .play-line span, .play-rest span { overflow-wrap: break-word; }
+:root:lang(ja) .play-card .btn span, :root:lang(zh-Hans) .play-card .btn span { word-break: keep-all; }
 /* The drawing of Next comes after its word, on either side: an arrow, or the room that comes. */
 .play-card [data-key="next"] .play-icon { order: 1; }
 .play-card .play-again { min-height: 56px; }
@@ -222,7 +226,6 @@
 }
 /* The small picture of the moment, on the lower edge of the toy's. */
 .play-picture .sign { position: relative; margin-top: -16px; }
-.play-line { min-width: 0; word-break: break-word; }
 .play-line--read {
   display: flex;
   align-items: center;
@@ -237,8 +240,7 @@
   touch-action: manipulation;
 }
 .play-line--read .play-icon { width: 22px; height: 22px; }
-.play-line span { min-width: 0; }
-:root:lang(ja) .play-line { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) .play-line, :root:lang(zh-Hans) .play-line { word-break: keep-all; overflow-wrap: break-word; }
 /* The calm end of a tidied room (room-end.js): the card stands at the lower
  * edge, so that the empty mat, the room and Pip stay in view. */
 .play-card.play-end {
@@ -279,9 +281,8 @@
 @keyframes play-dusk { from { opacity: 0; } }
 
 .play-rest { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
-.play-rest span { min-width: 0; word-break: break-word; }
 .play-rest .play-icon:first-child { width: 32px; height: 32px; }
-:root:lang(ja) .play-card h2, :root:lang(ja) .play-rest span, :root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) .play-card h2, :root:lang(ja) .play-rest span, :root:lang(zh-Hans) .play-rest span, :root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
 .play-added { word-break: break-word; }
 /* The longest Japanese title is one word: on the narrowest phones it has to be smaller. */
 @media (max-width: 359px) { :root:lang(ja) .play-card h2 { font-size: 26px; } }
@@ -313,27 +314,6 @@
   .play-card h2 { font-size: 26px; }
   .play-card { gap: var(--space-1); padding: var(--space-2); }
 }
-/* A phone on its side: the toy and its line stand beside the title and the buttons. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .play-card.play-card--won {
-    display: grid;
-    /* The buttons' side is the wider one: a long word on Next stays whole. */
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-auto-flow: row dense;
-    align-content: start;
-    align-items: center;
-    justify-items: center;
-    column-gap: var(--space-3);
-    /* Clear of the top bar, which stands beside the mat here. */
-    max-width: min(480px, calc(100% - 2 * var(--hud-side)));
-  }
-  .play-card.play-card--won.play-card--mats { width: 92%; }
-  .play-card--won .btn--primary { padding-left: var(--space-2); padding-right: var(--space-2); }
-  .play-card--won > .play-others { justify-self: stretch; }
-  .play-card--won > * { grid-column: 2; }
-  .play-card--won > .play-earned { grid-column: 1; grid-row: 1 / span 4; }
-}
-
 /* A phone on its side: the buttons go to the sides, so the mat gets the whole height. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-top {

@@ -8,6 +8,7 @@
  */
 
 import './play.css';
+import './card-side.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { el, nameToRead } from '../base/dom.js';
 import { createCard } from './card.js';

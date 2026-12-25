@@ -1,0 +1,44 @@
+/**
+ * The card after a level on a phone on its side: the toy and its line stand
+ * beside the title and the buttons. The rest of the card is in play.css.
+ */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-card.play-card--won {
+    display: grid;
+    /* The buttons' side is the wider one. No side is narrower than its longest word. */
+    grid-template-columns: minmax(min-content, 2fr) minmax(min-content, 3fr);
+    grid-auto-flow: row dense;
+    align-content: start;
+    align-items: center;
+    justify-items: center;
+    column-gap: var(--space-3);
+    /* Clear of the top bar, which stands beside the mat here. */
+    max-width: min(480px, calc(100% - 2 * var(--hud-side)));
+  }
+  .play-card.play-card--won.play-card--mats { width: 92%; }
+  .play-card--won .btn--primary { gap: 4px; padding-left: var(--space-1); padding-right: var(--space-1); }
+  .play-card--won .btn--primary .mini-mat { height: 34px; }
+  .play-card--won > .play-others { justify-self: stretch; }
+  .play-card--won > * { grid-column: 2; }
+  .play-card--won > .play-earned { grid-column: 1; grid-row: 1 / span 4; }
+}
+
+/* Two mats to choose from, on a small phone: they take the whole width, under
+ * both sides, because one side cannot hold two long words. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 699px) {
+  .play-card--won.play-card--mats > .play-others { grid-column: 1 / -1; }
+  .play-card--won.play-card--mats > .play-earned { grid-row: 1 / span 3; }
+}
+
+/* The narrowest phones on their side: smaller words, so that the card still fits. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 599px) {
+  .play-card.play-card--won { column-gap: var(--space-1); padding-left: var(--space-1); padding-right: var(--space-1); font-size: 15px; }
+  .play-card--won .play-others { gap: var(--space-1); }
+  .play-card--won h2 { font-size: 22px; }
+  .play-card--won .btn { font-size: 17px; }
+  .play-card--won .play-more { padding-left: var(--space-1); padding-right: var(--space-1); }
+  .play-card--won .play-others .btn { font-size: 15px; }
+  /* The speaker above the line, so that a long word has the whole side. */
+  .play-card--won .play-line--read { flex-direction: column; }
+}
