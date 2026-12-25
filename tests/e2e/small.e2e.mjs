@@ -130,3 +130,42 @@ testInTurn('no dead strip between a button and the edge of the screen', { timeou
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+/** The buttons and labels that the bubble or the strip of a wish lies over. */
+const under = (page) => page.evaluate(() => {
+  const fixed = [...document.querySelectorAll('.play-top > *, .play-bottom .btn')];
+  return ['.play-bubble', '.play-wish'].flatMap((selector) => {
+    const node = document.querySelector(selector);
+    if (!node || node.hidden || getComputedStyle(node).visibility === 'hidden') return [];
+    const box = node.getBoundingClientRect();
+    return fixed.filter((other) => {
+      const o = other.getBoundingClientRect();
+      return box.left < o.right - 1 && box.right > o.left + 1 && box.top < o.bottom - 1 && box.bottom > o.top + 1;
+    }).map((other) => `${selector} over ${other.dataset.key ?? other.className}`);
+  });
+});
+
+testInTurn('on a small phone on its side Pip’s bubble lies under no button, for either hand', { timeout: 300_000 }, async () => {
+  for (const viewport of [{ width: 568, height: 320 }, { width: 667, height: 375 }]) {
+    const { context, page, problems } = await openDevice(game.browser, game.url, viewport);
+    for (const leftHanded of [false, true]) {
+      for (const locale of LONG) {
+        await withSave(page, { solved: [], soundChosen: true, muted: true, locale, localeChosen: true, leftHanded });
+        await pressPlay(page);
+        await page.waitForSelector('.play-bubble:not([hidden])');
+        assert.deepEqual(await under(page), [], `${viewport.width}, ${locale}, left-handed ${leftHanded}`);
+      }
+    }
+    // Level 3 has a wish: its strip stands under the bubble, where there is room.
+    await withSave(page, { solved: [1, 2], soundChosen: true, muted: true, locale: 'fr', localeChosen: true, leftHanded: false });
+    await pressPlay(page);
+    await page.waitForSelector('.play-top h1');
+    await solve(page, createSession(LEVELS[2]));
+    await page.click('.play-again--wish');
+    await page.waitForSelector('.play-bubble:not([hidden])');
+    await page.waitForTimeout(600);
+    assert.deepEqual(await under(page), [], `${viewport.width}, a wish`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});

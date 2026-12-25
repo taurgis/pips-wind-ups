@@ -121,13 +121,15 @@ export function createPlayUi(root, callbacks) {
     stack([bubble]);
   }
 
-  /** @returns {boolean} whether any of these lies over a toy of the mat */
+  /** @returns {boolean} whether any of these lies over a toy of the mat, or over the labels at the top */
   function covers(nodes) {
     const spots = view.level.toys.map((_, i) => callbacks.locate(i));
+    const labels = [...view.top.children].map((label) => label.getBoundingClientRect());
     return nodes.some((node) => {
       const box = node.getBoundingClientRect();
       return spots.some(({ x, y }) => x > box.left - TOY_EDGE && x < box.right + TOY_EDGE
-        && y > box.top - TOY_EDGE && y < box.bottom + TOY_EDGE);
+        && y > box.top - TOY_EDGE && y < box.bottom + TOY_EDGE)
+        || labels.some((label) => box.left < label.right && box.right > label.left && box.top < label.bottom);
     });
   }
 
@@ -142,8 +144,11 @@ export function createPlayUi(root, callbacks) {
     const buttonsAtLeft = sideButtons && leftHanded;
     const preferLeft = clientWidth > clientHeight && !buttonsAtLeft;
     const tablet = clientWidth >= 700 && clientHeight >= 700;
+    // Buttons at a side take their column: the bubble never goes under one.
+    const column = sideButtons ? bar.getBoundingClientRect() : null;
+    const free = column && { from: leftHanded ? column.right : 0, to: leftHanded ? clientWidth : column.left };
     const side = pip && ((buttonsAtLeft && pastChest(callbacks.locate('chest'), clientWidth))
-      || bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 96 : undefined));
+      || bubbleSide(pip, clientWidth, preferLeft ? 'left' : null, tablet ? 96 : undefined, free));
     for (const node of shown) {
       node.classList.toggle('is-beside', Boolean(side));
       node.removeAttribute('style');
