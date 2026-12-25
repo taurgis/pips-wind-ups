@@ -5,7 +5,7 @@ import { createPip } from '../pip/Pip.js';
 /** The rugs lie this much above the floor; on it, his boots would stand inside them. */
 const RUG = 0.045;
 /** One pounce of his cheer with the play bow after it. He is on the floor again by then. */
-export const CHEER_S = 1.7;
+export const CHEER_S = 1.9;
 /** The pose of each mood the play screen asks for, and how long it lasts; 0 = until the next one. */
 const MOODS = { point: ['point', 2.5], tired: ['tired', 0], cheer: ['jump', CHEER_S] };
 /** The mat is seen from above, so he holds his chin up. */

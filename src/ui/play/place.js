@@ -3,7 +3,7 @@
  */
 
 /** From Pip's centre to the bubble: clear of his nose when he reaches forward in a bow. */
-const PIP_HALF = 50;
+const PIP_HALF = 60;
 const EDGE = 8;
 /** Above Pip's centre, little enough to stay below the mat. */
 const ABOVE = 22;

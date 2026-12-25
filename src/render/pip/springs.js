@@ -15,8 +15,8 @@ export const SPRINGS = {
   pawRx: [5.4, 0.55, -0.072], pawRy: [5.4, 0.6, PAW_REST], pawRz: [5.4, 0.6, 0.108], pawRfree: [9, 1],
   feet: [7, 0.8], feetTip: [4, 0.4],
   // What his whole body does: up on his four paws, gathered, down on his elbows, down on his belly,
-  // his chin on his paws, and his rump to one side.
-  stand: [2.3, 0.8], crouch: [3.4, 0.6], bow: [2.6, 0.62], lie: [0.75, 1], doze: [0.6, 1], rump: [5, 0.6],
+  // his chin on his paws, turned with his flank to the child, and his rump to one side.
+  stand: [2.3, 0.8], crouch: [3.4, 0.6], bow: [2.6, 0.62], aside: [1.9, 0.85], lie: [0.75, 1], doze: [0.6, 1], rump: [5, 0.6],
   tailX: [2.4, 0.4], tailY: [2.2, 0.4], tailTwist: [14, 0.8],
   keySpeed: [0.7, 1],
 };

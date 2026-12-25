@@ -33,8 +33,8 @@ function dice(seed) {
   };
 }
 
-/** @param {{ seed?: number }} [options] */
-export function createMotion({ seed = 7 } = {}) {
+/** @param {{ seed?: number, side?: number }} [options] */
+export function createMotion({ seed = 7, side = 1 } = {}) {
   const random = dice(seed);
   const between = (a, b) => a + random() * (b - a);
   /** Where everything is, how fast it goes, and where it wants to be. */
@@ -62,7 +62,7 @@ export function createMotion({ seed = 7 } = {}) {
   let landed = 0;
   let queue = null; // [seconds until he pushes off, height]
   let wagging = 0;
-  const now = { air: 0, wet: 0, aim: null };
+  const now = { air: 0, wet: 0, side, aim: null };
   const life = {
     side: 1, shift: 2, yaw: 0, pitch: 0, glance: 1.5, sinceGlance: 9, tilt: 0,
     blink: 2, blinkFor: 9, ear: 3, earSide: 'L', earFor: 9, earTurn: 0, fidget: null, fidgetFor: 0, next: 7, last: '',
@@ -176,6 +176,8 @@ export function createMotion({ seed = 7 } = {}) {
     POSES[pose](want, t, now);
     if (life.fidget && !still) FIDGETS[life.fidget].move(want, life.fidgetFor);
     if (still) return;
+    // First he turns to the child on his four paws, then he sits down.
+    if (abs(at.aside) > 0.3) want.stand = 1;
 
     if (talk > 0) {
       const word = max(0, sin(clock * 17) * 0.6 + sin(clock * 11.3 + 1) * 0.5);

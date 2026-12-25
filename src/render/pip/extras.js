@@ -26,6 +26,7 @@ const DIVING = 0.05;
 /** And so far back goes its foot then, or his neck would come over it as he sits down from a leap. */
 const ROOM = 0.015;
 const EARS = -0.15;
+const ROUND = -0.35;
 const ACROSS = new Vector3(1, 0, 0);
 const turned = new Quaternion();
 
@@ -55,7 +56,11 @@ export function moveExtras(bones, out, size) {
   bones.key.quaternion.setFromAxisAngle(ACROSS, -BACK * tipped - DIVING * dives).multiply(turned.setFromAxisAngle(STEM, out.key));
   bones.key.position.copy(bones.key.userData.home);
   bones.key.position.z -= ROOM * size * dives;
-  for (const ear of [bones.earL, bones.earR]) ear.quaternion.multiply(turned.setFromAxisAngle(ACROSS, EARS * tipped));
+  // As he looks round, one ear comes back towards the key: that one turns further.
+  const round = bones.head.rotation.y;
+  for (const [ear, near] of [[bones.earL, round], [bones.earR, -round]]) {
+    ear.quaternion.multiply(turned.setFromAxisAngle(ACROSS, (EARS + ROUND * Math.max(0, near)) * tipped));
+  }
   // Up for joy, his tail would come to where the key turns.
   const up = Math.min(1, Math.max(0, (bones.tail5.position.y - bones.pelvis.position.y) / (0.15 * size)));
   ASIDE.forEach((far, i) => { bones[`tail${i + 3}`].position.x += far * size * up; });

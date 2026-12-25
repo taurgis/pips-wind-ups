@@ -71,7 +71,7 @@ test('every pose has a moment for calm motion, and asks only for things that Pip
   const moves = [...Object.values(POSES), ...Object.values(FIDGETS).map(({ move }) => move)];
   for (const move of moves) {
     for (let t = 0; t < 9; t += 0.13) {
-      for (const now of [{ air: 0, wet: 0, aim: null }, { air: 1, wet: 1, aim: [-0.6, 0.8, 0] }]) {
+      for (const now of [{ air: 0, wet: 0, side: 1, aim: null }, { air: 1, wet: 1, side: -1, aim: [-0.6, 0.8, 0] }]) {
         const want = Object.fromEntries([...channels].map((name) => [name, 0]));
         move(want, t, now);
         for (const [name, value] of Object.entries(want)) {

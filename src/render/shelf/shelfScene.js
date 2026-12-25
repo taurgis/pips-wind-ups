@@ -112,7 +112,8 @@ export function createShelfScene() {
   function addPip() {
     if (pip) return;
     // Nothing else casts or competes here, so he can be his roundest.
-    pip = createPip({ preset: 'high', chin: 0.2 });
+    // He sits turned already, so for a cheer he turns only half as far as elsewhere.
+    pip = createPip({ preset: 'high', chin: 0.2, side: 0.6 });
     pip.setCalm(calm);
     const disc = new CircleGeometry(1, 48).rotateX(-Math.PI / 2);
     // The edge lies under the middle, half a pixel lower: closer and the two flicker.

@@ -17,6 +17,8 @@ import { clamp, lerp, mix, PAWS } from './sheet.js';
 /** How high he goes in a leap for joy, and in a hop that is not one, of what motion.js has. */
 const LEAP = 0.62;
 const HOP = 0.45;
+/** How far he turns his flank to the child to cheer, in radians. */
+const ASIDE = 0.96;
 /** The furthest to the side a front paw goes. */
 const SPREAD = 0.25;
 /** The lowest the middle of a paw may be. */
@@ -118,6 +120,9 @@ export function resting(/** @type {any} */ { at, out }, low = 0) {
   if (bow > 0.002) s = mix(s, BOW, bow);
   if (lie > 0.002) s = mix(s, lying(clamp(at.doze, 0, 1)), lie);
   s = { ...s };
+  // With his flank to the child he keeps looking at it.
+  s.turn = at.aside * ASIDE * room;
+  s.hw = -0.72 * s.turn;
   // Now and then he has put a front paw a little elsewhere.
   const [lx, lz, rx, rz] = out.foot;
   s.fLx += lx * room;
@@ -139,7 +144,7 @@ export function resting(/** @type {any} */ { at, out }, low = 0) {
 export function mood(s, motion, { air = 0, back = 0, tucked = 0, down = 0, low = 0 }) {
   const { at, out } = motion;
   // A hop or a leap of his mood: all four paws leave the floor.
-  const sheet = air > 0 ? mix(s, inAir(out.fly, tucked, down), air) : { ...s };
+  const sheet = air > 0 ? mix(s, { ...inAir(out.fly, tucked, down), turn: s.turn, hw: s.hw }, air) : { ...s };
   const room = 1 - 0.85 * low;
   reach(sheet, motion, 'L', tucked, room);
   reach(sheet, motion, 'R', tucked, room);
