@@ -77,8 +77,8 @@ function crosses(from, a, b, c) {
   return v >= 0 && u + v <= 1 && e2.dot(q) / det > 0;
 }
 
-test('the key goes through his head, ears, scarf and tail in no pose, and its bows stay outside him', () => {
-  const pip = createPip({ chin: 0.35, sits: true });
+for (const side of [1, -1]) test(`the key goes through his head, ears, scarf and tail in no pose, and its bows stay outside him, side ${side}`, () => {
+  const pip = createPip({ chin: 0.35, sits: true, side });
   const skin = pip.group.getObjectByName('pip');
   const parts = shapes();
   const posed = Array.from({ length: position.count }, () => new Vector3());
@@ -133,6 +133,13 @@ test('the key goes through his head, ears, scarf and tail in no pose, and its bo
     step(6, mood);
     pip.setPose(null);
     step(1, `after ${mood}`);
+  }
+  // The game ends a cheer after one pounce, and a tap on a toy ends it sooner: also then.
+  for (const seconds of [0.3, 0.7, 1.1, 1.9]) {
+    pip.setPose('cheer');
+    step(seconds, `cheer of ${seconds} s`);
+    pip.setPose('idle');
+    step(1.5, `after a cheer of ${seconds} s`);
   }
   for (const at of [[-4, 0, 1], [3, 1, 1.6], [0, 3, 1]]) {
     pip.look(at);

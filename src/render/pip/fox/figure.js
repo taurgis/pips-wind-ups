@@ -13,7 +13,7 @@ import { solve } from './solve.js';
 /**
  * What his face and neck do, on top of the sheet.
  * @typedef {{ pitch: number, yaw: number, roll: number, twist: number, breathe: number,
- *   earLx: number, earLz: number, earRx: number, earRz: number, gazeX: number, gazeY: number,
+ *   earLx: number, earLy: number, earLz: number, earRx: number, earRy: number, earRz: number, gazeX: number, gazeY: number,
  *   lids: number, mouth: number, scarfX: number, scarfZ: number }} Face
  */
 
@@ -92,8 +92,8 @@ function apply(bones, /** @type {import('./poses.js').Sheet} */ sheet, /** @type
   head.rotation.order = 'YXZ';
   head.rotation.set(clamp(sheet.hp + face.pitch, 0.75), clamp(sheet.hw + face.yaw, 1.15), clamp(sheet.hr + face.roll, 0.6));
   // Flattened: back, and out to the sides.
-  for (const [ear, x, z, side] of /** @type {const} */ ([[earL, face.earLx, face.earLz, 1], [earR, face.earRx, face.earRz, -1]])) {
-    ear.rotation.set(mix(x, -1.15, sheet.ear), 0, mix(z, -0.5 * side, sheet.ear));
+  for (const [ear, x, y, z, side] of /** @type {const} */ ([[earL, face.earLx, face.earLy, face.earLz, 1], [earR, face.earRx, face.earRy, face.earRz, -1]])) {
+    ear.rotation.set(mix(x, -1.15, sheet.ear), y, mix(z, -0.5 * side, sheet.ear));
   }
   const unit = HEAD_SCALE * SIZE;
   const { home } = gaze.userData;

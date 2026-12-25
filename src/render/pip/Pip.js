@@ -40,14 +40,15 @@ export function pipSteps(preset = 'balanced') {
 /**
  * Place and turn `group`; its origin is the floor under him. `chin`: how far he holds it up, in
  * radians, for a camera that looks down on him. `sits`: he points without getting up, for a game
- * in which what he points at lies behind him.
+ * in which what he points at lies behind him. `side`: which way he turns to cheer, 1 to his left (right
+ * on the screen), -1 to his right: where he has the most room for his nose.
  * @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, chin?: number,
- *           sits?: boolean }} [options]
+ *           sits?: boolean, side?: number }} [options]
  */
-export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false } = {}) {
+export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1 } = {}) {
   const figure = createFigure({ preset, geometry: ahead.get(preset) ?? pipGeometry(preset) });
   ahead.delete(preset);
-  const motion = createMotion({ seed });
+  const motion = createMotion({ seed, side });
   // The caller places `group`; inside it he hops and turns.
   const group = new Group();
   group.add(figure.group);
