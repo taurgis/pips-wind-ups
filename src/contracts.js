@@ -276,7 +276,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onLight?(view: Look | null): void,
  *   onPip?(): void,
  *   onMoreTime(granted: () => void): void,
- *   locate(what: number | 'pip' | 'chest'): Point,
+ *   locate(what: number | 'pip' | 'chest' | [number, number]): Point,
  *   onPipSay?(text: string, mood: PipMood): void
  * }} PlayCallbacks */
 

@@ -10,6 +10,7 @@
 import './play.css';
 import './card-side.css';
 import { registerMessages, t } from '../../i18n/index.js';
+import { handGrow } from '../../shared/hand.js';
 import { el, nameToRead } from '../base/dom.js';
 import { createCard } from './card.js';
 import { cardTop } from './card-place.js';
@@ -178,6 +179,8 @@ export function createPlayUi(root, callbacks) {
     view.hand.classList.toggle('play-hand--above', fromAbove);
     view.hand.style.left = `${point.x}px`;
     view.hand.style.top = `${point.y}px`;
+    const [a, b] = [callbacks.locate([0, 0]), callbacks.locate([1, 0])];
+    view.hand.style.setProperty('--grow', String(handGrow(Math.hypot(b.x - a.x, b.y - a.y))));
   }
 
   /** Every frame, because a toy moves on the screen when the phone turns. */
