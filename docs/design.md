@@ -82,7 +82,7 @@ With a box, a dead end can come without a sleeper.
 
 **Undo** goes back one tap, without limit. After a dead end it goes back to the last position that can still be solved, however many taps ago that was.
 
-Start over and Home are easy to hit by accident, so both can be taken back without a question. After Start over, Step back brings the toys back as long as none has driven. After Home, the same level goes on where it was; one level is kept, until the app is closed. A position that comes back is never a dead end, and a solved level starts fresh.
+Start over and Home are easy to hit by accident, so both can be taken back without a question. After Start over, Step back brings the toys back as long as none has driven. After Home, the same level goes on where it was; one level is kept, also when the app is closed or reloaded, as a tablet does by itself to an app in the background (what Start over took away is kept only until then). A position that comes back is never a dead end, and a solved level starts fresh.
 
 ### Why these rules
 - If clearing toys only frees space, order never matters and random tapping always wins. The wake-and-doze rule fixes that: the first example level is won by random tapping exactly 50% of the time, and 100% without sleepers.

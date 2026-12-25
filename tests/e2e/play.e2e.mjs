@@ -255,6 +255,13 @@ testInTurn('quick taps all count, and neither Start over nor Home loses the leve
   await pressPlay(page);
   await inChest('3/4');
   await shot(page, 'kept-after-home');
+
+  // And after the app was closed or reloaded: the same toys are still in the chest.
+  await page.reload();
+  await page.waitForFunction(() => window.__pip);
+  await pressPlay(page);
+  await inChest('3/4');
+  await shot(page, 'kept-after-reload');
   assert.deepEqual(problems, []);
   await context.close();
 });

@@ -94,9 +94,8 @@ export const TEACH_KEYS = Object.freeze([
 /** @typedef {{ roads: LookRoad[], marks: { toy: number, effect: 'awake'|'cap'|'lull' }[],
  *              tiles: Cell[] }} Look */
 
-/** What Pip can ask about (core/help.js, docs/fun-plan.md F2b): the first sleeper that a way
- *  out of this position sends off, and what is in its way now: the toy `by`, or with `by` -1 the
- *  box `jack`, or nothing. `wake` lights the sleeper and where a toy has to pass, `way` its road. */
+/** What Pip can ask about (core/help.js, docs/fun-plan.md F2b): the first sleeper that a way out of this position sends off, and
+ *  what is in its way now: the toy `by`, or with `by` -1 the box `jack`, or nothing. `wake` lights the sleeper and where a toy has to pass, `way` its road. */
 /** @typedef {{ sleeper: number, by: number, jack?: number, wake: Look, way: Look }} Help */
 
 /** `trail`: the positions from the start to now, one per tap that made something leave. */
@@ -109,8 +108,9 @@ export const TEACH_KEYS = Object.freeze([
  *   canGo(): number[],
  *   hint(): number | null,
  *   help(): Help | null,
- *   readonly stuck: boolean, readonly solved: boolean, readonly taps: number
+ *   readonly stuck: boolean, readonly solved: boolean, readonly taps: number, readonly path: number[]
  * }} Session */
+/** A half-played level as it is saved (app/kept-level.js). @typedef {{ level: number, taps: number[], wished: boolean, seen: { stuck: boolean, slept: boolean, pointed: boolean, wished: string[] } }} Halfway */
 
 /* ---------------------------------------------------------------- the picture */
 

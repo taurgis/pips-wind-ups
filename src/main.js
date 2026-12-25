@@ -132,6 +132,7 @@ function boot() {
       onShelf: () => leaveGame('shelf'),
       releaseFingers: () => input.release(),
       restTaps: () => input.rest(),
+      halfway: { get: () => state.save.halfway, set: (next) => state.keepHalfway(next) },
     });
     const input = createTapInput(canvas, board, { onTap: game.tap, onLook: game.look });
     // A level on the screen switches it on.
