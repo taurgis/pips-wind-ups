@@ -15,8 +15,8 @@ const BODY = 0.6;
 const box = new Box3();
 const hit = new Vector3();
 const ground = new Plane(new Vector3(0, 1, 0), 0);
-const near = new Vector3();
-const far = new Vector3();
+const here = new Vector3();
+const beside = new Vector3();
 
 /**
  * The reach of a finger that lands, in tiles: more than `REACH` where the screen is small.
@@ -24,9 +24,9 @@ const far = new Vector3();
  * @param {number} width of the screen, in CSS pixels
  */
 export function fingerReach(camera, width) {
-  near.set(0, 0, 0).project(camera);
-  far.set(1, 0, 0).project(camera);
-  return Math.max(REACH, FINGER_PX / ((Math.abs(far.x - near.x) / 2) * width));
+  here.set(0, 0, 0).project(camera);
+  beside.set(1, 0, 0).project(camera);
+  return Math.max(REACH, FINGER_PX / ((Math.abs(beside.x - here.x) / 2) * width));
 }
 
 /**
