@@ -134,6 +134,13 @@ test('the key goes through his head, ears, scarf and tail in no pose, and its bo
     pip.setPose(null);
     step(1, `after ${mood}`);
   }
+  // The game ends a cheer after one pounce, and a tap on a toy ends it sooner: also then.
+  for (const seconds of [0.3, 0.7, 1.1, 1.7]) {
+    pip.setPose('cheer');
+    step(seconds, `cheer of ${seconds} s`);
+    pip.setPose('idle');
+    step(1.5, `after a cheer of ${seconds} s`);
+  }
   for (const at of [[-4, 0, 1], [3, 1, 1.6], [0, 3, 1]]) {
     pip.look(at);
     pip.setPose('point');

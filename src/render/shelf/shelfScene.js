@@ -17,6 +17,7 @@ import { createToyBatch } from '../toys/ToyBatch.js';
 import { fitBody, TILT, SHELF_TURN } from './fit.js';
 import { PIP_SIZE, startLayout } from './startLayout.js';
 import { createShades } from './shades.js';
+import { CHEER_S } from '../scene/companion.js';
 import { createStartRoom } from './startRoom.js';
 import { createStartToys } from './startToys.js';
 
@@ -24,7 +25,6 @@ installToonShading();
 
 const WIND_S = 0.55;
 const DANCE_S = 1.7;
-const JUMP_S = 1;
 const RUG = '#f7b7a3';
 const RUG_EDGE = '#fff1d6';
 /** The width of the rug's edge, as a part of the rug. */
@@ -274,8 +274,9 @@ export function createShelfScene() {
       if (mode === 'pip' && calm) return;
       if (standing().shapes.some((shape) => shape.key === key)) {
         if (!dancing.has(key)) dancing.set(key, 0);
-      } else if (mode === 'pip') {
-        jumping = JUMP_S;
+      } else if (mode === 'pip' && jumping <= 0) {
+        // A key that is tapped while he cheers leaves him to finish: see companion.js.
+        jumping = CHEER_S;
         pip.setPose('jump');
       }
     },

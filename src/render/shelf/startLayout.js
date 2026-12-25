@@ -31,7 +31,7 @@ const ARRANGEMENTS = [
     tall: false,
     width: 2.2,
     under: 0.78,
-    toys: [{ x: 0, y: 0.74, face: 1 }, { x: -0.7, y: 0.62, face: 1 }, { x: 0.7, y: 0.62, face: -1 }],
+    toys: [{ x: 0, y: 0.77, face: 1 }, { x: -0.7, y: 0.65, face: 1 }, { x: 0.7, y: 0.65, face: -1 }],
     rug: { y: 0.26, rx: 1.1, ry: 0.515 },
   },
 ];
