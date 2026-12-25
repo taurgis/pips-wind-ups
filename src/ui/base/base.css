@@ -51,5 +51,7 @@ h1, h2, h3 { font-family: var(--display); }
   pointer-events: auto;
 }
 
+.notice-detail { max-width: 36em; font-size: 0.75em; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+
 /* Calm motion: nothing hops or sways. */
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }

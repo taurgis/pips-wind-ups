@@ -11,7 +11,7 @@ function setUp() {
   watchContext(canvas, { onLost: () => { seen.lost += 1; }, onRestored: () => { seen.restored += 1; } });
   const lose = () => canvas.dispatch('webglcontextlost', { preventDefault: () => { seen.prevented += 1; } });
   const restore = () => canvas.dispatch('webglcontextrestored');
-  return { browser, seen, lose, restore };
+  return { browser, canvas, seen, lose, restore };
 }
 
 test('the notice comes only after four seconds, and goes with the recovery', () => {
@@ -34,4 +34,11 @@ test('a quick recovery shows no notice at all', () => {
   restore();
   browser.advance(10_000);
   assert.equal(browser.byClass('notice'), null);
+});
+
+test('a refused shader is said at once, with a line for a grown-up, and can be closed', () => {
+  const { browser, canvas } = setUp();
+  canvas.dispatch('paintfailed', { detail: 'S0032 · Mali-G52' });
+  assert.ok(browser.byClass('notice'));
+  assert.equal(browser.byClass('notice-detail').textContent, 'S0032 · Mali-G52');
 });

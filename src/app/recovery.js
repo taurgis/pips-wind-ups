@@ -1,4 +1,4 @@
-/** @file Coming back after the browser took the WebGL context away. */
+/** @file Coming back after the browser took the WebGL context away, and what is shown when a shader is refused. */
 
 import { showNotice } from '../ui/base/notice.js';
 
@@ -18,6 +18,10 @@ export function watchContext(canvas, { onLost, onRestored }) {
     timer = window.setTimeout(() => {
       notice = showNotice('base.contextLost');
     }, PATIENCE_MS);
+  });
+  // Part of the board may be missing (render/engine/watch-shaders.js). The game may still be playable, so it can be closed.
+  canvas.addEventListener('paintfailed', (event) => {
+    showNotice('draw.failed', { detail: /** @type {CustomEvent} */ (event).detail, closable: true });
   });
   canvas.addEventListener('webglcontextrestored', () => {
     window.clearTimeout(timer);
