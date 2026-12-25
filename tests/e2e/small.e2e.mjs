@@ -68,3 +68,17 @@ testInTurn('on a small phone on its side no word of a bottom button touches its 
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+testInTurn('the settings say when they go on below the screen, and stop at their end', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, SMALLEST);
+  await page.click('.home [data-key="settings"]');
+  await page.waitForSelector('.settings-card[data-more]');
+  await page.evaluate(() => { document.querySelector('.settings-card').scrollTop = 1000; });
+  await page.waitForSelector('.settings-card:not([data-more])');
+  // A short page has nothing below it.
+  await page.click('.settings [data-key="volume"]');
+  await page.waitForSelector('.settings--volume');
+  await page.waitForSelector('.settings-card:not([data-more])');
+  assert.deepEqual(problems, []);
+  await context.close();
+});
