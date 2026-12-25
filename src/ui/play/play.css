@@ -340,6 +340,11 @@
   .left-handed .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
 }
 
+/* The narrowest of them: "Recommencer" keeps clear of the edge of its button. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 599px) {
+  .play-bottom .btn { font-size: 14px; }
+}
+
 /* The end of a room on a phone on its side: the card in the empty corner, buttons stacked. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-card.play-end { left: auto; margin: 0; right: max(var(--space-2), var(--safe-right)); width: 196px; }

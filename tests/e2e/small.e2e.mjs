@@ -1,6 +1,7 @@
 /**
- * The card after a level on the smallest screens, with all it can hold at once:
- * the toy for a clever moment, the two mats and the wish on Again.
+ * The smallest screens: the card after a level with all it can hold at once (the
+ * toy for a clever moment, the two mats and the wish on Again), and what stands
+ * at the edges of the screen.
  */
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
@@ -51,4 +52,19 @@ testInTurn('the fullest card fits the smallest phone in every long language', { 
     assert.deepEqual(problems, []);
     await context.close();
   }
+});
+
+testInTurn('on a small phone on its side no word of a bottom button touches its edge', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await openDevice(game.browser, game.url, { width: 568, height: 320 });
+  await withSave(page, { solved: [1], soundChosen: true, muted: true, locale: 'fr', localeChosen: true });
+  await pressPlay(page);
+  await page.waitForSelector('.play-bottom');
+  const margins = await page.evaluate(() => [...document.querySelectorAll('.play-bottom .btn')].map((button) => {
+    const words = document.createRange();
+    words.selectNodeContents(button.querySelector('span'));
+    return (button.clientWidth - words.getBoundingClientRect().width) / 2;
+  }));
+  assert.ok(margins.every((margin) => margin >= 3), `room beside the words: ${margins.map(Math.round)}`);
+  assert.deepEqual(problems, []);
+  await context.close();
 });
