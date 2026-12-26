@@ -1,88 +1,22 @@
 /**
- * @file The soft-toy look, taken from Pip's Pocket Forts (MIT, same author):
- * toon light in three steps and a thin teal ink line drawn as an inverted hull.
+ * @file The soft-toy look. Toon light in three steps, the matt material and the
+ * shader of the thin teal ink line are pips-engine's
+ * (`pips-engine/look/materials.js`); here is what only this game has.
  * Toys are tin: they alone get a crisp streak of light, their brass keys also
- * the bands of a bright room. It is arithmetic from the normal and the lamps,
- * with no texture. Everything else stays matt, so the toys stand out.
+ * the bands of a bright room (both are in the engine's light, behind a define).
+ * It is arithmetic from the normal and the lamps, with no texture. Everything
+ * else stays matt, so the toys stand out.
  *
  * Every material is shared by the whole game. Disposing one only frees its
  * program; Three.js builds it again when it is next drawn.
  */
 
-import {
-  BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial, UniformsLib, UniformsUtils,
-} from 'three';
+import { ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
+import { inkMaterial, RAMP, soft } from 'pips-engine/look/materials.js';
 import { FLOOR } from '../rooms/anchors.js';
 import { AREA } from '../rooms/light.js';
 
-const INK_LINE = '#2e5a5f';
-
-/** The light in three steps. */
-const RAMP = /* glsl */`
-float toonRamp( const in float x ) {
-	float a = smoothstep( 0.11, 0.21, x );
-	float b = smoothstep( 0.53, 0.63, x );
-	return 0.52 * a + 0.48 * b;
-}
-`;
-
-const toonGlsl = /* glsl */`
-#undef RE_Direct
-#undef RE_IndirectDiffuse
-#undef RE_IndirectSpecular
-${RAMP}
-void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
-	float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
-	reflectedLight.directDiffuse += toonRamp( dotNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
-	#ifdef PIP_TIN
-	// One hard-edged streak with a faint halo, as on lacquered tin.
-	float shine = dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) );
-	reflectedLight.directSpecular += directLight.color * ( smoothstep( 0.955, 0.970, shine ) * 0.26 + smoothstep( 0.86, 1.0, shine ) * 0.02 );
-	#endif
-}
-
-void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
-	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
-	float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) );
-	#ifdef PIP_BRASS
-	// Polished brass mirrors a room: darker below, a pale warm strip above.
-	float up = dot( reflect( - geometryViewDir, geometryNormal ), normalize( ( viewMatrix * vec4( -0.3, 1.0, 0.25, 0.0 ) ).xyz ) );
-	reflectedLight.indirectDiffuse *= mix( 0.55, 1.05, smoothstep( -0.35, 0.25, up ) );
-	reflectedLight.indirectSpecular += vec3( 1.0, 0.83, 0.42 ) * smoothstep( 0.52, 0.62, up ) * ( 1.0 - 0.75 * smoothstep( 0.80, 0.9, up ) ) * 0.42;
-	#endif
-	#ifdef PIP_TIN
-	// The rim of tin keeps more of the toy's own colour.
-	reflectedLight.indirectDiffuse += ( material.diffuseContribution * 0.7 + vec3( 0.05, 0.07, 0.1 ) ) * rim * 0.45;
-	#else
-	reflectedLight.indirectDiffuse += ( material.diffuseContribution * 0.35 + vec3( 0.10, 0.14, 0.2 ) ) * rim * 0.45;
-	#endif
-}
-
-void RE_IndirectSpecular_Toon( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {}
-
-#define RE_Direct RE_Direct_Toon
-#define RE_IndirectDiffuse RE_IndirectDiffuse_Toon
-#define RE_IndirectSpecular RE_IndirectSpecular_Toon
-`;
-
-let installed = false;
-
-/** Swaps the light model of every MeshStandardMaterial. Call before the first draw. */
-export function installToonShading() {
-  if (installed) return;
-  const chunk = ShaderChunk.lights_physical_pars_fragment;
-  if (typeof chunk !== 'string' || !chunk.includes('#define RE_IndirectSpecular')) {
-    console.warn('Toon shading skipped: the Three.js light chunk has changed');
-    return;
-  }
-  ShaderChunk.lights_physical_pars_fragment = chunk + toonGlsl;
-  installed = true;
-}
-
-const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
-
-/** Vertex colours only, and matt: the room, Pip and the eyes, cushions and letters of toys. */
-export const plainMaterial = soft();
+export { installToonShading, plainMaterial } from 'pips-engine/look/materials.js';
 
 /** Takes a colour per instance, as far as the `tint` of a vertex says (see `tintedMaterial`). */
 function tinted(material) {
@@ -271,50 +205,10 @@ export function lightFloor(texture, material = floorMaterial) {
 }
 
 /**
- * Back faces pushed out along `inkNormal` (geo.js), or along the normal for a
- * shape that has none. Works on plain, instanced and skinned meshes.
- *
- * What stands on `foot` or higher keeps its line above `floor`, or the line
- * would sink into what it stands on. Both are heights in the model's own space.
+ * Around toys and Pip. The engine hides it on Battery saver. This game's own,
+ * although the engine has the same one: Three.js draws materials in the order
+ * they were made, and the lines go after the toys.
  */
-function inkMaterial(thickness, { foot, floor }) {
-  return new ShaderMaterial({
-    uniforms: {
-      uThickness: { value: thickness }, uInk: { value: new Color(INK_LINE) },
-      uFoot: { value: foot - 0.001 }, uFloor: { value: floor + 0.004 },
-    },
-    vertexShader: /* glsl */`
-      #include <common>
-      #include <skinning_pars_vertex>
-      attribute vec3 inkNormal;
-      uniform float uThickness;
-      uniform float uFoot;
-      uniform float uFloor;
-      void main() {
-        #include <beginnormal_vertex>
-        #include <skinbase_vertex>
-        #include <skinnormal_vertex>
-        #include <begin_vertex>
-        // Not normalised: at a hard edge it is longer than one.
-        transformed += ( dot( inkNormal, inkNormal ) > 0.5 ? inkNormal : normalize( normal ) ) * uThickness;
-        #include <skinning_vertex>
-        if ( position.y >= uFoot ) transformed.y = max( transformed.y, uFloor );
-        #include <project_vertex>
-      }
-    `,
-    fragmentShader: /* glsl */`
-      uniform vec3 uInk;
-      void main() {
-        gl_FragColor = vec4( uInk, 1.0 );
-        #include <colorspace_fragment>
-      }
-    `,
-    side: BackSide,
-    toneMapped: false,
-  });
-}
-
-/** Around toys and Pip. The engine hides it on Battery saver. */
 export const actorInk = inkMaterial(0.022, { foot: 0, floor: 0 });
 /** Around the room. The engine hides it below High. */
 export const sceneInk = inkMaterial(0.022, { foot: FLOOR, floor: FLOOR + 0.045 });

@@ -30,10 +30,8 @@ const ROUND = -0.35;
 const ACROSS = new Vector3(1, 0, 0);
 const turned = new Quaternion();
 
-export const extraBones = [{ name: 'key', parent: 'mid', at: AT }];
-
 /** @param {any} d @returns {[string, import('three').BufferGeometry][]} */
-export function extraParts(d) {
+function parts(d) {
   const geometry = key(d, SHAFT);
   geometry.scale(LARGE, LARGE, LARGE);
   const turn = new Matrix4().makeRotationFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), STEM));
@@ -48,7 +46,7 @@ export function extraParts(d) {
 const ASIDE = [0.045, 0.13, 0.22];
 
 /** @type {(bones: Record<string, any>, out: { key: number }, size: number) => void} */
-export function moveExtras(bones, out, size) {
+function move(bones, out, size) {
   const { x, w } = bones.mid.quaternion;
   const pitch = 2 * Math.atan2(x, w);
   const tipped = Math.min(1, Math.max(0, SOON * (1 - pitch / SITTING)));
@@ -65,3 +63,6 @@ export function moveExtras(bones, out, size) {
   const up = Math.min(1, Math.max(0, (bones.tail5.position.y - bones.pelvis.position.y) / (0.15 * size)));
   ASIDE.forEach((far, i) => { bones[`tail${i + 3}`].position.x += far * size * up; });
 }
+
+/** The key as the fox takes it (`extras` in pips-engine/fox/shape.js). */
+export const KEY = Object.freeze({ bones: [{ name: 'key', parent: 'mid', at: AT }], parts, move });

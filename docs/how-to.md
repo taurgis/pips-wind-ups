@@ -73,4 +73,8 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 | `src/platform/play-limits.js`, `src/render/engine/quality.js`, `src/audio/pip-voice.js`, `src/audio/read-aloud.js` | partly |
 | `src/platform/pwa-core.js`, `crash-reports.js` | much |
 
-Pip's figure (`src/render/pip/` without `extras.js`, and `tools/pip-fox/`) is the same in the other Pip games; change it in all of them. After a change to his shapes run `npm run pip`, which writes `fox/data.js`.
+## Code from pips-engine
+
+What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`). Here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
+
+A change to shared code is made in the engine, by its `docs/how-to.md`. To take a newer version, change the commit in `package.json` and run `npm install`; its `npm run compare` shows whether a picture of Pip changed.

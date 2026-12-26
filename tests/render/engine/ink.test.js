@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { box, cyl, DETAIL, merge } from '../../../src/render/engine/geo.js';
+import { actorInk, tinMaterial } from '../../../src/render/engine/materials.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 import { roomFor } from '../../../src/render/rooms/index.js';
 import { KINDS } from '../../../src/render/toys/kinds.js';
@@ -73,4 +74,12 @@ test('every shape with an ink line knows which way it grows', () => {
     ];
     for (const mesh of meshes) assert.ok(mesh.geometry.attributes.inkNormal, `${preset}: ${mesh.name}`);
   }
+});
+
+test('Pip wears the same line as the toys, and it is drawn after them', () => {
+  const [line] = inked(createPip().group);
+  assert.equal(line.material, actorInk);
+  // Three.js draws materials in the order they were made: made before the toys' tin, the line
+  // would win or lose other pixels where the two meet.
+  assert.ok(actorInk.id > tinMaterial.id);
 });
