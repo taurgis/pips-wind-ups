@@ -9,9 +9,7 @@
  * screen, so every quality has it. See docs/research/visual-upgrade.md, V1.
  */
 
-import { ACESFilmicToneMapping, CustomToneMapping, ShaderChunk } from 'three';
-
-const EMPTY = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
+import { toneCurve } from 'pips-engine/look/tone.js';
 
 const gradeGlsl = /* glsl */`
 vec3 CustomToneMapping( vec3 color ) {
@@ -38,13 +36,5 @@ vec3 CustomToneMapping( vec3 color ) {
 }
 `;
 
-/** Which curve the renderers get: ours, or the plain film curve if Three.js changed. */
-export const GRADE = (() => {
-  const chunk = ShaderChunk.tonemapping_pars_fragment;
-  if (typeof chunk !== 'string' || !chunk.includes(EMPTY)) {
-    console.warn('Colour grade skipped: the Three.js tone mapping chunk has changed');
-    return ACESFilmicToneMapping;
-  }
-  ShaderChunk.tonemapping_pars_fragment = chunk.replace(EMPTY, gradeGlsl);
-  return CustomToneMapping;
-})();
+/** The curve the renderers get: ours, or the plain film curve if Three.js changed. */
+export const GRADE = toneCurve(gradeGlsl);

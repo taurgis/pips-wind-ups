@@ -10,8 +10,7 @@ import { nextLevel } from '../ui/home/progress.js';
 import { setOf } from '../shared/campaign.js';
 import { setToy } from './shelf.js';
 
-/** Time for the page between two steps, after it has had a frame. */
-const GAP_MS = 40;
+export { createWarmUp } from 'pips-engine/look/warm.js';
 
 /**
  * The steps for the level that the start screen's Play opens.
@@ -27,35 +26,4 @@ export function prepareNext(board, levels, solved, roomFor) {
   const session = createSession(level);
   // Any toy makes the card's picture ready; this one is likely the next to be on a card.
   return board.prepare(level, session.position, session.canGo(), roomFor(level.room, id), setToy(setOf(id)));
-}
-
-/**
- * @param {() => Iterable<() => unknown>} plan the steps, asked for when it starts.
- *   A step that returns a promise is waited for.
- */
-export function createWarmUp(plan) {
-  let stopped = false;
-
-  /** A hidden page gives no frames, so nothing is prepared until it is seen. */
-  const breathe = () => new Promise((resolve) => {
-    window.requestAnimationFrame(() => window.setTimeout(resolve, GAP_MS));
-  });
-
-  async function run() {
-    for (const step of plan()) {
-      await breathe();
-      if (stopped) return;
-      await step();
-    }
-  }
-
-  return {
-    start() {
-      // Only a head start: whatever fails here is done again, and reported, on Play.
-      run().catch((error) => console.warn('The level was not prepared ahead', error));
-    },
-    stop() {
-      stopped = true;
-    },
-  };
 }

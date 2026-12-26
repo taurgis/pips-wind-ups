@@ -1,53 +1,17 @@
 /**
- * @file The light of every picture the game draws: the board, the toy on the
- * card after a level, and the shelf with Pip.
+ * @file The light of every picture the game draws (`pips-engine/look/lights.js`), and
+ * where the sun of the mat stands.
  */
 
-import { DirectionalLight, HemisphereLight } from 'three';
+import { addLights as lights } from 'pips-engine/look/lights.js';
 
-const SKY = 1.55;
-/** Without the fill the sky does its share of lighting what lies flat. */
-const SKY_ALONE = 1.75;
+/** Covers the largest mat with the chest and Pip below it. */
+export const BOARD = { at: [-5, 12, 7], to: [0, 0, 1], left: -6, right: 6, top: 7, bottom: -7 };
 
 /**
- * Warm sky from above and a low sun from the front left. With `shadows`, as on
- * the board, the sun can also cast one over the mat, and a cool fill comes from
- * behind. The engine decides per quality whether it does cast.
+ * With `shadows`, as on the mat, the sun can cast one and a cool fill comes from behind.
  *
  * @param {import('three').Scene} scene
  * @param {{ shadows?: boolean }} [options]
- * @returns {DirectionalLight} the sun
  */
-export function addLights(scene, { shadows = false } = {}) {
-  const sun = new DirectionalLight('#fff0d2', 2.35);
-  const sky = new HemisphereLight('#fff7df', '#7d70a8', SKY);
-  scene.add(sky, sun);
-  if (!shadows) {
-    sun.position.set(-4, 8, 7);
-    return sun;
-  }
-  sun.position.set(-5, 12, 7);
-  sun.target.position.set(0, 0, 1);
-  // Covers the largest mat with the chest and Pip below it.
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 7, bottom: -7, near: 2, far: 32 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.035;
-  const fill = new DirectionalLight('#b9e8ff', 0.45);
-  fill.position.set(8, 6, -10);
-  scene.add(sun.target, fill);
-  sun.userData = { sky, fill };
-  return sun;
-}
-
-/**
- * Battery saver leaves the fill from behind out: one light less to work out for
- * every pixel.
- *
- * @param {DirectionalLight} sun from `addLights(scene, { shadows: true })`
- * @param {boolean} wanted
- */
-export function useFill(sun, wanted) {
-  const { sky, fill } = sun.userData;
-  fill.visible = wanted;
-  sky.intensity = wanted ? SKY : SKY_ALONE;
-}
+export const addLights = (scene, { shadows = false } = {}) => lights(scene, { board: shadows ? BOARD : undefined });
