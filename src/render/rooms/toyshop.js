@@ -1,5 +1,5 @@
 /**
- * @file The toy shop: a floor of raspberry diamonds, a scalloped teal counter
+ * @file The toy shop: a floor of pale pink diamonds, a scalloped teal counter
  * cloth under the mat and a big present where the toys end up. The smile is a
  * bear with round glasses who minds the shop.
  */
@@ -27,7 +27,7 @@ function diamonds() {
   const step = 1.6;
   const parts = [slab({ c: [0, FLOOR - 0.13, 0], size: [32, 0.2, 40] }, '#ffdbe4')];
   for (let i = -6; i <= 6; i++) {
-    for (let j = -7; j <= 7; j++) parts.push(flat(i * step, j * step, step * 0.69, step * 0.69, '#e8618a', 0, Math.PI / 4));
+    for (let j = -7; j <= 7; j++) parts.push(flat(i * step, j * step, step * 0.69, step * 0.69, '#f9b9cb', 0, Math.PI / 4));
   }
   return parts;
 }
