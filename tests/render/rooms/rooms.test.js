@@ -179,3 +179,46 @@ test('no long side wall stands in view on the floor', () => {
     }
   }
 });
+
+/**
+ * The colour on top at each of many places of the floor beside the mat and its
+ * cloth, and the share of those places each colour has.
+ */
+function floorShares(number) {
+  const { attributes: { position, color, normal }, index } = roomFor(number).build(5, 7, 'high').children[0].geometry;
+  const top = new Map();
+  const step = 0.1;
+  const places = [];
+  for (let x = 4.1; x < 8; x += step) for (let z = -8; z < 9; z += step) places.push([x, z], [-x, z]);
+  for (let i = 0; i < index.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => index.getX(i + k));
+    if (normal.getY(a) < 0.9) continue;
+    const [ax, az, bx, bz, cx, cz] = [a, b, c].flatMap((v) => [position.getX(v), position.getZ(v)]);
+    const area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+    if (!area) continue;
+    for (let p = 0; p < places.length; p++) {
+      const [x, z] = places[p];
+      const u = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / area;
+      const v = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / area;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      const y = position.getY(a);
+      if (!top.has(p) || y > top.get(p).y) top.set(p, { y, light: lightness(color, a) });
+    }
+  }
+  const shares = new Map();
+  for (const { light } of top.values()) {
+    const key = light.toFixed(3);
+    shares.set(key, (shares.get(key) ?? 0) + 1 / places.length);
+  }
+  return shares;
+}
+
+/** docs/design.md section 7: a strong pattern over much of the screen is hard to look at ("about 0.2"). */
+test('the colours that make up a floor are close in lightness', () => {
+  for (const number of ROOMS) {
+    // Thin grout and small things lying about cover less than a tenth.
+    const broad = [...floorShares(number)].filter(([, share]) => share > 0.1).map(([light]) => Number(light));
+    const spread = Math.max(...broad) - Math.min(...broad);
+    assert.ok(broad.length > 0 && spread <= 0.22, `room ${number}: ${spread.toFixed(2)} between ${broad.join(', ')}`);
+  }
+});

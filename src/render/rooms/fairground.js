@@ -1,5 +1,5 @@
 /**
- * @file The fairground: a floor of red and cream rays like the roof of a
+ * @file The fairground: a floor of pale orange and cream rays like the roof of a
  * merry-go-round, a blue cloth with lights under the mat, flags along the far
  * side and a striped stall box where the toys end up. The smile is a dog made of
  * one long balloon.
@@ -42,7 +42,7 @@ function rays(count) {
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
   geometry.setAttribute('normal', new BufferAttribute(new Float32Array(up), 3));
   geometry.setIndex([...Array(points.length / 3).keys()]);
-  return paint(geometry, '#e8605a');
+  return paint(geometry, '#fbc9a0');
 }
 
 /** A blue cloth with a row of lights around it. */
@@ -71,14 +71,7 @@ function cloth(cols, rows) {
   return parts;
 }
 
-/**
- * On the start screen with the screen on its side the name stands over the far
- * rays, too red to read it on. There a pale path runs past.
- */
-const path = () => slab({ c: [0, FLOOR - 0.02, -10], size: [32, 0.1, 10.4] }, '#fbe7bd');
-
-/** @param {import('./around.js').Stage} [stage] */
-function ground(cols, rows, stage) {
+function ground(cols, rows) {
   const w = cols / 2;
   const h = rows / 2;
   // Dropped tickets.
@@ -89,7 +82,6 @@ function ground(cols, rows, stage) {
     rays(28),
     ...cloth(cols, rows),
     ...tickets.flatMap(([x, z, turn]) => [flat(x, z, 0.6, 0.32, '#6fd3c4', 2, turn), flat(x, z, 0.38, 0.16, '#fdfaf3', 3, turn)]),
-    ...(stage && !stage.tall ? [path()] : []),
   ].reverse();
 }
 
