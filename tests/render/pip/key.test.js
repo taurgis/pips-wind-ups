@@ -1,9 +1,9 @@
-/** His wind-up key goes into the middle of his back, and through nothing else, whatever he does. */
+/** His wind-up key goes into his back, and through nothing else, whatever he does. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Quaternion, Vector3 } from 'three';
 import { namesWith, pipGeometry } from 'pips-engine/fox/shape.js';
-import { KEY as EXTRAS, STEM } from '../../../src/render/pip/extras.js';
+import { AT, KEY as EXTRAS, STEM } from '../../../src/render/pip/extras.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 
 const NAMES = namesWith(EXTRAS);
@@ -84,7 +84,7 @@ for (const side of [1, -1]) test(`the key goes through his head, ears, scarf and
   const parts = shapes();
   const posed = Array.from({ length: position.count }, () => new Vector3());
   // Where along the shaft each point of the key lies, as he is built: its top part is the bows.
-  const root = new Vector3(...[0, 0.35, -0.12].map((v) => v * 2));
+  const root = new Vector3(...AT.map((v) => v * 2));
   const reach = (i) => new Vector3().fromBufferAttribute(position, i).distanceTo(root);
   const far = Math.max(...keyPoints.map(reach));
   const found = new Set();
