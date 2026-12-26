@@ -18,6 +18,8 @@
 
 .settings-switch { justify-content: flex-start; gap: var(--space-2); padding: var(--space-2); text-align: start; }
 .settings-switch[aria-checked="true"] { background: var(--sun); }
+/* The soft ink reads too faintly on the sun (4.4 to 1). */
+.settings-switch[aria-checked="true"] small { color: var(--ink); }
 .settings-switch:disabled { opacity: 0.75; }
 .settings-switch .settings-row-label { font-size: 17px; }
 .settings-switch small { font-size: 14px; font-weight: 600; line-height: 1.3; }

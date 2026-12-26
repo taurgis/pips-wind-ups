@@ -74,7 +74,7 @@ function buildView(level, callbacks, mood, onPip) {
     el('h1', { class: 'card play-label', text: level.own ? t('play.mine') : t('play.level', { n: level.id }) }),
     counter,
   ]);
-  const node = el('div', { class: 'play' }, [
+  const node = el('main', { class: 'play' }, [
     dusk,
     top,
     pipButton,
