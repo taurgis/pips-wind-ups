@@ -21,6 +21,7 @@ import { besideMat } from '../base/layout.js';
 import { cardBetween, cardTop } from './card-place.js';
 import { bubbleOver, bubbleSide, bubbleTop } from './place.js';
 import { createWishStrip } from './wish.js';
+import { createSoundOffer } from './sound-offer.js';
 
 registerMessages('play', messages);
 
@@ -31,7 +32,7 @@ const STACK_GAP = 4;
 /** How far around its middle a toy is not to be covered, in CSS pixels. */
 const TOY_EDGE = 22;
 
-function buildView(level, callbacks, mood, onPip) {
+function buildView(level, callbacks, onBubble, onPip) {
   const count = el('span', { dir: 'ltr' });
   const counter = el('output', { class: 'card play-label play-count' }, [icon('chest', 'play'), count]);
   const undo = el('button', { class: 'btn', 'data-key': 'undo', onClick: callbacks.onUndo }, [
@@ -43,16 +44,10 @@ function buildView(level, callbacks, mood, onPip) {
   const line = el('span', { 'aria-live': 'polite' });
   const speaker = icon('soundOn', 'play');
   const speakerOff = icon('soundOff', 'play');
+  const soundOffer = createSoundOffer(callbacks);
   // The whole bubble reads aloud: a large target that takes no extra room.
-  const bubble = el('button', {
-    class: 'card play-bubble', 'data-key': 'bubble',
-    // Speech on iOS must start inside the tap itself.
-    onClick: () => {
-      if (callbacks.canReadAloud()) callbacks.onReadAloud(line.textContent);
-      // Without a voice Pip chirps the line again; with sound off that is silent too.
-      else callbacks.onPipSay?.(line.textContent, mood());
-    },
-  }, [speaker, speakerOff, line]);
+  const bubble = el('button', { class: 'card play-bubble', 'data-key': 'bubble', onClick: onBubble },
+    [speaker, speakerOff, line, soundOffer.node]);
   bubble.hidden = true;
   // Nothing to see: it lies over the Pip that the board draws.
   const pipButton = el('button', { class: 'play-pip', 'data-key': 'pip', 'aria-label': t('play.askPip'), onClick: onPip });
@@ -83,7 +78,7 @@ function buildView(level, callbacks, mood, onPip) {
     bar,
     hand,
   ]);
-  return { node, top, level, counter, count, undo, bar, bubble, wish, line, speaker, speakerOff, hand, pipButton, card: null, dusk };
+  return { node, top, level, counter, count, undo, bar, bubble, wish, line, speaker, speakerOff, soundOffer, hand, pipButton, card: null, dusk };
 }
 
 /**
@@ -228,6 +223,11 @@ export function createPlayUi(root, callbacks) {
     else pipVoice(t('play.hooray'), 'cheer');
   }
 
+  function tapBubble() {
+    view.soundOffer.tap(view.line.textContent, coach.line?.mood);
+    render();
+  }
+
   function render() {
     const line = held ? null : coach.line;
     const text = line ? t(line.key, line.vars) : '';
@@ -239,8 +239,9 @@ export function createPlayUi(root, callbacks) {
     const readable = callbacks.canReadAloud();
     nameToRead(view.bubble, readable ? t('play.readAloud') : null);
     view.speaker.style.display = readable ? '' : 'none';
-    // Sound off: the speaker stays, struck through, to say why nothing is read.
-    view.speakerOff.style.display = !readable && callbacks.readingSilenced?.() ? '' : 'none';
+    // Sound off: the speaker stays, struck through, until a tap offers the sound.
+    const offered = view.soundOffer.show(view.bubble, text);
+    view.speakerOff.style.display = !readable && callbacks.readingSilenced?.() && !offered ? '' : 'none';
     view.undo.classList.toggle('is-glowing', coach.stuck || coach.missed);
     callbacks.onLight?.(coach.light);
     placeBubble();
@@ -285,7 +286,7 @@ export function createPlayUi(root, callbacks) {
       view?.node.remove();
       moving = false;
       wished = null;
-      view = buildView(level, callbacks, () => coach.line?.mood, askPip);
+      view = buildView(level, callbacks, tapBubble, askPip);
       root.append(view.node);
       coach.start(level, resumed);
       placePip();

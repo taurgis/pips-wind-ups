@@ -37,7 +37,7 @@ The full [privacy page](https://taurgis.github.io/pips-wind-ups/privacy.html) sa
 
 - **On your device.** Progress, language and settings stay in the browser's `localStorage`. Clearing the site's data erases them.
 - **The website.** The game is served by GitHub Pages, and GitHub [logs the visitor's IP address](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) as it does for every site it hosts.
-- **Reading aloud** only uses a voice that runs on the device itself, never an online one. A device without such a voice for the language shows no read-aloud button; Pip's sounds and the pointing hand still work. With the game's sound off nothing is read aloud either.
+- **Reading aloud** only uses a voice that runs on the device itself, never an online one. A device without such a voice for the language shows no read-aloud button; Pip's sounds and the pointing hand still work. With the game's sound off nothing is read aloud either; a tap on Pip's bubble then offers to put the sound on.
 - **Crash reports** exist only in a build made with a Sentry address (`VITE_SENTRY_DSN`). Forks and local builds have none. Such a build sends nothing until an adult turns reports on in the grown-ups corner; then Sentry receives what went wrong, where in the code and which version, never names or progress. Sentry sees the internet connection, as any website does ([`src/platform/crash-reports.js`](src/platform/crash-reports.js)).
 
 ## Credits
