@@ -203,7 +203,7 @@ After a crash, in a build that can send reports, a question over the start scree
 - Each kind of toy has its own short voice on top of the clockwork as it drives off and when it winds up on the card, the shelf or the start screen. In a chain only the tapped toy calls, and the alarm clock.
 - Pip takes turns with the sounds that tell something (a snore, falling asleep, a dead end, winning): he starts when they end, at most a second later.
 - Sound is off the first time, with one friendly invitation to turn it on. The choice is remembered. Switching it on is answered at once: a short hello sound, then Pip's chirps.
-- Off means off, for music, effects, Pip and reading aloud.
+- Off means off, for music, effects, Pip and reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
 - Every button answers with one soft wooden note. Step back, Start over and the sound switches have their own answer; the read-aloud buttons and the sum for grown-ups add none.
 - Calm motion, from the system setting or the game's own switch, removes hops, the crouch and stretch, the drive along the edge, dust, confetti, swaying, the wave of a new level and the buzz. A drive stays, because it shows what happened, and so does the frog's arc, without the crouch. The boxes then change at once, the clock wakes everyone at once without shaking, and one note stands over a toy that falls asleep.
 

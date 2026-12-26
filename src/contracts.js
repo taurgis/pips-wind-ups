@@ -269,7 +269,7 @@ export const TEACH_KEYS = Object.freeze([
  *   onOther?(): void, onChange?(): void,
  *   onReadAloud(text: string): void,
  *   canReadAloud(): boolean,
- *   readingSilenced?(): boolean,
+ *   readingSilenced?(): boolean, onSoundOn?(): void,
  *   leftHanded(): boolean,
  *   getHint(): number | null,
  *   getHelp?(): Help | null,
