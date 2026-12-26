@@ -70,6 +70,7 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {() => import('../contracts.js').Rest} deps.restNow asked after a solved level: what rest follows?
  * @param {(granted: () => void) => void} deps.onMoreTime the sum for a grown-up; `granted` runs with the time added
  * @param {() => boolean} deps.leftHanded the buttons stand at the other side
+ * @param {() => void} deps.onSoundOn the child asked for sound in Pip's bubble
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onShelf the shelf, after the last level
  * @param {() => void} [deps.releaseFingers] the fingers that are down no longer count
@@ -78,7 +79,7 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  */
 export function createGame({
-  root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onHome, onShelf,
+  root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onSoundOn, onHome, onShelf,
   releaseFingers = () => {}, restTaps, createUi = createPlayUi, halfway = { get: () => null, set() {} },
 }) {
   let level = null;
@@ -123,6 +124,7 @@ export function createGame({
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     readingSilenced: () => reader.silenced(),
+    onSoundOn,
     leftHanded,
     // Pip asks for a toy only to point his hand at it.
     getHint() {

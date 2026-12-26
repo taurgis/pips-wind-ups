@@ -1,0 +1,18 @@
+/* Sound off: the offer in Pip's bubble. It looks like a button; the whole bubble takes the tap. */
+.play-bubble--offer { flex-wrap: wrap; }
+.play-sound-offer {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 2px var(--space-2);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.play-sound-offer:empty { display: none; }
+.play-sound-offer svg { width: 22px; height: 22px; }

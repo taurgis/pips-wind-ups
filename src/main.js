@@ -136,6 +136,7 @@ function boot() {
       restNow: () => playTime.levelDone(),
       onMoreTime: menus.moreTime,
       leftHanded: () => state.save.leftHanded,
+      onSoundOn: () => state.change({ muted: false, soundChosen: true }),
       onHome: leaveGame,
       onShelf: () => leaveGame('shelf'),
       releaseFingers: () => input.release(),
