@@ -1,6 +1,7 @@
 /** @file Colours of the toys, and how a toy is turned. */
 
-export const INK = '#173f45';
+/** The dark ink of eyes, noses and lines, the same as Pip's. */
+export { INK } from 'pips-engine/look/ink.js';
 export const CREAM = '#fff1d6';
 export const GOLD = '#ffc53d';
 export const PINK = '#ff8595';

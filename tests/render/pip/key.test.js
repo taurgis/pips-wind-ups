@@ -2,11 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Quaternion, Vector3 } from 'three';
-import { STEM } from '../../../src/render/pip/extras.js';
-import { NAMES, pipGeometry } from '../../../src/render/pip/fox/shape.js';
+import { namesWith, pipGeometry } from 'pips-engine/fox/shape.js';
+import { KEY as EXTRAS, STEM } from '../../../src/render/pip/extras.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
 
-const geometry = pipGeometry('balanced');
+const NAMES = namesWith(EXTRAS);
+const geometry = pipGeometry('balanced', EXTRAS);
 const { position, skinIndex, skinWeight } = geometry.attributes;
 const index = geometry.index.array;
 const KEY = NAMES.indexOf('key');

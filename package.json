@@ -20,7 +20,6 @@
     "lint:licenses": "node tools/check-licenses.mjs",
     "levels": "node tools/levels.mjs",
     "images": "node tools/brand/make-images.mjs",
-    "pip": "node tools/pip-fox/build.mjs",
     "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses && npm run levels check",
     "prepare": "git config core.hooksPath .githooks || true"
@@ -28,6 +27,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "@sentry/browser": "11.28.0",
+    "pips-engine": "github:taurgis/pips-engine#17ad803aff5afbcbd3e15b42ddffcbca3337f37d",
     "three": "0.187.0"
   },
   "devDependencies": {
