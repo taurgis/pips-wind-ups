@@ -70,8 +70,10 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 | --- | --- |
 | `src/polyfills.js`, `src/ui/base/focus-manager.js`, `src/i18n/locale-list.js`, `src/i18n/number-words.js` | hardly |
 | `src/ui/base/parental-gate.js`, `dialog.js`, `src/platform/back-navigation.js` | a little |
-| `src/platform/play-limits.js`, `src/render/engine/quality.js`, `src/audio/pip-voice.js`, `src/audio/read-aloud.js` | partly |
+| `src/platform/play-limits.js`, `src/audio/pip-voice.js`, `src/audio/read-aloud.js` | partly |
 | `src/platform/pwa-core.js`, `crash-reports.js` | much |
+
+The quality levels, the renderer, the lights, the tone curve's installer and the warm-up are now in [pips-engine](https://github.com/taurgis/pips-engine) (`look/`); a fault there is fixed in the engine. What is this game's own is in `src/render/engine/`.
 
 ## Code from pips-engine
 

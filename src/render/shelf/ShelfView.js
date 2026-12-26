@@ -4,7 +4,7 @@
  */
 
 import { WebGLRenderer } from 'three';
-import { describeDevice } from '../engine/Engine.js';
+import { describeDevice, rest } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
 import { createBackdrop } from './backdrop.js';
@@ -68,7 +68,11 @@ export function createShelfView(canvas) {
       backdrop.forget();
       draw();
     },
-    release: backdrop.free,
+    release() {
+      backdrop.free();
+      // Off the screen until the child comes back, and resize() asks for the buffers again.
+      if (!lost) rest(renderer);
+    },
     update(dt) {
       if (content.update(dt, lost ? undefined : renderer)) draw();
     },
