@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { openDevice, pressPlay, shot, solve, testInTurn, useGame, withSave } from './helpers.mjs';
+import { onATablet, openDevice, pressPlay, shot, solve, testInTurn, useGame, withSave } from './helpers.mjs';
 
 const game = useGame();
 
@@ -101,6 +101,10 @@ async function reaches(page, list) {
 
 testInTurn('no dead strip between a button and the edge of the screen', { timeout: 120_000 }, async () => {
   const { context, page, problems } = await openDevice(game.browser, game.url, { width: 375, height: 667 });
+  // At the end the window is low and wide, where a phone would ask to be turned.
+  await onATablet(context);
+  await page.reload();
+  await page.waitForFunction(() => window.__pip);
   await withSave(page, { solved: [1, 2, 3, 4, 5, 6, 7, 8], soundChosen: true, muted: true });
   await reaches(page, [
     ['.home [data-key="language"]', 'top'], ['.home [data-key="language"]', 'left'], ['.home [data-key="sound"]', 'top'],
