@@ -6,7 +6,7 @@ import {
   LOCALE_IDS, detectLocale, localeDir, registerMessages, setLocale, t,
 } from '../../src/i18n/index.js';
 import { TEACH_KEYS } from '../../src/contracts.js';
-import { numberWords } from '../../src/i18n/number-words.js';
+import { numberWords } from 'pips-engine/i18n/number-words.js';
 import { filesIn, root } from '../helpers/files.mjs';
 
 registerMessages('demo', {

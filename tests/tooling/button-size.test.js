@@ -9,7 +9,8 @@ const MINIMUM = 44;
 const SIZE = /^(min-|max-)?(width|height|inline-size|block-size)$/;
 const BUTTON = /(^|[^\w-])(button\b|\.btn\b|\.btn-|\[role=.?button|\.modal-close\b)/;
 
-const css = filesIn('src', ['.css']).map((file) => readFileSync(join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+// The game's own style sheets, and the screens' of pips-engine, which the game takes.
+const css = [...filesIn('src', ['.css']), ...filesIn('node_modules/pips-engine/src/ui', ['.css'])].map((file) => readFileSync(join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
 /** Custom properties that are a plain pixel value, so `var(--x)` can be read. */
 const variables = new Map(css.flatMap((text) => [...text.matchAll(/(--[\w-]+)\s*:\s*([\d.]+)px\s*;/g)].map((m) => [m[1], m[2]])));
 
