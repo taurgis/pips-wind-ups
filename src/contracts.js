@@ -126,7 +126,7 @@ export const TEACH_KEYS = Object.freeze([
 /** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `compile()`: all programs of the scene. */
 /** @typedef {{
  *   canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
- *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   readonly preset: QualityPreset, readonly beat: number, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void,
  *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown>
  * }} Engine */
