@@ -252,7 +252,7 @@ export function createBoard(engine) {
     refit();
     // Also for what shows only later, or a program is made in mid-play and the picture stands still.
     engine.compile?.();
-    portraits.compile(level.toys[0]);
+    if (level.toys[0]) portraits.compile(level.toys[0]); // an empty mat of the child's own has none
     stir();
   }
 
