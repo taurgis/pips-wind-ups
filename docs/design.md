@@ -186,6 +186,8 @@ After a crash, in a build that can send reports, a question over the start scree
 - **Missed** is said when the keys are gone, or when too few toys are left for the parade, not before. Step back glows and goes to the last position from which the wish can still be granted. Playing on is fine: the mat still counts as solved.
 - Nothing about a wish is stored, and Again offers it every time. No reward for each one: only the first wish and the first parade are clever moments.
 
+**A phone on its side** is not played on. A picture over everything asks to hold it upright, with one line that is also read aloud where reading aloud is on. The game stands still meanwhile and goes on where it was when the phone is turned back (`src/ui/base/turn.js`). A phone is a touch screen with a short side under 600 px; a tablet and a computer keep both ways up. Where this document or architecture.md still says "a phone on its side" about a layout, that layout is now only for a low, wide window.
+
 ## 7. Look and sound
 
 - Soft-toy look from Pip's Pocket Forts: toon light, thin teal ink line, rounded shapes, everything built by code. No downloaded models, pictures or sounds. The toys are shiny tin, with a crisp streak of light and bands on their brass keys; eyes, cloth, Pip and the room are matt, so the toys stand out.

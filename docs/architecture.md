@@ -161,7 +161,7 @@ An early example level was far over budget: 242 draw calls and 243,000 triangles
 
 Stop drawing when the page is hidden or a dialog covers the board, and draw no more often than section 2 says under "Only what moves is drawn".
 
-**A phone on its side** (landscape, at most 500 px high) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`. The chest and Pip stand beside the mat there, Pip on the side of the bottom buttons; the camera frames the mat alone, and the bubble and the card keep to what is left (`ui/play/place.js`, `card-place.js`). The mat that a child makes is as before.
+**A low, wide window** (landscape, at most 500 px high; a phone on its side shows the turn screen of `ui/base/turn.js` instead) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`. The chest and Pip stand beside the mat there, Pip on the side of the bottom buttons; the camera frames the mat alone, and the bubble and the card keep to what is left (`ui/play/place.js`, `card-place.js`). The mat that a child makes is as before.
 
 **Look shared with the Pip series** (`ui/base/`). Ink `#173f45`. Headings, numbers and large buttons use Bricolage Grotesque (`--display`, `fonts.css`): its Latin and extended Latin files, stored with the game. All other text, and every text in Russian, Arabic, Hindi, Chinese, Japanese and Korean, uses the device's own font. A button sinks and springs back. The focus ring is ink with a yellow edge and shows from the first key press.
 
