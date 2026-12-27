@@ -12,11 +12,13 @@ import { createPace } from '../shared/pace.js';
  *   is the time since it was last drawn
  * @param {() => { lively?: boolean, calm?: boolean }} [hooks.motion] what moves
  *   on the board; without it every frame is drawn
+ * @param {() => number} [hooks.beat] ms between two moving pictures, as the engine
+ *   says (`engine.beat`); 0: every frame
  * @param {(dt: number) => void} hooks.always on every frame of the screen
  * @param {() => void} hooks.onHidden
  * @param {() => void} hooks.onVisible
  */
-export function createLoop({ board, motion = () => ({ lively: true }), always, onHidden, onVisible }) {
+export function createLoop({ board, motion = () => ({ lively: true }), beat = () => 0, always, onHidden, onVisible }) {
   const covers = new Set();
   const pace = createPace();
   let frame = 0;
@@ -32,7 +34,7 @@ export function createLoop({ board, motion = () => ({ lively: true }), always, o
 
   function draw(now) {
     const { lively, calm } = motion();
-    const since = pace.frame(now, { lively, calm });
+    const since = pace.frame(now, { lively, calm, beat: beat() });
     if (since !== null) board(since, lively);
   }
 
