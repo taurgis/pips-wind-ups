@@ -349,8 +349,8 @@ export function createBoard(engine) {
      * The first press only shows it.
      */
     mark(way) {
-      if (!way || !level) marked = -1;
-      else marked = neighbour(cast.toys, cast.standing(), marked, way);
+      if (way === null || !level) marked = -1;
+      else marked = typeof way === 'number' ? way : neighbour(cast.toys, cast.standing(), marked, way);
       showMarker();
       stir();
       return marked;

@@ -22,6 +22,7 @@ import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
 import { guardZoom } from './ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
+import { createBoardStops } from './app/board-stops.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
 import { createMake } from './app/make.js';
@@ -55,7 +56,8 @@ function boot() {
   // it then, or the tap on Play if that comes first.
   let engine = null;
   /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>,
-   *   input: ReturnType<typeof createTapInput>, make: ReturnType<typeof createMake> } | null} */
+   *   input: ReturnType<typeof createTapInput>, make: ReturnType<typeof createMake>,
+   *   stops: ReturnType<typeof createBoardStops> } | null} */
   let stage = null;
   const audio = createAudio();
   const reader = createReader({
@@ -84,6 +86,7 @@ function boot() {
     },
     always(dt) {
       stage?.game.update(dt);
+      stage?.stops.update(dt);
       // Making a mat counts as play, as a level does.
       if (playing && (stage.game.running || stage.make.running) && playTime.add(dt)) {
         stage.game.timeUp();
@@ -157,7 +160,7 @@ function boot() {
         showHome('rooms', 'mats');
       },
     });
-    stage = { board, game, input, make };
+    stage = { board, game, input, make, stops: createBoardStops({ root, canvas, board, game, input }) };
     return stage;
   }
 

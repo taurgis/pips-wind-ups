@@ -105,9 +105,12 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, now })
     if (event.target?.closest?.(OWN_KEYS)) return;
     if (WAYS[event.key]) {
       event.preventDefault();
+      // Where the marker goes on from: a button over the board takes it away as it lets go.
+      const from = board.marked;
       // So that Enter goes to the marked toy and not to a button tapped before.
       // @ts-expect-error what has the focus may be a button, which can let go of it
       canvas.ownerDocument?.activeElement?.blur?.();
+      if (from >= 0 && board.marked < 0) board.mark(from);
       board.mark?.(WAYS[event.key]);
       onLook(board.marked ?? -1);
       return;
