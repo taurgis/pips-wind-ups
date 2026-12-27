@@ -64,7 +64,8 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
     const pip = createPip({ preset });
     for (const mix of mixes) {
       const batch = fullBatch(preset, mix);
-      const { calls, triangles } = workload([room, batch.root, jacks.root, pip.group], QUALITY[preset]);
+      // The engine keeps the line round toys and Pip at every quality (`fresh`), so it is counted.
+      const { calls, triangles } = workload([room, batch.root, jacks.root, pip.group], { ...QUALITY[preset], actorInk: true });
       t.diagnostic(`${mix[0]}/${mix[1]}: ${calls} draw calls, ${Math.round(triangles)} triangles`);
       assert.ok(calls + BOARD_CALLS <= budget.calls, `${calls} draw calls`);
       assert.ok(triangles + BOARD_TRIANGLES <= budget.triangles, `${Math.round(triangles)} triangles`);

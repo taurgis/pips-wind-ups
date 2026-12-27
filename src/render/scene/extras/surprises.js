@@ -12,7 +12,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Group, Mesh, Raycaster, Vector2, Vector3 } from 'three';
-import { plainMaterial, sceneInk } from '../../engine/materials.js';
+import { sceneInk, sceneryMaterial } from '../../engine/materials.js';
 import { FLOOR } from '../../rooms/anchors.js';
 import { pickThing } from '../picking.js';
 import { arc, ease } from '../timeline.js';
@@ -215,7 +215,7 @@ export function createSurprises({ engine, root: board, rooms, bedtime, calm, sti
         // It turns and grows about its own foot. The corners keep their height,
         // which the ink line needs to stay above the floor.
         const pivot = new Group();
-        const body = new Mesh(geometry, plainMaterial);
+        const body = new Mesh(geometry, sceneryMaterial);
         body.name = 'surprise';
         body.castShadow = true;
         body.receiveShadow = true;

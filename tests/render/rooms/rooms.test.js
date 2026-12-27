@@ -84,7 +84,8 @@ for (const [preset, budget] of Object.entries(BUDGET)) {
       batch.update(1);
       ribbons.update(batch.toys);
       const room = roomFor(number, visit).build(5, 7, preset);
-      const { calls, triangles } = workload([room, batch.root, pip.group, plates, ribbons.mesh], QUALITY[preset]);
+      // The engine keeps the line round toys and Pip at every quality (`fresh`), so it is counted.
+      const { calls, triangles } = workload([room, batch.root, pip.group, plates, ribbons.mesh], { ...QUALITY[preset], actorInk: true });
       if (visit === 1) t.diagnostic(`room ${number}: ${calls} draw calls, ${Math.round(triangles)} triangles`);
       assert.ok(calls + BOARD.calls <= budget.calls, `room ${number}: ${calls} draw calls`);
       assert.ok(triangles + BOARD.triangles <= budget.triangles, `room ${number}: ${Math.round(triangles)} triangles`);

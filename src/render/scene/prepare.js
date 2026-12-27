@@ -9,7 +9,8 @@
 function meshesOf(scene) {
   const meshes = [];
   scene.traverseVisible((object) => {
-    if (object.isMesh && object.material.visible && (!object.isInstancedMesh || object.count > 0)) meshes.push(object);
+    const shown = object.isMesh && [object.material].flat().some((material) => material.visible);
+    if (shown && (!object.isInstancedMesh || object.count > 0)) meshes.push(object);
   });
   return meshes;
 }
