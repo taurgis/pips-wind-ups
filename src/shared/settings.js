@@ -8,7 +8,7 @@ export const QUALITY_CHOICES = Object.freeze(['auto', ...[...QUALITY_PRESETS].re
 /**
  * The volume sliders: everything, music, effects (Pip's chirps go with the
  * effects). Each from 0 to 1, in the positions of Pip's Pocket Forts. The save
- * keeps them as `mix`; `audio/mixer.js` turns a position into a gain, and holds
+ * keeps them as `mix`; pips-engine's `audio/mixer.js` turns a position into a gain, and holds
  * how loud each bus is at full.
  */
 export const DEFAULT_VOLUMES = Object.freeze({ master: 1, music: 1, sfx: 0.8 });

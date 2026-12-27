@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEMES, themeForScene } from '../../src/audio/music/themes.js';
-import { composeBar, planPhrase, harmonyTonic, stepsPerBar, LAYERS, STEPS_PER_BAR } from '../../src/audio/music/composer.js';
-import { SCALES, mulberry32, makeMotif } from '../../src/audio/music/theory.js';
-import { MusicEngine } from '../../src/audio/music/engine.js';
-import { generateImpulse } from '../../src/audio/music/reverb.js';
-import { createSequencer, advanceSequencer, stepSecondsFor, VoiceBudget } from '../../src/audio/music/sequencer.js';
-import { buildGraph, busGains, mergeVolumes } from '../../src/audio/mixer.js';
+import { composeBar, harmonyTonic, stepsPerBar, LAYERS } from 'pips-engine/audio/music/composer.js';
+import { planPhrase, MADE_STEPS_PER_BAR as STEPS_PER_BAR } from 'pips-engine/audio/music/generate.js';
+import { SCALES, mulberry32, makeMotif } from 'pips-engine/audio/music/theory.js';
+import { MusicEngine } from 'pips-engine/audio/music/engine.js';
+import { generateImpulse } from 'pips-engine/audio/music/reverb.js';
+import { createSequencer, advanceSequencer, stepSecondsFor, VoiceBudget } from 'pips-engine/audio/music/sequencer.js';
+import { buildGraph, busGains, mergeVolumes } from 'pips-engine/audio/mixer.js';
 import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
 import { root } from '../helpers/files.mjs';
 import { FakeContext } from './fake-audio.js';
@@ -75,7 +76,7 @@ test('the engine plays every theme quietly: two bars stay far below full scale',
   for (const id of ids) {
     const ctx = new FakeContext({ sampleRate: 11025 });
     const music = ctx.createGain();
-    const engine = new MusicEngine(ctx, { music }, { seed: 4 });
+    const engine = new MusicEngine(ctx, { music }, { themes: THEMES, seed: 4 });
     engine.setTheme(id);
     const step = stepSecondsFor(THEMES[id].bpm);
     for (let i = 0; i < 2 * STEPS_PER_BAR; i++) engine.onStep(i, 0.1 + i * step);
@@ -87,7 +88,7 @@ test('the engine plays every theme quietly: two bars stay far below full scale',
 
 test('a new theme starts at the next bar line', () => {
   const ctx = new FakeContext();
-  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { seed: 1 });
+  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { themes: THEMES, seed: 1 });
   engine.setTheme('menu');
   engine.onStep(0, 0);
   engine.setTheme('attic');

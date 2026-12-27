@@ -1,14 +1,16 @@
 /** Every sound name: how long it lasts, how loud it gets, and that it stays in key. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SOUND_NAMES, effectPlan, hasVoice, keyNote, planLength, playEffect, tuneNote } from '../../src/audio/effects.js';
+import { SOUND_NAMES, effectPlan, hasVoice, tuneNote } from '../../src/audio/effects.js';
+import { planLength, playEffect } from 'pips-engine/audio/effects.js';
+import { keyNote } from 'pips-engine/audio/steps.js';
 import { VOICE_KINDS, voicePlan } from '../../src/audio/toy-voices.js';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { SCALES, mulberry32 } from '../../src/audio/music/theory.js';
-import { harmonyTonic } from '../../src/audio/music/composer.js';
-import { SFX_BUS_GAIN, MASTER_GAIN, busGains, volumeGain } from '../../src/audio/mixer.js';
+import { SCALES, mulberry32 } from 'pips-engine/audio/music/theory.js';
+import { harmonyTonic } from 'pips-engine/audio/music/composer.js';
+import { SFX_BUS_GAIN, MASTER_GAIN, busGains, volumeGain } from 'pips-engine/audio/mixer.js';
 import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
-import { VoiceBudget } from '../../src/audio/music/sequencer.js';
+import { VoiceBudget } from 'pips-engine/audio/music/sequencer.js';
 import { FakeContext } from './fake-audio.js';
 
 /**

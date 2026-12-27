@@ -1,21 +1,13 @@
-// Sound effects as *pure plans*: (name, theme, rng, detail) -> list of steps.
-// A step is { type: 'note'|'noise'|'whoosh'|'pop'|'glide', at (s from now), ... }.
+// Sound effects as *pure plans*: (name, theme, rng, detail) -> list of steps (pips-engine/audio/steps.js).
 // Every note comes from the pentatonic scale of the theme that is playing, so
 // effects are always in key with the music. Small seeded jitter keeps repeated
 // sounds from feeling mechanical. Levels are low on purpose: nothing here may
 // startle a child, and nothing sounds like a punishment.
 
-import { scaleNote, midiToFrequency } from './music/theory.js';
-import { harmonyTonic } from './music/composer.js';
-import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } from './music/voices.js';
+import { createEffects } from 'pips-engine/audio/effects.js';
+import { note, noise } from 'pips-engine/audio/steps.js';
 import { VOICE_KINDS, voicePlan } from './toy-voices.js';
 import { SURPRISE_RECIPES, SURPRISE_TRIM } from './surprise-sounds.js';
-
-/** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
-export const SOUND_NAMES = Object.freeze([
-  'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button',
-  .../** @type {import('../contracts.js').SurpriseSound[]} */ (Object.keys(SURPRISE_RECIPES)),
-]);
 
 /**
  * The chest's tune, as steps of the scale counted back from the last toy: that
@@ -26,15 +18,6 @@ const TUNE = Object.freeze([5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0, 1, 0]);
 
 /** @internal The note of the next toy into the chest: `count` toys are in it already, of `total`. */
 export const tuneNote = (count, total) => TUNE[Math.min(TUNE.length - 1, Math.max(0, total - 1 - count))];
-
-/** @internal Note `index` of the major pentatonic scale in the theme's key; index 0 lies around C5. */
-export function keyNote(theme, index, octaveShift = 0) {
-  return scaleNote('pentatonic', harmonyTonic(theme) + 24 + octaveShift * 12, index);
-}
-
-const jitter = (rng) => ({ detune: (rng() - 0.5) * 12, bright: 0.85 + rng() * 0.3 });
-const note = (voice, midi, at, dur, vel, rng) => ({ type: 'note', voice, midi, at, dur, vel, ...jitter(rng) });
-const noise = (at, dur, freq, peak) => ({ type: 'noise', at, dur, freq, peak });
 
 const RECIPES = {
   // A key being wound: four ratchet clicks that climb.
@@ -133,43 +116,33 @@ const VOICE_AT = Object.freeze({ drive: 0.06, wind: 0.2, bump: 0.1 });
 /** A toy calls as it winds up or drives; a bump is only heard twice when it is against the box. */
 const speaks = (name, kind) => name in VOICE_AT && (name === 'bump') === (kind === 'jack');
 
-const atLevel = (step, factor) => (step.type === 'note'
-  ? { ...step, vel: step.vel * factor }
-  : { ...step, peak: step.peak * factor });
-
-/** Whether this effect has a toy's voice in it. */
+/** @internal Whether this effect has a toy's voice in it. */
 export const hasVoice = (name, detail = {}) => speaks(name, detail.kind) && VOICE_KINDS.includes(detail.kind);
 
-/** The plan for one effect; empty for a name that does not exist. */
-export function effectPlan(name, theme, rng, detail = {}) {
-  const recipe = RECIPES[name];
-  if (!recipe) return [];
-  const k = (index, octave) => keyNote(theme, index, octave);
-  const plan = recipe(k, rng, detail).map((step) => atLevel(step, TRIM[name]));
-  return speaks(name, detail.kind) ? plan.concat(voicePlan(detail.kind, k, rng, VOICE_AT[name])) : plan;
-}
-
-/** Seconds from the start of a plan until its last step has faded. */
-export function planLength(plan) {
-  return plan.reduce((longest, step) => {
-    const length = step.type === 'note' ? soundingLength(step.voice, step.dur) : step.type === 'pop' ? 0.12 : step.dur;
-    return Math.max(longest, step.at + length);
-  }, 0);
-}
+/** The toy's own voice on top of an effect; two toys at once do not talk over each other. */
+const callOf = (name) => (detail) => (hasVoice(name, detail) ? (k, rng) => voicePlan(detail.kind, k, rng, VOICE_AT[name]) : null);
 
 /**
- * Schedule a plan on `destination`, starting at `at` on the audio clock.
- * `budget` (a VoiceBudget) keeps a flurry of effects from piling up.
+ * How an effect takes turns with the others and with Pip (pips-engine/audio/effects.js says what each
+ * word does). `telling`: it says what happened. `dip`: the music steps back under it.
  */
-export function playEffect(ctx, destination, plan, at, budget = null) {
-  for (const step of plan) {
-    const start = at + step.at;
-    if (step.type === 'noise') playNoise(ctx, destination, start, step.dur, step);
-    else if (step.type === 'whoosh') playWhoosh(ctx, destination, start, step.dur, step);
-    else if (step.type === 'pop') playPop(ctx, destination, start, step);
-    else if (step.type === 'glide') playGlide(ctx, destination, start, step.dur, { ...step, type: step.wave });
-    else if (!budget || budget.acquire(start, start + soundingLength(step.voice, step.dur), true)) {
-      playVoice(ctx, step.voice, destination, step.midi ? midiToFrequency(step.midi) : 0, start, step.dur, step.vel, step);
-    }
-  }
-}
+const TURNS = Object.freeze({
+  // The win comes after the last toy has landed.
+  solved: { lead: 0.2, telling: true, dip: [0.4, 1.4] },
+  // Two toys that land together play two notes, one after the other.
+  chest: { by: 'count', apart: 0.07, dip: [0.75, 0.3] },
+  stuck: { telling: true, dip: [0.55, 0.9] },
+  doze: { telling: true },
+  snore: { telling: true },
+  wind: { call: callOf('wind') },
+  drive: { call: callOf('drive') },
+  bump: { call: callOf('bump') },
+});
+
+/** Every sound there is, by name. */
+export const SOUNDS = Object.freeze(Object.fromEntries(Object.entries(RECIPES).map(([name, plan]) => [name, { trim: TRIM[name], plan, ...TURNS[name] }])));
+
+/** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
+export const SOUND_NAMES = Object.freeze(/** @type {import('../contracts.js').SoundName[]} */ (Object.keys(SOUNDS)));
+
+export const { effectPlan } = createEffects(SOUNDS);

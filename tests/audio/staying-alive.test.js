@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAudio } from '../../src/audio/index.js';
-import { speechBus } from '../../src/audio/speech-bus.js';
+import { speechBus } from 'pips-engine/audio/speech-bus.js';
 import { fakeWindow } from './fake-audio.js';
 
 const settle = () => new Promise((done) => setImmediate(done));

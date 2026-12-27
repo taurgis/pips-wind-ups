@@ -1,12 +1,12 @@
 /** The built instruments: the same everywhere, small enough, and never in the way of a move. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INSTRUMENTS, noteJob, renderNote } from '../../src/audio/music/instruments.js';
-import { createBank, notesFor, INSTRUMENT_OF, isHard } from '../../src/audio/music/bank.js';
+import { INSTRUMENTS, noteJob, renderNote } from 'pips-engine/audio/music/instruments.js';
+import { createBank, notesFor, INSTRUMENT_OF, isHard } from 'pips-engine/audio/music/bank.js';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { composeBar } from '../../src/audio/music/composer.js';
-import { MusicEngine } from '../../src/audio/music/engine.js';
-import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
+import { composeBar } from 'pips-engine/audio/music/composer.js';
+import { MusicEngine } from 'pips-engine/audio/music/engine.js';
+import { stepSecondsFor } from 'pips-engine/audio/music/sequencer.js';
 import { createAudio } from '../../src/audio/index.js';
 import { FakeContext, fakeWindow } from './fake-audio.js';
 
@@ -112,7 +112,7 @@ test('every note the composer writes has a built note at most two semitones away
 
 test('the engine plays the live voice until a note is built, then the built one', () => {
   const ctx = new FakeContext({ sampleRate: 11025 });
-  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { seed: 4 });
+  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { themes: THEMES, seed: 4 });
   engine.setTheme('menu');
   const step = stepSecondsFor(THEMES.menu.bpm);
   const made = (kind) => ctx.nodes.filter((node) => node.kind === kind).length;

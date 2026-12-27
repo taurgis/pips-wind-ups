@@ -390,7 +390,7 @@ export const TEACH_KEYS = Object.freeze([
  * }} Audio */
 
 /**
- * Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled, isMuted })`.
+ * Made by pips-engine's `audio/read-aloud.js`: `createReader({ getLocale, isEnabled, isMuted })`.
  * `hasVoice` is `canSpeak` without the switches: the device has a voice for the language.
  * `silenced`: a line would be read, but the game's sound is off.
  */

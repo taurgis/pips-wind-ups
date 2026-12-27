@@ -1,9 +1,10 @@
 /** What the game tells the sound: the chest's tune through a level, and which toy calls. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { effectPlan, keyNote } from '../../src/audio/effects.js';
+import { effectPlan } from '../../src/audio/effects.js';
+import { keyNote } from 'pips-engine/audio/steps.js';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { mulberry32 } from '../../src/audio/music/theory.js';
+import { mulberry32 } from 'pips-engine/audio/music/theory.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { settle } from './fake-browser.js';
 import { LEVEL, setUp, solution } from './game-setup.js';

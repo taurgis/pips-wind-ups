@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { express, tensionAt } from '../../src/audio/music/express.js';
-import { padApart, renderNote } from '../../src/audio/music/instruments.js';
-import { bodyGain } from '../../src/audio/music/partials.js';
-import { MusicEngine } from '../../src/audio/music/engine.js';
-import { createReverb } from '../../src/audio/music/reverb.js';
-import { midiToFrequency } from '../../src/audio/music/theory.js';
+import { express, tensionAt } from 'pips-engine/audio/music/express.js';
+import { padApart, renderNote } from 'pips-engine/audio/music/instruments.js';
+import { bodyGain } from 'pips-engine/audio/music/partials.js';
+import { MusicEngine } from 'pips-engine/audio/music/engine.js';
+import { createReverb } from 'pips-engine/audio/music/reverb.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
 import { FakeContext } from './fake-audio.js';
 
 const SONGS = Object.values(THEMES).filter((theme) => theme.song);
@@ -37,7 +37,7 @@ test('the harmony swells towards the V and comes to rest at home', () => {
 
 test('a repeated note seldom sounds the same twice, and the filters are shared', () => {
   const ctx = new FakeContext({ sampleRate: 11025 });
-  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { seed: 4 });
+  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { themes: THEMES, seed: 4 });
   engine.setTheme('menu');
   engine.prepare('menu');
   const seats = [];

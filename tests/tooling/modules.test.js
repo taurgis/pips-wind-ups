@@ -11,7 +11,6 @@ const MODULES = {
   '../../src/ui/home/index.js': ['createHome'],
   '../../src/ui/settings/index.js': ['createSettings'],
   '../../src/audio/index.js': ['createAudio'],
-  '../../src/audio/read-aloud.js': ['createReader'],
   '../../src/platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
   '../../src/i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages'],
   '../../src/render/engine/Engine.js': ['createEngine'],

@@ -3,7 +3,7 @@
 // alarm clock, the music box and the jack-in-the-box are quiet, and nothing
 // here starts hard enough to startle. Each call is pitched a little differently.
 
-import { midiToFrequency } from './music/theory.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
 
 const glide = (at, dur, from, to, peak, wave = 'sine') => ({ type: 'glide', at, dur, from, to, peak, wave });
 const hiss = (at, dur, freq, peak) => ({ type: 'noise', at, dur, freq, peak });
