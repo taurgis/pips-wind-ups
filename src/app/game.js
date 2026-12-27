@@ -46,7 +46,7 @@ import { createWishPlay } from './wish-play.js';
 
 const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
-/** How long the full chest and the confetti are seen before the card covers them. */
+/** How long the full chest and the stars are seen before the card covers them. */
 const CHEER_MS = 900;
 /** How long after the card appears its toy has hopped in and winds up. */
 const HOP_MS = 250;
@@ -75,12 +75,14 @@ const BOARD_MOODS = ['point', 'tired'];
  * @param {() => void} deps.onShelf the shelf, after the last level
  * @param {() => void} [deps.releaseFingers] the fingers that are down no longer count
  * @param {() => void} [deps.restTaps] a level has just opened: its mat takes no tap yet
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to the next level with no hard cut
+ * @param {(toy: number) => void} [deps.dropped] a tap on a toy that cannot be kept for its turn
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  */
 export function createGame({
   root, board, audio, reader, levels, roomFor, onSolved, restNow, onMoreTime, leftHanded, onSoundOn, onHome, onShelf,
-  releaseFingers = () => {}, restTaps, createUi = createPlayUi, halfway = { get: () => null, set() {} },
+  releaseFingers = () => {}, restTaps, createUi = createPlayUi, halfway = { get: () => null, set() {} }, pass = (swap) => swap(), dropped = () => {},
 }) {
   let level = null;
   /** Set while a mat of the child's own is played. @type {import('../contracts-mats.js').OwnPlay | null} */
@@ -105,7 +107,6 @@ export function createGame({
 
   const note = () => kept.note(session, visit, wishes.on);
   const newVisit = () => ({ level, feats: createVisit(level, { own: Boolean(own) }), result: null });
-
   const sfx = (name, detail) => guard(() => audio.sfx(name, detail));
   const feel = (ms) => {
     if (!isCalm()) buzz(ms);
@@ -115,8 +116,8 @@ export function createGame({
   const ui = createUi(root, {
     onUndo: undo,
     onRestart: restart,
-    onNext: () => start(onward.id),
-    onOther: () => start(aside.id),
+    onNext: () => pass(() => start(onward.id)),
+    onOther: () => pass(() => start(aside.id)),
     onAgain: () => (own ? start(null, false, own) : start(level.id, true)),
     onHome: () => onHome(),
     onChange: () => own?.leave(),
@@ -205,7 +206,6 @@ export function createGame({
     lights.show();
     return wished;
   }
-
 
   /** @param {number|null} levelId @param {boolean} [wished] with Pip's wish, from Again
    *  @param {import('../contracts-mats.js').OwnPlay|null} [mat] a mat of the child's own instead */
@@ -317,7 +317,7 @@ export function createGame({
   /** Keep a tap for after the animation, and show at once that it was heard. */
   function wait(i) {
     const gone = (session.position.gone >> i) & 1;
-    if (gone || waiting.includes(i) || waiting.length >= WAITING) return;
+    if (gone || waiting.includes(i) || waiting.length >= WAITING) return dropped(i);
     waiting.push(i);
     guard(() => board.nod(i, waiting.length));
   }

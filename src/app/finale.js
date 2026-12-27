@@ -1,6 +1,6 @@
 /**
  * @file What a solved level brings to the screen besides the card: the toy of an
- * achievement with its confetti, or the calm end of a tidied room, with the
+ * achievement with its stars, or the calm end of a tidied room, with the
  * board making room for the card at the edge (docs/fun-plan.md, DS4 and F5).
  */
 
@@ -40,7 +40,7 @@ export function createFinale({ board, ui, sfx, guard }) {
       night = false;
     },
     /**
-     * The toy of an achievement with its picture, and the large confetti; null for
+     * The toy of an achievement with its picture, and the large stars; null for
      * an ordinary level. A tidied room gets neither: its toy goes to sleep on the
      * mat (`bedtime`), and the card shows the room that Next opens, if any.
      *
@@ -52,7 +52,7 @@ export function createFinale({ board, ui, sfx, guard }) {
       const toy = prizeOf(earned);
       if ('set' in earned) return { picture: null, line: toy.line, nextRoom };
       let picture = null;
-      // Drawn now, while the confetti has hardly begun: drawn later it makes the confetti stutter.
+      // Drawn now, while the stars have hardly begun: drawn later it makes them stutter.
       guard(() => {
         board.party();
         picture = board.portrait(toy.kind, toy.color, toy.tone, false, toy.finish);

@@ -52,8 +52,14 @@ export function useGame() {
  */
 export const aMoment = (page) => page.waitForTimeout(500);
 
-/** The start screen's large button. */
-export const pressPlay = (page) => page.click('.home [data-key="play"]');
+/** A level comes in behind a wave: wait until it has left. Software drawing makes that slow. */
+export const arrived = (page) => page.waitForFunction(() => !document.querySelector('.pip-wave:is(.is-in, .is-out)'), null, { timeout: 60_000 });
+
+/** The start screen's large button, and the level it opens. */
+export async function pressPlay(page) {
+  await page.click('.home [data-key="play"]');
+  await arrived(page);
+}
 
 /** A fresh device: its own storage, a touch screen, and a record of anything that went wrong. */
 export async function openDevice(browser, url, viewport, options = {}) {
@@ -84,7 +90,10 @@ export async function shot(page, name) {
 const settled = (page) => page.waitForFunction(() => !window.__pip.busy(), null, { timeout: 30_000 });
 
 /** A level that has just opened takes no finger (input/TapInput.js): wait until it does. */
-export const listening = (page) => page.waitForFunction(() => !window.__pip.fresh());
+export async function listening(page) {
+  await arrived(page);
+  await page.waitForFunction(() => !window.__pip.fresh());
+}
 
 /** Tap a toy where the board draws it. Fails when a button or a line lies over it. */
 export async function tapToy(page, session, toy) {

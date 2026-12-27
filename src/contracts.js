@@ -156,8 +156,8 @@ export const TEACH_KEYS = Object.freeze([
  * small screen). `mark` moves the keyboard marker one toy that way, or puts it on a toy (null: away); it and `marked` say which.
  * `portrait` returns a picture of a toy for the solved card, or null; `background` is the
  * colour behind it, paper without one; with `hat` it wears a party hat. `hat(i)` puts one on toy
- * `i` (-1: none) until `load`; `tossHat(i)` throws it up, or with calm leaves it on. `party` throws the large confetti, for what a child
- * achieved; a solved level by itself gets a small handful.
+ * `i` (-1: none) until `load`; `tossHat(i)` throws it up, or with calm leaves it on. `party` bursts more and larger stars, for what a
+ * child achieved, on top of those of any won level. `answers`: a thing of a tidied room takes a tap at that point.
  * `nod` answers a tap that has to wait for its turn: the toy's tiles light up. `place` 1 is next.
  * `look` draws what a finger sees until it is called again; null takes it away, as do `load`,
  * `play` and `show`.
@@ -186,7 +186,7 @@ export const TEACH_KEYS = Object.freeze([
  *   portrait(kind: string, color?: number, background?: string, hat?: boolean, finish?: Finish): HTMLElement | null,
  *   hat(i: number): void,
  *   tossHat(i: number): void,
- *   party(): void,
+ *   party(): void, answers(x: number, y: number): boolean,
  *   goodNight(toy: { kind: string, color: number, finish?: Finish }, onCue?: (cue: Cue | SurpriseSound) => void): Promise<void>,
  *   nod(i: number, place?: number): void,
  *   arrive(newRoom?: boolean): Promise<void>,
@@ -200,7 +200,7 @@ export const TEACH_KEYS = Object.freeze([
  * }} Board */
 
 /**
- * Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i), onLook(i) })`.
+ * Made by `input/TapInput.js`: `createTapInput(canvas, board, { onTap(i), onLook(i), onMiss(x, y) })`.
  * A finger that lands on a toy calls `onLook` with it and taps when it lifts there; -1: no toy
  * is looked at any more. `release` forgets the fingers that are down: lifting them does nothing.
  * After `rest`, for a mat that has just opened, a finger does nothing for half a second (`fresh`). */
@@ -372,7 +372,7 @@ export const TEACH_KEYS = Object.freeze([
 /* ---------------------------------------------------------------- sound */
 
 /** The things of a tidied room (F5b). @typedef {'quack'|'squeak'|'boing'|'flutter'|'tune'|'ding'|'click'|'knock'|'blub'|'rustle'} SurpriseSound */
-/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'snore'|'stuck'|'undo'|'solved'|'button'|SurpriseSound} SoundName */
+/** @typedef {'wind'|'drive'|'chest'|'bump'|'wake'|'cap'|'doze'|'snore'|'stuck'|'undo'|'solved'|'tick'|'button'|SurpriseSound} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. `scene` is 'menu' or a room number.

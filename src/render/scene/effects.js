@@ -1,22 +1,23 @@
 /**
- * @file Sparks, confetti, the dust behind a driving toy, the "!" above a toy
- * that wakes up and the notes of the music box. Three instanced meshes, whatever
- * happens: the notes and the "!" share one, since a music box wakes nobody.
- * Nothing here is needed to follow the rules.
+ * @file Sparks, the stars of a won level, the dust behind a driving toy, the "!"
+ * above a toy that wakes up and the notes of the music box. Four instanced
+ * meshes, whatever happens: the notes and the "!" share one, since a music box
+ * wakes nobody. Nothing here is needed to follow the rules.
  */
 
 import {
   BoxGeometry, BufferAttribute, CircleGeometry, Color, Euler, Group, InstancedMesh, Matrix4,
   MeshBasicMaterial, OctahedronGeometry, Quaternion, Vector3,
 } from 'three';
+import { createBurst } from 'pips-engine/feel/burst.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintAll } from '../engine/geo.js';
 import { GOLD, INK } from '../toys/palette.js';
 
 export const CONFETTI = [GOLD, '#2ec4b6', '#ff6f61', '#a98ae8', '#3a86ff'];
 const MAX_SPARKS = 90;
-/** The confetti of a solved level; the large one is for what a child achieved. */
-export const HANDFUL = 18;
+/** How many places of a won level burst: the chest, and some of where the toys stood. */
+const PLACES = 5;
 const MAX_BANGS = 8;
 const BANG_SECONDS = 0.9;
 /** The colour of what the music box does, on the mat and in the air. */
@@ -90,7 +91,8 @@ function pool(name, geometry, material, max) {
   return mesh;
 }
 
-export function createEffects() {
+/** @param {import('three').Camera} camera whom the stars face */
+export function createEffects(camera) {
   const sparkGeometry = new OctahedronGeometry(0.085);
   const sparkMaterial = new MeshBasicMaterial({ toneMapped: false });
   const sparks = pool('sparks', sparkGeometry, sparkMaterial, MAX_SPARKS);
@@ -105,6 +107,7 @@ export function createEffects() {
   const puffs = pool('dust', puffGeometry, puffMaterial, MAX_DUST);
   const root = new Group();
   root.add(sparks, bangs, puffs);
+  const stars = createBurst({ parent: root, camera, shape: 'star', colours: CONFETTI, pull: 3, most: 160 });
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -187,9 +190,17 @@ export function createEffects() {
 
   const spark = (p) => particles.push({ time: 0, seconds: 0.6, gravity: 6, spin: 9, size: 1, ...p });
 
+  /** The first place, and others spread evenly over the rest, a toy's height above the mat. */
+  function burstAt([first, ...rest], how) {
+    if (calm) return;
+    const step = Math.max(1, rest.length / (PLACES - 1));
+    const picked = Array.from({ length: Math.min(rest.length, PLACES - 1) }, (_, i) => rest[Math.floor(i * step)]);
+    stars.burst([first, ...picked].map(({ x, y = 0, z }) => /** @type {[number, number, number]} */ ([x, Math.max(y, 0.4), z])), how);
+  }
+
   return {
     root,
-    get busy() { return particles.length + marks.length + clouds.length > 0; },
+    get busy() { return stars.active || particles.length + marks.length + clouds.length > 0; },
     /** Dust kicked up at a point by a toy that drives towards `heading` (rotation.y). */
     dust({ x, z }, heading, count, speed) {
       if (calm) return;
@@ -226,16 +237,13 @@ export function createEffects() {
         });
       }
     },
-    /** Pieces raining down over the whole mat. */
-    confetti(cols, rows, count = MAX_SPARKS) {
-      if (calm) return;
-      for (let i = 0; i < count; i++) {
-        spark({
-          x: (Math.random() - 0.5) * (cols + 1), y: 2 + Math.random() * 2, z: (Math.random() - 0.5) * (rows + 1),
-          vx: Math.random() - 0.5, vy: Math.random(), vz: Math.random() - 0.5,
-          gravity: 1.8, time: -Math.random() * 0.8, seconds: 1.8, size: 1.3, colour: CONFETTI[i % CONFETTI.length],
-        });
-      }
+    /** Stars from where the last move ended, then from where the toys stood, one after another. */
+    win(places) {
+      burstAt(places, { count: 12, size: 0.3, speed: 3.2, late: 0.14, long: 1.2 });
+    },
+    /** More and larger ones on top, for what a child achieved. */
+    winMore(places) {
+      burstAt(places, { count: 14, size: 0.42, speed: 4.2, late: 0.14, long: 1.4 });
     },
     /** A "!" that stands at a point for a moment. */
     bang({ x, y, z }) {
@@ -259,11 +267,13 @@ export function createEffects() {
       if (calm) {
         particles = [];
         clouds = [];
+        stars.clear();
       }
       draw();
       drawDust();
     },
     update(dt) {
+      stars.update(dt);
       if (clouds.length) {
         for (const cloud of clouds) cloud.time += dt;
         clouds = clouds.filter((cloud) => cloud.time < cloud.seconds);
@@ -280,10 +290,12 @@ export function createEffects() {
       particles = [];
       marks = [];
       clouds = [];
+      stars.clear();
       draw();
       drawDust();
     },
     dispose() {
+      stars.dispose();
       sparkGeometry.dispose();
       sparkMaterial.dispose();
       markGeometry.dispose();
