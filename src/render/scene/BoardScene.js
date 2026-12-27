@@ -250,6 +250,9 @@ export function createBoard(engine) {
     show(position, []);
     cast.update(0, calm);
     refit();
+    // Also for what shows only later, or a program is made in mid-play and the picture stands still.
+    engine.compile?.();
+    portraits.compile(level.toys[0]);
     stir();
   }
 

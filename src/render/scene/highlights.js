@@ -71,6 +71,8 @@ export function createHighlights(capacity = 24) {
 
   const matrix = new Matrix4();
   const colour = new Color();
+  // The colours are there from the start: a mesh that gets them later needs another program then.
+  tiles.setColorAt(0, colour);
   let lights = [];
 
   function draw() {

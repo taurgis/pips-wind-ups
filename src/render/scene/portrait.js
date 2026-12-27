@@ -47,6 +47,16 @@ export function createPortraits(engine) {
 
   return {
     /**
+     * The programs of the card's picture, which has lights of its own: made with those of the level,
+     * so that the card at its end makes none.
+     * @param {{ kind: string, color?: number, finish?: import('../../contracts.js').Finish }} toy
+     */
+    compile({ kind, color, finish }) {
+      if (!engine.renderer?.compile) return;
+      const { scene, camera } = pose(kind, color, false, finish);
+      engine.renderer.compile(scene, camera);
+    },
+    /**
      * What the first picture costs once, ahead of time: two steps, see prepare.js.
      * @param {string} kind
      * @param {number} [color]
