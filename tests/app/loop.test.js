@@ -84,3 +84,27 @@ test('the board is drawn as often as what moves on it needs', () => {
   browser.hide(false);
   assert.equal(second(), 1, 'and so is a page that comes back');
 });
+
+test('a beat of the engine holds moving pictures to 30, and rest is as before', () => {
+  const browser = installBrowser();
+  const motion = { lively: true, calm: false };
+  let drawn = 0;
+  const loop = createLoop({
+    motion: () => motion,
+    beat: () => 1000 / 30,
+    board: () => { drawn += 1; },
+    always: () => {},
+    onHidden: () => {},
+    onVisible: () => {},
+  });
+  const second = () => {
+    drawn = 0;
+    for (let i = 0; i < 60; i++) browser.frame(1000 / 60);
+    return drawn;
+  };
+  loop.start();
+  const moving = second();
+  assert.ok(Math.abs(moving - 30) <= 1, `moving: ${moving}`);
+  motion.lively = false;
+  assert.ok(Math.abs(second() - 30) <= 1, 'at rest');
+});
