@@ -155,7 +155,8 @@ export function createToyBatch({ preset = 'balanced', capacity = 16, contact = f
     cap: pool('caps', nightcap, { max: capacity * 2, material: tintedMaterial }),
     hat: pool('hats', partyHat, { max: capacity, material: plainMaterial, shadow: false }),
     cushion: pool('cushions', cushion, { max: capacity, material: plainMaterial, shadow: false }),
-    frame: pool('frames', frame, { max: capacity, material: plainMaterial, shadow: false }),
+    // The second border of a deep sleeper has its own dark rim: no ink line on Battery saver, which has few draw calls to give.
+    frame: pool('frames', frame, { max: capacity, material: plainMaterial, shadow: false, ink: detail.level > 0 }),
     contact: contact && pool('contacts', contactDisc, { max: capacity, material: contactMaterial, shadow: false, ink: false }),
     z: pool('zzz', letterZ, { max: capacity * 3, material: plainMaterial, shadow: false, ink: false }),
   });

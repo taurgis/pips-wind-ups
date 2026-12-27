@@ -18,7 +18,7 @@ function setUp(shadows = true) {
   const meshes = (scene) => {
     const found = [];
     scene.traverseVisible((child) => {
-      if (child.isMesh && child.layers.isEnabled(0) && child.material.visible && (!child.isInstancedMesh || child.count > 0)) found.push(child);
+      if (child.isMesh && child.layers.isEnabled(0) && [child.material].flat().some((material) => material.visible) && (!child.isInstancedMesh || child.count > 0)) found.push(child);
     });
     return found;
   };
@@ -71,9 +71,11 @@ test('every mesh of the level is drawn once by itself, in one pixel', async () =
   for (const name of ['ground', 'props', 'pip', 'pip ink', 'keys', 'eyes-open', 'chevrons']) {
     assert.ok(names.has(name), name);
   }
-  // With its shadow in a picture of its own, after the one without.
-  const props = onBoard.filter((picture) => picture.meshes[0].name === 'props');
-  assert.deepEqual(props.map((picture) => picture.shadows), [false, true]);
+  // With its shadow in a picture of its own, after the one without. The furniture throws
+  // none on Balanced, so it is drawn once.
+  const picturesOf = (name) => onBoard.filter((picture) => picture.meshes[0].name === name).map((picture) => picture.shadows);
+  assert.deepEqual(picturesOf('pip'), [false, true]);
+  assert.deepEqual(picturesOf('props'), [false]);
   assert.ok(compiled.some(({ part, scene }) => scene === engine.scene && part.name === 'pip'));
   // The whole board is as it was afterwards.
   assert.ok(object(engine, 'ground').layers.isEnabled(0));

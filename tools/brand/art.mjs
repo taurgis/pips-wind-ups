@@ -5,10 +5,11 @@
  * icons, the launch images and the drawings in index.html (loading screen, name
  * on the start screen, error screens).
  *
- * Head and scarf are Pip's Pocket Forts' own (`pip-fox` in its index.html, MIT,
- * same author), so that he is the same fox in both games.
+ * Head and scarf are the engine's flat Pip (`pips-engine/ui/pip-face/pip-face.js`),
+ * so that he is the same fox in every game.
  */
 
+import { pipFaceMarkup } from 'pips-engine/ui/pip-face/pip-face.js';
 import { MAIN, NAME_WIDTH, TOP } from './name.mjs';
 
 export const INK = '#173f45';
@@ -17,19 +18,8 @@ export const CREAM = '#f6e2bd';
 export const GROUND = '#8fd0c2';
 const SUN = '#ffc53d';
 
-/** Pip from the front, in a field of 120 by 120 with his ears at the top. */
-const HEAD = [
-  `<path d="M28 42 25 12l24 17m43 13L95 12 71 29" fill="#e87b3c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-  `<path d="m30 25 3 14 10-8zm60 0-3 14-10-8z" fill="${INK}"/>`,
-  `<path d="M27 47c0-19 15-29 33-29s33 10 33 29v15c0 20-15 31-33 31S27 82 27 62z" fill="#f29a4a" stroke="${INK}" stroke-width="4"/>`,
-  '<path d="M30 60c8-2 15-8 19-17 4 8 9 12 14 12s10-4 14-12c4 9 11 15 17 17 0 18-11 29-29 29S30 78 30 60z" fill="#fff3d6"/>',
-  `<circle cx="45" cy="52" r="4.5" fill="${INK}"/><circle cx="75" cy="52" r="4.5" fill="${INK}"/>`,
-  '<circle cx="46.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="76.5" cy="50.5" r="1.4" fill="#fff"/>',
-  `<path d="m54 68 6-4 6 4-6 5z" fill="${INK}"/>`,
-  `<path d="M60 73v4m0 0c-4 5-9 4-11 1m11-1c4 5 9 4 11 1" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
-  `<path d="M72 95 97 97 90 103 96 110 77 109z" fill="#19b8d0" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-  `<path d="M39 91c12 7 30 7 42 0l4 10c-15 9-35 9-50 0z" fill="#19b8d0" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-];
+/** Pip from the front, in a field of 120 by 120: the flat Pip of every Pip game. */
+const HEAD = [pipFaceMarkup()];
 
 /** The wind-up key above his head, in the same field. Draw it before the head. */
 const KEY = [

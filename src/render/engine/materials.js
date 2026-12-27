@@ -12,11 +12,11 @@
  */
 
 import { ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
-import { inkMaterial, RAMP, soft } from 'pips-engine/look/materials.js';
+import { inkMaterial, RAMP, soft, withMist } from 'pips-engine/look/materials.js';
 import { FLOOR } from '../rooms/anchors.js';
 import { AREA } from '../rooms/light.js';
 
-export { installToonShading, plainMaterial } from 'pips-engine/look/materials.js';
+export { installFreshShade, installToonShading, plainMaterial, sceneryMaterial } from 'pips-engine/look/materials.js';
 
 /** Takes a colour per instance, as far as the `tint` of a vertex says (see `tintedMaterial`). */
 function tinted(material) {
@@ -173,9 +173,9 @@ const floorShader = (painted) => new ShaderMaterial({
 });
 
 /** The floor of a room with painted light. */
-export const floorMaterial = floorShader(true);
+export const floorMaterial = withMist(floorShader(true));
 /** The floor of a room without: by day on Battery saver, which has no time for the lookup. */
-export const bareFloorMaterial = floorShader(false);
+export const bareFloorMaterial = withMist(floorShader(false));
 
 const twins = new WeakMap();
 

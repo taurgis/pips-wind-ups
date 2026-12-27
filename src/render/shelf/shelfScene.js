@@ -10,7 +10,7 @@
 
 import { CircleGeometry, Mesh, MeshBasicMaterial, OrthographicCamera, Scene } from 'three';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { KINDS } from '../toys/kinds.js';
 import { createToyBatch } from '../toys/ToyBatch.js';
@@ -22,6 +22,10 @@ import { createStartRoom } from './startRoom.js';
 import { createStartToys } from './startToys.js';
 
 installToonShading();
+// The start screen draws before there is a board, so it asks for the fresh shade and the
+// lines in the hue of their figure itself (engine `createEngine({ fresh: true })`).
+installFreshShade();
+for (const line of [actorInk, sceneInk]) line.uniforms.uOwn.value = 1;
 
 const WIND_S = 0.55;
 const DANCE_S = 1.7;

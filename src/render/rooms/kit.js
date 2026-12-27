@@ -13,11 +13,12 @@
 
 import { Color, Group, Mesh, PlaneGeometry } from 'three';
 import { box, cyl, DETAIL, merge, paint, ROUND, slab, soft } from '../engine/geo.js';
-import { bareFloorMaterial, floorMaterial, lightFloor, plainMaterial, sceneInk } from '../engine/materials.js';
+import { bareFloorMaterial, floorMaterial, lightFloor, sceneInk, sceneryMaterial } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
 import { around } from './around.js';
 import { makeWay } from './aside.js';
 import { footOf, LIGHTS, lightShapes, paintLight } from './light.js';
+import { mistOf } from './mist.js';
 import { enclosed, missing, shapedEdge } from './shaped.js';
 import { thingsOf } from './surprise.js';
 
@@ -161,6 +162,7 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
   const onVisit = (light, visit) => ({
     // The day leaves the colour as it was: the floor covers every screen.
     background: light === 'day' ? background : beyond(background, light),
+    mist: mistOf(light === 'day' ? background : beyond(background, light), light),
 
     build(cols, rows, preset, holes, beside = /** @type {-1|0|1} */ (0)) {
       // Big flat boxes stay true boxes even on Battery saver.
@@ -180,11 +182,13 @@ export function createRoom({ background, mat, base, ground, props, outdoor = fal
       const parts = [edge, ...stands];
       // Before the merge takes the parts.
       const things = thingsOf(parts);
-      const standing = new Mesh(merge(parts), plainMaterial);
+      const standing = new Mesh(merge(parts), sceneryMaterial);
       standing.userData.things = things;
       if (lit) lightShapes(standing.geometry, lit);
       standing.name = 'props';
-      standing.castShadow = true;
+      // On Balanced the furniture throws no shadow of its own: its soft shade is painted
+      // on the floor, and Pip is rounder, so his triangles come first (docs/architecture.md).
+      standing.castShadow = preset !== 'balanced';
       standing.receiveShadow = true;
       const ink = new Mesh(standing.geometry, sceneInk);
       ink.name = 'props ink';

@@ -3,11 +3,12 @@
  * built round them: below the mat, or beside it on a phone on its side.
  */
 
+import { placeOf } from '../rooms/mist.js';
 import { defaultAnchors } from './fit.js';
 
 /**
  * @param {Object} deps
- * @param {{ readonly preset: import('../../contracts.js').QualityPreset }} deps.engine
+ * @param {{ readonly preset: import('../../contracts.js').QualityPreset, setPlace?(place: any): void }} deps.engine
  * @param {{ show(room: any, ...wanted: any[]): void }} deps.rooms (`scenery.js`)
  * @param {{ move(mouth: any): void }} deps.cast the toys, some of them in the chest
  * @param {{ stand(spot: any): void }} deps.pip
@@ -23,6 +24,7 @@ export function createPlaces({ engine, rooms, cast, pip, surprises }) {
     beside = side;
     anchors = room.anchors?.(level.cols, level.rows, beside) ?? defaultAnchors(level.cols, level.rows);
     rooms.show(room, level.cols, level.rows, engine.preset, level.holes, beside);
+    engine.setPlace?.(placeOf(room, level, anchors));
   }
 
   return {

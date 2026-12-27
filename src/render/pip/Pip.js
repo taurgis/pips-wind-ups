@@ -12,7 +12,7 @@ import { KEY } from './extras.js';
  * @param {Omit<NonNullable<Parameters<typeof createFox>[0]>, 'extras'>} [options]
  */
 export function createPip(options) {
-  const pip = createFox({ ...options, extras: KEY });
+  const pip = createFox({ steady: true, ...options, extras: KEY });
   // His ink line is this game's, so that it is drawn after the toys and hides with theirs.
   const line = /** @type {import('three').SkinnedMesh} */ (pip.group.getObjectByName('pip ink'));
   line.material = actorInk;

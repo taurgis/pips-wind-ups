@@ -89,7 +89,7 @@ function faces(geometry, ...keep) {
 /**
  * Lies under a sleeper, flat on the mat: a dark rim around a paler middle, so
  * that it stands out on pale mats too. Below High the middle is one flat face,
- * and Battery saver, which draws no ink line, has flat faces only.
+ * and Battery saver has flat faces only.
  */
 export function cushion(detail) {
   const rim = { c: [0, 0.012, 0], size: [0.96, 0.09, 0.96] };
