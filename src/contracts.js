@@ -123,12 +123,12 @@ export const TEACH_KEYS = Object.freeze([
 
 /** @typedef {'high'|'balanced'|'saver'} QualityPreset */
 
-/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. */
+/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `compile()`: all programs of the scene. */
 /** @typedef {{
  *   canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void,
- *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void
+ *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown>
  * }} Engine */
 // render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.

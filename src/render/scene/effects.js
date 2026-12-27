@@ -112,6 +112,8 @@ export function createEffects() {
   const at = new Vector3();
   const size = new Vector3();
   const colour = new Color();
+  // The colours are there from the start: a mesh that gets them later needs another program then.
+  sparks.setColorAt(0, colour);
   let particles = [];
   let marks = [];
   let clouds = [];
