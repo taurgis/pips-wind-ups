@@ -25,13 +25,16 @@ import { shelfPage } from './shelf.js';
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {{ cover(name: string, covered: boolean): void }} deps.loop
  * @param {(levelId: number) => void} deps.onPlay
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to the level with no hard cut
  * @param {() => void} deps.onMake the mats of the child's own
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettingsClosed
  * @param {import('../contracts.js').Audio['sfx']} deps.sfx
  */
-export function createMenus({ root, back, reader, install, levels, state, loop, onPlay, onMake, playing, onUpdate, onSettingsClosed, sfx }) {
+export function createMenus({
+  root, back, reader, install, levels, state, loop, onPlay, onMake, playing, onUpdate, onSettingsClosed, sfx, pass = (swap) => swap(),
+}) {
   let updateReady = false;
   let crashed = false;
   let leaveSettings = () => {};
@@ -109,12 +112,12 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     go();
   }
 
-  /** From the start screen or the rooms to what is played. */
-  const enter = (go) => allow(() => {
+  /** From the start screen or the rooms to what is played. `through` hides the cut. */
+  const enter = (go, through = (swap) => swap()) => allow(() => through(() => {
     dawn();
     home.close();
     go();
-  });
+  }));
 
   const home = createHome(root, {
     getState: () => {
@@ -134,7 +137,7 @@ export function createMenus({ root, back, reader, install, levels, state, loop, 
     onPlay(levelId) {
       // Playing without answering is a no: the question comes once.
       if (!state().save.soundChosen) answerSound(true);
-      enter(() => onPlay(levelId));
+      enter(() => onPlay(levelId), pass);
     },
     onMats: () => enter(onMake),
     onSettings: () => openSettings('settings'),

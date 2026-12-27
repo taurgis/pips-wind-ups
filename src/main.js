@@ -6,6 +6,10 @@ import './polyfills.js';
 import './ui/base/index.css';
 import { createAudio } from './audio/index.js';
 import { createReader } from 'pips-engine/audio/read-aloud.js';
+import 'pips-engine/feel/passage.css';
+import 'pips-engine/feel/touch.css';
+import { createPassage } from 'pips-engine/feel/passage.js';
+import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createTapInput } from './input/TapInput.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
@@ -16,12 +20,13 @@ import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
 import { visitOf } from './shared/campaign.js';
-import { onSystemCalm } from './ui/base/calm.js';
+import { isCalm, onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
 import { guardZoom } from './ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
+import { createAnswer } from './app/answer.js';
 import { createBoardStops } from './app/board-stops.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
@@ -38,6 +43,8 @@ import { readInsets } from './ui/base/layout.js';
 
 /** The room of a level, in the light of this visit to it. */
 const roomAt = (room, levelId) => roomFor(room, visitOf(levelId));
+/** The wave between two screens, and the foam that goes before it: two colours of the confetti. */
+const WAVE = /** @type {const} */ (['#2ec4b6', '#ffc53d']);
 
 function boot() {
   // Before anything else listens for taps.
@@ -68,6 +75,11 @@ function boot() {
   const parts = { audio, board: null };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
+  // From one level to the next behind a wave, and an answer to every touch.
+  const passage = createPassage({ colours: WAVE, calm: isCalm });
+  const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
+  const answer = createAnswer({ marks, board: () => stage.board });
+  const pass = (swap) => passage.go(swap);
   const warmUp = createWarmUp(function* steps() {
     yield () => orExplain(openEngine);
     if (!engine) return;
@@ -99,7 +111,7 @@ function boot() {
   });
 
   const menus = createMenus({
-    root, back, reader, loop, install, levels: LEVELS,
+    root, back, reader, loop, install, levels: LEVELS, pass,
     state: () => state,
     playing: () => playing,
     onPlay(levelId) {
@@ -145,9 +157,11 @@ function boot() {
       onShelf: () => leaveGame('shelf'),
       releaseFingers: () => input.release(),
       restTaps: () => input.rest(),
+      pass,
+      dropped: answer.dropped,
       halfway: { get: () => state.save.halfway, set: (next) => state.keepHalfway(next) },
     });
-    const input = createTapInput(canvas, board, { onTap: game.tap, onLook: game.look });
+    const input = createTapInput(canvas, board, { onTap: game.tap, onLook: game.look, onMiss: answer.miss });
     // A level on the screen switches it on.
     input.setEnabled(false);
     applyToBoard(state.save, board);
@@ -177,6 +191,7 @@ function boot() {
 
   /** @param {'start'|'shelf'|'rooms'} [name] @param {string} [from] */
   function showHome(name, from) {
+    passage.drop();
     playing = false;
     stage?.input.setEnabled(false);
     loop.cover('home', true);
@@ -221,7 +236,7 @@ function boot() {
   warmUp.start();
   attachTestHook({
     screenOf: (what) => stage.board.screenOf(what),
-    busy: () => Boolean(stage?.game.busy),
+    busy: () => Boolean(stage?.game.busy) || passage.busy,
     drawn: () => ({ ...openEngine().renderer.info.render, quality: openEngine().preset }),
     fresh: () => Boolean(stage?.input.fresh),
     marked: () => stage?.board.marked ?? -1,

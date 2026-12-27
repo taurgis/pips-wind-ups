@@ -14,7 +14,7 @@ import { createCast } from './cast.js';
 import { chevronSpots, createChevrons } from './chevrons.js';
 import { CHEER_S, createCompanion } from './companion.js';
 import { createSurprises } from './extras/surprises.js';
-import { createEffects, HANDFUL } from './effects.js';
+import { createEffects } from './effects.js';
 import { fitCamera, framePoints } from './fit.js';
 import { homeOf, spotOf } from './grid.js';
 import { createHighlights, ON_CUSHION } from './highlights.js';
@@ -47,7 +47,7 @@ export function createBoard(engine) {
   const chevrons = createChevrons();
   const lights = createHighlights();
   const roads = createRoadLights();
-  const effects = createEffects();
+  const effects = createEffects(engine.camera);
   const timeline = createTimeline();
   const bedtime = createBedtime(engine.preset, timeline);
   const pip = createCompanion(root, engine.preset);
@@ -175,6 +175,7 @@ export function createBoard(engine) {
     expected = null;
   }
 
+  const wonAt = () => [places.anchors.mouth, ...level.toys.map((_, i) => homeOf(level, i))]; // the chest, then where the toys stood
   async function play(outcome, onCue) {
     if (!level || outcome.type === 'ignored') return;
     halt();
@@ -204,7 +205,7 @@ export function createBoard(engine) {
         const done = await acts.chain(outcome.steps, outcome.solved || outcome.stuck, outcome.beat ? outcome.after.beat : undefined);
         if (done && mine === token) {
           if (outcome.solved) {
-            effects.confetti(level.cols, level.rows, HANDFUL);
+            effects.win(wonAt());
             pip.strike('jump');
           } else if (outcome.stuck) {
             pip.strike('oops', 4);
@@ -321,10 +322,11 @@ export function createBoard(engine) {
     /** The party hat of a wish (`Board` in contracts.js). With calm it stays on, in the chest. */
     hat: (i) => { cast.crown(i); stir(); },
     tossHat: (i) => { cast[calm ? 'crown' : 'toss'](i); stir(); },
-    /** The large confetti, on top of the handful of a solved level. */
+    /** More stars, on top of those of a solved level. */
     party() {
-      if (level) effects.confetti(level.cols, level.rows);
+      if (level) effects.winMore(wonAt());
     },
+    answers: (x, y) => surprises.at(x, y) >= 0,
     /** The room is tidied: see `Board` in contracts.js. */
     async goodNight(toy, onCue) {
       if (!level) return;

@@ -92,6 +92,8 @@ const RECIPES = {
     note('bell', k(2, -1), 0.6, 0.9, 0.24, rng),
     note('marimba', k(0, -1), 0.6, 0.6, 0.36, rng),
   ],
+  // A touch that has no sound of its own: one very quiet wooden tap.
+  tick: (k, rng) => [note('marimba', k(5, 0), 0, 0.03, 0.14, rng), noise(0, 0.012, 2400, 0.06)],
   // Any other button: one soft wooden note, on either of two bars, as in Pocket Forts.
   button: (k, rng) => [
     note(rng() < 0.5 ? 'marimba' : 'kalimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.1, 0.34, rng),
@@ -106,7 +108,7 @@ const RECIPES = {
  */
 const TRIM = Object.freeze({
   solved: 1.07, chest: 0.94, bump: 1.24, stuck: 0.81, doze: 1.25, snore: 1, undo: 0.68,
-  wake: 1.03, button: 0.87, cap: 1.12, wind: 1.95, drive: 0.94,
+  wake: 1.03, button: 0.87, cap: 1.12, wind: 1.95, drive: 0.94, tick: 0.58,
   ...SURPRISE_TRIM,
 });
 
@@ -131,6 +133,8 @@ const TURNS = Object.freeze({
   solved: { lead: 0.2, telling: true, dip: [0.4, 1.4] },
   // Two toys that land together play two notes, one after the other.
   chest: { by: 'count', apart: 0.07, dip: [0.75, 0.3] },
+  // A finger that drums on the mat: never more than ten a second.
+  tick: { gap: 0.09 },
   stuck: { telling: true, dip: [0.55, 0.9] },
   doze: { telling: true },
   snore: { telling: true },

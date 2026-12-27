@@ -23,11 +23,11 @@ const OWN_KEYS = 'input, select, textarea, [role="dialog"], [role="tablist"]';
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').Board} board
- * @param {{ onTap(i: number): void, onLook?(i: number): void, now?(): number }} handlers
- *   `now`: milliseconds, for the tests
+ * @param {{ onTap(i: number): void, onLook?(i: number): void, onMiss?(x: number, y: number): void,
+ *   now?(): number }} handlers `onMiss`: a finger landed where no toy takes it; `now`: milliseconds, for the tests
  * @returns {import('../contracts.js').TapInput}
  */
-export function createTapInput(canvas, board, { onTap, onLook = () => {}, now }) {
+export function createTapInput(canvas, board, { onTap, onLook = () => {}, onMiss = () => {}, now }) {
   const view = canvas.ownerDocument?.defaultView;
   const clock = now ?? (() => globalThis.performance.now());
   let enabled = true;
@@ -48,7 +48,8 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, now })
   const down = (event) => {
     // At once, so that the answer to a finger is never held back by the resting rate.
     board.stir?.();
-    if (!enabled || event.button > 0 || tooSoon(event)) return;
+    if (!enabled || event.button > 0) return;
+    if (tooSoon(event)) return onMiss(event.clientX, event.clientY);
     board.mark?.(null);
     const toy = board.pick(event.clientX, event.clientY, true);
     fingers.delete(event.pointerId);
@@ -60,7 +61,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, now })
       } catch {
         // The pointer is gone already: its lift or its cancel is on the way.
       }
-    }
+    } else onMiss(event.clientX, event.clientY);
     tell();
   };
 

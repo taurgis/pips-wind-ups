@@ -123,12 +123,17 @@ export function createSurprises({ engine, root: board, rooms, bedtime, calm, sti
     stir(LASTS);
   }
 
-  function down(event) {
-    if (event.button > 0 || !awake) return;
+  /** @returns {number} the thing at that point of the window, -1 none or while they cannot be tapped */
+  function at(x, y) {
+    if (!awake) return -1;
     const box = engine.canvas.getBoundingClientRect();
-    pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
+    pointer.set(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2);
     ray.setFromCamera(pointer, engine.camera);
-    poke(pickThing(ray.ray, awake.things.map((thing) => thing.box)));
+    return pickThing(ray.ray, awake.things.map((thing) => thing.box));
+  }
+
+  function down(event) {
+    if (event.button <= 0 && awake) poke(at(event.clientX, event.clientY));
   }
 
   /** The thing as it stands in the room. */
@@ -160,6 +165,7 @@ export function createSurprises({ engine, root: board, rooms, bedtime, calm, sti
 
   return {
     end,
+    at,
     dispose() {
       end();
       board.remove(root);

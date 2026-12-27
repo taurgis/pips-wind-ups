@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import {
-  answerGate, expectGate, levelTitle, listening, openDevice, PART, pressPlay, SCREENS, shot, solve, storedSave, tapToy, testInTurn,
+  answerGate, arrived, expectGate, levelTitle, listening, openDevice, PART, pressPlay, SCREENS, shot, solve, storedSave, tapToy, testInTurn,
   useGame, withSave,
 } from './helpers.mjs';
 import { chosen, cut, inOneGo } from './parts.mjs';
@@ -84,6 +84,7 @@ function playRun(name, levels) {
         await pressPlay(page);
       } else if (level.id < LEVELS.length) {
         await page.click('[data-key="next"]');
+        await arrived(page);
       }
     }
     // Where a run ends, the way into the level after it is still walked here.

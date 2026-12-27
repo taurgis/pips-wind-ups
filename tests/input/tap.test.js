@@ -11,6 +11,7 @@ function setup({ now } = {}) {
   const taps = [];
   const looks = [];
   const ways = [];
+  const misses = [];
   const board = {
     marked: -1,
     pick: (x) => (x < 0 ? -1 : Math.floor(x / 100)),
@@ -23,6 +24,7 @@ function setup({ now } = {}) {
   const input = createTapInput(canvas, board, {
     onTap: (i) => taps.push(i),
     onLook: (i) => looks.push(i),
+    onMiss: (x, y) => misses.push([x, y]),
     now,
   });
   const send = (target, type, props) => {
@@ -35,7 +37,7 @@ function setup({ now } = {}) {
     pointerId: id, clientX: x, clientY: y, button, timeStamp: time,
   });
   return {
-    input, board, taps, looks, ways, canvas, send,
+    input, board, taps, looks, ways, misses, canvas, send,
     get blurred() { return blurred; },
     down: (x, props) => pointer('pointerdown', x, props),
     move: (x, props) => pointer('pointermove', x, props),
@@ -266,4 +268,18 @@ test('an arrow from a button over the mat goes on from its toy', () => {
   s.canvas.ownerDocument.activeElement = { blur: () => s.board.mark(null) };
   s.key('ArrowRight', { target: inside('nothing') });
   assert.deepEqual(s.ways, [null, 2, [1, 0]]);
+});
+
+test('a finger where no toy takes it is told, one on a toy is not', () => {
+  const s = setup({ now: () => 1000 });
+  s.finger(-10, 100);
+  s.finger(150, 200);
+  assert.deepEqual(s.misses, [[-10, 0]]);
+  assert.deepEqual(s.taps, [1]);
+  s.input.rest();
+  s.down(150, { time: 900 });
+  assert.deepEqual(s.misses.length, 2, 'a mat that has just opened says that it felt it');
+  s.input.setEnabled(false);
+  s.down(-10);
+  assert.equal(s.misses.length, 2, 'and a mat that is not played says nothing');
 });

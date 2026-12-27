@@ -54,7 +54,7 @@ export function setUp({
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], resumed: [], solved: [],
     moments: [], details: [], arrivals: [], held: false,
     busy: false, parties: 0, after: [], moreTime: [], looks: [], releases: 0, nights: [], evenings: 0, insets: null,
-    moods: [], hats: [], tosses: [], wishes: [],
+    moods: [], hats: [], tosses: [], wishes: [], dropped: [],
   };
   let callbacks = null;
   const sound = (name, detail) => {
@@ -91,6 +91,7 @@ export function setUp({
     },
     audio: { sfx: sound, scene: sound, pipSay: sound },
     reader: { speak() {}, stop() {}, canSpeak: () => false },
+    dropped: (toy) => seen.dropped.push(toy),
     levels,
     roomFor: () => null,
     onSolved(levelId, moments) {

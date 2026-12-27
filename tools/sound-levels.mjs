@@ -36,6 +36,8 @@ const TOLERANCE = 1.5;
 const EFFECT_TARGETS = {
   solved: -17.5, chest: -18.5, bump: -19, stuck: -20, doze: -20, undo: -20, wake: -20,
   snore: -21, button: -23, cap: -23, wind: -24, drive: -27,
+  // A touch with no sound of its own: under everything else.
+  tick: -33,
   // The things of a tidied room: quieter than what tells the child something.
   quack: -25, squeak: -25, boing: -25, flutter: -25, tune: -25, ding: -23, click: -25, knock: -25, blub: -25, rustle: -25,
 };

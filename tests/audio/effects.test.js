@@ -29,6 +29,7 @@ const LIMITS = {
   stuck: [1.1, 0.12, 0.26],
   undo: [0.65, 0.2, 0.36],
   solved: [1.8, 0.24, 0.46],
+  tick: [0.25, 0.01, 0.2],
   button: [0.4, 0.14, 0.23],
   // The things of a tidied room: under half a second, all of them.
   quack: [0.5, 0.2, 0.31],
@@ -56,7 +57,7 @@ function measure(name, theme, detail = {}) {
 
 test('the sound names are those of the contract, and each has limits here', () => {
   assert.deepEqual([...SOUND_NAMES], [
-    'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'button',
+    'wind', 'drive', 'chest', 'bump', 'wake', 'cap', 'doze', 'snore', 'stuck', 'undo', 'solved', 'tick', 'button',
     'quack', 'squeak', 'boing', 'flutter', 'tune', 'ding', 'click', 'knock', 'blub', 'rustle',
   ]);
   assert.deepEqual(Object.keys(LIMITS).sort(), [...SOUND_NAMES].sort());
@@ -82,7 +83,8 @@ test('at the default volumes no effect comes near clipping, and none is lost', (
   assert.equal(gain.master, MASTER_GAIN);
   for (const name of SOUND_NAMES) {
     const out = measure(name, THEMES.playroom).peak * gain.sfx * gain.master;
-    assert.ok(out > 0.05 && out < 0.35, `${name}: ${out.toFixed(3)}`);
+    // The tick under a finger is meant to be barely there: it says "felt", and nothing else.
+    assert.ok(out > (name === 'tick' ? 0.02 : 0.05) && out < 0.35, `${name}: ${out.toFixed(3)}`);
   }
 });
 
