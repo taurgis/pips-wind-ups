@@ -50,6 +50,12 @@ These are exact. `docs/reference/rules.mjs` implements them and `docs/reference/
 
 It stops at the first drive: what a woken toy wakes in turn is not shown. With a box of the jack-in-the-box up, the bar and ring stand at the box; an alarm clock frames every sleeper without their roads; a frog shows the tiles it lands on; a music box lays a lilac cushion under each toy it would put to sleep.
 
+**Keys, switches and screen readers.** The arrows move the marker from toy to toy and Enter or space taps. A real, named button also lies over every toy on the mat, so that Tab, a switch, VoiceOver and Voice Control can play (`ui/board-buttons` of pips-engine). Nobody sees them and a finger goes through them: a child who plays with a finger notices nothing.
+
+- A name says the row and column, then the toy and which way it looks, and what one can see of it: asleep, fast asleep, half awake, with a friend, can go. It never says what would solve the mat.
+- The button with the focus puts the marker on its toy, with the same signs as under a finger.
+- After a press it is said once what left, woke or fell asleep again, or what the toy bumped into. A tap on a sleeper is explained by Pip.
+
 **Waking.** When a toy drives off, every sleeper that shares an edge with a cell the toy started on or drove over wakes up. Diagonal does not count.
 
 **After waking.** A woken sleeper whose road is clear drives off as well, and can wake others. When nothing more can drive, every woken toy that is still on the mat falls asleep again. So waking a sleeper too early can waste the only toy that could have woken it. That is the puzzle.

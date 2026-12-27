@@ -98,6 +98,7 @@ export function createGame({
   let waiting = [];
   let recorded = false;
   let run = 0;
+  let told = null; // what the last tap did, for the buttons over the board
   /** The levels that Next and the other mat open from the card. */
   let onward = null;
   let aside = null;
@@ -277,6 +278,7 @@ export function createGame({
     const inChest = countBits(session.position.gone);
     const asked = wishes.view(session.trail)?.state;
     const outcome = session.tap(i);
+    told = outcome;
     visit.feats.tapped(outcome);
     ui.tapped(i, outcome.type);
     // A waiting toy may have left in the meantime, woken by the one before it.
@@ -386,6 +388,8 @@ export function createGame({
     get running() { return Boolean(session) && !session.solved; },
     /** The board is still moving. */
     get busy() { return busy; },
+    get told() { return told; },
+    get open() { return session && !session.solved ? { session, level } : null; },
     /** After a resize or a rotation. */
     relayout() {
       if (!level) return;

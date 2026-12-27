@@ -258,3 +258,12 @@ test('the keys are not held back by a new mat', () => {
   s.key('Enter');
   assert.deepEqual(s.taps, [3]);
 });
+
+test('an arrow from a button over the mat goes on from its toy', () => {
+  const s = setup();
+  s.board.marked = 2;
+  // Letting go of the button takes the marker away, as the focus leaves it.
+  s.canvas.ownerDocument.activeElement = { blur: () => s.board.mark(null) };
+  s.key('ArrowRight', { target: inside('nothing') });
+  assert.deepEqual(s.ways, [null, 2, [1, 0]]);
+});
