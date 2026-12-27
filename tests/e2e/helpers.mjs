@@ -27,6 +27,18 @@ export function testInTurn(name, options, fn) {
 }
 
 /**
+ * The device says that its screen is a tablet's, also after the window changes size
+ * (Playwright then makes the screen as large as the window). A low, wide window of this
+ * screen is a tablet with the browser's bars; a phone on its side waits (turn.e2e.mjs).
+ *
+ * @param {import('playwright').BrowserContext} context
+ */
+export const onATablet = (context) => context.addInitScript(() => {
+  Object.defineProperty(window.screen, 'width', { get: () => 768 });
+  Object.defineProperty(window.screen, 'height', { get: () => 1024 });
+});
+
+/**
  * One server and one browser for the tests of a file.
  * @returns {{ url: string, browser: import('playwright').Browser }} filled before the first test
  */
@@ -64,6 +76,7 @@ export async function pressPlay(page) {
 /** A fresh device: its own storage, a touch screen, and a record of anything that went wrong. */
 export async function openDevice(browser, url, viewport, options = {}) {
   const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...options });
+  if (viewport.width > viewport.height && viewport.height < 600) await onATablet(context);
   await context.addInitScript(() => {
     window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
   });

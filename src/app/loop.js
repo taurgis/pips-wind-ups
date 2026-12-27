@@ -23,6 +23,7 @@ export function createLoop({ board, motion = () => ({ lively: true }), beat = ()
   const pace = createPace();
   let frame = 0;
   let last = 0;
+  let held = false;
 
   function tick(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
@@ -39,7 +40,7 @@ export function createLoop({ board, motion = () => ({ lively: true }), beat = ()
   }
 
   function run() {
-    if (frame || document.hidden) return;
+    if (frame || held || document.hidden) return;
     last = window.performance.now();
     pace.reset(last);
     frame = window.requestAnimationFrame(tick);
@@ -54,7 +55,7 @@ export function createLoop({ board, motion = () => ({ lively: true }), beat = ()
     if (document.hidden) {
       halt();
       onHidden();
-    } else {
+    } else if (!held) {
       onVisible();
       run();
     }
@@ -62,6 +63,18 @@ export function createLoop({ board, motion = () => ({ lively: true }), beat = ()
 
   return {
     start: run,
+    /** Everything stands still, as when the page is hidden, until it is let go. @param {boolean} next */
+    hold(next) {
+      if (next === held) return;
+      held = next;
+      if (held) {
+        halt();
+        onHidden();
+      } else if (!document.hidden) {
+        onVisible();
+        run();
+      }
+    },
     /** @param {string} name @param {boolean} covered */
     cover(name, covered) {
       if (covered) covers.add(name);
