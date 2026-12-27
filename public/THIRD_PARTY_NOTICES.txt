@@ -38,7 +38,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------
 pips-engine (MIT) - https://github.com/taurgis/pips-engine
-What the Pip games share: Pip, the shapes and the soft-toy light.
+What the Pip games share: Pip, the shapes, the soft-toy light and the sound.
 ----------------------------------------------------------------------
 MIT License
 

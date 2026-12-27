@@ -70,13 +70,13 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 | --- | --- |
 | `src/polyfills.js`, `src/ui/base/focus-manager.js`, `src/i18n/locale-list.js`, `src/i18n/number-words.js` | hardly |
 | `src/ui/base/parental-gate.js`, `dialog.js`, `src/platform/back-navigation.js` | a little |
-| `src/platform/play-limits.js`, `src/audio/pip-voice.js`, `src/audio/read-aloud.js` | partly |
+| `src/platform/play-limits.js` | partly |
 | `src/platform/pwa-core.js`, `crash-reports.js` | much |
 
 The quality levels, the renderer, the lights, the tone curve's installer and the warm-up are now in [pips-engine](https://github.com/taurgis/pips-engine) (`look/`); a fault there is fixed in the engine. What is this game's own is in `src/render/engine/`.
 
 ## Code from pips-engine
 
-What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`). Here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
+What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`), and the sound (`audio/`: the music engine and its instruments, the composer of the garden's music, the effects player, the mixer, Pip's voice and reading aloud). Of the sound, here are the tunes and themes (`audio/music/`), the effects and the toy voices; a fault in how it plays is fixed in the engine, and `npm run compare:sound` there says whether anything sounds different. Of the look, here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
 
 A change to shared code is made in the engine, by its `docs/how-to.md`. To take a newer version, change the commit in `package.json` and run `npm install`; its `npm run compare` shows whether a picture of Pip changed.

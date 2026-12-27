@@ -16,7 +16,7 @@ const deepFreeze = (value) => {
   return value;
 };
 
-// The garden has no written tune: the composer makes one up from these.
+// The garden has no written tune: the engine makes one up from these.
 const BASS = {
   steady: [{ step: 0, kind: 'root' }, { step: 8, kind: 'fifth' }],
   sway: [{ step: 0, kind: 'root' }, { step: 10, kind: 'fifth' }],

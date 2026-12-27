@@ -2,7 +2,7 @@
 // half a second, and nothing that starts hard. Most are a toy's voice at another
 // pitch. Pure plans like those in `effects.js`.
 
-import { midiToFrequency } from './music/theory.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
 import { voicePlan } from './toy-voices.js';
 
 const glide = (at, dur, from, to, peak, wave = 'sine') => ({ type: 'glide', at, dur, from, to, peak, wave });

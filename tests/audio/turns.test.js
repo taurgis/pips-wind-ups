@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAudio } from '../../src/audio/index.js';
-import { createReader } from '../../src/audio/read-aloud.js';
-import { effectPlan, planLength } from '../../src/audio/effects.js';
+import { createReader } from 'pips-engine/audio/read-aloud.js';
+import { effectPlan } from '../../src/audio/effects.js';
+import { planLength } from 'pips-engine/audio/effects.js';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { mulberry32 } from '../../src/audio/music/theory.js';
+import { mulberry32 } from 'pips-engine/audio/music/theory.js';
 import { fakeWindow } from './fake-audio.js';
 
 const LINE = 'Oeps, die blijft slapen. Stapje terug?';

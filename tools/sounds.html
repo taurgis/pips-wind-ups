@@ -43,15 +43,15 @@
 
   <script type="module">
     import { createAudio } from '../src/audio/index.js';
-    import { createReader } from '../src/audio/read-aloud.js';
+    import { createReader } from 'pips-engine/audio/read-aloud.js';
     import { SOUND_NAMES } from '../src/audio/effects.js';
     import { VOICE_KINDS } from '../src/audio/toy-voices.js';
     import { LOCALE_IDS } from '../src/i18n/index.js';
-    import { renderNote } from '../src/audio/music/instruments.js';
-    import { INSTRUMENT_OF } from '../src/audio/music/bank.js';
-    import { playVoice } from '../src/audio/music/voices.js';
-    import { midiToFrequency } from '../src/audio/music/theory.js';
-    import { buildGraph, busGains } from '../src/audio/mixer.js';
+    import { renderNote } from 'pips-engine/audio/music/instruments.js';
+    import { INSTRUMENT_OF } from 'pips-engine/audio/music/bank.js';
+    import { playVoice } from 'pips-engine/audio/music/voices.js';
+    import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+    import { buildGraph, busGains } from 'pips-engine/audio/mixer.js';
     import { DEFAULT_VOLUMES } from '../src/shared/settings.js';
 
     const byId = (id) => document.getElementById(id);

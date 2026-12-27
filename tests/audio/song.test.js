@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { composeBar, stepsPerBar } from '../../src/audio/music/composer.js';
-import { phraseAt, phraseOf, ROLES } from '../../src/audio/music/lines.js';
-import { MusicEngine } from '../../src/audio/music/engine.js';
-import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
+import { composeBar, stepsPerBar } from 'pips-engine/audio/music/composer.js';
+import { phraseAt, phraseOf, ROLES } from 'pips-engine/audio/music/lines.js';
+import { MusicEngine } from 'pips-engine/audio/music/engine.js';
+import { stepSecondsFor } from 'pips-engine/audio/music/sequencer.js';
 import { createAudio } from '../../src/audio/index.js';
 import { FakeContext, fakeWindow } from './fake-audio.js';
 
@@ -212,7 +212,7 @@ test('a made-up tune plays in four and in three quarter time', () => {
 /** The engine on a fake context, with the song that sounds at each step. */
 function engineOn(theme) {
   const ctx = new FakeContext({ sampleRate: 8000 });
-  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { seed: 2 });
+  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { themes: THEMES, seed: 2 });
   engine.setTheme(theme);
   let step = 0;
   const run = (count) => {

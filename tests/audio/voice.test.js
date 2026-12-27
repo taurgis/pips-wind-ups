@@ -1,9 +1,9 @@
 /** Pip's chirps and the device voice. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planPipLine, pipMoodFor, PipVoiceGate, playPipPlan, MAX_SYLLABLES, MIN_GAP_S } from '../../src/audio/pip-voice.js';
-import { createReader, pickVoice, watchdogDelayMs, READ_RATE } from '../../src/audio/read-aloud.js';
-import { speechBus } from '../../src/audio/speech-bus.js';
+import { planPipLine, pipMoodFor, PipVoiceGate, playPipPlan, MAX_SYLLABLES, MIN_GAP_S } from 'pips-engine/audio/pip-voice.js';
+import { createReader, pickVoice, watchdogDelayMs, READ_RATE } from 'pips-engine/audio/read-aloud.js';
+import { speechBus } from 'pips-engine/audio/speech-bus.js';
 import { FakeContext } from './fake-audio.js';
 
 test('the same line always sounds the same, and its length follows the text', () => {
