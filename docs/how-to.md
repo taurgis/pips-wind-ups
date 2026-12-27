@@ -11,7 +11,7 @@ npm run verify       # lint, types, dead code, tests, build, iOS 15, licences, l
 npm run e2e          # play in a browser; once: npx playwright install chromium
 ```
 
-`npm run e2e` in four parts, as CI runs it in five: `PIP_PART=1 PIP_PARTS=4 npm run e2e`. `tools/gallery.html` (through `npm run dev`) shows toys, rooms and Pip; `tools/sounds.html` plays every sound.
+`npm run e2e` in four parts, as CI runs it in five: `PIP_PART=1 PIP_PARTS=4 npm run e2e`. Two browser files run at once: a runner without a graphics chip draws each board in software, and with more at once a long level runs out of time. `tools/gallery.html` (through `npm run dev`) shows toys, rooms and Pip; `tools/sounds.html` plays every sound.
 
 A change that makes a document wrong corrects it in the same push. Things that are easy to forget: 16 languages for every text, the save's fields ([architecture.md](architecture.md) section 2, "The save has one writer"), calm motion, the keyboard, and both Safari/iOS 15 and a phone on its side.
 
