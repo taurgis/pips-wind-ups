@@ -1,24 +1,12 @@
-/** A full-screen message with a Reload button, for when the game cannot go on as it should. */
+/** @file A full-screen message with a Reload button (pips-engine), with this game's drawing above the words. */
 
-import { t } from '../../i18n/index.js';
 import './register.js';
+import { showNotice as notice } from 'pips-engine/ui/base/notice.js';
 import { pipEmblem } from './brand.js';
-import { el } from './dom.js';
 
 /**
  * @param {string} key message key
- * @param {{ detail?: string, closable?: boolean }} [more] a small line for a grown-up who is asked what was wrong (not a text
- *   to translate), and a button that takes the notice away
+ * @param {{ detail?: string, closable?: boolean }} [more] as pips-engine takes it
  * @returns {HTMLElement} the notice; remove it to take it away
  */
-export function showNotice(key, { detail, closable = false } = {}) {
-  const node = el('div', { class: 'notice', role: 'alert' }, [
-    pipEmblem(),
-    el('p', { text: t(key) }),
-    ...(detail ? [el('p', { class: 'notice-detail', text: detail, dir: 'ltr' })] : []),
-    el('button', { class: 'btn', text: t('base.reload'), onClick: () => window.location.reload() }),
-    ...(closable ? [el('button', { class: 'btn', text: t('base.close'), onClick: () => node.remove() })] : []),
-  ]);
-  document.body.appendChild(node);
-  return node;
-}
+export const showNotice = (key, more) => notice(key, { ...more, emblem: pipEmblem });

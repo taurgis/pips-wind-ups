@@ -4,7 +4,7 @@ import { LOCALE_IDS } from '../../../src/i18n/locale-list.js';
 import {
   GATE_COOLDOWN_MS, GATE_MAX_DIGITS, challengeWords, createGateState, isCorrect,
   lockSecondsLeft, makeChallenge, registerAttempt, toAsciiDigits,
-} from '../../../src/ui/base/parental-gate.js';
+} from 'pips-engine/ui/base/parental-gate.js';
 
 test('challenges are random, fit the keypad and are written without digits', () => {
   const seen = new Set();

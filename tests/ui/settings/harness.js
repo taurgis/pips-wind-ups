@@ -1,6 +1,6 @@
 /** The settings dialog on the fake browser, with callbacks that note what was asked. */
 import { getLocale, setLocale } from '../../../src/i18n/index.js';
-import { challengeWords } from '../../../src/ui/base/parental-gate.js';
+import { challengeWords } from 'pips-engine/ui/base/parental-gate.js';
 import { createSettings } from '../../../src/ui/settings/index.js';
 import { installDom } from './fake-dom.js';
 

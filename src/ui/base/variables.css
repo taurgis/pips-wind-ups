@@ -37,6 +37,9 @@
   --font: ui-rounded, -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", Roboto, sans-serif;
   --display: "Bricolage Grotesque Variable", var(--font);
   --line: 1.25;
+  /* The words and the arrow of the turn screen: ink, this game's room is light. */
+  --turn-words: var(--ink);
+  --turn-arrow: var(--ink);
 }
 
 :root:lang(ar) { --font: "Geeza Pro", "SF Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; --line: 1.4; }

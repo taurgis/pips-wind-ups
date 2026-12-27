@@ -58,10 +58,10 @@ flowchart LR
 | `platform/play-limits.js` | `addPlayTime(save, seconds)`, `grantExtraTime(save)` → the new `playToday`; `finishLevel(save)` → `{ playToday, rest: 'limit'\|'break'\|null }`. None changes the save |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), emptiedOwn(moments), keepMat(place, mat), keep(patch), keepHalfway(halfway), store(), replace(save) }`. `solved` stores the level and the one thing it earned, and returns `{ isNew, earned }`; `emptiedOwn` is the same for a mat of the child's own, without a level number. `keepMat` stores a mat in one of the six places of `save.mats` (null or no toy: emptied) and returns false for one that `cleanMat` refuses |
 | `shared/campaign.js` | `LEVELS_PER_SET`, `SETS_PER_PAGE`, `SETS` (room, rhythm and light of all 25 sets), `setCount(levels)` (the sets the screens show: whole pages that have a level), `ROOM_TONES`, `setOf(level)`, `placeInSet(level)`, `levelAt(set, place)`, `roomOfSet(set)`, `roomOf(level)` |
-| `shared/play-time.js` | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
-| `shared/settings.js` | `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
+| `shared/play-time.js` (from pips-engine) | `LIMIT_CHOICES`, `BREAK_CHOICES`, `EXTRA_MINUTES`, `localDay()`, `today(save)`, `minutesToday(save)`, `limitReached(save)`. None changes the save |
+| `shared/settings.js` (from pips-engine) | `QUALITY_CHOICES`, `DEFAULT_VOLUMES` |
 | `shared/pace.js` (from pips-engine) | `createPace()` → `{ reset(now), frame(now, { lively, calm }) }`: seconds since the last picture, or null when none is due; `createTicker(fps)` → `{ due(now), reset() }`; `REST_FPS` |
-| `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)` |
+| `i18n/index.js` (from pips-engine) | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `mergeMessages(shared, own)` |
 
 **The save has one writer.** Only `app/state.js` calls `saveStore` (a reset and an import are written by `store.js` itself), and a test says so. `change` stores and shows a choice at once; `keep` holds what changes often, such as play time, until `store()`.
 
@@ -107,11 +107,11 @@ Sound names for `sfx`: `wind`, `drive`, `chest` (with `count` and `total` for th
 | `src/render/land/` | The walls and the land behind the room on the start screen |
 | `src/render/shelf/` | The second canvas: the shelf and Pip on the start screen |
 | `src/input/` | Tapping and the keyboard on the board |
-| `src/ui/base/` | Colours, buttons, dialog, focus, the sum for grown-ups, drawings; `slid-taps.js` (a tap that slides still counts) and `ghost-taps.js` (a second quick tap does not press what has just come), as in Pip's Burrow |
-| `src/ui/play/`, `home/`, `make/`, `settings/`, `prompts/` | The screens: play, start and rooms and shelf, own mats, settings and grown-ups, the questions over the start screen |
+| `src/ui/base/` | Colours, buttons, dialog, focus, the sum for grown-ups, drawings. Most of it is pips-engine's (`ui/base/`), with the guards for taps and the turn screen: a file here passes it on or adds what is this game's (colours, drawings, layout, zoom, pictures of toys) |
+| `src/ui/play/`, `home/`, `make/`, `settings/`, `prompts/` | The screens: play, start and rooms and shelf, own mats, settings and grown-ups, the questions over the start screen. The last two are pips-engine's (`ui/`); here are their look, `more.js` and this game's words |
 | `src/audio/` | This game's tunes, themes, effects and toy voices. What plays them, Pip's voice and reading aloud come from pips-engine (`audio/`) |
 | `src/platform/` | Save, offline and updates, install, play limits, crash reports |
-| `src/i18n/` | Lookup, detection, plurals, list of languages |
+| `src/i18n/` | Lookup, detection, plurals, list of languages (pips-engine `i18n/`) |
 | `tools/` | Level checker and finder, galleries, sound meter, icons and screenshots, the privacy page, licence and compatibility checks |
 | `tests/` | The same folders as `src/`; `tests/e2e/` plays the built game in a browser |
 
@@ -139,7 +139,7 @@ Which files a change touches: [how-to.md](how-to.md).
 
 **Screens** do not read each other's classes, texts or page settings, and a test fails when one does (`tests/tooling/imports.test.js`). `ui/base/` answers what they need to know (`isDialogOpen()`, `isCalm()`, `deviceIsCalm()`), holds every drawing (`icons.js`), and puts a dialog on the back button (`openLayer()` in `layer.js`). The rest they are told by `app/`.
 
-**Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…}, … }`, one block per language, and registers it under its own name. Where that would pass 400 lines (`ui/play/`, `ui/settings/`), `messages.js` holds Dutch and English and takes the others from `messages-west.js`, `messages-middle.js` and `messages-asia.js`. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts.
+**Messages.** Each feature has one `messages.js` with `export default { nl: {…}, en: {…}, … }`, one block per language, and registers it under its own name. Where that would pass 400 lines (`ui/play/`, `ui/settings/`), `messages.js` holds Dutch and English and takes the others from `messages-west.js`, `messages-middle.js` and `messages-asia.js`. All languages are bundled: the texts are small, and loading them separately caused missing-text bugs in Pocket Forts. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's: what this game says its own way stands in `own-messages.js`, and `messages.js` lays it over them.
 
 ## 4. Budgets
 
@@ -163,9 +163,9 @@ An early example level was far over budget: 242 draw calls and 243,000 triangles
 
 Stop drawing when the page is hidden or a dialog covers the board, and draw no more often than section 2 says under "Only what moves is drawn".
 
-**A low, wide window** (landscape, at most 500 px high; a phone on its side shows the turn screen of `ui/base/turn.js` instead) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`. The chest and Pip stand beside the mat there, Pip on the side of the bottom buttons; the camera frames the mat alone, and the bubble and the card keep to what is left (`ui/play/place.js`, `card-place.js`). The mat that a child makes is as before.
+**A low, wide window** (landscape, at most 500 px high; a phone on its side shows the turn screen of pips-engine's `ui/base/turn.js` instead) has the buttons at the sides, so the mat gets the height: `--hud-side` in `ui/base/variables.css`. The chest and Pip stand beside the mat there, Pip on the side of the bottom buttons; the camera frames the mat alone, and the bubble and the card keep to what is left (`ui/play/place.js`, `card-place.js`). The mat that a child makes is as before.
 
-**Look shared with the Pip series** (`ui/base/`). Ink `#173f45`. Headings, numbers and large buttons use Bricolage Grotesque (`--display`, `fonts.css`): its Latin and extended Latin files, stored with the game. All other text, and every text in Russian, Arabic, Hindi, Chinese, Japanese and Korean, uses the device's own font. A button sinks and springs back. The focus ring is ink with a yellow edge and shows from the first key press.
+**Look shared with the Pip series** (`ui/base/`). Ink `#173f45`. Headings, numbers and large buttons use Bricolage Grotesque (`--display`, `fonts.css`): its Latin and extended Latin files, stored with the game (`fonts.css` of pips-engine). All other text, and every text in Russian, Arabic, Hindi, Chinese, Japanese and Korean, uses the device's own font. A button sinks and springs back. The focus ring is ink with a yellow edge and shows from the first key press.
 
 **Touch.** On a 375x667 screen a 5x7 mat must have tiles at least 60 px wide and 50 px high; on 320x568, 50 by 42. The example reached 56 by 47 because its buttons and speech bubble took too much height, so Pip's bubble sits beside him and the bottom bar is one row. A tap picks the toy under the finger; if there is none, the nearest toy within 0.6 of a tile. It never jumps to another toy because that one can go. Buttons are at least 64 px, and nothing is smaller than 44 px.
 

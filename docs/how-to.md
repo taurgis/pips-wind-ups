@@ -44,19 +44,19 @@ A level is data: toys, plates, jacks and holes on a grid ([`contracts.js`](../sr
 
 ## A text
 
-Every text on screen is a key in the `messages.js` of its `src/ui/` folder, in 16 languages. In `ui/play/` and `ui/settings/`, `messages.js` holds Dutch and English and the rest is in `messages-west.js`, `-middle.js` and `-asia.js`. `tests/i18n/messages.test.js` fails on a missing language, key, placeholder or plural form. Pip's lines are at most six words in Dutch and English. A new lesson line is also a key in `TEACH_KEYS` (`contracts.js`). Look at it in German, Russian and Arabic at 320x568. In French, write a normal space before ! ? : ; and inside « »: `t()` makes it one that does not break. Japanese titles break only at a space, comma or full stop, so give a long one a space between its phrases.
+Every text on screen is a key in the `messages.js` of its `src/ui/` folder, in 16 languages. In `ui/play/`, `messages.js` holds Dutch and English and the rest is in `messages-west.js`, `-middle.js` and `-asia.js`. The words of `ui/base/`, `ui/prompts/` and `ui/settings/` are pips-engine's: change one there, or add this game's own way of saying it to `own-messages.js`. `tests/i18n/messages.test.js` fails on a missing language, key, placeholder or plural form. Pip's lines are at most six words in Dutch and English. A new lesson line is also a key in `TEACH_KEYS` (`contracts.js`). Look at it in German, Russian and Arabic at 320x568. In French, write a normal space before ! ? : ; and inside « »: `t()` makes it one that does not break. Japanese titles break only at a space, comma or full stop, so give a long one a space between its phrases.
 
 ## A setting
 
 1. The field in `Save`, `sanitize()` in `src/platform/store.js`, with its default. A new field needs no new save version; never raise `VERSION` on its own.
-2. The control in `src/ui/settings/`: `switches.js` for one a child may change, else a `corner-*.js` part of the grown-ups corner.
+2. The control in pips-engine's `ui/settings/`: `switches.js` for one a child may change, else a `corner-*.js` part of the grown-ups corner. It is a change of the engine; `src/ui/settings/index.js` here hands it what is this game's.
 3. What it does: `src/app/preferences.js`, or whoever reads it. Two open tabs: `src/app/merge-saves.js`.
 4. The privacy page (`tools/privacy/`) and the question before starting again, if it keeps something about the child.
 5. Tests: `tests/platform/store.test.js`, `tests/ui/settings/`, `tests/app/preferences.test.js`.
 
 ## A dialog
 
-Open it with `openDialog` (`src/ui/base/dialog.js`): backdrop, close button, Escape, focus trap. Put it on the device's back button with `openLayer` (`layer.js`). While one is open, `isDialogOpen()` holds back an update, so a grown-up's typing is safe. A grown-up's part goes behind the sum (`ui/base/gate.js`). Tests: `tests/ui/base/`, and the keyboard run in `tests/e2e/screens.e2e.mjs`.
+Open it with `openDialog` (`src/ui/base/dialog.js`, which is pips-engine's): backdrop, close button, Escape, focus trap. Put it on the device's back button with `openLayer` (`layer.js`). While one is open, `isDialogOpen()` holds back an update, so a grown-up's typing is safe. A grown-up's part goes behind the sum (`ui/base/gate.js`). Tests: `tests/ui/base/`, and the keyboard run in `tests/e2e/screens.e2e.mjs`.
 
 ## Pictures and icons
 
@@ -68,8 +68,8 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 
 | Here | Changed |
 | --- | --- |
-| `src/polyfills.js`, `src/ui/base/focus-manager.js`, `src/i18n/locale-list.js`, `src/i18n/number-words.js` | hardly |
-| `src/ui/base/parental-gate.js`, `dialog.js`, `src/platform/back-navigation.js` | a little |
+| `src/polyfills.js`, `src/ui/base/focus-manager.js` | hardly |
+| `src/platform/back-navigation.js` | a little |
 | `src/platform/play-limits.js` | partly |
 | `src/platform/pwa-core.js`, `crash-reports.js` | much |
 
@@ -77,6 +77,6 @@ The quality levels, the renderer, the lights, the tone curve's installer and the
 
 ## Code from pips-engine
 
-What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`), and the sound (`audio/`: the music engine and its instruments, the composer of the garden's music, the effects player, the mixer, Pip's voice and reading aloud). Of the sound, here are the tunes and themes (`audio/music/`), the effects and the toy voices; a fault in how it plays is fixed in the engine, and `npm run compare:sound` there says whether anything sounds different. Of the look, here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
+What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`), the sound (`audio/`: the music engine and its instruments, the composer of the garden's music, the effects player, the mixer, Pip's voice and reading aloud), and the screens around the game (`ui/base/`, `ui/prompts/`, `ui/settings/`, `i18n/`: dialogs, the sum, the turn screen, the settings, the grown-ups corner and the languages; `npm run compare:screens` there says whether a screen looks different). Of the sound, here are the tunes and themes (`audio/music/`), the effects and the toy voices; a fault in how it plays is fixed in the engine, and `npm run compare:sound` there says whether anything sounds different. Of the look, here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
 
 A change to shared code is made in the engine, by its `docs/how-to.md`. To take a newer version, change the commit in `package.json` and run `npm install`; its `npm run compare` shows whether a picture of Pip changed.
