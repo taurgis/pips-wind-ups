@@ -4,6 +4,7 @@
  */
 
 import { placeOf } from '../rooms/mist.js';
+import { createLife } from './extras/life.js';
 import { defaultAnchors } from './fit.js';
 
 /**
@@ -13,8 +14,10 @@ import { defaultAnchors } from './fit.js';
  * @param {{ move(mouth: any): void }} deps.cast the toys, some of them in the chest
  * @param {{ stand(spot: any): void }} deps.pip
  * @param {{ sleep(): (() => void) | null }} deps.surprises the things of a room that are out to be tapped
+ * @param {{ add(object: any): void }} deps.root the board, where what lives round the mat is put
  */
-export function createPlaces({ engine, rooms, cast, pip, surprises }) {
+export function createPlaces({ engine, rooms, cast, pip, surprises, root }) {
+  const life = createLife(root);
   let level = null;
   let room = null;
   let anchors = null;
@@ -25,9 +28,11 @@ export function createPlaces({ engine, rooms, cast, pip, surprises }) {
     anchors = room.anchors?.(level.cols, level.rows, beside) ?? defaultAnchors(level.cols, level.rows);
     rooms.show(room, level.cols, level.rows, engine.preset, level.holes, beside);
     engine.setPlace?.(placeOf(room, level, anchors));
+    life.show(room.life, level);
   }
 
   return {
+    life,
     get anchors() { return anchors; },
     /**
      * @param {{ cols: number, rows: number, holes?: any[] }} next

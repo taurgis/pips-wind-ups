@@ -155,14 +155,17 @@ function floorOf(parts, texture) {
  *   `stage` is given when it is the floor round Pip on the start screen
  * @param {(cols: number, rows: number, d: any, visit: number) => any[]} room.props standing things, the chest included
  * @param {boolean} [room.outdoor] no window lights it
+ * @param {'garden'|'pond'|null} [room.life] what lives round its mat (scene/extras/life.js)
  * @returns {import('../../contracts.js').Room & { visits: import('../../contracts.js').Room[] }}
  */
-export function createRoom({ background, mat, base, ground, props, outdoor = false }) {
+export function createRoom({ background, mat, base, ground, props, outdoor = false, life = null }) {
   /** @param {keyof typeof LIGHTS} light @param {number} visit */
   const onVisit = (light, visit) => ({
     // The day leaves the colour as it was: the floor covers every screen.
     background: light === 'day' ? background : beyond(background, light),
     mist: mistOf(light === 'day' ? background : beyond(background, light), light),
+    /** What lives round the mat (scene/extras/life.js). */
+    life,
 
     build(cols, rows, preset, holes, beside = /** @type {-1|0|1} */ (0)) {
       // Big flat boxes stay true boxes even on Battery saver.

@@ -134,7 +134,7 @@ export const TEACH_KEYS = Object.freeze([
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
 
 /** A room. `build` returns a THREE.Object3D (at most two meshes) in world units; `holes`: missing tiles. `anchors`: where the chest and Pip stand. `mist`: how its surroundings step back. */ /** @typedef {{ background: number, build(cols: number, rows: number, preset: QualityPreset, holes?: Cell[], beside?: -1|0|1): any,
- *              anchors?(cols: number, rows: number, beside?: -1|0|1): any, around?(preset: QualityPreset, stage: any): Generator<undefined, any>, mist?: any }} Room */
+ *              anchors?(cols: number, rows: number, beside?: -1|0|1): any, around?(preset: QualityPreset, stage: any): Generator<undefined, any>, mist?: any, life?: 'garden'|'pond'|null }} Room */
 /** What a toy of a room that came back wears, on the shelf; without it it is plain. @typedef {'spots'|'stripes'} Finish */
 
 /** Space in CSS pixels that the buttons take, which the camera keeps free. `beside`: the buttons stand at the sides, so the chest and Pip stand beside the mat, Pip at the right (1) or the left (-1). @typedef {{ top: number, right: number, bottom: number, left: number, beside?: -1|0|1 }} Insets */

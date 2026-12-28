@@ -55,7 +55,7 @@ export function createBoard(engine) {
   engine.scene.add(root);
   const rooms = createRoomKeeper(root);
   const surprises = createSurprises({ engine, root, rooms, bedtime, calm: () => calm, stir });
-  const places = createPlaces({ engine, rooms, cast, pip, surprises });
+  const places = createPlaces({ engine, rooms, cast, pip, surprises, root }), { life } = places;
   const portraits = createPortraits(engine);
   const props = createProps(root);
 
@@ -300,10 +300,10 @@ export function createBoard(engine) {
     setCalm(next) {
       calm = Boolean(next);
       effects.setCalm(calm);
-      pip.setCalm(calm);
+      pip.setCalm(calm); life.setCalm(calm);
       stir();
     },
-    setExtraClear(on) { engine.setExtraClear?.(on); effects.setExtraClear(on); stir(); },
+    setExtraClear(on) { engine.setExtraClear?.(on); effects.setExtraClear(on); life.setExtraClear(on); stir(); },
     setQuality(preset) {
       engine.setQuality(preset);
       cast.setPreset(engine.preset);
@@ -326,7 +326,7 @@ export function createBoard(engine) {
     party() {
       if (level) effects.winMore(wonAt());
     },
-    answers: (x, y) => surprises.at(x, y) >= 0,
+    answers: (x, y) => surprises.at(x, y) >= 0 || (life.poke(x, y, engine.camera, engine.canvas) && (stir(3), true)),
     /** The room is tidied: see `Board` in contracts.js. */
     async goodNight(toy, onCue) {
       if (!level) return;
@@ -373,7 +373,7 @@ export function createBoard(engine) {
       timeline.update(dt);
       cast.update(dt, calm, (at, heading) => effects.dust(at, heading, 1, 0.6));
       bedtime.update(dt, calm);
-      surprises.update(dt);
+      surprises.update(dt); life.update(dt);
       chevrons.update(dt, calm);
       lights.update(dt);
       effects.update(dt);
@@ -384,7 +384,7 @@ export function createBoard(engine) {
     dispose() {
       halt();
       props.clear();
-      surprises.dispose();
+      surprises.dispose(); life.dispose();
       rooms.dispose();
       portraits.dispose();
       cast.dispose();

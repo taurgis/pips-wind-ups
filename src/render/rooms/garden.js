@@ -212,4 +212,5 @@ export default createRoom({
   ground,
   props,
   outdoor: true,
+  life: 'garden',
 });
