@@ -1,6 +1,7 @@
 name: Checks and deploy
 
-# A pull request runs the checks, a push to main also publishes.
+# A pull request runs the checks, a push to main also publishes. The jobs are those
+# that the Pip games share (pips-engine, .github/workflows/game.yml).
 on:
   push:
     branches: [main]
@@ -21,107 +22,18 @@ permissions:
   contents: read
 
 jobs:
-  # No concurrency group here: every push gets its own result.
-  checks:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
-    outputs:
-      pages: ${{ steps.pages.outputs.enabled }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: All checks and the production build
-        run: npm run verify
-        env:
-          # Public client key; crash reports stay off until a grown-up opts in.
-          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
-          VITE_RELEASE: ${{ github.sha }}
-      # Until the owner turns Pages on (Settings, Pages, Source: GitHub Actions),
-      # there is nothing to deploy to and the deploy job is skipped.
-      - name: Is GitHub Pages on?
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::GitHub Pages is not on yet, so nothing is deployed."
-          fi
-      - uses: actions/upload-pages-artifact@v5
-        if: steps.pages.outputs.enabled == 'true' && github.event_name != 'pull_request'
-        with:
-          path: dist
-
-  # The game in a real browser, on the production build, cut into parts that run
-  # side by side (tests/e2e/parts.mjs). A push plays a choice of the levels, a
-  # run by hand can play all of them (docs/level-plan.md section 4).
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: ${{ fromJSON(inputs.all && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]' || '[1, 2, 3, 4, 5]') }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-        env:
-          PIP_PART: ${{ matrix.part }}
-          PIP_PARTS: ${{ strategy.job-total }}
-          PIP_ALL: ${{ inputs.all }}
-
-  deploy:
-    needs: [checks, e2e]
-    if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+  game:
+    uses: taurgis/pips-engine/.github/workflows/game.yml@cb7e26d33c4d9f16f8039f48ee4c9c0686e649c3
+    # The most that a job there can have; each takes only what it needs.
     permissions:
       contents: read
       deployments: read
       pages: write
       id-token: write
-    # One publish at a time, and none is dropped: with `queue: max` a run that
-    # arrives late cannot cancel a newer one that is waiting or publishing.
-    concurrency:
-      group: pages
-      queue: max
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      # Pushes follow each other fast and their tests do not finish in order. A
-      # run that comes in after a newer one has published publishes nothing.
-      # (GitHub still records it as a deployment; the newer one stays live.)
-      - name: Is a newer version already live?
-        id: newer
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          recent=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=20" --jq '.[] | "\(.id) \(.sha)"')
-          while read -r id sha; do
-            [ -n "$sha" ] && [ "$sha" != "$GITHUB_SHA" ] || continue
-            relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$sha" --jq .status)
-            [ "$relation" = ahead ] || continue
-            published=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq 'any(.state == "success")')
-            if [ "$published" = true ]; then
-              echo "::notice::${sha:0:7} is newer and already live, so this run publishes nothing."
-              echo "found=true" >> "$GITHUB_OUTPUT"
-              break
-            fi
-          done <<< "$recent"
-      - id: deployment
-        if: steps.newer.outputs.found != 'true'
-        uses: actions/deploy-pages@v5
+    with:
+      sentry-dsn: ${{ vars.VITE_SENTRY_DSN }}
+      # The game in a real browser, on the production build, cut into parts that run side by side
+      # (tests/e2e/parts.mjs). A push plays a choice of the levels, a run by hand can play all of
+      # them (docs/level-plan.md section 4).
+      e2e-parts: ${{ inputs.all && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]' || '[1, 2, 3, 4, 5]' }}
+      e2e: PIP_PART=$PART PIP_PARTS=$PARTS PIP_ALL=${{ inputs.all }} npm run e2e
