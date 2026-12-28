@@ -5,7 +5,7 @@ import { shelfPage } from '../../../src/app/shelf.js';
 import { registerMessages } from '../../../src/i18n/index.js';
 import messages from '../../../src/ui/home/messages.js';
 import { createShelf } from '../../../src/ui/home/shelf.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 registerMessages('home', messages);
 

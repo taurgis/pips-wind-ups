@@ -149,4 +149,5 @@ export const SOUNDS = Object.freeze(Object.fromEntries(Object.entries(RECIPES).m
 /** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze(/** @type {import('../contracts.js').SoundName[]} */ (Object.keys(SOUNDS)));
 
+/** @internal For the tests, and for the sound meter of pips-engine, which reads it in its page. */
 export const { effectPlan } = createEffects(SOUNDS);

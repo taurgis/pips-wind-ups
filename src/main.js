@@ -257,7 +257,7 @@ function boot() {
     .catch((error) => console.warn('No offline support this time', error));
 }
 
-// public/unsupported.js sets the flag on a browser that cannot run the game.
+// The engine's unsupported.js, which the build puts in front of the game, sets the flag on a browser that cannot run the game.
 if (!window.__PIP_UNSUPPORTED__) {
   try {
     boot();

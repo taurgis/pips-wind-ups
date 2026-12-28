@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createMake } from '../../src/app/make.js';
 import { createState } from '../../src/app/state.js';
 import { loadStore } from '../../src/platform/store.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** @param {{ keep?: ReturnType<typeof installBrowser> }} [options] `keep`: the same device, a new visit */
 function setUp({ keep = null } = {}) {

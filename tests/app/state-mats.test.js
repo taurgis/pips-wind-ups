@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../../src/app/state.js';
 import { loadStore, resetProgress } from '../../src/platform/store.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const openTab = () => createState(
   { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setExtraClear() {}, setQuality() {} } },

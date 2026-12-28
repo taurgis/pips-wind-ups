@@ -2,16 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { MANIFEST, OFFLINE } from '../../tools/manifest.mjs';
 import { root } from '../helpers/files.mjs';
 
-const config = readFileSync(join(root, 'vite.config.js'), 'utf8');
+test('vite.config.js hands VitePWA the card and the store of tools/manifest.mjs', () => {
+  const config = readFileSync(join(root, 'vite.config.js'), 'utf8');
+  assert.match(config, /manifest: MANIFEST,/);
+  assert.match(config, /workbox: OFFLINE,/);
+});
 
 test('the manifest id keeps the folder, because Pocket Forts shares the origin', () => {
-  assert.match(config, /id: '\/pips-wind-ups\/'/);
+  assert.equal(MANIFEST.id, '/pips-wind-ups/');
 });
 
 test('every install icon exists', () => {
-  const icons = [...config.matchAll(/src: '(icons\/[^']+)'/g)].map((match) => match[1]);
+  const icons = MANIFEST.icons.map((icon) => icon.src);
   assert.equal(icons.length, 4);
   for (const icon of [...icons, 'icons/apple-touch-icon.png', 'favicon.svg']) {
     assert.ok(existsSync(join(root, 'public', icon)), icon);
@@ -31,8 +36,7 @@ function jpegSize(file) {
 }
 
 test('every screenshot exists in the size the manifest names, and stays out of the offline store', () => {
-  const shots = [...config.matchAll(/src: '(screenshots\/[^']+)', sizes: '(\d+x\d+)'/g)];
-  assert.equal(shots.length, 4);
-  for (const [, file, sizes] of shots) assert.equal(jpegSize(join(root, 'public', file)), sizes, file);
-  assert.match(config, /globIgnores: \[[^\]]*'\*\*\/screenshots\/\*\*'/);
+  assert.equal(MANIFEST.screenshots.length, 4);
+  for (const { src, sizes } of MANIFEST.screenshots) assert.equal(jpegSize(join(root, 'public', src)), sizes, src);
+  assert.ok(OFFLINE.globIgnores.includes('**/screenshots/**'));
 });

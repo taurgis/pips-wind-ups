@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LEVELS } from '../../../src/levels/index.js';
 import { createPlayUi } from '../../../src/ui/play/index.js';
 import '../../../src/ui/base/register.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const WAKE = { roads: [], marks: [], tiles: [[0, 0]] };
 

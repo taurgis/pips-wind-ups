@@ -7,7 +7,7 @@ import { registerMessages, setLocale } from '../../../src/i18n/index.js';
 import { SETS } from '../../../src/shared/campaign.js';
 import messages from '../../../src/ui/home/messages.js';
 import { createRooms } from '../../../src/ui/home/rooms.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { ALL_LEVELS } from '../../helpers/all-levels.js';
 import { root } from '../../helpers/files.mjs';
 

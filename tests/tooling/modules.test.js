@@ -1,25 +1,20 @@
 /** Every module of docs/architecture.md section 2 exists and keeps its interface. */
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { moduleRules } from 'pips-engine/testing/code-rules.js';
+import { repo } from '../helpers/files.mjs';
 
 const MODULES = {
-  '../../src/core/session.js': ['createSession'],
-  '../../src/core/solver.js': ['createSolver'],
-  '../../src/render/scene/BoardScene.js': ['createBoard'],
-  '../../src/input/TapInput.js': ['createTapInput'],
-  '../../src/ui/play/index.js': ['createPlayUi'],
-  '../../src/ui/home/index.js': ['createHome'],
-  '../../src/ui/settings/index.js': ['createSettings'],
-  '../../src/audio/index.js': ['createAudio'],
-  '../../src/platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
-  '../../src/i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages'],
-  '../../src/render/engine/Engine.js': ['createEngine'],
-  '../../src/render/shelf/ShelfView.js': ['createShelfView'],
+  'core/session.js': ['createSession'],
+  'core/solver.js': ['createSolver'],
+  'render/scene/BoardScene.js': ['createBoard'],
+  'input/TapInput.js': ['createTapInput'],
+  'ui/play/index.js': ['createPlayUi'],
+  'ui/home/index.js': ['createHome'],
+  'ui/settings/index.js': ['createSettings'],
+  'audio/index.js': ['createAudio'],
+  'platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
+  'i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages'],
+  'render/engine/Engine.js': ['createEngine'],
+  'render/shelf/ShelfView.js': ['createShelfView'],
 };
 
-for (const [path, names] of Object.entries(MODULES)) {
-  test(`${path.replace('../../', '')} exports ${names.join(', ')}`, async () => {
-    const module = await import(path);
-    for (const name of names) assert.equal(typeof module[name], 'function', name);
-  });
-}
+moduleRules({ repo, modules: MODULES });

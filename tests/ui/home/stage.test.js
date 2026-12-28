@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStage } from '../../../src/ui/home/stage.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** @param {Object} [patch] to a view that can do everything */
 function open(patch = {}) {

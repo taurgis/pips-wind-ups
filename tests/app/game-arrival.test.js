@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { settle } from './fake-browser.js';
+import { settle } from 'pips-engine/testing/fake-browser.js';
 import { LEVEL, setUp, solution } from './game-setup.js';
 
 test('the hand and Pip’s line wait until the toys stand', async () => {

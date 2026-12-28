@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStart } from '../../../src/ui/home/start.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** Every selector of the shelf's style sheet, as the classes it asks for. */
 const shelfRules = readFileSync(new URL('../../../src/ui/home/shelf.css', import.meta.url), 'utf8')

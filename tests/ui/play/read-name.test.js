@@ -5,7 +5,7 @@ import { setLocale } from '../../../src/i18n/index.js';
 import { LEVELS } from '../../../src/levels/index.js';
 import { createPlayUi } from '../../../src/ui/play/index.js';
 import '../../../src/ui/base/register.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 function bubble(readable) {
   const browser = installBrowser();

@@ -1,38 +1,22 @@
 /** Taking turns: Pip waits for the effect that tells something, and no two toys call at once. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAudio } from '../../src/audio/index.js';
-import { createReader } from 'pips-engine/audio/read-aloud.js';
-import { effectPlan } from '../../src/audio/effects.js';
 import { planLength } from 'pips-engine/audio/effects.js';
-import { THEMES } from '../../src/audio/music/themes.js';
 import { mulberry32 } from 'pips-engine/audio/music/theory.js';
-import { fakeWindow } from './fake-audio.js';
+import { turnRules, turnsSetup } from 'pips-engine/testing/sound-rules.js';
+import { createAudio } from '../../src/audio/index.js';
+import { effectPlan } from '../../src/audio/effects.js';
+import { THEMES } from '../../src/audio/music/themes.js';
 
 const LINE = 'Oeps, die blijft slapen. Stapje terug?';
 
-/** Music at 0, so that every new source is an effect or Pip. */
-function setup() {
-  const win = fakeWindow();
-  const audio = createAudio({ window: win, document: { hidden: false }, seed: 1 });
-  audio.setVolumes({ music: 0 });
-  audio.unlock();
-  const ctx = win.contexts[0];
-  const sources = () => ctx.nodes.filter((node) => node.kind === 'osc' || node.kind === 'noise');
-  /** The sources that `action` adds. */
-  const added = (action) => {
-    const before = sources().length;
-    action();
-    return sources().slice(before);
-  };
-  /** Move the audio clock on and let the timers that wait run. */
-  const at = (time) => added(() => {
-    ctx.currentTime = time;
-    win.runTimeouts();
-  });
-  return { win, audio, ctx, added, at };
-}
+// Who Pip waits for, and how long, is this game's own rule: below.
+turnRules({
+  createAudio, after: 'snore', quiet: ['tick'],
+  lines: { short: LINE, long: 'Hallo daar, kijk eens goed wie er eerst mag!', read: 'Tik op een speeltje.' },
+});
 
+const setup = () => turnsSetup(createAudio);
 const lengthOf = (name) => planLength(effectPlan(name, THEMES.menu, mulberry32(1)));
 
 for (const effect of ['snore', 'stuck', 'doze']) {
@@ -60,52 +44,6 @@ test('after a long effect Pip waits one second at most', () => {
   audio.sfx('solved');
   assert.equal(at(0.06).length, 0);
   assert.ok(at(1.07).length > 0);
-});
-
-test('without an effect Pip is heard after a moment', () => {
-  const { audio, at } = setup();
-  audio.pipSay(LINE);
-  assert.ok(at(0.06).length > 0);
-});
-
-test('the last of two lines wins', () => {
-  const one = setup();
-  one.audio.pipSay(LINE);
-  const line = one.at(0.06).length;
-  const { audio, at } = setup();
-  audio.pipSay('Hallo daar, kijk eens goed wie er eerst mag!');
-  audio.pipSay(LINE);
-  assert.equal(at(0.06).length, line);
-  assert.equal(at(3).length, 0);
-});
-
-test('Step back, a button, a new screen, muting, hiding and reading aloud each drop the waiting line', () => {
-  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, {
-    synth: { getVoices: () => [{ name: 'Xander', lang: 'nl-NL', localService: true }], speak() {}, cancel() {} },
-    Utterance: class {},
-    setTimer: () => 1,
-    clearTimer() {},
-  });
-  const drops = {
-    undo: (audio) => audio.sfx('undo'),
-    button: (audio) => audio.sfx('button', { keep: true }),
-    home: (audio) => audio.scene('menu'),
-    mute: (audio) => audio.setMuted(true),
-    hidden: (audio) => audio.suspend(),
-    reading: () => reader.speak('Tik op een speeltje.'),
-  };
-  for (const [name, drop] of Object.entries(drops)) {
-    const { audio, at } = setup();
-    audio.sfx('snore');
-    audio.pipSay(LINE);
-    drop(audio);
-    reader.stop();
-    audio.setMuted(false);
-    audio.resume();
-    // Let every timer run, long after the line's turn: nothing may sound any more.
-    const later = [...at(2), ...at(5)];
-    assert.equal(later.length, 0, name);
-  }
 });
 
 test('a toy calls when it drives; one that follows within a quarter of a second only rattles', () => {

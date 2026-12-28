@@ -49,6 +49,5 @@
       }
     }
   ],
-  // public/unsupported.js is ES5 on purpose; tools/compat-lint.mjs checks it.
   "ignorePatterns": ["dist/**", "dev-dist/**", "node_modules/**", "docs/**", "public/**", "tools/*.html"]
 }

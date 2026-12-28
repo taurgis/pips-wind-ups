@@ -8,7 +8,7 @@ import '../../../src/ui/base/register.js';
 import { LONG_KINDS, drawMat, matName, miniMat } from '../../../src/ui/base/mini-mat.js';
 import messages from '../../../src/ui/base/messages.js';
 import { createRooms } from '../../../src/ui/home/rooms.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const classes = (node) => [...node.walk()].map((child) => child.getAttribute?.('class') || child.className).filter(Boolean);
 const count = (node, name) => classes(node).filter((own) => own === name).length;

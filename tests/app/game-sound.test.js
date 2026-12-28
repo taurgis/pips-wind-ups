@@ -6,7 +6,7 @@ import { keyNote } from 'pips-engine/audio/steps.js';
 import { THEMES } from '../../src/audio/music/themes.js';
 import { mulberry32 } from 'pips-engine/audio/music/theory.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { settle } from './fake-browser.js';
+import { settle } from 'pips-engine/testing/fake-browser.js';
 import { LEVEL, setUp, solution } from './game-setup.js';
 
 /** Play one tap to its end, with the cues the board would give. */

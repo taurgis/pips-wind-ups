@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dawn, isEvening } from '../../src/app/evening.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { settle } from './fake-browser.js';
+import { settle } from 'pips-engine/testing/fake-browser.js';
 import {
   free, LEVEL, ONE_PAGE, setUp, solution, START, upTo, wrongTap,
 } from './game-setup.js';
