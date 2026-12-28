@@ -112,7 +112,7 @@ Sound names for `sfx`: `wind`, `drive`, `chest` (with `count` and `total` for th
 | `src/audio/` | This game's tunes, themes, effects and toy voices. What plays them, Pip's voice and reading aloud come from pips-engine (`audio/`) |
 | `src/platform/` | Save, offline and updates, install, play limits, crash reports |
 | `src/i18n/` | Lookup, detection, plurals, list of languages (pips-engine `i18n/`) |
-| `tools/` | Level checker and finder, galleries, sound meter, icons and screenshots, the privacy page, licence and compatibility checks |
+| `tools/` | Level checker and finder, galleries, sound meter, icons and screenshots, the privacy page, licence, compatibility and screen checks. The licence, compatibility, screen and lint rules and the making of the privacy page are pips-engine's (`tools/check/`); what stays here names them and says what is this game's |
 | `tests/` | The same folders as `src/`; `tests/e2e/` plays the built game in a browser |
 
 Which files a change touches: [how-to.md](how-to.md).
