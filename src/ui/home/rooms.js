@@ -9,6 +9,7 @@
 import 'pips-engine/ui/walk/walk.css';
 import './places/places.css';
 import './house.css';
+import { createPages } from 'pips-engine/ui/walk/pages.js';
 import { t } from '../../i18n/index.js';
 import { LEVELS_PER_SET, SETS, levelAt, roomOfSet } from '../../shared/campaign.js';
 import { keyEmblem } from '../base/brand.js';
@@ -67,7 +68,7 @@ export function createRooms({ callbacks, back }) {
   /** Where Pip is: in the room of Next, or in the last one when everything is solved. */
   const here = next === null ? sets.length : setOfLevel(levels, next);
 
-  const title = el('h1', { text: t('home.rooms') });
+  const title = el('h1');
   // From level 8 on, without any announcement: the way to mats of your own.
   const mats = solved.includes(MATS_AFTER) && el('button', {
     class: 'btn home-mats', 'data-key': 'mats', 'aria-label': t('home.mats'), onClick: callbacks.onMats,
@@ -75,12 +76,6 @@ export function createRooms({ callbacks, back }) {
   const node = el('main', { class: 'home home--rooms' }, [
     el('header', { class: `home-head${mats ? ' home-head--mats' : ''}` }, [back, title, ...(mats ? [mats] : [])]),
   ]);
-  /** @type {HTMLElement} the house, or one room of it */
-  let body;
-  /** The set whose room is open, and what takes it off the device's back button. */
-  let open = null;
-  let leaveRoom = null;
-
   /** A tidied room shows the toy that it gave, another one its sign. */
   function stop(set) {
     const done = tidy(set);
@@ -93,7 +88,7 @@ export function createRooms({ callbacks, back }) {
       'aria-label': done ? `${name}, ${t('home.levelDone', { n: range(set) })}` : name,
       onClick: () => {
         callbacks.onSfx('button');
-        showRoom(set);
+        pages.show(set);
       },
     }, [drawing, el('span', { class: 'home-range', dir: 'ltr', text: range(set) }), ...(done ? [icon('check', 'home')] : [])]);
   }
@@ -122,67 +117,33 @@ export function createRooms({ callbacks, back }) {
     }, parts);
   }
 
-  const house = () => el('div', { class: 'home-field' }, [el('div', { class: 'home-house' }, [
-    el('div', { class: 'home-lawn' }, [trackIn(tidy(1))]),
-    ...sets.map((_, i) => storey(i + 1)),
-    roof(),
-    keyEmblem(),
-  ])]);
-
-  const room = (set) => el('div', { class: `home-field home-inside ${roomClass(set)}` }, [
-    el('div', { class: 'home-levels' }, sets[set - 1].map((slot) => levelButton(slot, levels.find((level) => level.id === slot.id), callbacks.onPlay))),
-  ]);
-
-  function put(page) {
-    body?.remove();
-    body = page;
-    node.append(body);
-  }
-
-  /** Bring the stop of a set into view. */
-  function look(set) {
-    const button = /** @type {HTMLElement | null} */ (body.querySelector(`[data-key="room-${set}"]`));
-    button?.scrollIntoView?.({ block: 'center' });
-    return button ?? back;
-  }
-
-  function showRoom(set) {
-    open = set;
-    title.textContent = setName(set);
-    title.className = 'is-long';
-    put(room(set));
-    leaveRoom = callbacks.onLayer('room', () => {
-      leaveRoom = null;
-      closeRoom();
-    });
-    back.focus();
-  }
-
-  function closeRoom() {
-    leaveRoom?.();
-    leaveRoom = null;
-    const left = open;
-    open = null;
+  function house() {
     title.textContent = t('home.rooms');
     title.className = '';
-    put(house());
-    look(left).focus();
+    return el('div', { class: 'home-field' }, [el('div', { class: 'home-house' }, [
+      el('div', { class: 'home-lawn' }, [trackIn(tidy(1))]),
+      ...sets.map((_, i) => storey(i + 1)),
+      roof(),
+      keyEmblem(),
+    ])]);
   }
 
-  put(house());
-  return {
-    node,
-    /** Call once the node is on the page. @returns {HTMLElement} what to focus */
-    draw: () => look(here),
-    /** The back button: from a room to the house. @returns {boolean} whether it did */
-    back() {
-      if (open === null) return false;
-      closeRoom();
-      return true;
+  function room(set) {
+    title.textContent = setName(set);
+    title.className = 'is-long';
+    return el('div', { class: `home-field home-inside ${roomClass(set)}` }, [
+      el('div', { class: 'home-levels' }, sets[set - 1].map((slot) => levelButton(slot, levels.find((level) => level.id === slot.id), callbacks.onPlay))),
+    ]);
+  }
+
+  const pages = createPages({
+    node, back, layer: 'room', onLayer: callbacks.onLayer, overview: house, inside: room,
+    /** Bring the stop of a set into view. */
+    look(set) {
+      const button = /** @type {HTMLElement | null} */ (node.querySelector(`[data-key="room-${set ?? here}"]`));
+      button?.scrollIntoView?.({ block: 'center' });
+      return button;
     },
-    close() {
-      leaveRoom?.();
-      leaveRoom = null;
-    },
-  };
+  });
+  return { node, draw: pages.draw, back: pages.back, close: pages.close };
 }
