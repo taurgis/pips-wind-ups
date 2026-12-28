@@ -45,6 +45,8 @@
 .play-bottom .btn { flex: 1 1 0; flex-direction: column; gap: 2px; min-width: min-content; max-width: 240px; padding: var(--space-1); font-family: var(--display); }
 /* A button with one long word is as wide as the word: "Recommencer" stays whole. */
 .play-bottom .btn span { min-width: 0; }
+/* As large as in the other Pip games: a child finds Again and Step back by their drawing. */
+.play-bottom .play-icon { width: 34px; height: 34px; }
 .left-handed .play-bottom { flex-direction: row-reverse; }
 /* No dead strip under these or beside them: a child misses there, so an unseen
  * rim (3 px of it the border) reaches to the edge of the screen. Where the two
@@ -370,7 +372,6 @@
   .play-top .play-icon { width: 34px; height: 34px; }
   .play-top [data-key="home"] { min-width: var(--button); min-height: var(--button); }
   .play-bottom .btn { max-width: 300px; font-size: 24px; }
-  .play-bottom .play-icon { width: 34px; height: 34px; }
   .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
   .play-bubble .play-icon { width: 30px; height: 30px; }
   .play-wish .play-wish-toy, .play-wish .play-wish-toy canvas { width: 76px !important; height: 76px !important; }

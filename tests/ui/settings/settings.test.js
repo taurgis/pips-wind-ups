@@ -184,12 +184,12 @@ test('the corner has five parts, one open at a time', async () => {
   assert.deepEqual(chosen(), ['tab-time']);
 });
 
-test('accessibility holds the same four switches, each with what it does', () => {
+test('accessibility holds the switches of the series, each with what it does', () => {
   const ui = setUp({ voice: false });
   ui.settings.open('settings');
   ui.enterCorner('access');
   const switches = ui.all().filter((node) => node.getAttribute('role') === 'switch');
-  assert.deepEqual(switches.map((node) => node.getAttribute('data-key')), ['sound', 'readAloud', 'calm', 'leftHanded']);
+  assert.deepEqual(switches.map((node) => node.getAttribute('data-key')), ['extraClear', 'sound', 'readAloud', 'calm', 'leftHanded']);
   assert.match(ui.text(), /no voice for this language/);
   assert.ok(ui.find('readAloud').disabled);
   ui.press('leftHanded');

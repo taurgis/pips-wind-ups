@@ -128,7 +128,7 @@ export const TEACH_KEYS = Object.freeze([
  *   canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly beat: number, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void,
- *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown>, setPlace?(place: any): void
+ *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown>, setPlace?(place: any): void, setExtraClear?(on: boolean): void
  * }} Engine */
 // render: `lively` false is a picture at the resting rate. Only lively ones feed the automatic
 // quality watch, and shadows are redrawn on each of them, but only ten times a second otherwise.
@@ -180,7 +180,7 @@ export const TEACH_KEYS = Object.freeze([
  *   show(position: Position, canGo: number[]): void,
  *   pick(x: number, y: number, landing?: boolean): number, mark(way: number[] | number | null): number, readonly marked: number,
  *   screenOf(what: number | Cell | 'pip' | 'chest' | 'bed' | `surprise${number}`): Point,
- *   setCalm(calm: boolean): void,
+ *   setCalm(calm: boolean): void, setExtraClear(on: boolean): void,
  *   setQuality(preset: QualityPreset): void,
  *   setInsets(insets: Insets): void,
  *   portrait(kind: string, color?: number, background?: string, hat?: boolean, finish?: Finish): HTMLElement | null,

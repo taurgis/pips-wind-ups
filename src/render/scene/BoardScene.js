@@ -71,10 +71,9 @@ export function createBoard(engine) {
   let lingering = 0; // seconds that every frame is still drawn
 
   /**
-   * Something moves or has changed: draw every frame for this long. Tweens,
-   * sparks, tile lights and Pip's timed poses are seen by `lively` itself;
-   * any other movement has to call this, or it is drawn 30 times a second at
-   * most and not at all in calm motion.
+   * Something moves or has changed: draw every frame for this long. Tweens, sparks,
+   * tile lights and Pip's timed poses are seen by `lively` itself; any other movement
+   * has to call this, or it is drawn 30 times a second at most, in calm motion not at all.
    */
   function stir(seconds = SETTLE) {
     lingering = Math.max(lingering, seconds);
@@ -304,6 +303,7 @@ export function createBoard(engine) {
       pip.setCalm(calm);
       stir();
     },
+    setExtraClear(on) { engine.setExtraClear?.(on); effects.setExtraClear(on); stir(); },
     setQuality(preset) {
       engine.setQuality(preset);
       cast.setPreset(engine.preset);

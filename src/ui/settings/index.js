@@ -23,5 +23,5 @@ registerMessages('settings', messages);
 export const createSettings = (callbacks) => shared(
   null,
   callbacks && { ...callbacks, privacyPage: () => './privacy.html' },
-  { opened: watchMore },
+  { opened: watchMore, extraClear: true },
 );

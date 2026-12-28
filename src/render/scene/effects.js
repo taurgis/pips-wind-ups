@@ -121,6 +121,7 @@ export function createEffects(camera) {
   let marks = [];
   let clouds = [];
   let calm = false;
+  let clear = false; // "Extra clear": no stars
 
   /** Notes and "!" share their mesh, so the newer sort takes it over. */
   function mark(entry, note) {
@@ -192,7 +193,7 @@ export function createEffects(camera) {
 
   /** The first place, and others spread evenly over the rest, a toy's height above the mat. */
   function burstAt([first, ...rest], how) {
-    if (calm) return;
+    if (calm || clear) return;
     const step = Math.max(1, rest.length / (PLACES - 1));
     const picked = Array.from({ length: Math.min(rest.length, PLACES - 1) }, (_, i) => rest[Math.floor(i * step)]);
     stars.burst([first, ...picked].map(({ x, y = 0, z }) => /** @type {[number, number, number]} */ ([x, Math.max(y, 0.4), z])), how);
@@ -261,6 +262,11 @@ export function createEffects(camera) {
       }
       const end = to ?? { x: x + (Math.random() - 0.5) * 0.4, y: y + 0.55, z: z - 0.2 };
       mark({ x, y, z, tx: end.x, ty: end.y, tz: end.z, seconds, lift: to ? 0.45 : 0, size: to ? 1.15 : 0.8, phase: Math.random() * 6 }, true);
+    },
+    /** @param {boolean} on "Extra clear": a win without stars. */
+    setExtraClear(on) {
+      clear = on;
+      if (on) stars.clear();
     },
     setCalm(next) {
       calm = next;

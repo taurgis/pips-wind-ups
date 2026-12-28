@@ -27,7 +27,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "@sentry/browser": "11.28.0",
-    "pips-engine": "github:taurgis/pips-engine#b6fbc2092ad08d59c4629a4d2dea0e19b5a031c9",
+    "pips-engine": "github:taurgis/pips-engine#97d163c94f19e03f5099e7a22c7fbe89427ead26",
     "three": "0.187.0"
   },
   "devDependencies": {

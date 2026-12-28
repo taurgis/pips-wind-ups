@@ -20,6 +20,7 @@ import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
 import { visitOf } from './shared/campaign.js';
+import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { isCalm, onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { watchTurn } from './ui/base/turn.js';
@@ -229,6 +230,7 @@ function boot() {
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
   onSystemCalm(() => applyPreferences(state.save, state.save, parts));
+  onSystemContrast(() => applyPreferences(state.save, state.save, parts));
 
   state.apply();
   showHome();

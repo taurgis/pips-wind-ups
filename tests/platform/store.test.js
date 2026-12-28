@@ -57,6 +57,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     localeChosen: false,
     quality: 'auto',
     calm: false,
+    extraClear: false,
     readAloud: true,
     leftHanded: false,
     parental: { limitMin: 0, breakEvery: 0 },
@@ -83,6 +84,7 @@ test('every field survives saving and loading', () => {
     localeChosen: true,
     quality: 'saver',
     calm: true,
+    extraClear: true,
     readAloud: false,
     leftHanded: true,
     parental: { limitMin: 30, breakEvery: 5 },
@@ -294,8 +296,9 @@ test('a save written before the shared facts still loads, with its progress and 
   assert.deepEqual(save.playToday, { day: '2026-12-21', seconds: 125, bonus: 15, levels: 2, sinceBreak: 2 });
   assert.deepEqual(save.mix, { master: 1, music: 1, sfx: 0.8 }, 'the old volumes are not read');
   // The same save, with the sliders of today in place of the old `volumes`, no clever moment yet, and
-  // the toys of its solved levels kept, no level left half played, and six empty places for mats.
-  const after = '{"version":1,"checksum":"58874fad","data":{"solved":[1,2,3,9],"feats":[],"kept":[1,2,3,9],"newest":null,"halfway":null,"mats":[null,null,null,null,null,null],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
+  // the toys of its solved levels kept, no level left half played, six empty places for mats,
+  // and "Extra clear" off.
+  const after = '{"version":1,"checksum":"be4e6b25","data":{"solved":[1,2,3,9],"feats":[],"kept":[1,2,3,9],"newest":null,"halfway":null,"mats":[null,null,null,null,null,null],"muted":true,"soundChosen":false,"mix":{"master":1,"music":1,"sfx":0.8},"locale":"en","localeChosen":false,"quality":"auto","calm":false,"extraClear":false,"readAloud":true,"leftHanded":false,"parental":{"limitMin":30,"breakEvery":5},"playToday":{"day":"2026-12-21","seconds":125,"bonus":15,"levels":2,"sinceBreak":2},"crashReports":false,"crashPromptDismissed":false}}';
   assert.equal(exportSave(save), after);
 });
 

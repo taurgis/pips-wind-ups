@@ -125,12 +125,12 @@ testInTurn('no dead strip between a button and the edge of the screen', { timeou
   await page.waitForSelector('.play-bottom');
   await reaches(page, [
     ['.play [data-key="home"]', 'top'], ['.play [data-key="home"]', 'left'],
-    ['.play [data-key="undo"]', 'bottom'], ['.play [data-key="undo"]', 'left'],
-    ['.play [data-key="restart"]', 'bottom'], ['.play [data-key="restart"]', 'right'],
+    ['.play [data-key="restart"]', 'bottom'], ['.play [data-key="restart"]', 'left'],
+    ['.play [data-key="undo"]', 'bottom'], ['.play [data-key="undo"]', 'right'],
   ]);
   // On its side the two stand above each other.
   await page.setViewportSize({ width: 667, height: 375 });
-  await reaches(page, [['.play [data-key="undo"]', 'right'], ['.play [data-key="restart"]', 'right'], ['.play [data-key="restart"]', 'bottom']]);
+  await reaches(page, [['.play [data-key="restart"]', 'right'], ['.play [data-key="undo"]', 'right'], ['.play [data-key="undo"]', 'bottom']]);
   assert.deepEqual(problems, []);
   await context.close();
 });

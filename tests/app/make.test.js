@@ -16,7 +16,7 @@ function setUp({ keep = null } = {}) {
   const browser = installBrowser();
   if (storage) browser.window.localStorage = storage;
   const state = createState(
-    { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setQuality() {} } },
+    { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setExtraClear() {}, setQuality() {} } },
     { onApplied() {}, onCrash() {} },
   );
   const seen = { said: [], glows: [], hands: [], sounds: [], moods: [], nods: [], lists: [], editors: [], played: [], taps: [], covers: [], left: 0, closed: 0, loaded: null, tired: false, refused: [] };

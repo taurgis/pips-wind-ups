@@ -28,14 +28,14 @@ export function createActions({ prize, last, rest, choice, wish, own }, callback
   let primary;
   if (over) primary = button('home', 'home', callbacks.onHome, 'btn--primary');
   // A mat of the child's own: once more, or back to making it.
-  else if (own) primary = button('again', 'restart', callbacks.onAgain, 'btn--primary');
+  else if (own) primary = button('again', 'again', callbacks.onAgain, 'btn--primary');
   else if (last) primary = button('shelf', 'shelf', callbacks.onShelf, 'btn--primary');
   // After a tidied room, Next shows the drawing of the room that comes.
   else primary = button('next', prize?.nextRoom ? `room${prize.nextRoom}` : 'next', callbacks.onNext, 'btn--primary', two?.next);
   // Home alone when the day is used up. A break leaves the rest: playing on is allowed.
   if (over) return { primary, below: null };
   if (own) return { primary, below: button('change', 'pencil', callbacks.onChange, 'btn--small play-again') };
-  const again = button('again', 'restart', callbacks.onAgain, 'btn--small play-again');
+  const again = button('again', 'again', callbacks.onAgain, 'btn--small play-again');
   if (wish) offerWish(again, wish);
   if (!two) return { primary, below: again };
 

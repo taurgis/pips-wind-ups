@@ -8,7 +8,7 @@ import { installBrowser } from './fake-browser.js';
 
 const parts = {
   audio: { setVolumes() {}, setMuted() {} },
-  board: { setCalm() {}, setQuality() {} },
+  board: { setCalm() {}, setExtraClear() {}, setQuality() {} },
 };
 
 function setUp(parental = { limitMin: 0, breakEvery: 0 }) {
