@@ -42,11 +42,14 @@ test('a part that does not exist fails instead of testing nothing', () => {
   }
 });
 
+// The jobs are the shared workflow's (pips-engine, .github/workflows/game.yml). That every part runs,
+// is told how many there are, and that nothing is published unless all pass, is tested there
+// (tests/tooling/workflow.test.js). Here: that this game uses it and asks for every part.
 test('the workflow runs every part and publishes only after all of them', () => {
+  assert.match(workflow, /uses: taurgis\/pips-engine\/\.github\/workflows\/game\.yml@[0-9a-f]{40}\n/);
   // Every list of parts the matrix can take: 1, 2, 3 and so on, with none left out.
-  const lists = [...workflow.match(/^ +part: .*$/m)[0].matchAll(/\[[\d, ]+\]/g)].map(([list]) => JSON.parse(list));
+  const lists = [...workflow.match(/^ +e2e-parts: .*$/m)[0].matchAll(/\[[\d, ]+\]/g)].map(([list]) => JSON.parse(list));
   assert.ok(lists.length > 0);
   for (const parts of lists) assert.deepEqual(parts, parts.map((_, i) => i + 1));
-  assert.match(workflow, /PIP_PARTS: \$\{\{ strategy\.job-total \}\}/);
-  assert.match(workflow, /needs: \[checks, e2e\]/);
+  assert.match(workflow, /^ +e2e: PIP_PART=\$PART PIP_PARTS=\$PARTS .*npm run e2e$/m);
 });
