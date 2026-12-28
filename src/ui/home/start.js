@@ -12,6 +12,7 @@ import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { visitOf } from '../../shared/campaign.js';
 import { nextLevel } from './progress.js';
+import { waySign } from './way-sign.js';
 
 const labelled = (drawing, key) => [icon(drawing, 'home'), el('span', { text: t(key) })];
 
@@ -47,7 +48,7 @@ export function createStart({ callbacks, go }) {
   ]);
   const place = (name) => el('button', {
     class: `btn home-go home-go--${name}`, 'data-key': name, onClick: () => go(name),
-  }, labelled(name, `home.${name}`));
+  }, name === 'rooms' ? [waySign(), el('span', { text: t('home.rooms') })] : labelled(name, `home.${name}`));
   const places = { rooms: place('rooms'), shelf: place('shelf') };
 
   // The language in its own name, so that it is found by someone who reads no other.
