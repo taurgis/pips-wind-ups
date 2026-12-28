@@ -13,6 +13,7 @@ import { icon } from '../base/icons.js';
 import { visitOf } from '../../shared/campaign.js';
 import { nextLevel } from './progress.js';
 import { waySign } from './way-sign.js';
+import { updateBanner } from 'pips-engine/ui/update/index.js';
 
 const labelled = (drawing, key) => [icon(drawing, 'home'), el('span', { text: t(key) })];
 
@@ -87,10 +88,6 @@ export function createStart({ callbacks, go }) {
   }, [icon('settings', 'home')]);
 
   const actions = [play, el('div', { class: 'home-places' }, [places.rooms, places.shelf])];
-  if (updateReady) {
-    actions.push(el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: callbacks.onUpdate },
-      labelled('restart', 'home.update')));
-  }
 
   const stage = el('div', { class: 'home-stage' });
   const open = el('div', { class: 'home-open', 'aria-hidden': 'true' });
@@ -104,6 +101,7 @@ export function createStart({ callbacks, go }) {
     ]),
     stage,
     el('div', { class: 'home-actions' }, actions),
+    ...(updateReady ? [updateBanner({ onUpdate: () => callbacks.onUpdate() })] : []),
   ]);
   return { node, stage, open, behind, focus: { play, ...places }, syncSound };
 }
