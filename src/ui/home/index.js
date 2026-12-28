@@ -4,6 +4,7 @@
  */
 
 import './home.css';
+import 'pips-engine/ui/update/update.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';

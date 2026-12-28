@@ -9,7 +9,6 @@ export default {
     askSound: 'Geluid aan?',
     language: 'Taal',
     settings: 'Instellingen',
-    update: 'Bijwerken',
     back: 'Terug',
     level: 'Level {n}',
     levelDone: 'Level {n}, klaar',
@@ -27,7 +26,6 @@ export default {
     askSound: 'Sound on?',
     language: 'Language',
     settings: 'Settings',
-    update: 'Update',
     back: 'Back',
     level: 'Level {n}',
     levelDone: 'Level {n}, done',
@@ -38,7 +36,7 @@ export default {
   de: {
     mats: 'Meine Matten',
     title: 'Pip’s Wind-Ups', play: 'Spielen', rooms: 'Zimmer', shelf: 'Regal',
-    soundOn: 'Ton an', askSound: 'Ton an?', language: 'Sprache', settings: 'Einstellungen', update: 'Aktualisieren', back: 'Zurück',
+    soundOn: 'Ton an', askSound: 'Ton an?', language: 'Sprache', settings: 'Einstellungen', back: 'Zurück',
     level: 'Level {n}', levelDone: 'Level {n}, geschafft', levelLocked: 'Level {n}, noch zu',
     shelfRooms: 'Aufgeräumte Zimmer', shelfMoments: 'Schlaue Momente', shelfBefore: 'Von früher', readAloud: 'Vorlesen',
     room: { 1: 'Spielzimmer', 2: 'Badezimmer', 3: 'Küche', 4: 'Garten', 5: 'Dachboden', 6: 'Teich', 7: 'Uhrmacher', 8: 'Spielzeugladen', 9: 'Schlafzimmer', 10: 'Jahrmarkt' },
@@ -46,7 +44,7 @@ export default {
   fr: {
     mats: 'Mes tapis',
     title: 'Pip’s Wind-Ups', play: 'Jouer', rooms: 'Pièces', shelf: 'Étagère',
-    soundOn: 'Mettre le son', askSound: 'Avec le son ?', language: 'Langue', settings: 'Réglages', update: 'Mettre à jour', back: 'Retour',
+    soundOn: 'Mettre le son', askSound: 'Avec le son ?', language: 'Langue', settings: 'Réglages', back: 'Retour',
     level: 'Niveau {n}', levelDone: 'Niveau {n}, réussi', levelLocked: 'Niveau {n}, encore fermé',
     shelfRooms: 'Pièces rangées', shelfMoments: 'Moments malins', shelfBefore: 'D’avant', readAloud: 'Lis-moi',
     room: { 1: 'Salle de jeux', 2: 'Salle de bain', 3: 'Cuisine', 4: 'Jardin', 5: 'Grenier', 6: 'Étang', 7: 'Horloger', 8: 'Magasin de jouets', 9: 'Chambre', 10: 'Fête foraine' },
@@ -54,7 +52,7 @@ export default {
   es: {
     mats: 'Mis alfombras',
     title: 'Pip’s Wind-Ups', play: 'Jugar', rooms: 'Cuartos', shelf: 'Estante',
-    soundOn: 'Poner sonido', askSound: '¿Con sonido?', language: 'Idioma', settings: 'Ajustes', update: 'Actualizar', back: 'Atrás',
+    soundOn: 'Poner sonido', askSound: '¿Con sonido?', language: 'Idioma', settings: 'Ajustes', back: 'Atrás',
     level: 'Nivel {n}', levelDone: 'Nivel {n}, superado', levelLocked: 'Nivel {n}, aún cerrado',
     shelfRooms: 'Cuartos ordenados', shelfMoments: 'Momentos de ingenio', shelfBefore: 'De antes', readAloud: 'Léemelo',
     room: { 1: 'Cuarto de juegos', 2: 'Baño', 3: 'Cocina', 4: 'Jardín', 5: 'Desván', 6: 'Estanque', 7: 'Relojería', 8: 'Juguetería', 9: 'Dormitorio', 10: 'Feria' },
@@ -62,7 +60,7 @@ export default {
   pt: {
     mats: 'Meus tapetes',
     title: 'Pip’s Wind-Ups', play: 'Jogar', rooms: 'Cômodos', shelf: 'Prateleira',
-    soundOn: 'Ligar som', askSound: 'Ligar o som?', language: 'Idioma', settings: 'Ajustes', update: 'Atualizar', back: 'Voltar',
+    soundOn: 'Ligar som', askSound: 'Ligar o som?', language: 'Idioma', settings: 'Ajustes', back: 'Voltar',
     level: 'Fase {n}', levelDone: 'Fase {n}, concluída', levelLocked: 'Fase {n}, ainda trancada',
     shelfRooms: 'Cômodos arrumados', shelfMoments: 'Momentos espertos', shelfBefore: 'De antes', readAloud: 'Ler para mim',
     room: { 1: 'Brinquedoteca', 2: 'Banheiro', 3: 'Cozinha', 4: 'Jardim', 5: 'Sótão', 6: 'Lagoa', 7: 'Relojoaria', 8: 'Loja de brinquedos', 9: 'Quarto', 10: 'Parque de diversões' },
@@ -70,7 +68,7 @@ export default {
   it: {
     mats: 'I miei tappeti',
     title: 'Pip’s Wind-Ups', play: 'Gioca', rooms: 'Stanze', shelf: 'Mensola',
-    soundOn: 'Attiva audio', askSound: 'Accendo l’audio?', language: 'Lingua', settings: 'Impostazioni', update: 'Aggiorna', back: 'Indietro',
+    soundOn: 'Attiva audio', askSound: 'Accendo l’audio?', language: 'Lingua', settings: 'Impostazioni', back: 'Indietro',
     level: 'Livello {n}', levelDone: 'Livello {n}, finito', levelLocked: 'Livello {n}, ancora chiuso',
     shelfRooms: 'Stanze in ordine', shelfMoments: 'Momenti furbi', shelfBefore: 'Di prima', readAloud: 'Leggimelo',
     room: { 1: 'Stanza dei giochi', 2: 'Bagno', 3: 'Cucina', 4: 'Giardino', 5: 'Soffitta', 6: 'Stagno', 7: 'Orologiaio', 8: 'Negozio di giocattoli', 9: 'Cameretta', 10: 'Luna park' },
@@ -78,7 +76,7 @@ export default {
   pl: {
     mats: 'Moje maty',
     title: 'Pip’s Wind-Ups', play: 'Graj', rooms: 'Pokoje', shelf: 'Półka',
-    soundOn: 'Włącz dźwięk', askSound: 'Włączyć dźwięk?', language: 'Język', settings: 'Ustawienia', update: 'Aktualizuj', back: 'Wstecz',
+    soundOn: 'Włącz dźwięk', askSound: 'Włączyć dźwięk?', language: 'Język', settings: 'Ustawienia', back: 'Wstecz',
     level: 'Poziom {n}', levelDone: 'Poziom {n}, ukończony', levelLocked: 'Poziom {n}, jeszcze zamknięty',
     shelfRooms: 'Posprzątane pokoje', shelfMoments: 'Sprytne chwile', shelfBefore: 'Z dawniej', readAloud: 'Przeczytaj',
     room: { 1: 'Pokój zabaw', 2: 'Łazienka', 3: 'Kuchnia', 4: 'Ogród', 5: 'Strych', 6: 'Staw', 7: 'Zegarmistrz', 8: 'Sklep z zabawkami', 9: 'Sypialnia', 10: 'Wesołe miasteczko' },
@@ -86,7 +84,7 @@ export default {
   tr: {
     mats: 'Matlarım',
     title: 'Pip’s Wind-Ups', play: 'Oyna', rooms: 'Odalar', shelf: 'Raf',
-    soundOn: 'Sesi aç', askSound: 'Ses olsun mu?', language: 'Dil', settings: 'Ayarlar', update: 'Güncelle', back: 'Geri',
+    soundOn: 'Sesi aç', askSound: 'Ses olsun mu?', language: 'Dil', settings: 'Ayarlar', back: 'Geri',
     level: 'Bölüm {n}', levelDone: 'Bölüm {n}, tamam', levelLocked: 'Bölüm {n}, henüz kilitli',
     shelfRooms: 'Toplanan odalar', shelfMoments: 'Akıllı anlar', shelfBefore: 'Eskiden kalanlar', readAloud: 'Bana oku',
     room: { 1: 'Oyun odası', 2: 'Banyo', 3: 'Mutfak', 4: 'Bahçe', 5: 'Tavan arası', 6: 'Gölet', 7: 'Saatçi', 8: 'Oyuncakçı', 9: 'Yatak odası', 10: 'Lunapark' },
@@ -94,7 +92,7 @@ export default {
   id: {
     mats: 'Alasku',
     title: 'Pip’s Wind-Ups', play: 'Main', rooms: 'Ruangan', shelf: 'Rak',
-    soundOn: 'Nyalakan suara', askSound: 'Nyalakan suara?', language: 'Bahasa', settings: 'Pengaturan', update: 'Perbarui', back: 'Kembali',
+    soundOn: 'Nyalakan suara', askSound: 'Nyalakan suara?', language: 'Bahasa', settings: 'Pengaturan', back: 'Kembali',
     level: 'Level {n}', levelDone: 'Level {n}, selesai', levelLocked: 'Level {n}, masih terkunci',
     shelfRooms: 'Ruangan yang rapi', shelfMoments: 'Momen cerdik', shelfBefore: 'Dari dulu', readAloud: 'Bacakan',
     room: { 1: 'Ruang bermain', 2: 'Kamar mandi', 3: 'Dapur', 4: 'Taman', 5: 'Loteng', 6: 'Kolam', 7: 'Tukang jam', 8: 'Toko mainan', 9: 'Kamar tidur', 10: 'Pasar malam' },
@@ -102,7 +100,7 @@ export default {
   ru: {
     mats: 'Мои коврики',
     title: 'Pip’s Wind-Ups', play: 'Играть', rooms: 'Комнаты', shelf: 'Полка',
-    soundOn: 'Включить звук', askSound: 'Включить звук?', language: 'Язык', settings: 'Настройки', update: 'Обновить', back: 'Назад',
+    soundOn: 'Включить звук', askSound: 'Включить звук?', language: 'Язык', settings: 'Настройки', back: 'Назад',
     level: 'Уровень {n}', levelDone: 'Уровень {n}, пройден', levelLocked: 'Уровень {n}, пока закрыт',
     shelfRooms: 'Убранные комнаты', shelfMoments: 'Умные моменты', shelfBefore: 'Из прошлого', readAloud: 'Прочитай мне',
     room: { 1: 'Игровая', 2: 'Ванная', 3: 'Кухня', 4: 'Сад', 5: 'Чердак', 6: 'Пруд', 7: 'Часовщик', 8: 'Магазин игрушек', 9: 'Спальня', 10: 'Ярмарка' },
@@ -110,7 +108,7 @@ export default {
   ar: {
     mats: 'بُسُطي',
     title: 'Pip’s Wind-Ups', play: 'العب', rooms: 'الغرف', shelf: 'الرف',
-    soundOn: 'تشغيل الصوت', askSound: 'تشغيل الصوت؟', language: 'اللغة', settings: 'الإعدادات', update: 'تحديث', back: 'رجوع',
+    soundOn: 'تشغيل الصوت', askSound: 'تشغيل الصوت؟', language: 'اللغة', settings: 'الإعدادات', back: 'رجوع',
     level: 'المستوى {n}', levelDone: 'المستوى {n}، مكتمل', levelLocked: 'المستوى {n}، مقفل بعد',
     shelfRooms: 'الغرف المرتّبة', shelfMoments: 'لحظات ذكية', shelfBefore: 'من قبل', readAloud: 'اقرأ لي',
     room: { 1: 'غرفة اللعب', 2: 'الحمّام', 3: 'المطبخ', 4: 'الحديقة', 5: 'العلّية', 6: 'البركة', 7: 'صانع الساعات', 8: 'متجر الألعاب', 9: 'غرفة النوم', 10: 'مدينة الملاهي' },
@@ -118,7 +116,7 @@ export default {
   hi: {
     mats: 'मेरी चटाइयाँ',
     title: 'Pip’s Wind-Ups', play: 'खेलो', rooms: 'कमरे', shelf: 'ताक',
-    soundOn: 'आवाज़ चालू', askSound: 'आवाज़ चालू करें?', language: 'भाषा', settings: 'सेटिंग', update: 'अपडेट करें', back: 'वापस',
+    soundOn: 'आवाज़ चालू', askSound: 'आवाज़ चालू करें?', language: 'भाषा', settings: 'सेटिंग', back: 'वापस',
     level: 'लेवल {n}', levelDone: 'लेवल {n}, पूरा', levelLocked: 'लेवल {n}, अभी बंद',
     shelfRooms: 'सजे हुए कमरे', shelfMoments: 'होशियारी के पल', shelfBefore: 'पहले के', readAloud: 'पढ़कर सुनाओ',
     room: { 1: 'खेल का कमरा', 2: 'स्नानघर', 3: 'रसोई', 4: 'बगीचा', 5: 'अटारी', 6: 'तालाब', 7: 'घड़ीसाज़', 8: 'खिलौनों की दुकान', 9: 'सोने का कमरा', 10: 'मेला' },
@@ -126,7 +124,7 @@ export default {
   'zh-Hans': {
     mats: '我的垫子',
     title: 'Pip’s Wind-Ups', play: '开始玩', rooms: '房间', shelf: '架子',
-    soundOn: '打开声音', askSound: '打开声音吗？', language: '语言', settings: '设置', update: '更新', back: '返回',
+    soundOn: '打开声音', askSound: '打开声音吗？', language: '语言', settings: '设置', back: '返回',
     level: '第{n}关', levelDone: '第{n}关，已完成', levelLocked: '第{n}关，还没打开',
     shelfRooms: '收好的房间', shelfMoments: '聪明时刻', shelfBefore: '以前的', readAloud: '读给我听',
     room: { 1: '游戏室', 2: '浴室', 3: '厨房', 4: '花园', 5: '阁楼', 6: '池塘', 7: '钟表店', 8: '玩具店', 9: '卧室', 10: '游乐场' },
@@ -134,7 +132,7 @@ export default {
   ja: {
     mats: 'わたしの マット',
     title: 'Pip’s Wind-Ups', play: 'あそぶ', rooms: 'へや', shelf: 'たな',
-    soundOn: 'おと オン', askSound: 'おとを だす？', language: 'ことば', settings: 'せってい', update: 'こうしん', back: 'もどる',
+    soundOn: 'おと オン', askSound: 'おとを だす？', language: 'ことば', settings: 'せってい', back: 'もどる',
     level: 'レベル{n}', levelDone: 'レベル{n}、クリア', levelLocked: 'レベル{n}、まだ あかないよ',
     shelfRooms: 'かたづけた へや', shelfMoments: 'かしこい とき', shelfBefore: 'まえの おもちゃ', readAloud: 'よんで',
     room: { 1: 'あそびべや', 2: 'おふろば', 3: 'だいどころ', 4: 'にわ', 5: 'やねうら', 6: 'いけ', 7: 'とけいや', 8: 'おもちゃや', 9: 'しんしつ', 10: 'ゆうえんち' },
@@ -142,7 +140,7 @@ export default {
   ko: {
     mats: '내 매트',
     title: 'Pip’s Wind-Ups', play: '놀이 시작', rooms: '방', shelf: '선반',
-    soundOn: '소리 켜기', askSound: '소리를 켤까요?', language: '언어', settings: '설정', update: '업데이트', back: '뒤로',
+    soundOn: '소리 켜기', askSound: '소리를 켤까요?', language: '언어', settings: '설정', back: '뒤로',
     level: '{n}단계', levelDone: '{n}단계, 완료', levelLocked: '{n}단계, 아직 잠김',
     shelfRooms: '정리한 방', shelfMoments: '똑똑한 순간', shelfBefore: '예전 장난감', readAloud: '읽어 주세요',
     room: { 1: '놀이방', 2: '욕실', 3: '부엌', 4: '정원', 5: '다락방', 6: '연못', 7: '시계방', 8: '장난감 가게', 9: '침실', 10: '놀이공원' },
