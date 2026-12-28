@@ -39,7 +39,7 @@ function buildView(level, callbacks, onBubble, onPip) {
     icon('undo', 'play'), el('span', { text: t('play.undo') }),
   ]);
   const restart = el('button', { class: 'btn', 'data-key': 'restart', onClick: callbacks.onRestart }, [
-    icon('restart', 'play'), el('span', { text: t('play.restart') }),
+    icon('again', 'play'), el('span', { text: t('play.restart') }),
   ]);
   const line = el('span', { 'aria-live': 'polite' });
   const speaker = icon('soundOn', 'play');
@@ -56,7 +56,7 @@ function buildView(level, callbacks, onBubble, onPip) {
   const hand = el('div', { class: 'play-hand', 'aria-hidden': 'true' }, []);
   hand.append(icon('hand', 'play'));
   hand.hidden = true;
-  const bar = el('div', { class: 'play-bottom' }, [undo, restart]);
+  const bar = el('div', { class: 'play-bottom' }, [restart, undo]);
   // Under everything else on the screen: at the end of a room the buttons stay as bright as by day.
   const dusk = el('div', { class: 'play-dusk', 'aria-hidden': 'true' });
   dusk.hidden = true;

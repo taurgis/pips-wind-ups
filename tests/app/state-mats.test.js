@@ -6,7 +6,7 @@ import { loadStore, resetProgress } from '../../src/platform/store.js';
 import { installBrowser } from './fake-browser.js';
 
 const openTab = () => createState(
-  { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setQuality() {} } },
+  { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setExtraClear() {}, setQuality() {} } },
   { onApplied() {}, onCrash() {} },
 );
 

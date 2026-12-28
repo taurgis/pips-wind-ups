@@ -1,5 +1,6 @@
 /** @file Apply the saved choices to the page, the sound and the board. */
 
+import { isExtraClear } from 'pips-engine/ui/base/contrast.js';
 import { detectLocale, setLocale } from '../i18n/index.js';
 import { applyCalm, isCalm } from '../ui/base/calm.js';
 
@@ -27,6 +28,7 @@ export function applyPreferences(save, previous, { audio, board }) {
  */
 export function applyToBoard(save, board, previous = null) {
   board.setCalm(isCalm());
+  board.setExtraClear(isExtraClear(save.extraClear));
   // Only a change is passed on: setting 'auto' again would undo a step down. At
   // the start the engine has picked a quality itself, which is what 'auto' means.
   if (save.quality !== (previous?.quality ?? 'auto')) board.setQuality(save.quality);

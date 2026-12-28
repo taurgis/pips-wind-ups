@@ -10,7 +10,7 @@ function openTab() {
   const seen = { muted: [], calm: [], quality: [], applied: [], takenOver: 0 };
   const parts = {
     audio: { setVolumes() {}, setMuted: (muted) => seen.muted.push(muted) },
-    board: { setCalm: (calm) => seen.calm.push(calm), setQuality: (quality) => seen.quality.push(quality) },
+    board: { setCalm: (calm) => seen.calm.push(calm), setExtraClear() {}, setQuality: (quality) => seen.quality.push(quality) },
   };
   const state = createState(parts, {
     onApplied: (save) => seen.applied.push(save),
