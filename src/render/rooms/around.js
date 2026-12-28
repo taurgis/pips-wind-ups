@@ -5,6 +5,7 @@
  */
 
 import { Box3, Group, Mesh, Vector3 } from 'three';
+import { freeScenery } from 'pips-engine/world/place.js';
 import { DETAIL, merge, ROUND } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
 import { anchors, FLOOR } from './anchors.js';
@@ -96,9 +97,4 @@ export function* around({ ground, props, floorOf, light, outdoor }, preset, stag
 }
 
 /** Give back what a built room holds. */
-export function freeAround(group) {
-  for (const mesh of /** @type {Mesh[]} */ (group.children)) {
-    mesh.userData.free?.();
-    mesh.geometry.dispose();
-  }
-}
+export const freeAround = (group) => freeScenery(group);

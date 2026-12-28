@@ -3,16 +3,10 @@
  * to level, and how a shape that goes away is thrown out.
  */
 
+import { freeScenery } from 'pips-engine/world/place.js';
+
 /** Free what an object holds on the graphics chip. */
-export function discard(object) {
-  object.traverse((child) => {
-    child.geometry?.dispose();
-    // What only this object holds, like the painted light of a floor.
-    child.userData.free?.();
-    // The places of an instanced mesh have a buffer of their own.
-    if (child.isInstancedMesh) child.dispose();
-  });
-}
+export const discard = (object) => freeScenery(object);
 
 /**
  * Building a room is most of the work of loading a level, so the last one is
