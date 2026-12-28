@@ -58,9 +58,11 @@ test('in the rooms an open level shows its mat, and no other level does', () => 
   setLocale('en');
   const solved = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
   const { node } = createRooms({
-    callbacks: { getState: () => ({ levels: LEVELS, solved }), onPlay() {} },
+    callbacks: { getState: () => ({ levels: LEVELS, solved }), onPlay() {}, onSfx() {}, onLayer: () => () => {} },
     back: browser.document.createElement('button'),
   });
+  browser.document.body.append(node);
+  browser.find('room-2').click();
   const buttons = [...node.walk()].filter((child) => /home-level /.test(child.className ?? ''));
   assert.equal(buttons.length, 8);
   const open = buttons.filter((button) => count(button, 'mini-mat') === 1);

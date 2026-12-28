@@ -64,7 +64,14 @@ testInTurn('keyboard only, with calm motion: play, the next level, rooms, shelf 
   await page.keyboard.press('Enter');
   await page.waitForSelector('.home--rooms');
   await shot(page, 'keys-rooms');
+  // The stop where Pip is has the focus; the way back is through the house.
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('[data-key="room-1"]')));
+  await page.keyboard.press('Enter');
   await tabTo(page, '.home-level.is-open');
+  await shot(page, 'keys-room');
+  await tabTo(page, '[data-key="back"]');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.home-house');
   await tabTo(page, '[data-key="back"]');
   await page.keyboard.press('Enter');
 
@@ -178,4 +185,32 @@ testInTurn('the shelf shows its toys where a button does not stretch what is in 
   for (const { width, height } of await stands()) assert.ok(width >= 32 && height >= 32, `a toy from before has ${width}x${height} pixels to stand in`);
   assert.deepEqual(problems, []);
   await context.close();
+});
+
+testInTurn('the rooms: a house that opens where Pip is, a room with its levels, and back step by step', { timeout: 90_000 }, async () => {
+  for (const screen of Object.values(SCREENS)) {
+    const { context, page, problems } = await openDevice(game.browser, game.url, screen);
+    await withSave(page, { solved: Array.from({ length: 60 }, (_, i) => i + 1), soundChosen: true, muted: true });
+    await page.click('.home [data-key="rooms"]');
+    await page.waitForSelector('.home-pip');
+    const seen = () => page.$eval('[data-key="room-8"]', (stop) => {
+      const { top, bottom } = stop.getBoundingClientRect();
+      const field = stop.closest('.home-field').getBoundingClientRect();
+      return top >= field.top && bottom <= field.bottom;
+    });
+    assert.ok(await seen(), 'the stop where Pip is stands on the screen');
+    // Bringing a stop into view scrolls the house, never the inside of a room.
+    assert.deepEqual(await page.$$eval('.home-storey', (all) => all.filter((one) => one.scrollTop !== 0).length), 0);
+    await shot(page, `rooms-${screen.width}`);
+    await page.tap('[data-key="room-8"]');
+    await page.waitForSelector('[data-key="level-61"]');
+    await shot(page, `room-${screen.width}`);
+    await page.goBack();
+    await page.waitForSelector('.home-house');
+    assert.ok(await seen(), 'and it does again after the room');
+    await page.goBack();
+    await page.waitForSelector('.home--start');
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
 });

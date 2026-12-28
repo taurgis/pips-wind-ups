@@ -194,6 +194,8 @@ The limit keeps him from solving the level tap by tap. The existing `play.readAl
 
 ### 13. Rooms on a phone uses half the screen
 
+**Since then** the screen is a house with a storey for each set ([design.md](../design.md), section 6); tabs and pages are gone.
+
 **Fixed** in `79296a4` (DS6): on an upright phone the tiles are 96 px high and the room's name is 32 px. A solved tile keeps its tick: since a toy comes only for a real achievement (finding 2), a level has no toy of its own to show. The text below is the state at 82073a9.
 
 **Ran.** At 375x667 the tiles end at two thirds of the height, below them it is empty. **Good already:** five tabs with pictures and eight tiles are much easier to take in than Forts' list of 200.

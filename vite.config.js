@@ -59,7 +59,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2,txt}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,txt}'],
         // Icons, launch images and screenshots are only fetched when the game is put on the device.
         globIgnores: ['**/node_modules/**/*', '**/icons/**', '**/splash/**', '**/screenshots/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

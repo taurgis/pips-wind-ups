@@ -39,7 +39,7 @@ A level is data: toys, plates, jacks and holes on a grid ([`contracts.js`](../sr
 2. Its numbers in `tests/render/rooms/geometry.json`; `rooms.test.js` holds the budget.
    Its wall for the start screen in `render/land/walls-indoor.js`, or the land behind it in `walls-outdoor.js`: nothing where the name or a toy is (`render/shelf/roomView.js`), and pale behind the name. `tests/render/shelf/start-room.test.js` and `start-name.test.js` hold this.
 3. `src/shared/campaign.js`: the sets that play in it and its colour in `ROOM_TONES`. The same colour in `src/ui/home/home.css`; a test compares them.
-4. Its name (`home.room`) and its "… is done!" line (`play.earned.done`) in 16 languages, and its drawing on the Rooms screen (`ui/home/rooms.js`, `ui/base/icons.js`).
+4. Its name (`home.room`) and its "… is done!" line (`play.earned.done`) in 16 languages, its sign on the Rooms screen (`ui/base/icons.js`), and its picture there: a line in `tools/map-scenes.js` and in `PICTURES` of `ui/home/rooms.js`, then `npm run map -- <this checkout>` in pips-engine. Run that again when the look of a room, a wall or Pip changes.
 5. Music: `ROOM_THEMES` in `src/audio/music/themes.js`. Shelf toy: `ROOM_TOYS` in `src/app/shelf.js`.
 
 ## A text
@@ -68,7 +68,7 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 
 | Here | Changed |
 | --- | --- |
-| `src/polyfills.js`, `src/ui/base/focus-manager.js` | hardly |
+| `src/polyfills.js` | hardly |
 | `src/platform/back-navigation.js` | a little |
 | `src/platform/play-limits.js` | partly |
 | `src/platform/pwa-core.js`, `crash-reports.js` | much |
