@@ -1,0 +1,138 @@
+/* The rooms screen: Pip's house cut open, a storey for each set of levels, and the levels of one room. */
+
+/* The house reaches the edges of the screen; the head keeps its room. */
+.home.home--rooms { gap: var(--space-2); padding-right: 0; padding-bottom: 0; padding-left: 0; overflow: hidden; }
+.home--rooms .home-head { padding-right: max(var(--space-3), var(--safe-right)); padding-left: max(var(--space-3), var(--safe-left)); }
+.home > .home-field { flex: 1 1 0; width: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; border-top: var(--edge); -webkit-overflow-scrolling: touch; }
+
+/* Upward: the garden, the storeys, the roof. `--wall` is the outer wall, `--beam` the floor between two rooms. */
+.home-house {
+  --wall: 9px;
+  --beam: 16px;
+  --storey: max(270px, min(41vw, 420px));
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  background: linear-gradient(#7cc8f2, #dff3fb 420px);
+}
+.home-storey {
+  position: relative;
+  flex: none;
+  width: 100%;
+  max-width: 1024px;
+  height: var(--storey);
+  overflow: hidden;
+  border: solid #f4dcb4;
+  border-width: 0 var(--wall);
+  background: var(--walk-ground);
+  box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink);
+}
+/* The foot of a picture fades into its ground (`npm run map`): it is cut off, and nothing hangs out of
+   the storey, or bringing a stop into view would scroll the room itself. */
+.home-storey::before { content: ''; position: absolute; top: var(--beam); right: 0; bottom: 0; left: 0; background-repeat: no-repeat; background-position: center top; background-size: auto 109%; }
+/* The light of the hour lies over the picture, under the track. */
+.home-storey::after, .home-inside::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.home-storey::after { box-shadow: inset 3px 0 0 var(--ink), inset -3px 0 0 var(--ink); }
+.home-storey.is-evening::after, .home-inside.is-evening::after { background: radial-gradient(70% 80% at 45% 60%, rgba(255, 176, 92, 0.2), rgba(38, 36, 104, 0.52)); }
+.home-storey.is-morning::after, .home-inside.is-morning::after { background: linear-gradient(200deg, rgba(255, 206, 130, 0.34), rgba(255, 140, 130, 0.16)); }
+/* Nobody has been here yet: the light is off. */
+.home-storey.is-dark::after { background: rgba(18, 34, 62, 0.62); }
+
+.home-beam, .home-track, .home-spot, .home-pip { position: absolute; z-index: 1; }
+.home-beam { top: 0; right: 0; left: 0; height: var(--beam); border: solid var(--ink); border-width: 3px 0; background: #d99a62; }
+.home-hole { position: absolute; top: -3px; bottom: -3px; width: 48px; margin-left: -24px; background: #6b4128; }
+.home-track { top: 0; left: 0; width: 100%; height: 100%; }
+/* The wooden track of a toy train: a bed with two grooves, and a joint now and then. */
+.home-rail-edge { stroke: var(--ink); stroke-width: 34px; }
+.home-rail-bed { stroke: #d8b083; stroke-width: 28px; }
+.home-rail-groove { stroke: #8a5a3b; stroke-width: 17px; }
+.home-rail-middle { stroke: #d8b083; stroke-width: 10px; }
+.home-rail-joint { stroke: rgba(23, 63, 69, 0.55); stroke-width: 28px; stroke-dasharray: 2 62; }
+/* Past a tidied room it shines. */
+.is-lit .home-rail-bed, .is-lit .home-rail-middle { stroke: #ffdf7e; }
+.is-lit .home-rail-groove { stroke: #e8772f; }
+
+/* A stop: the sign of the room, or the toy it gave, with its levels below. */
+.home-spot { width: 88px; height: 100px; margin: -50px 0 0 -44px; }
+.home-spot .btn { position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 88px; min-width: 88px; height: 100px; padding: var(--space-1) 0; font-family: var(--display); font-size: 17px; line-height: 1.1; }
+.home-stop .home-icon { width: 48px; height: 48px; stroke-width: 1.8; }
+.home-stop .toy-picture { flex: none; width: 56px; height: 56px; }
+.home-stop.btn.is-done { background: var(--sun); }
+.home-stop.btn.is-here { border-width: 5px; }
+.home-stop .home-icon--check { position: absolute; top: -12px; right: -12px; width: 32px; height: 32px; padding: 4px; border: var(--edge); border-radius: 50%; background: var(--mint); stroke-width: 4; }
+/* Pip waits beside the room where he is. */
+.home-pip { width: 76px; height: 124px; margin-top: -68px; }
+.home-pip--right { margin-left: 48px; }
+.home-pip--left { margin-left: -124px; transform: scaleX(-1); }
+
+.home-lawn { position: relative; flex: none; width: 100%; max-width: 1024px; height: 84px; border-top: var(--edge); background: #8ccf5c; box-shadow: 0 0 0 100vmax #8ccf5c; clip-path: inset(0 -100vmax); }
+.home-roof { flex: none; width: 100%; max-width: 1064px; height: calc(var(--storey) * 0.6); }
+.home-roof path { stroke: var(--ink); stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.home-roof-tiles { fill: #ff7d6b; }
+.home-roof .home-roof-line { stroke: rgba(23, 63, 69, 0.35); }
+.home-roof-chimney { fill: #e3a06f; }
+.home-roof-cap { fill: #fff3dc; }
+
+/* The house is a wind-up toy itself. */
+.home-house .brand-key { flex: none; width: 108px; height: 88px; margin: 28px 0 -10px; }
+
+/* The levels of one room: its picture on top, and they lie on its floor. */
+.home > .home-inside { --picture: max(100%, min(150vh, 1200px)); position: relative; display: flex; flex-direction: column; align-items: center; padding: min(300px, 36vh) var(--space-3) var(--space-3); background-color: var(--walk-ground); }
+.home-inside::before { content: ''; position: absolute; top: 0; left: calc((100% - var(--picture)) / 2); width: var(--picture); aspect-ratio: var(--walk-shape); background-size: 100% 100%; }
+.home-levels { position: relative; z-index: 1; display: grid; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); width: 100%; max-width: 480px; }
+.home-level { flex-direction: column; gap: 0; min-width: 0; min-height: 80px; padding: 0; font-family: var(--display); font-size: 28px; }
+.home-level.is-done { background: var(--mint); }
+.home-level.is-open { background: var(--sun); animation: home-glow 0.9s ease-in-out infinite alternate; }
+.home-level .home-icon { width: 20px; height: 20px; stroke-width: 3; }
+/* A number is never broken in two. */
+.home-level span { white-space: nowrap; }
+/* An open level: its number above its mat. */
+.home-level.is-open { gap: 2px; font-size: 20px; line-height: 1.1; }
+.home-level .mini-mat { height: 44px; }
+@keyframes home-glow { to { transform: scale(1.06); } }
+
+/* A phone on its side: less room from top to bottom. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home > .home-inside { padding-top: var(--space-4); }
+  .home-levels { max-width: 560px; gap: var(--space-2); }
+  .home-level { flex-direction: row; gap: var(--space-1); min-height: 64px; }
+  .home-level.is-open { gap: var(--space-2); }
+}
+
+/* An upright phone has room to spare under the levels: larger tiles. */
+@media (orientation: portrait) and (max-width: 699px) {
+  /* Small enough that the longest name of a room breaks between words only. */
+  .home--rooms .home-head h1.is-long { font-size: clamp(16px, 9.2vw - 13px, 24px); }
+  .home-level { min-height: 96px; font-size: 34px; }
+  .home-level .home-icon { width: 24px; height: 24px; }
+  .home-level.is-open { font-size: 24px; }
+  .home-level--long:not(.is-open) { font-size: 27px; }
+  .home-level .mini-mat { height: 56px; }
+}
+
+/* A tablet has room for larger pictures and buttons. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .home-house { --wall: 18px; --beam: 24px; }
+  .home-rail-edge { stroke-width: 44px; }
+  .home-rail-bed, .home-rail-joint { stroke-width: 37px; }
+  .home-rail-groove { stroke-width: 23px; }
+  .home-rail-middle { stroke-width: 14px; }
+  .home-hole { width: 62px; margin-left: -31px; }
+  .home-spot { width: 112px; height: 126px; margin: -63px 0 0 -56px; }
+  .home-spot .btn { width: 112px; height: 126px; font-size: 21px; }
+  .home-stop .home-icon { width: 62px; height: 62px; }
+  .home-stop .toy-picture { width: 74px; height: 74px; }
+  .home-stop .home-icon--check { width: 38px; height: 38px; }
+  .home-pip { width: 112px; height: 184px; margin-top: -104px; }
+  .home-pip--right { margin-left: 62px; }
+  .home-pip--left { margin-left: -174px; }
+  .home-lawn { height: 120px; }
+  .home-house .brand-key { width: 162px; height: 132px; margin-bottom: -16px; }
+  .home-levels { max-width: 640px; gap: var(--space-4) var(--space-3); }
+  .home-level { min-height: 120px; font-size: 40px; }
+  .home-level .home-icon { width: 28px; height: 28px; }
+  .home-level.is-open { font-size: 30px; }
+  .home-level--long:not(.is-open) { font-size: 40px; }
+  .home-level .mini-mat { height: 68px; }
+}

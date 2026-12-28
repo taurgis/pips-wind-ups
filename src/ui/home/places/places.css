@@ -1,0 +1,23 @@
+/* Made by `npm run map` of pips-engine; run it again instead of editing.
+ * The pictures of this game's places, for pips-engine/ui/walk/walk.css. */
+.walk-at--playroom { --walk-shape: 960 / 413; --walk-ground: #e9dbb2; --walk-sky: #eddbb3; --walk-behind: #eddbb3; }
+.walk-at--playroom::before { background-image: url('./playroom.webp'); }
+.walk-at--bathroom { --walk-shape: 960 / 413; --walk-ground: #98c7de; --walk-sky: #9ecfe1; --walk-behind: #9ecfe1; }
+.walk-at--bathroom::before { background-image: url('./bathroom.webp'); }
+.walk-at--kitchen { --walk-shape: 960 / 413; --walk-ground: #eabf77; --walk-sky: #f1c097; --walk-behind: #f1c097; }
+.walk-at--kitchen::before { background-image: url('./kitchen.webp'); }
+.walk-at--garden { --walk-shape: 960 / 413; --walk-ground: #a2d255; --walk-sky: #9ed46e; --walk-behind: #9ed46e; }
+.walk-at--garden::before { background-image: url('./garden.webp'); }
+.walk-at--attic { --walk-shape: 960 / 413; --walk-ground: #935d42; --walk-sky: #a35c41; --walk-behind: #a35c41; }
+.walk-at--attic::before { background-image: url('./attic.webp'); }
+.walk-at--pond { --walk-shape: 960 / 413; --walk-ground: #3cbbd0; --walk-sky: #4fc5d1; --walk-behind: #4fc5d1; }
+.walk-at--pond::before { background-image: url('./pond.webp'); }
+.walk-at--clockmaker { --walk-shape: 960 / 413; --walk-ground: #844e3a; --walk-sky: #657440; --walk-behind: #657440; }
+.walk-at--clockmaker::before { background-image: url('./clockmaker.webp'); }
+.walk-at--toyshop { --walk-shape: 960 / 413; --walk-ground: #ecbac9; --walk-sky: #47cfb4; --walk-behind: #47cfb4; }
+.walk-at--toyshop::before { background-image: url('./toyshop.webp'); }
+.walk-at--bedroom { --walk-shape: 960 / 413; --walk-ground: #3452a3; --walk-sky: #b2bba5; --walk-behind: #b2bba5; }
+.walk-at--bedroom::before { background-image: url('./bedroom.webp'); }
+.walk-at--fairground { --walk-shape: 960 / 413; --walk-ground: #efcda6; --walk-sky: #5699bc; --walk-behind: #5699bc; }
+.walk-at--fairground::before { background-image: url('./fairground.webp'); }
+.walk-pip { background-image: url('./pip.webp'); }

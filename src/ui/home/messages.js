@@ -16,7 +16,6 @@ export default {
     levelLocked: 'Level {n}, nog op slot',
     shelfRooms: 'Opgeruimde kamers', shelfMoments: 'Slimme momenten', shelfBefore: 'Van vroeger', readAloud: 'Lees voor',
     room: { 1: 'Speelkamer', 2: 'Badkamer', 3: 'Keuken', 4: 'Tuin', 5: 'Zolder', 6: 'Vijver', 7: 'Klokkenmaker', 8: 'Speelgoedwinkel', 9: 'Slaapkamer', 10: 'Kermis' },
-    pageNext: 'Meer kamers', pageBack: 'Vorige kamers',
   },
   en: {
     mats: 'My mats',
@@ -35,7 +34,6 @@ export default {
     levelLocked: 'Level {n}, still locked',
     shelfRooms: 'Tidied rooms', shelfMoments: 'Clever moments', shelfBefore: 'From before', readAloud: 'Read to me',
     room: { 1: 'Playroom', 2: 'Bathroom', 3: 'Kitchen', 4: 'Garden', 5: 'Attic', 6: 'Pond', 7: 'Clockmaker', 8: 'Toy shop', 9: 'Bedroom', 10: 'Fairground' },
-    pageNext: 'More rooms', pageBack: 'Earlier rooms',
   },
   de: {
     mats: 'Meine Matten',
@@ -44,7 +42,6 @@ export default {
     level: 'Level {n}', levelDone: 'Level {n}, geschafft', levelLocked: 'Level {n}, noch zu',
     shelfRooms: 'Aufgeräumte Zimmer', shelfMoments: 'Schlaue Momente', shelfBefore: 'Von früher', readAloud: 'Vorlesen',
     room: { 1: 'Spielzimmer', 2: 'Badezimmer', 3: 'Küche', 4: 'Garten', 5: 'Dachboden', 6: 'Teich', 7: 'Uhrmacher', 8: 'Spielzeugladen', 9: 'Schlafzimmer', 10: 'Jahrmarkt' },
-    pageNext: 'Mehr Zimmer', pageBack: 'Zimmer davor',
   },
   fr: {
     mats: 'Mes tapis',
@@ -53,7 +50,6 @@ export default {
     level: 'Niveau {n}', levelDone: 'Niveau {n}, réussi', levelLocked: 'Niveau {n}, encore fermé',
     shelfRooms: 'Pièces rangées', shelfMoments: 'Moments malins', shelfBefore: 'D’avant', readAloud: 'Lis-moi',
     room: { 1: 'Salle de jeux', 2: 'Salle de bain', 3: 'Cuisine', 4: 'Jardin', 5: 'Grenier', 6: 'Étang', 7: 'Horloger', 8: 'Magasin de jouets', 9: 'Chambre', 10: 'Fête foraine' },
-    pageNext: 'Plus de pièces', pageBack: 'Pièces d’avant',
   },
   es: {
     mats: 'Mis alfombras',
@@ -62,7 +58,6 @@ export default {
     level: 'Nivel {n}', levelDone: 'Nivel {n}, superado', levelLocked: 'Nivel {n}, aún cerrado',
     shelfRooms: 'Cuartos ordenados', shelfMoments: 'Momentos de ingenio', shelfBefore: 'De antes', readAloud: 'Léemelo',
     room: { 1: 'Cuarto de juegos', 2: 'Baño', 3: 'Cocina', 4: 'Jardín', 5: 'Desván', 6: 'Estanque', 7: 'Relojería', 8: 'Juguetería', 9: 'Dormitorio', 10: 'Feria' },
-    pageNext: 'Más cuartos', pageBack: 'Cuartos de antes',
   },
   pt: {
     mats: 'Meus tapetes',
@@ -71,7 +66,6 @@ export default {
     level: 'Fase {n}', levelDone: 'Fase {n}, concluída', levelLocked: 'Fase {n}, ainda trancada',
     shelfRooms: 'Cômodos arrumados', shelfMoments: 'Momentos espertos', shelfBefore: 'De antes', readAloud: 'Ler para mim',
     room: { 1: 'Brinquedoteca', 2: 'Banheiro', 3: 'Cozinha', 4: 'Jardim', 5: 'Sótão', 6: 'Lagoa', 7: 'Relojoaria', 8: 'Loja de brinquedos', 9: 'Quarto', 10: 'Parque de diversões' },
-    pageNext: 'Mais cômodos', pageBack: 'Cômodos anteriores',
   },
   it: {
     mats: 'I miei tappeti',
@@ -80,7 +74,6 @@ export default {
     level: 'Livello {n}', levelDone: 'Livello {n}, finito', levelLocked: 'Livello {n}, ancora chiuso',
     shelfRooms: 'Stanze in ordine', shelfMoments: 'Momenti furbi', shelfBefore: 'Di prima', readAloud: 'Leggimelo',
     room: { 1: 'Stanza dei giochi', 2: 'Bagno', 3: 'Cucina', 4: 'Giardino', 5: 'Soffitta', 6: 'Stagno', 7: 'Orologiaio', 8: 'Negozio di giocattoli', 9: 'Cameretta', 10: 'Luna park' },
-    pageNext: 'Altre stanze', pageBack: 'Stanze di prima',
   },
   pl: {
     mats: 'Moje maty',
@@ -89,7 +82,6 @@ export default {
     level: 'Poziom {n}', levelDone: 'Poziom {n}, ukończony', levelLocked: 'Poziom {n}, jeszcze zamknięty',
     shelfRooms: 'Posprzątane pokoje', shelfMoments: 'Sprytne chwile', shelfBefore: 'Z dawniej', readAloud: 'Przeczytaj',
     room: { 1: 'Pokój zabaw', 2: 'Łazienka', 3: 'Kuchnia', 4: 'Ogród', 5: 'Strych', 6: 'Staw', 7: 'Zegarmistrz', 8: 'Sklep z zabawkami', 9: 'Sypialnia', 10: 'Wesołe miasteczko' },
-    pageNext: 'Więcej pokoi', pageBack: 'Poprzednie pokoje',
   },
   tr: {
     mats: 'Matlarım',
@@ -98,7 +90,6 @@ export default {
     level: 'Bölüm {n}', levelDone: 'Bölüm {n}, tamam', levelLocked: 'Bölüm {n}, henüz kilitli',
     shelfRooms: 'Toplanan odalar', shelfMoments: 'Akıllı anlar', shelfBefore: 'Eskiden kalanlar', readAloud: 'Bana oku',
     room: { 1: 'Oyun odası', 2: 'Banyo', 3: 'Mutfak', 4: 'Bahçe', 5: 'Tavan arası', 6: 'Gölet', 7: 'Saatçi', 8: 'Oyuncakçı', 9: 'Yatak odası', 10: 'Lunapark' },
-    pageNext: 'Diğer odalar', pageBack: 'Önceki odalar',
   },
   id: {
     mats: 'Alasku',
@@ -107,7 +98,6 @@ export default {
     level: 'Level {n}', levelDone: 'Level {n}, selesai', levelLocked: 'Level {n}, masih terkunci',
     shelfRooms: 'Ruangan yang rapi', shelfMoments: 'Momen cerdik', shelfBefore: 'Dari dulu', readAloud: 'Bacakan',
     room: { 1: 'Ruang bermain', 2: 'Kamar mandi', 3: 'Dapur', 4: 'Taman', 5: 'Loteng', 6: 'Kolam', 7: 'Tukang jam', 8: 'Toko mainan', 9: 'Kamar tidur', 10: 'Pasar malam' },
-    pageNext: 'Ruangan lainnya', pageBack: 'Ruangan sebelumnya',
   },
   ru: {
     mats: 'Мои коврики',
@@ -116,7 +106,6 @@ export default {
     level: 'Уровень {n}', levelDone: 'Уровень {n}, пройден', levelLocked: 'Уровень {n}, пока закрыт',
     shelfRooms: 'Убранные комнаты', shelfMoments: 'Умные моменты', shelfBefore: 'Из прошлого', readAloud: 'Прочитай мне',
     room: { 1: 'Игровая', 2: 'Ванная', 3: 'Кухня', 4: 'Сад', 5: 'Чердак', 6: 'Пруд', 7: 'Часовщик', 8: 'Магазин игрушек', 9: 'Спальня', 10: 'Ярмарка' },
-    pageNext: 'Ещё комнаты', pageBack: 'Прошлые комнаты',
   },
   ar: {
     mats: 'بُسُطي',
@@ -125,7 +114,6 @@ export default {
     level: 'المستوى {n}', levelDone: 'المستوى {n}، مكتمل', levelLocked: 'المستوى {n}، مقفل بعد',
     shelfRooms: 'الغرف المرتّبة', shelfMoments: 'لحظات ذكية', shelfBefore: 'من قبل', readAloud: 'اقرأ لي',
     room: { 1: 'غرفة اللعب', 2: 'الحمّام', 3: 'المطبخ', 4: 'الحديقة', 5: 'العلّية', 6: 'البركة', 7: 'صانع الساعات', 8: 'متجر الألعاب', 9: 'غرفة النوم', 10: 'مدينة الملاهي' },
-    pageNext: 'غرف أخرى', pageBack: 'الغرف السابقة',
   },
   hi: {
     mats: 'मेरी चटाइयाँ',
@@ -134,7 +122,6 @@ export default {
     level: 'लेवल {n}', levelDone: 'लेवल {n}, पूरा', levelLocked: 'लेवल {n}, अभी बंद',
     shelfRooms: 'सजे हुए कमरे', shelfMoments: 'होशियारी के पल', shelfBefore: 'पहले के', readAloud: 'पढ़कर सुनाओ',
     room: { 1: 'खेल का कमरा', 2: 'स्नानघर', 3: 'रसोई', 4: 'बगीचा', 5: 'अटारी', 6: 'तालाब', 7: 'घड़ीसाज़', 8: 'खिलौनों की दुकान', 9: 'सोने का कमरा', 10: 'मेला' },
-    pageNext: 'और कमरे', pageBack: 'पिछले कमरे',
   },
   'zh-Hans': {
     mats: '我的垫子',
@@ -143,7 +130,6 @@ export default {
     level: '第{n}关', levelDone: '第{n}关，已完成', levelLocked: '第{n}关，还没打开',
     shelfRooms: '收好的房间', shelfMoments: '聪明时刻', shelfBefore: '以前的', readAloud: '读给我听',
     room: { 1: '游戏室', 2: '浴室', 3: '厨房', 4: '花园', 5: '阁楼', 6: '池塘', 7: '钟表店', 8: '玩具店', 9: '卧室', 10: '游乐场' },
-    pageNext: '更多房间', pageBack: '之前的房间',
   },
   ja: {
     mats: 'わたしの マット',
@@ -152,7 +138,6 @@ export default {
     level: 'レベル{n}', levelDone: 'レベル{n}、クリア', levelLocked: 'レベル{n}、まだ あかないよ',
     shelfRooms: 'かたづけた へや', shelfMoments: 'かしこい とき', shelfBefore: 'まえの おもちゃ', readAloud: 'よんで',
     room: { 1: 'あそびべや', 2: 'おふろば', 3: 'だいどころ', 4: 'にわ', 5: 'やねうら', 6: 'いけ', 7: 'とけいや', 8: 'おもちゃや', 9: 'しんしつ', 10: 'ゆうえんち' },
-    pageNext: 'つぎの へや', pageBack: 'まえの へや',
   },
   ko: {
     mats: '내 매트',
@@ -161,6 +146,5 @@ export default {
     level: '{n}단계', levelDone: '{n}단계, 완료', levelLocked: '{n}단계, 아직 잠김',
     shelfRooms: '정리한 방', shelfMoments: '똑똑한 순간', shelfBefore: '예전 장난감', readAloud: '읽어 주세요',
     room: { 1: '놀이방', 2: '욕실', 3: '부엌', 4: '정원', 5: '다락방', 6: '연못', 7: '시계방', 8: '장난감 가게', 9: '침실', 10: '놀이공원' },
-    pageNext: '다음 방', pageBack: '이전 방',
   },
 };

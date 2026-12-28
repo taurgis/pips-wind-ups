@@ -92,9 +92,11 @@ export function createHome(root, callbacks) {
     root.append(screen.node);
     showing = name;
 
-    if (name === 'shelf') screen.draw();
-    else if (name === 'start') showCorner();
-    let focus = name === 'start' ? screen.focus[from] ?? screen.focus.play : screen.focus;
+    let focus;
+    if (name === 'start') {
+      showCorner();
+      focus = screen.focus[from] ?? screen.focus.play;
+    } else focus = screen.draw();
     // Back from the mats of your own: on the button that led there.
     if (from === 'mats') focus = screen.node.querySelector('[data-key="mats"]') ?? focus;
     // Behind a dialog the focus stays where it is.

@@ -249,7 +249,7 @@ CS6 and CS7 (type check, documents) run after L9, or before L1. Not in between: 
 **Done** on 2026-12-22: [progress/L6.md](progress/L6.md), which also says what L8 and L3 must pick up.
 
 **Owns** `src/ui/home/`, `src/app/{shelf,menus}.js`, `src/ui/play/card.js`, their tests.
-- Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The shelf has no pages: DS4 made room for all of it.
+- Rooms: the five tabs of one page, with a large arrow to the next and previous page. Opens on the page with the next level. The shelf has no pages: DS4 made room for all of it. (Since 2026-12-28 the rooms screen is a house with every set, [design.md](design.md) section 6, and the two arrow texts are gone.)
 - Which levels are open and which is next: the rule F4 made in `ui/home/progress.js`. Pages change nothing about it. The page that opens is the one with Next.
 - The card of level 40 goes on to 41 when it exists. "Everything tidied up!" only after the last level of the game.
 - The toy of each new set, with finish. Room pictures for the five new rooms. Since DS4 the sets of rooms 6 to 10 borrow toys and colours of rooms 1 to 5 (`ROOM_TOYS` in `app/shelf.js`), and their card has no line of their own (`play.earned.done` stops at 5).

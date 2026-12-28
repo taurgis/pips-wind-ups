@@ -180,9 +180,11 @@ export function createShelf({ callbacks, back, stage }) {
 
   return {
     node,
-    /** Call once the node is on the page. */
-    draw: showShelf,
-    focus: back,
+    /** Call once the node is on the page. @returns {HTMLElement} what to focus */
+    draw() {
+      showShelf();
+      return back;
+    },
     /** The back button: from the toys from before to the shelf. @returns {boolean} whether it did */
     back() {
       if (!older) return false;

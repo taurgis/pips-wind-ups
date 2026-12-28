@@ -29,6 +29,9 @@ function drawing(box, ids, className) {
 /** Pip with his key, as on the app icon. */
 export const pipEmblem = () => drawing(BOXES.pip, ['wind-key', 'pip-head'], 'brand-emblem');
 
+/** The wind-up key alone. */
+export const keyEmblem = () => drawing(BOXES.key, ['wind-key'], 'brand-key');
+
 /** The key and the name side by side, for a heading. The words stay in its text. */
 export function wordmark() {
   return [drawing(BOXES.key, ['wind-key'], 'wordmark-key'), drawing(BOXES.name, ['pip-name'], 'wordmark-name')];
