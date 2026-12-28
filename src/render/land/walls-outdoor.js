@@ -5,8 +5,8 @@
  * into them.
  */
 
-import { Color } from 'three';
-import { dome, lit, post, rise, spike } from './paint.js';
+import { dome, lit, post, rise, spike } from 'pips-engine/world/paint.js';
+import { sunTree } from 'pips-engine/world/things.js';
 import { ball, block, C, disc, flags, WALL, WIDE, Y } from './wall-shapes.js';
 
 /** What is far off goes towards this colour. */
@@ -37,37 +37,10 @@ function cloud(w, x, y, s) {
   for (const [dx, r] of [[-0.8, 0.42], [-0.2, 0.68], [0.5, 0.52], [1.05, 0.3]]) dome(made, [dx * s, 0, r * 0.02], [r * s * 1.1, r * s], '#ffffff', 0.12, 10);
 }
 
-/** Half a ball of leaves: a lighter green where the sun is, never grey. */
-function leaves(made, [x, y, z], [rx, ry], colour, h, n = 9) {
-  const base = new Color(colour);
-  const sun = new Color('#d8f58a');
-  const rings = 3;
-  const at = (i, j) => {
-    const a = Math.PI * (1 - i / n);
-    const r = 1 - (j / rings) ** 1.6;
-    const [px, py] = [Math.cos(a) * r, Math.sin(a) * r];
-    const wob = 1 + Math.sin(a * 5 + x) * 0.05;
-    const light = Math.max(-0.4, Math.min(0.6, -px * 0.6 + py * 0.7 - 0.2));
-    const c = light >= 0 ? base.clone().lerp(sun, light) : base.clone().multiplyScalar(1 + light);
-    return { p: [x + px * rx * wob, y + py * ry * wob, z + (1 - r) * 0.3], c };
-  };
-  for (let j = 0; j < rings; j += 1) {
-    for (let i = 0; i < n; i += 1) {
-      const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-      made.quad(a.p, d.p, c.p, b.p, [a.c, d.c, c.c, b.c], h);
-    }
-  }
-}
-
 const TREES = ['#5cb04a', '#479a48', '#74c152'];
 /** A round tree on its trunk; in the haze by `h`. */
 function tree(w, x, y, z, s, h, colours = TREES) {
-  w.thing('tree', false, () => {
-    post(w.made, [x, y, z], [0.13 * s, 0.9 * s], '#9a6b45', h);
-    leaves(w.made, [x - 0.4 * s, y + 0.7 * s, z + 0.02], [0.6 * s, 0.8 * s], colours[1], h);
-    leaves(w.made, [x + 0.42 * s, y + 0.66 * s, z + 0.03], [0.58 * s, 0.74 * s], colours[0], h);
-    leaves(w.made, [x, y + 0.95 * s, z + 0.05], [0.72 * s, 0.98 * s], colours[2], h);
-  });
+  w.thing('tree', false, () => sunTree(w.made, [x, y, z], s, colours, h));
 }
 
 /** A white fence of round boards. */

@@ -7,7 +7,7 @@
 
 import { Color } from 'three';
 import { FLOOR } from '../rooms/anchors.js';
-import { dome, lit, soup } from './paint.js';
+import { dome, lit, soup } from 'pips-engine/world/paint.js';
 
 export const WALL = -3.1;
 export const WIDE = 15;

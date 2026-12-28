@@ -5,7 +5,7 @@
  * render/shelf/roomView.js). Tested for every room.
  */
 
-import { dome, lit, post } from './paint.js';
+import { dome, lit, post } from 'pips-engine/world/paint.js';
 import {
   awning, ball, block, books, C, clock, cube, disc, flags, gear, patch, picture, ringOf, shadowDisc, shelf, TAU, WALL, WIDE, windowOn, Y,
 } from './wall-shapes.js';
