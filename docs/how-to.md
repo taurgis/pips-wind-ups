@@ -9,6 +9,7 @@ npm install          # once; also turns on the pre-commit checks
 npm run dev          # play while you work
 npm run verify       # lint, types, dead code, tests, build, iOS 15, licences, levels
 npm run e2e          # play in a browser; once: npx playwright install chromium
+npm run screens      # small letters and buttons, and what axe finds, on five screens; GitHub runs it in WebKit too
 ```
 
 `npm run e2e` in four parts, as CI runs it in five: `PIP_PART=1 PIP_PARTS=4 npm run e2e`. Two browser files run at once: a runner without a graphics chip draws each board in software, and with more at once a long level runs out of time. `tools/gallery.html` (through `npm run dev`) shows toys, rooms and Pip; `tools/sounds.html` plays every sound.

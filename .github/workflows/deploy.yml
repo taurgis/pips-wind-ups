@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   game:
-    uses: taurgis/pips-engine/.github/workflows/game.yml@cb7e26d33c4d9f16f8039f48ee4c9c0686e649c3
+    uses: taurgis/pips-engine/.github/workflows/game.yml@dda82d1696d4075a1956974ad0da6b8a7f00c23b
     # The most that a job there can have; each takes only what it needs.
     permissions:
       contents: read
@@ -37,3 +37,6 @@ jobs:
       # them (docs/level-plan.md section 4).
       e2e-parts: ${{ inputs.all && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]' || '[1, 2, 3, 4, 5]' }}
       e2e: PIP_PART=$PART PIP_PARTS=$PARTS PIP_ALL=${{ inputs.all }} npm run e2e
+      # The start screen, rooms, shelf, settings and a level on a phone and a tablet, in Chromium and WebKit
+      # (tools/screens.mjs).
+      screens: true
