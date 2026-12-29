@@ -1,11 +1,11 @@
 /**
  * @file What the card says about resting. A break is a nudge: a stretch and some
  * water, and playing goes on. A used-up day is "Pip is tired", with a grown-up's
- * way to more time.
+ * way to more time. The sum and what is said after it are pips-engine's
+ * (`ui/play/rest.js`).
  */
 
 import { t } from '../../i18n/index.js';
-import { EXTRA_MINUTES } from '../../shared/play-time.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 
@@ -25,16 +25,4 @@ export function createRest(rest, callbacks) {
     class: `${look} play-line--read`, 'data-key': 'read-aloud', title: t('play.readAloud'),
     onClick: () => callbacks.onReadAloud(text),
   }, [...row, icon('soundOn', 'play')]);
-}
-
-/** After the sum: what the grown-up just did. */
-export function createAdded() {
-  return el('p', { class: 'play-added', text: t('base.rest.added', { count: EXTRA_MINUTES }) });
-}
-
-/** @param {() => void} onClick asks the sum */
-export function createMoreTime(onClick) {
-  return el('button', { class: 'btn btn--small play-more', 'data-key': 'more-time', onClick }, [
-    icon('lock', 'play'), el('span', { text: t('base.rest.more') }),
-  ]);
 }

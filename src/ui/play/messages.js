@@ -2,30 +2,25 @@
  * Pip's lines and the play screen. A line is at most six words. Dutch and English
  * are here, the other languages in the files beside this one.
  */
+import shared from 'pips-engine/ui/play/messages.js';
+import { mergeMessages } from '../../i18n/index.js';
 import asia from './messages-asia.js';
 import middle from './messages-middle.js';
 import west from './messages-west.js';
 
-export default {
+export default mergeMessages(shared, {
   nl: {
     mine: 'Mijn mat', change: 'Verander',
     level: 'Level {n}',
     inChest: '{count} van {total} in de kist',
-    home: 'Naar het begin',
-    undo: 'Stapje terug',
     restart: 'Opnieuw',
-    readAloud: 'Lees voor',
-    soundOn: 'Geluid aan',
     askPip: 'Vraag het Pip',
     hooray: 'Hoera!',
     shelf: 'Plank',
     allDone: 'Al het speelgoed is opgeruimd!',
-    next: 'Volgende',
     again: 'Nog eens',
     enough: 'Klaar voor nu',
     nextRoom: 'Volgende kamer',
-    tired: 'Pip is moe. Even rusten.',
-    restBreak: 'Even rekken en wat water drinken!',
     lastOne: 'Nog dit level, dan rust Pip.',
     earned: {
       room: 'Kamer opgeruimd!',
@@ -90,21 +85,14 @@ export default {
     mine: 'My mat', change: 'Change',
     level: 'Level {n}',
     inChest: '{count} of {total} in the chest',
-    home: 'To the start',
-    undo: 'Step back',
     restart: 'Start over',
-    readAloud: 'Read to me',
-    soundOn: 'Sound on',
     askPip: 'Ask Pip',
     hooray: 'Hooray!',
     shelf: 'Shelf',
     allDone: 'All the toys are away!',
-    next: 'Next',
     again: 'Again',
     enough: 'Done for now',
     nextRoom: 'Next room',
-    tired: 'Pip is tired. Rest now.',
-    restBreak: 'Stretch and drink some water!',
     lastOne: 'After this level, Pip rests.',
     earned: {
       room: 'Room tidied up!',
@@ -168,4 +156,4 @@ export default {
   ...west,
   ...middle,
   ...asia,
-};
+});

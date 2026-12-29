@@ -8,7 +8,8 @@
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { createAdded, createMoreTime, createRest } from './card-rest.js';
+import { createAdded, createMoreTime } from 'pips-engine/ui/play/rest.js';
+import { createRest } from './card-rest.js';
 import { createLine } from './earned.js';
 
 /**
