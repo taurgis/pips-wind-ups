@@ -97,6 +97,8 @@ testInTurn('three quick taps on Next make no move in the level it opens', { time
   await page.waitForSelector('.play-top h1');
   await solve(page, createSession(LEVELS[1]));
   const next = await middle(page, '.play-card [data-key="next"]');
+  // The buttons of a card that has just come wait a moment before a finger counts.
+  await page.waitForSelector('.play-card [data-key="next"]:not([data-settling])');
   // Sent as a child taps, without waiting for the game to have heard the one before: a slow
   // machine that opens the level for half a second must not spread them out.
   const sent = [];
