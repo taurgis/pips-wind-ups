@@ -1,4 +1,4 @@
-/** Which taps on a button get the button sound. */
+/** Which of this game's buttons get the button sound. How a tap is judged is pips-engine's test. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { watchButtons } from '../../src/app/button-sound.js';
@@ -37,11 +37,4 @@ test('not for a button with a sound of its own, one that reads aloud, or what is
   for (const key of ['undo', 'restart', 'sound', 'unmute', 'read-aloud']) assert.equal(tap({ key }), 0, key);
   assert.equal(tap({ inside: [] }), 0, 'the bubble, the shelf, the page behind a dialog');
   assert.equal(tap({ disabled: true }), 0);
-});
-
-test('the sum for grown-ups stays quiet: its keys, Cancel and the close button', () => {
-  const { tap } = setUp();
-  for (const key of ['gate-7', 'gate-ok', 'gate-cancel', null]) {
-    assert.equal(tap({ key, inside: ['.btn', '.gate-card'] }), 0, String(key));
-  }
 });

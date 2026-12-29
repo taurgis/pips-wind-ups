@@ -6,7 +6,7 @@
 
 import { readInsets } from '../ui/base/layout.js';
 import { bedCues } from './cues.js';
-import { report } from './guard.js';
+import { report } from 'pips-engine/app/guard.js';
 import { prizeOf } from './shelf.js';
 
 /** Space between a card at the edge and what must stay in view, in CSS pixels: Pip's feet reach below his spot. */

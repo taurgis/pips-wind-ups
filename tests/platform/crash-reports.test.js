@@ -1,8 +1,8 @@
+/** With this game's copy of Sentry: nothing leaves before an adult's yes. The rest is pips-engine's test. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  createCrashReports, crashReportsAvailable, isGameCrash, scrubEvent, setCrashReports,
-} from '../../src/platform/crash-reports.js';
+import { createCrashReports } from 'pips-engine/platform/shell.js';
+import { crashReportsAvailable, setCrashReports } from '../../src/platform/crash-reports.js';
 
 const DSN = 'https://publickey@o0.ingest.example/1';
 const ORIGIN = 'https://taurgis.github.io';
@@ -30,12 +30,9 @@ function fakeWindow() {
   };
 }
 
-test('a build without a DSN can turn nothing on and listens to nothing', async () => {
+test('a build without a DSN can turn nothing on', async () => {
   assert.equal(crashReportsAvailable(), false);
   assert.equal(await setCrashReports(true), false);
-  const reports = createCrashReports();
-  const target = { location: {}, addEventListener() { throw new Error('must not listen'); } };
-  assert.doesNotThrow(() => reports.watch({ target }));
 });
 
 test('nothing leaves the app before an adult says yes', async () => {
@@ -72,60 +69,4 @@ test('nothing leaves the app before an adult says yes', async () => {
   sdk.captureException(new Error('after the no'));
   await sdk.getClient()?.flush(500);
   assert.equal(requests.length, 1, 'switched off means off');
-});
-
-test('a no while the SDK is loading stops it, and a later yes still works', async () => {
-  const started = [];
-  let release;
-  const reports = createCrashReports({
-    dsn: DSN,
-    loadSdk: () => new Promise((resolve) => {
-      release = () => resolve({ init: (options) => started.push(options), captureException() {} });
-    }),
-  });
-  const first = reports.set(true);
-  await reports.set(false);
-  release();
-  assert.equal(await first, false);
-  assert.equal(started.length, 0);
-  const second = reports.set(true);
-  release();
-  assert.equal(await second, true);
-  assert.equal(started.length, 1);
-});
-
-test('errors only: no personal data, tracing, replay, sessions or breadcrumbs', () => {
-  const options = createCrashReports({ dsn: DSN }).options();
-  const { userInfo, cookies, httpHeaders, urlQueryParams, stackFrameVariables } = options.dataCollection;
-  assert.deepEqual([userInfo, cookies, httpHeaders, urlQueryParams, stackFrameVariables], [false, false, false, false, false]);
-  assert.deepEqual(options.dataCollection.httpBodies, []);
-  assert.equal('tracesSampleRate' in options, false);
-  assert.equal('replaysSessionSampleRate' in options, false);
-  assert.equal(options.maxBreadcrumbs, 0);
-  assert.equal(options.beforeBreadcrumb(), null);
-  assert.equal(options.beforeSend({ message: 'x' }), null, 'nothing is sent while off');
-  const names = ['InboundFilters', 'BrowserApiErrors', 'Breadcrumbs', 'GlobalHandlers', 'HttpContext', 'BrowserSession', 'Replay'];
-  assert.deepEqual(options.integrations(names.map((name) => ({ name }))).map((i) => i.name), ['InboundFilters', 'GlobalHandlers']);
-});
-
-test('an event is scrubbed down to the error and its stack', () => {
-  const event = scrubEvent({
-    user: { ip_address: '{{auto}}', id: 'child' },
-    request: { url: 'https://example.test/?save=abc' },
-    server_name: 'host', breadcrumbs: [{}], extra: { save: 'x' }, tags: { a: 1 },
-    contexts: { device: { model: 'iPad' }, os: {}, runtime: { name: 'browser' } },
-    exception: { values: [{ stacktrace: { frames: [{ filename: 'https://g.test/a.js?v=1', abs_path: 'https://g.test/a.js#x', vars: { x: 1 } }] } }] },
-  });
-  for (const key of ['request', 'server_name', 'breadcrumbs', 'extra', 'tags']) assert.equal(key in event, false, key);
-  assert.deepEqual(event.user, { ip_address: null });
-  assert.deepEqual(event.contexts, { runtime: { name: 'browser' } });
-  assert.deepEqual(event.exception.values[0].stacktrace.frames[0], { filename: 'https://g.test/a.js', abs_path: 'https://g.test/a.js' });
-});
-
-test('only crashes of the game itself count', () => {
-  assert.equal(isGameCrash(new TypeError('x'), `${ORIGIN}/pips-wind-ups/assets/a.js`, ORIGIN), true);
-  assert.equal(isGameCrash(new TypeError('x'), 'chrome-extension://abc/content.js', ORIGIN), false);
-  assert.equal(isGameCrash(new Error('ResizeObserver loop completed with undelivered notifications.'), '', ORIGIN), false);
-  assert.equal(isGameCrash(Object.assign(new Error('play'), { name: 'NotAllowedError' }), '', ORIGIN), false);
-  assert.equal(isGameCrash('text', '', ORIGIN), false);
 });

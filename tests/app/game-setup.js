@@ -43,13 +43,16 @@ export const START = { gone: 0, stirred: 0, lulled: 0, beat: 0 };
  * @param {{ broken?: boolean, portrait?: (...args: any[]) => any, solved?: (id: number, moments: string[]) => any,
  *           rest?: 'limit'|'break'|null, levels?: import('../../src/contracts.js').Level[] }} [options]
  *   `broken`: every sound throws; `solved` stands in for `app/state.js` (and may give its own list of
- *   solved levels); `rest` is what follows a level; `halfway` stands in for the save's half-played level
+ *   solved levels); `rest` is what follows a level; `halfway` stands in for the save's half-played level.
+ *   `reports` is a test's context: what throws is thrown again by pips-engine's `app/guard.js` on the
+ *   page's timers, so for that test those are the fake page's, and `browser.errors` hears it
  */
 export function setUp({
   broken = false, portrait = () => null, solved = () => ({ isNew: true, earned: null }), rest = null, levels = LEVELS,
-  halfway,
+  halfway, reports,
 } = {}) {
   const browser = installBrowser();
+  reports?.mock.method(globalThis, 'setTimeout', (run, ms) => browser.window.setTimeout(run, ms));
   const seen = {
     plays: [], shown: [], synced: [], tapped: [], sounds: [], cards: [], nods: [], started: [], resumed: [], solved: [],
     moments: [], details: [], arrivals: [], held: false,

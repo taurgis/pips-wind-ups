@@ -15,7 +15,7 @@ const RULES = {
   input: [...SHARED, 'render/scene/'],
   ui: ['ui/base/', 'i18n/', 'shared/', 'contracts.js'],
 };
-const PACKAGES = { i18n: ['pips-engine/i18n/'], shared: ['pips-engine/look/pace.js', 'pips-engine/platform/', 'pips-engine/ui/settings/choices.js'], audio: ['pips-engine/audio/'], render: ['three', 'pips-engine/'], platform: ['@sentry/', 'virtual:pwa-register'], app: ['three', 'pips-engine/'], ui: ['pips-engine/ui/'] };
+const PACKAGES = { i18n: ['pips-engine/i18n/'], shared: ['pips-engine/look/pace.js', 'pips-engine/platform/', 'pips-engine/ui/settings/choices.js'], audio: ['pips-engine/audio/'], render: ['three', 'pips-engine/'], platform: ['pips-engine/platform/', '@sentry/', 'virtual:pwa-register'], input: ['pips-engine/platform/zoom.js'], app: ['three', 'pips-engine/'], ui: ['pips-engine/ui/'] };
 
 importRules({
   repo,

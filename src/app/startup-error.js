@@ -1,10 +1,7 @@
-/** @file What a child and an adult see when the game cannot start. */
+/** @file What a child and an adult see when the game cannot start (pips-engine), with this game's drawing. */
 
+import { showStartupError as show } from 'pips-engine/app/startup-error.js';
 import { showNotice } from '../ui/base/notice.js';
 
 /** @param {unknown} error */
-export function showStartupError(error) {
-  console.error('Pip’s Wind-Ups could not start', error);
-  document.getElementById('loading')?.classList.add('is-hidden');
-  showNotice('base.startupError');
-}
+export const showStartupError = (error) => show(error, 'Pip’s Wind-Ups', showNotice);

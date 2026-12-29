@@ -10,7 +10,7 @@ import { loadStore, readStored, saveStore, watchStore } from '../platform/store.
 import { LEVELS_PER_SET, levelAt, setOf } from '../shared/campaign.js';
 import { connectCrashReports } from './crash.js';
 import { mergeSaves } from './merge-saves.js';
-import { applyPreferences } from './preferences.js';
+import { applyPreferences } from 'pips-engine/app/preferences.js';
 
 /** The set that solving `levelId` completes, or null. A level may have been passed over. */
 function completedSet(solved, levelId) {

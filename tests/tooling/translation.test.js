@@ -2,7 +2,7 @@
 import { translationRules } from 'pips-engine/testing/page-rules.js';
 import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { detectLocale } from '../../src/i18n/index.js';
-import { applyPreferences } from '../../src/app/preferences.js';
+import { applyPreferences } from 'pips-engine/app/preferences.js';
 import { privacyPage } from '../../tools/privacy/plugin.mjs';
 import { repo } from '../helpers/files.mjs';
 

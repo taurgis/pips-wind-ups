@@ -13,8 +13,8 @@ import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createTapInput } from './input/TapInput.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
-import { createBackNavigation } from './platform/back-navigation.js';
-import { createInstall } from './platform/install.js';
+import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
+import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
 import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
@@ -26,21 +26,21 @@ import { isDialogOpen } from './ui/base/dialog.js';
 import { watchTurn } from './ui/base/turn.js';
 import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
-import { guardZoom } from './ui/base/zoom.js';
+import { guardZoom } from 'pips-engine/ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
 import { createAnswer } from './app/answer.js';
 import { createBoardStops } from './app/board-stops.js';
 import { createGame } from './app/game.js';
-import { createLoop } from './app/loop.js';
-import { onNewSize } from './app/on-new-size.js';
+import { createLoop } from 'pips-engine/app/loop.js';
+import { onNewSize } from 'pips-engine/app/on-new-size.js';
 import { createMake } from './app/make.js';
 import { createMenus } from './app/menus.js';
-import { createPlayTime } from './app/play-time.js';
-import { applyPreferences, applyToBoard } from './app/preferences.js';
+import { createPlayTime } from 'pips-engine/app/play-time.js';
+import { applyPreferences, applyToBoard } from 'pips-engine/app/preferences.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
-import { attachTestHook } from './app/test-hook.js';
+import { attachTestHook } from 'pips-engine/app/test-hook.js';
 import { createWarmUp, prepareNext } from './app/warm-up.js';
 import { readInsets } from './ui/base/layout.js';
 
@@ -152,7 +152,7 @@ function boot() {
       root, board, audio, reader, levels: LEVELS, roomFor: roomAt,
       // With every solved level: the card says which mats are open now.
       onSolved: (levelId, moments) => ({ ...state.solved(levelId, moments), solved: state.save.solved }),
-      restNow: () => playTime.levelDone(),
+      restNow: () => playTime.done(),
       onMoreTime: menus.moreTime,
       leftHanded: () => state.save.leftHanded,
       onSoundOn: () => state.change({ muted: false, soundChosen: true }),

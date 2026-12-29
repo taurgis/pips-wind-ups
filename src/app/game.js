@@ -38,7 +38,7 @@ import { catchUp, createKept, leaveDeadEnd } from './kept-level.js';
 import { dusk } from './evening.js';
 import { cuesFor } from './cues.js';
 import { createFinale } from './finale.js';
-import { guard, report } from './guard.js';
+import { guard, report } from 'pips-engine/app/guard.js';
 import { createMatLights } from './mat-lights.js';
 import { onwardFrom } from './onward.js';
 import { prizeOf } from './shelf.js';

@@ -51,9 +51,9 @@ Every text on screen is a key in the `messages.js` of its `src/ui/` folder, in 1
 
 1. The field in `Save`, `sanitize()` in `src/platform/store.js`, with its default. A new field needs no new save version; never raise `VERSION` on its own.
 2. The control in pips-engine's `ui/settings/`: `switches.js` for one a child may change, else a `corner-*.js` part of the grown-ups corner. It is a change of the engine; `src/ui/settings/index.js` here hands it what is this game's.
-3. What it does: `src/app/preferences.js`, or whoever reads it. Two open tabs: `src/app/merge-saves.js`.
+3. What it does: pips-engine's `app/preferences.js`, or whoever reads it. Two open tabs: `src/app/merge-saves.js`.
 4. The privacy page (`tools/privacy/`) and the question before starting again, if it keeps something about the child.
-5. Tests: `tests/platform/store.test.js`, `tests/ui/settings/`, `tests/app/preferences.test.js`.
+5. Tests: `tests/platform/store.test.js`, `tests/ui/settings/`; how a choice reaches the page, the sound and the board is pips-engine's test.
 
 ## A dialog
 
@@ -70,15 +70,14 @@ These came from [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-fort
 | Here | Changed |
 | --- | --- |
 | `src/polyfills.js` | hardly |
-| `src/platform/back-navigation.js` | a little |
-| `src/platform/play-limits.js` | partly |
-| `src/platform/pwa-core.js`, `crash-reports.js` | much |
+
+The back button, the play limits, the updates and the crash reports came from there too, and are now pips-engine's (`platform/`).
 
 The quality levels, the renderer, the lights, the tone curve's installer and the warm-up are now in [pips-engine](https://github.com/taurgis/pips-engine) (`look/`); a fault there is fixed in the engine. What is this game's own is in `src/render/engine/`.
 
 ## Code from pips-engine
 
-What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`), the sound (`audio/`: the music engine and its instruments, the composer of the garden's music, the effects player, the mixer, Pip's voice and reading aloud), and the screens around the game (`ui/base/`, `ui/prompts/`, `ui/settings/`, `i18n/`: dialogs, the sum, the turn screen, the settings, the grown-ups corner and the languages; `npm run compare:screens` there says whether a screen looks different). Of the sound, here are the tunes and themes (`audio/music/`), the effects and the toy voices; a fault in how it plays is fixed in the engine, and `npm run compare:sound` there says whether anything sounds different. Of the look, here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
+What all Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`: the fox (Pip), the shapes (`render/engine/geo.js` passes them on), the toon light, the matt material and the ink shader (`render/engine/materials.js`), the sound (`audio/`: the music engine and its instruments, the composer of the garden's music, the effects player, the mixer, Pip's voice and reading aloud), the platform and app parts (`platform/`, `app/`: the loop, a lost picture, preferences, play time, installing, updates, the back button, crash reports), and the screens around the game (`ui/base/`, `ui/prompts/`, `ui/settings/`, `i18n/`: dialogs, the sum, the turn screen, the settings, the grown-ups corner and the languages; `npm run compare:screens` there says whether a screen looks different). Of the sound, here are the tunes and themes (`audio/music/`), the effects and the toy voices; a fault in how it plays is fixed in the engine, and `npm run compare:sound` there says whether anything sounds different. Of the look, here are only his key (`render/pip/extras.js`) and what the toys, the rooms and the floor need besides.
 
 What the games share to test and to build is there too: the fakes and the rules about the code (`testing/`), the script for old browsers, the manifest and the store of the worker (`page/`), the makers of icons and pictures (`brand/`) and the sound meter (`sound/`). Here is only what this game says about itself, in `tests/`, `tools/manifest.mjs` and `tools/`. The browser tests are this game's own, because they are shared out over parts (`tests/e2e/parts.mjs`).
 
