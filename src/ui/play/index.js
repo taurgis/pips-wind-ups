@@ -288,6 +288,8 @@ export function createPlayUi(root, callbacks) {
       moving = false;
       wished = null;
       view = buildView(level, callbacks, tapBubble, askPip);
+      settle.guard(view.node);
+      settle.wait([...view.bar.children, view.bubble, view.pipButton]);
       root.append(view.node);
       coach.start(level, resumed);
       placePip();
@@ -349,7 +351,7 @@ export function createPlayUi(root, callbacks) {
         next.focus();
       });
       view.card = node;
-      settle.come(node);
+      settle.wait(node.querySelectorAll('button'), { card: true });
       view.bar.hidden = true;
       showWish();
       placePip();

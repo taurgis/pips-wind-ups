@@ -70,3 +70,12 @@ test('a tap answers also with nothing to say', () => {
   assert.equal(pips, 1);
   assert.deepEqual(said, ['cheer']);
 });
+
+test('a button that has just come waits a moment before a finger counts, Home does not', () => {
+  const { browser, ui } = screen();
+  const waits = (key) => browser.find(key).getAttribute('data-settling') === '';
+  assert.equal(waits('home'), false);
+  for (const key of ['restart', 'undo', 'pip']) assert.equal(waits(key), true, key);
+  ui.solved({ isNew: true, last: false, rest: null, earned: null, prize: null });
+  for (const key of ['next', 'again']) assert.equal(waits(key), true, key);
+});
