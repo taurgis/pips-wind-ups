@@ -3,7 +3,7 @@
  * plank, a toy in it that winds up on a tap, and where the second canvas has to
  * draw each toy. The planks are part of the page; only the toys are 3D. Each
  * place also holds a flat drawing of its toy, which shows where the canvas cannot
- * draw (`is-flat`, stage.js), so that no place is ever empty.
+ * draw (`is-flat`, pips-engine's ui/home/stage.js), so that no place is ever empty.
  */
 
 import { el } from '../base/dom.js';

@@ -58,8 +58,8 @@ export function createShelfView(canvas) {
   return {
     show: content.show,
     showPip: content.showPip,
-    dance: content.dance,
-    pick: content.pick,
+    act: content.dance,
+    at: content.pick,
     get floor() { return content.floor; },
     setCalm: content.setCalm,
     get lively() { return content.lively; },
