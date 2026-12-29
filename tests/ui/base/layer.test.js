@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
-import { openLayer } from '../../../src/ui/base/layer.js';
+import { openLayer } from 'pips-engine/ui/base/layer.js';
 import { lateHistory } from 'pips-engine/testing/history.js';
 
 function setUp() {
