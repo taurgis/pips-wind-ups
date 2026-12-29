@@ -35,11 +35,12 @@ const budsAt = (spots) => Object.assign(buds({ spots, size: 2 }), { spots });
 
 function garden(w, h, n) {
   const back = -h - 1.3;
+  // A flight goes straight from spot to spot: all the spots of one animal are on one side of the mat.
   const animals = [
-    () => butterflies({
-      spots: [at(-w - 1.5, -h + 0.3, 0.5), at(-w - 2, 0.8, 0.4), at(w + 1.6, -0.2, 0.6), at(w + 2.2, -h, 0.5), at(-1.1, back, 0.6), at(1.3, back - 0.3, 0.8)],
-      kinds: [0, 2], size: 1.2, seed: n,
-    }),
+    () => [
+      butterflies({ spots: [at(-w - 1.5, -h + 0.3, 0.5), at(-w - 2.2, 0.1, 0.4), at(-w - 1.4, 1.3, 0.6), at(-w - 2.5, -h + 1, 0.5)], kinds: [0], size: 1.2, seed: n }),
+      butterflies({ spots: [at(w + 1.6, -0.2, 0.6), at(w + 2.2, -h, 0.5), at(w + 1.4, -h + 1.2, 0.4), at(w + 2.5, 0.9, 0.5)], kinds: [2], size: 1.2, seed: n + 1 }),
+    ],
     () => birds({
       perches: [{ at: at(-w - 1.7, -h + 1.9, 0.05), kind: 'robin', facing: 1 }, { at: at(w + 1.6, h - 2.1, 0.05), kind: 'dunnock', facing: -1 }],
       size: 1.7,
@@ -50,14 +51,16 @@ function garden(w, h, n) {
   const plant = n % 2
     ? leaves({ from: at(-w - 2.6, -h + 1.2, 2), to: at(-w - 1.1, -h + 1.2, 2), drop: 1.3, count: 4, size: 1.3, seed: n })
     : budsAt([at(-w - 1.5, h - 1.4, 0.3), at(0.1, back + 0.2, 0.3)]);
-  return { facing: [animals[a](), animals[b](), plant], flat: [] };
+  return { facing: [animals[a](), animals[b](), plant].flat(), flat: [] };
 }
 
 function pond(w, h, n) {
+  // The dragonfly darts straight from spot to spot: it keeps to one side of the mat.
+  const side = n % 2 ? -1 : 1;
   const facing = [
     reeds({ clumps: [[...at(-w - 1.4, -h - 0.7), 0.7], [...at(w + 1.5, 0.9), 0.6]] }),
     dragonflies({
-      spots: [at(-w - 1.4, -h + 0.2, 0.6), at(-w - 2.3, 0.9, 0.7), at(w + 1.5, -0.4, 0.8), at(w + 2.4, -h + 0.3, 0.6), at(-1, -h - 1.2, 0.8)],
+      spots: [[1.4, -h + 0.2, 0.6], [2.3, 0.9, 0.7], [1.5, -0.4, 0.8], [2.4, -h + 0.3, 0.6]].map(([out, z, lift]) => at(side * (w + out), z, lift)),
       kinds: [n % 2], size: 0.9, seed: n,
     }),
   ];
