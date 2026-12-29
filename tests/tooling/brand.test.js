@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BOXES as SCREEN_BOXES } from '../../src/ui/base/brand.js';
 import { BOXES, iconSvg, LAUNCH, withDrawings } from '../../tools/brand/art.mjs';
+import { OFFLINE } from '../../tools/manifest.mjs';
 import { root } from '../helpers/files.mjs';
 
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -28,5 +29,5 @@ test('every launch image is there, in the size its link promises', () => {
 });
 
 test('launch images are not stored for playing offline', () => {
-  assert.match(read('vite.config.js'), /globIgnores: \[[^\]]*'\*\*\/splash\/\*\*'/);
+  assert.ok(OFFLINE.globIgnores.includes('**/splash/**'));
 });

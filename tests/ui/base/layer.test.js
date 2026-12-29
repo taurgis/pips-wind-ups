@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBackNavigation } from '../../../src/platform/back-navigation.js';
 import { openLayer } from '../../../src/ui/base/layer.js';
-import { lateHistory } from '../../helpers/history.js';
+import { lateHistory } from 'pips-engine/testing/history.js';
 
 function setUp() {
   const browser = lateHistory();

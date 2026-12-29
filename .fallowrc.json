@@ -2,7 +2,6 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   // Starting points besides index.html -> src/main.js.
   "entry": [
-    "public/unsupported.js",
     "vite.config.js",
     "tests/**/*.{js,mjs}",
     "tools/**/*.{js,mjs}",

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { KINDS } from '../../../src/render/toys/kinds.js';
 import { TOY_COLOURS } from '../../../src/shared/toy-colours.js';
 import { DRAWN_KINDS, toyPicture } from '../../../src/ui/base/toy-picture.js';
-import { installDom } from '../settings/fake-dom.js';
+import { installDom } from 'pips-engine/testing/fake-dom.js';
 
 const paths = (toy) => toyPicture(toy).children;
 

@@ -8,7 +8,7 @@ import { createCard } from '../../../src/ui/play/card.js';
 import { createCoach, QUIET } from '../../../src/ui/play/coach.js';
 import { createPlayUi } from '../../../src/ui/play/index.js';
 import messages from '../../../src/ui/play/messages.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 registerMessages('play', messages);
 

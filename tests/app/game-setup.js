@@ -5,7 +5,7 @@
 import { createGame } from '../../src/app/game.js';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { installBrowser, settle } from './fake-browser.js';
+import { installBrowser, settle } from 'pips-engine/testing/fake-browser.js';
 
 export const LEVEL = LEVELS[0];
 

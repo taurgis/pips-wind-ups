@@ -5,7 +5,7 @@ import { registerMessages, setLocale } from '../../../src/i18n/index.js';
 import '../../../src/ui/base/register.js';
 import { createCard } from '../../../src/ui/play/card.js';
 import messages from '../../../src/ui/play/messages.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 registerMessages('play', messages);
 

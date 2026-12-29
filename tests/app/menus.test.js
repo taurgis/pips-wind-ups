@@ -6,9 +6,9 @@ import { createMenus } from '../../src/app/menus.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { createBackNavigation } from '../../src/platform/back-navigation.js';
 import { localDay } from '../../src/shared/play-time.js';
-import { lateHistory } from '../helpers/history.js';
+import { lateHistory } from 'pips-engine/testing/history.js';
 import { solveSum, typeSum } from '../ui/settings/harness.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** @param {Object} [changes] to the save of a child who has answered about sound */
 function setUp(context, changes = {}) {

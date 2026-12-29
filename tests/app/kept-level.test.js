@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { loadStore, resetProgress, saveStore } from '../../src/platform/store.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { free, LEVEL, setUp, solution, START } from './game-setup.js';
 
 /** The save's `halfway`, as `main.js` hands it to the game; it outlives the game, as storage does. */

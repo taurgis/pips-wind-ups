@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createPlayTime } from '../../src/app/play-time.js';
 import { createState } from '../../src/app/state.js';
 import { loadStore, saveStore } from '../../src/platform/store.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const parts = {
   audio: { setVolumes() {}, setMuted() {} },

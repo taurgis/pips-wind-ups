@@ -2,7 +2,7 @@
  * The shape and colours of every room, as numbers in geometry.json: a change to
  * how rooms are built must not move or recolour anything by accident. After a
  * change that is meant to be seen, write the numbers again with
- * `UPDATE_ROOMS=1 node --import ./tests/helpers/register.mjs --test tests/render/rooms/geometry.test.js`
+ * `UPDATE_ROOMS=1 node --import pips-engine/testing/register.mjs --test tests/render/rooms/geometry.test.js`
  * and check that only the rooms you meant to change differ.
  */
 import test from 'node:test';

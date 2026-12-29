@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../../src/app/state.js';
 import { importSave, loadStore, resetProgress, saveStore } from '../../src/platform/store.js';
 import { localDay } from '../../src/shared/play-time.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 function openTab() {
   const seen = { muted: [], calm: [], quality: [], applied: [], takenOver: 0 };

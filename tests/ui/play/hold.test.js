@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LEVELS } from '../../../src/levels/index.js';
 import { createPlayUi } from '../../../src/ui/play/index.js';
 import '../../../src/ui/base/register.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 test('the hand and Pip’s line, and his chirp with it, come after the toys', () => {
   const browser = installBrowser();
