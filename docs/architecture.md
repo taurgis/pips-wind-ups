@@ -109,7 +109,7 @@ Sound names for `sfx`: `wind`, `drive`, `chest` (with `count` and `total` for th
 | `src/render/shelf/` | The second canvas: the shelf and Pip on the start screen |
 | `src/input/` | Tapping and the keyboard on the board |
 | `src/ui/base/` | Colours, buttons, dialog, focus, the sum for grown-ups, drawings. Most of it is pips-engine's (`ui/base/`), with the guards for taps and the turn screen: a file here passes it on or adds what is this game's (colours, drawings, layout, zoom, pictures of toys) |
-| `src/ui/play/`, `home/`, `make/`, `settings/`, `prompts/` | The screens: play, start and rooms and shelf, own mats, settings and grown-ups, the questions over the start screen. The last two are pips-engine's (`ui/`), and so are the canvas and the parts of the start screen (`ui/home/`); here are their look, `more.js` and this game's words. Of the style sheets, what the games share is pips-engine's too, which the files here import |
+| `src/ui/play/`, `home/`, `make/`, `settings/`, `prompts/` | The screens: play, start and rooms and shelf, own mats, settings and grown-ups, the questions over the start screen. The last two are pips-engine's (`ui/`), and so are the canvas and the parts of the start screen (`ui/home/`); here are their look and this game's words. Of the style sheets, what the games share is pips-engine's too, which the files here import |
 | `src/audio/` | This game's tunes, themes, effects and toy voices. What plays them, Pip's voice and reading aloud come from pips-engine (`audio/`) |
 | `src/platform/` | The save, the short vibration, and what this game hands to pips-engine's offline, updates and crash reports |
 | `src/i18n/` | Lookup, detection, plurals, list of languages (pips-engine `i18n/`) |

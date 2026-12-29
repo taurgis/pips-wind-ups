@@ -12,7 +12,7 @@
 
 @media (min-width: 900px) and (min-height: 501px) {
   .settings-corner { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
-  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; top: 0; gap: var(--space-2); }
+  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
   .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: start; }
   .settings-part { flex: 1; text-align: start; }
 }
