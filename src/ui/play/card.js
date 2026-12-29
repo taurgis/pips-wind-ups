@@ -9,7 +9,8 @@
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { createActions } from './card-actions.js';
-import { createAdded, createMoreTime, createRest } from './card-rest.js';
+import { createAdded, createMoreTime } from 'pips-engine/ui/play/rest.js';
+import { createRest } from './card-rest.js';
 import { createEarned } from './earned.js';
 import { createRoomEnd } from './room-end.js';
 

@@ -13,7 +13,7 @@ import { registerMessages, t } from '../../i18n/index.js';
 import { handGrow } from '../../shared/hand.js';
 import { el, nameToRead } from '../base/dom.js';
 import { createCard } from './card.js';
-import { createSettle } from './settle.js';
+import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { createCoach } from './coach.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -21,7 +21,8 @@ import { besideMat } from '../base/layout.js';
 import { cardBetween, cardTop } from './card-place.js';
 import { bubbleOver, bubbleSide, bubbleTop } from './place.js';
 import { createWishStrip } from './wish.js';
-import { createSoundOffer } from './sound-offer.js';
+import 'pips-engine/ui/play/sound-offer.css';
+import { createSoundOffer } from 'pips-engine/ui/play/sound-offer.js';
 
 registerMessages('play', messages);
 

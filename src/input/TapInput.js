@@ -7,6 +7,7 @@
  * Every finger counts by itself, so a resting palm blocks nothing.
  */
 
+import { keepStill } from 'pips-engine/input/still.js';
 import { isZoomed } from 'pips-engine/platform/zoom.js';
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -93,14 +94,6 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, onMiss
   // A long look must not open the device's menu.
   const menu = (event) => event.preventDefault();
 
-  // A quick swipe must not fling: `touch-action: none` does not stop Chromium
-  // from using the next tap, on a button too, to end the fling.
-  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
-  const still = (event) => {
-    // A gesture that the browser is busy with cannot be cancelled any more.
-    if (event.cancelable !== false && !isZoomed(view)) event.preventDefault();
-  };
-
   const key = (event) => {
     if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target?.closest?.(OWN_KEYS)) return;
@@ -129,7 +122,8 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, onMiss
     contextmenu: menu,
   };
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener);
-  canvas.addEventListener('touchmove', still, { passive: false });
+  // A quick swipe must not fling.
+  const loosen = keepStill(canvas, { letThrough: () => isZoomed(view) });
   view?.addEventListener('keydown', key);
 
   return {
@@ -152,7 +146,7 @@ export function createTapInput(canvas, board, { onTap, onLook = () => {}, onMiss
     },
     dispose() {
       for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);
-      canvas.removeEventListener('touchmove', still);
+      loosen();
       view?.removeEventListener('keydown', key);
     },
   };
