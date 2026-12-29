@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { dawn, dusk, isEvening } from '../../src/app/evening.js';
 import { createMenus } from '../../src/app/menus.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { createBackNavigation } from '../../src/platform/back-navigation.js';
+import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { localDay } from '../../src/shared/play-time.js';
 import { lateHistory } from 'pips-engine/testing/history.js';
 import { solveSum, typeSum } from '../ui/settings/harness.js';

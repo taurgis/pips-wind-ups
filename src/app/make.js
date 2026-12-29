@@ -13,7 +13,7 @@ import { advise } from '../core/repair.js';
 import { createSession } from '../core/session.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createMakeUi } from '../ui/make/index.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 import { emptyMat, resized, tapMat, toyAt } from './make-mat.js';
 import { cellFor, watchTaps } from './make-touch.js';
 

@@ -162,8 +162,8 @@ test('step back during an animation snaps the board and forgets the waiting taps
   assert.equal(seen.plays.length, 1);
 });
 
-test('a failed animation leaves the toys right and the next tap working', async () => {
-  const { browser, game, seen, finish } = setUp();
+test('a failed animation leaves the toys right and the next tap working', async (context) => {
+  const { browser, game, seen, finish } = setUp({ reports: context });
   const [first, second] = solution(LEVEL);
   game.tap(first);
   seen.plays[0].reject(new Error('boom'));
@@ -179,8 +179,8 @@ test('a failed animation leaves the toys right and the next tap working', async 
   assert.equal(game.busy, false);
 });
 
-test('a tap that waits behind a failing animation still runs', async () => {
-  const { game, seen } = setUp();
+test('a tap that waits behind a failing animation still runs', async (context) => {
+  const { game, seen } = setUp({ reports: context });
   const [first, second] = solution(LEVEL);
   game.tap(first);
   game.tap(second);
@@ -189,8 +189,8 @@ test('a tap that waits behind a failing animation still runs', async () => {
   assert.equal(seen.plays.length, 2);
 });
 
-test('sounds that throw stop neither the toys nor the card', async () => {
-  const { browser, game, seen, ui, finish } = setUp({ broken: true });
+test('sounds that throw stop neither the toys nor the card', async (context) => {
+  const { browser, game, seen, ui, finish } = setUp({ broken: true, reports: context });
   for (const toy of solution(LEVEL)) {
     game.tap(toy);
     assert.doesNotThrow(() => seen.plays.at(-1).onCue('drive', {}), 'the cue does not reach the board');
@@ -322,8 +322,8 @@ test('leaving a room’s end leaves the evening behind, leaving anything else do
   dawn();
 });
 
-test('a picture that cannot be drawn still leaves a card', async () => {
-  const at = setUp({ portrait: () => { throw new Error('no picture'); }, solved: won({ feat: 'plan' }) });
+test('a picture that cannot be drawn still leaves a card', async (context) => {
+  const at = setUp({ portrait: () => { throw new Error('no picture'); }, solved: won({ feat: 'plan' }), reports: context });
   await solveAll(at);
   at.browser.advance(900);
   assert.equal(at.seen.cards.length, 1);

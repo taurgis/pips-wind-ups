@@ -7,7 +7,7 @@
  * Every finger counts by itself, so a resting palm blocks nothing.
  */
 
-import { isZoomed } from '../shared/zoom.js';
+import { isZoomed } from 'pips-engine/platform/zoom.js';
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 /** A second tap on the same toy this soon is the same tap, from a jumpy finger. */

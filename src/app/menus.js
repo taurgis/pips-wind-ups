@@ -3,7 +3,7 @@
  */
 
 import { t } from '../i18n/index.js';
-import { grantExtraTime } from '../platform/play-limits.js';
+import { levelLimits } from 'pips-engine/platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
@@ -20,7 +20,7 @@ import { shelfPage } from './shelf.js';
  * @param {HTMLElement} deps.root
  * @param {{ push(kind: string, onBack: () => void): () => void }} deps.back
  * @param {import('../contracts.js').Reader} deps.reader
- * @param {ReturnType<typeof import('../platform/install.js').createInstall>} deps.install
+ * @param {ReturnType<typeof import('pips-engine/platform/shell.js').createInstall>} deps.install
  * @param {import('../contracts.js').Level[]} deps.levels
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {{ cover(name: string, covered: boolean): void }} deps.loop
@@ -59,7 +59,7 @@ export function createMenus({
 
   /** More play time today, stored at once. */
   function giveExtraTime() {
-    state().keep({ playToday: grantExtraTime(state().save) });
+    state().keep({ playToday: levelLimits.more(state().save) });
     state().store();
   }
 

@@ -1,6 +1,6 @@
 /** @file Register the service worker, which makes the game work offline. */
 
-import { startUpdates } from './pwa-core.js';
+import { startUpdates } from 'pips-engine/platform/shell.js';
 
 /**
  * @param {{ onUpdateReady?: () => void, canApply?: () => boolean }} [options]

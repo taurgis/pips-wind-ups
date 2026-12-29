@@ -7,19 +7,13 @@
  * `audio/` plays nothing.
  */
 
-/** `data-key` of the buttons this file leaves alone. */
-const OWN_SOUND = new Set(['undo', 'restart', 'sound', 'unmute', 'read-aloud']);
+import { watchButtons as watch } from 'pips-engine/app/button-sound.js';
+
+/** `data-key` of the buttons this leaves alone. */
+const OWN_SOUND = ['undo', 'restart', 'sound', 'unmute', 'read-aloud'];
 
 /**
  * @param {Pick<Document, 'addEventListener'>} page
  * @param {() => void} onPress
  */
-export function watchButtons(page, onPress) {
-  // On the way down: before the button's own handler changes or removes anything.
-  page.addEventListener('click', (event) => {
-    const button = /** @type {Element | null} */ (event.target)?.closest?.('.btn');
-    if (!button || /** @type {HTMLButtonElement} */ (button).disabled) return;
-    if (OWN_SOUND.has(button.getAttribute('data-key')) || button.closest('.gate-card')) return;
-    onPress();
-  }, true);
-}
+export const watchButtons = (page, onPress) => watch(page, onPress, { own: OWN_SOUND });
