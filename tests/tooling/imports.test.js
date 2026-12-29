@@ -1,4 +1,8 @@
 /** The import rules of docs/architecture.md section 3. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { importRules } from 'pips-engine/testing/code-rules.js';
 import { repo } from '../helpers/files.mjs';
 
@@ -20,9 +24,15 @@ const PACKAGES = { i18n: ['pips-engine/i18n/'], shared: ['pips-engine/look/pace.
 importRules({
   repo,
   table: { rules: RULES, packages: PACKAGES },
-  // The store has to be the one that touches the storage, and both it and app/state.js use the save.
-  storeMustTouch: true,
+  // Both platform/store.js and app/state.js use the save.
   bothSave: true,
   // Making a mat is a screen of its own here.
   features: { home: 'home', make: 'make', play: 'play', prompts: 'prompt', settings: 'settings' },
+});
+
+// The browser's storage is pips-engine's to touch, through its store. Only the save builds on that.
+test('only platform/store.js builds on pips-engine’s store', () => {
+  const users = repo.filesIn('src', ['.js'])
+    .filter((file) => readFileSync(join(repo.root, file), 'utf8').includes('pips-engine/platform/store.js'));
+  assert.deepEqual(users, ['src/platform/store.js']);
 });
