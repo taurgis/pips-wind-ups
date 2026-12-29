@@ -33,7 +33,7 @@ function open(patch = {}, { voice = false } = {}) {
       setup({ show: (places) => { seen.places = places; } });
       return null;
     },
-    dance: (key) => seen.dances.push(key),
+    act: (key) => seen.dances.push(key),
   };
   const shelf = createShelf({ callbacks, back, stage });
   browser.document.body.append(shelf.node);

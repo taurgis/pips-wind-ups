@@ -38,7 +38,7 @@ function plateOf(set) {
  * @param {Object} deps
  * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
  * @param {HTMLElement} deps.back the button to the start screen
- * @param {ReturnType<typeof import('./stage.js').createStage>} deps.stage
+ * @param {ReturnType<typeof import('pips-engine/ui/home/stage.js').createStageHost>} deps.stage
  */
 export function createShelf({ callbacks, back, stage }) {
   const { rooms, moments, before, next, newest } = callbacks.getState().shelf;
@@ -54,7 +54,7 @@ export function createShelf({ callbacks, back, stage }) {
   let leaveOlder = null;
 
   function wind(toy) {
-    stage.dance(toy.key);
+    stage.act(toy.key);
     callbacks.onSfx('wind', { kind: toy.kind });
   }
 
@@ -156,7 +156,7 @@ export function createShelf({ callbacks, back, stage }) {
     spots.clear();
     show(shelfBody());
     const last = [...rooms, ...moments].find((toy) => toy.key === newest);
-    if (last) stage.dance(last.key);
+    if (last) stage.act(last.key);
   }
 
   function openBefore() {

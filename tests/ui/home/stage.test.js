@@ -1,7 +1,7 @@
 /** The canvas of the shelf when it cannot draw: the page then shows its own drawings. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStage } from '../../../src/ui/home/stage.js';
+import { createStageHost } from 'pips-engine/ui/home/stage.js';
 import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** @param {Object} [patch] to a view that can do everything */
@@ -19,12 +19,12 @@ function open(patch = {}) {
   document.addEventListener = (type, run) => { if (type === 'visibilitychange') listeners.push(run); };
   const seen = { redrawn: 0 };
   const view = Object.assign({
-    lost: false, lively: false, resize() {}, setCalm() {}, show() {}, update() {}, dance() {}, redraw() { seen.redrawn += 1; },
+    lost: false, lively: false, resize() {}, setCalm() {}, show() {}, update() {}, act() {}, redraw() { seen.redrawn += 1; },
   }, patch);
-  const stage = createStage(() => {
+  const stage = createStageHost(() => {
     if (patch.none) throw new Error('no WebGL');
     return view;
-  });
+  }, undefined, { flat: true });
   const page = browser.document.createElement('div');
   browser.document.body.append(page);
   const canvas = stage.mount(page, (shown) => shown.show());

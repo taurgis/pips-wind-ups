@@ -5,6 +5,7 @@
 
 import './home.css';
 import 'pips-engine/ui/update/update.css';
+import { createStageHost } from 'pips-engine/ui/home/stage.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
@@ -13,7 +14,6 @@ import messages from './messages.js';
 import { frontToys } from './progress.js';
 import { createRooms } from './rooms.js';
 import { createShelf } from './shelf.js';
-import { createStage } from './stage.js';
 import { createStart } from './start.js';
 
 registerMessages('home', messages);
@@ -25,7 +25,8 @@ registerMessages('home', messages);
  *   `from`: the screen left, for the focus
  */
 export function createHome(root, callbacks) {
-  const stage = createStage(callbacks.createShelfView);
+  // Where it cannot draw, the pages show drawings of their own (shelf.css).
+  const stage = createStageHost(callbacks.createShelfView, undefined, { flat: true });
   let screen = null;
   let showing = null;
   let leaveLayer = null;
@@ -60,7 +61,7 @@ export function createHome(root, callbacks) {
     const { node, stage: area, open: wide, behind } = screen;
     // The wall meets the floor where the picture has it.
     const placed = (view) => node.style.setProperty('--floor', `${Math.round(view.floor)}px`);
-    const canvas = stage.mount(wide, (view) => view.showPip(toys, behind), placed, area);
+    const canvas = stage.mount(wide, (view) => view.showPip(toys, behind), { placed, room: area });
     if (!canvas) return;
     canvas.setAttribute('aria-hidden', 'true');
     canvas.removeAttribute('tabindex');
@@ -69,10 +70,10 @@ export function createHome(root, callbacks) {
     canvas.onkeydown = null;
     area.onclick = (event) => {
       const box = canvas.getBoundingClientRect();
-      const key = stage.pick(event.clientX - box.left, event.clientY - box.top);
+      const key = stage.at(event.clientX - box.left, event.clientY - box.top);
       const toy = toys.find((entry) => entry.key === key);
       // Pip too: he jumps, and with calm motion there is still the sound.
-      stage.dance(toy?.key);
+      stage.act(toy?.key);
       callbacks.onSfx('wind', toy && { kind: toy.kind });
     };
   }

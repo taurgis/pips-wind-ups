@@ -48,5 +48,10 @@ test('the screens show whole pages, and only those with a level', () => {
 });
 
 test('the gold of the screens is the gold of the toys', () => {
-  assert.equal(/--sun: (#[0-9a-f]+);/.exec(css('src/ui/base/variables.css'))?.[1], GOLD);
+  // The gold is pips-engine's, unless this game's sheet says another.
+  const own = css('src/ui/base/variables.css');
+  assert.match(own, /^@import 'pips-engine\/ui\/base\/variables\.css';$/m);
+  const engine = readFileSync(new URL(import.meta.resolve('pips-engine/ui/base/variables.css')), 'utf8');
+  const sun = (sheet) => /--sun: (#[0-9a-f]+);/.exec(sheet)?.[1];
+  assert.equal(sun(own) ?? sun(engine), GOLD);
 });

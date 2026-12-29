@@ -19,10 +19,10 @@ function open({ hit = null, calm = false } = {}) {
       return {
         showPip: (toys) => { seen.shown = toys; },
         show() {}, resize() {}, update() {}, dispose() {}, setCalm() {},
-        pick: () => hit,
+        at: () => hit,
         floor: 100,
         lively: false,
-        dance: (key) => seen.dances.push(key),
+        act: (key) => seen.dances.push(key),
       };
     },
   });

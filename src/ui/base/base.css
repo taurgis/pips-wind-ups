@@ -1,22 +1,6 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--room); }
 /* iOS Safari makes letters larger on its own when the device is turned on its side. */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body {
-  font-family: var(--font);
-  line-height: var(--line);
-  color: var(--ink);
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-/* A heading keeps the weight its own screen gives it. */
-h1, h2, h3 { font-family: var(--display); }
-#scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-#ui-root { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-#ui-root > * { pointer-events: auto; }
 
+@import 'pips-engine/ui/base/base.css';
 /* No zoom under a child's fingers (zoom.js). A browser takes what every ancestor
  * allows together, so this holds for each button inside, whatever that says
  * itself. What scrolls still scrolls, up and down. */
@@ -25,35 +9,6 @@ h1, h2, h3 { font-family: var(--display); }
 /* A page that is zoomed all the same can be pinched back, and moved about. */
 :root[data-zoomed] #scene { touch-action: pinch-zoom; }
 :root[data-zoomed] #ui-root *, :root[data-zoomed] .modal, :root[data-zoomed] .modal * { touch-action: manipulation; }
-[hidden] { display: none !important; }
-
-.card {
-  background: var(--paper);
-  border: var(--edge);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 0 var(--ink);
-}
-
-/* Messages that stop the game: start-up error, lost graphics. */
-.notice {
-  position: fixed;
-  z-index: 20;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  text-align: center;
-  background: var(--room);
-  pointer-events: auto;
-}
-
-.notice-detail { max-width: 36em; font-size: 0.75em; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 
 /* Calm motion: nothing hops or sways. */
 /* The ring under a finger and the wave between levels only fade, so they keep that (pips-engine feel/). */

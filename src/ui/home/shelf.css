@@ -1,6 +1,6 @@
 /* The shelf and the toys from before: a wooden cabinet against the wall of a
  * room. The cabinet is drawn here; the toys stand in it in the canvas that lies
- * over the whole page (stage.js). */
+ * over the whole page (pips-engine's ui/home/stage.js). */
 .home--shelf {
   --wood: #cf9a68;
   --wood-dark: #a8734a;
