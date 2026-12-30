@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   game:
-    uses: taurgis/pips-engine/.github/workflows/game.yml@8ebe63feb6d97383d7f36f5ef3069ade942277a0
+    uses: taurgis/pips-engine/.github/workflows/game.yml@c3813443aff10ae4acef83ce68bcf3b54e442633
     # The most that a job there can have; each takes only what it needs.
     permissions:
       contents: read
