@@ -136,6 +136,7 @@ function boot() {
       ready.make.open();
     },
     onUpdate: () => pwa?.applyUpdate(),
+    onForget: () => stage?.game.forget(),
     onSettingsClosed: () => showHome(),
     sfx: (name, detail) => audio.sfx(name, detail),
   });

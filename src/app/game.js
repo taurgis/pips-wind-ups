@@ -41,10 +41,9 @@ import { createFinale } from './finale.js';
 import { guard, report } from 'pips-engine/app/guard.js';
 import { createMatLights } from './mat-lights.js';
 import { onwardFrom } from './onward.js';
+import { countBits, sleepsOnMat } from './position.js';
 import { prizeOf } from './shelf.js';
 import { createWishPlay } from './wish-play.js';
-
-const countBits = (mask) => mask.toString(2).replaceAll('0', '').length;
 
 /** How long the full chest and the stars are seen before the card covers them. */
 const CHEER_MS = 900;
@@ -178,12 +177,6 @@ export function createGame({
     reader.stop();
   }
 
-  /** A toy still on the mat sleeps, so a dead end is about a sleeper and not a shut box. */
-  function sleepsOnMat() {
-    const { gone, lulled = 0 } = session.position;
-    return level.toys.some((toy, i) => (toy.sleep || (lulled >> i) & 1) && !((gone >> i) & 1));
-  }
-
   /** A wish that has come true stays so for this visit, whatever is taken back. */
   function noteWish(wished = wishes.view(session.trail)) {
     if (wished?.state === 'granted') visit.feats.granted(wishes.moment);
@@ -200,7 +193,7 @@ export function createGame({
       canUndo: session.taps > 0 || before !== null,
       // A mat of the child's own may not work: nothing to step back to before a toy has left.
       stuck: session.stuck && (!own || session.taps > 0),
-      asleep: sleepsOnMat(),
+      asleep: sleepsOnMat(level, session.position),
     });
     ui.wish?.(wished);
     lights.show();
@@ -244,6 +237,8 @@ export function createGame({
     const moments = first ? visit.feats.moments() : [];
     const result = own ? own.emptied(moments) : onSolved(level.id, moments);
     if (first) visit.result = result;
+    // Only now is the solving stored: a page dropped before this found the level one tap short.
+    if (!own) kept.done(level.id);
   }
 
   function finish() {
@@ -365,6 +360,8 @@ export function createGame({
     /** Play a mat of the child's own. @param {import('../contracts-mats.js').OwnPlay} mat */
     playOwn: (mat) => start(null, false, mat),
     tap,
+    /** Progress was reset or restored: no level goes on where it was. */
+    forget() { kept.clear(); visit = null; },
     /** Today's time is up while a level is open. The level goes on; Pip says it once. */
     timeUp() {
       if (session && !session.solved) ui.pipSaysAfter('play.lastOne', 'tired');

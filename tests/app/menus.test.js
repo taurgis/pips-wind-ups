@@ -16,7 +16,7 @@ function setUp(context, changes = {}) {
   context.mock.method(console, 'warn', () => {});
   context.mock.method(console, 'error', () => {});
   const browser = installBrowser();
-  const seen = { played: [], changes: [], kept: [], sounds: [], stored: 0, playing: false };
+  const seen = { played: [], changes: [], kept: [], sounds: [], stored: 0, playing: false, forgot: 0 };
   const history = lateHistory();
   let menus = null;
   const state = {
@@ -34,6 +34,7 @@ function setUp(context, changes = {}) {
       state.save = { ...state.save, ...patch };
     },
     store() { seen.stored = seen.kept.length; },
+    replace(next) { state.save = next; },
   };
   menus = createMenus({
     root: browser.document.body,
@@ -44,6 +45,7 @@ function setUp(context, changes = {}) {
     state: () => state,
     loop: { cover() {} },
     onPlay: (id) => seen.played.push(id),
+    onForget: () => { seen.forgot += 1; },
     playing: () => seen.playing,
     onUpdate() {},
     onSettingsClosed: () => menus.showHome(),
@@ -256,4 +258,17 @@ test('after a tidied room the start screen stays in evening colours until Play',
   browser.find('play').click();
   assert.equal(seen.played.length, 1);
   assert.equal(isEvening(), false);
+});
+
+test('starting again in the settings forgets the level that was half way', async (context) => {
+  const { browser, menus, seen, history, answerSum } = setUp(context, { solved: [1] });
+  menus.showHome();
+  for (const [key, sum] of [['settings'], ['grownups', true], ['tab-saves'], ['reset', true], ['reset-yes']]) {
+    browser.find(key).click();
+    await history.settle();
+    if (!sum) continue;
+    answerSum();
+    await history.settle();
+  }
+  assert.equal(seen.forgot, 1);
 });

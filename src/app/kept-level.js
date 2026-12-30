@@ -42,6 +42,11 @@ export function createKept(store) {
     return { session, before: null, visit, wished: halfway.wished };
   }
 
+  /** Nothing of this level is kept in the save any more. */
+  function done(id) {
+    if (store.get()?.level === id) store.set(null);
+  }
+
   return {
     /** What to go on with in this level, or null. */
     take(level) {
@@ -54,12 +59,20 @@ export function createKept(store) {
     leave(parts) {
       left = parts;
     },
-    /** After every change of an open level: store what a reload must not lose. */
+    /**
+     * After every change of an open level: store what a reload must not lose. The tap that solves it
+     * is not stored: until the solving itself is (`done`), the level comes back one tap before it.
+     */
     note(session, visit, wished) {
       const { id, own } = session.level;
-      if (own) return;
-      if (session.taps && !session.solved) store.set({ level: id, taps: session.path, wished, seen: visit.feats.seen() });
-      else if (store.get()?.level === id) store.set(null);
+      if (own || session.solved) return;
+      if (!session.taps) return done(id);
+      store.set({ level: id, taps: session.path, wished, seen: visit.feats.seen() });
+    },
+    done,
+    /** The level held in memory is let go; the save is someone else's to clear. */
+    clear() {
+      left = null;
     },
   };
 }
