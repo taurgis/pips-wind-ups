@@ -5,6 +5,7 @@ import { Quaternion, Vector3 } from 'three';
 import { namesWith, pipGeometry } from 'pips-engine/fox/shape.js';
 import { AT, KEY as EXTRAS, STEM } from '../../../src/render/pip/extras.js';
 import { createPip } from '../../../src/render/pip/Pip.js';
+import { partOnly } from 'pips-engine/testing/part.mjs';
 
 const NAMES = namesWith(EXTRAS);
 const geometry = pipGeometry('balanced', EXTRAS);
@@ -121,11 +122,13 @@ for (const side of [1, -1]) test(`the key goes through his head, ears, scarf and
     }
   }
 
+  // Every third picture, and in the quick check every twenty-fourth.
+  const every = partOnly(import.meta.url) ? 24 : 3;
   let frame = 0;
   const step = (seconds, when) => {
     for (let t = 0; t < seconds; t += 1 / 30) {
       pip.update(1 / 30);
-      if (frame++ % 3 === 0) look(when);
+      if (frame++ % every === 0) look(when);
     }
   };
   step(6, 'sitting');
