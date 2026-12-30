@@ -63,5 +63,5 @@ The skill is installed from the engine with [forward-nexus](https://www.npmjs.co
 
 The reports in `docs/progress/` and the plans (`plan.md`, `level-plan.md`, `fun-plan.md`) are the record of how the game was built. They are not tasks, and what they say about who may touch which file is over.
 
-## Code taken from Pip's Pocket Forts
-`https://github.com/taurgis/pips-pocket-forts` is MIT, by the same author. [docs/how-to.md](docs/how-to.md) lists what was taken from it. Do not copy its `src/main.js`, `src/ui/ui.js`, `src/styles.css` or `BoardScene.js`: they are too large and too specific.
+## Code from Pip's Pocket Forts
+This game began with code of `https://github.com/taurgis/pips-pocket-forts`, MIT, by the same author. [docs/how-to.md](docs/how-to.md) says what is still shared with it. What the games share now lives in pips-engine (see "The engine" above): a change to it is made there, and it is not copied from another game.
