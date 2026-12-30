@@ -8,6 +8,7 @@
  */
 
 import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
+import { cleanLog } from 'pips-engine/platform/play-log.js';
 import { createStore } from 'pips-engine/platform/store.js';
 import { FEATS } from '../core/feats.js';
 import { cleanMat, MAT_PLACES } from '../core/mats.js';
@@ -53,6 +54,7 @@ const fields = createFields({
  * @property {boolean} leftHanded buttons on the other side
  * @property {{ limitMin: number, breakEvery: number }} parental daily limit and break reminder, 0 = off
  * @property {{ day: string, seconds: number, bonus: number, levels: number, sinceBreak: number }} playToday today's counters
+ * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, four weeks
  * @property {boolean} crashReports an adult switched crash reports on
  * @property {boolean} crashPromptDismissed an adult said no to the invitation
  */
@@ -102,6 +104,7 @@ function sanitize(input) {
     halfway: halfPlayed(raw.halfway),
     mats: matPlaces(raw.mats),
     ...fields.settings(raw),
+    playLog: cleanLog(raw.playLog),
   };
 }
 
@@ -115,7 +118,7 @@ export const {
   version: VERSION,
   sanitize,
   // What starting again empties; the grown-up's choices and today's play time stay.
-  fresh: () => ({ solved: [], feats: [], kept: [], newest: null, halfway: null, mats: matPlaces([]) }),
+  fresh: () => ({ solved: [], feats: [], kept: [], newest: null, halfway: null, mats: matPlaces([]), playLog: {} }),
   // The first test build stored the save without an envelope.
   beforeEnvelopes: (parsed) => Array.isArray(parsed.solved),
 });

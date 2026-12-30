@@ -7,11 +7,12 @@
  */
 
 import { createMerge, mergeList, mergeNumbers, same } from 'pips-engine/app/merge.js';
+import { mergeLog } from 'pips-engine/platform/play-log.js';
 
 /** Each place for itself: what changed here wins, the rest is as the other tab has it. */
 const mergeMats = (base, ours, theirs) => theirs.map((mat, place) => (same(ours[place], base[place]) ? mat : ours[place]));
 
 export const mergeSaves = createMerge({
   counts: 'levels',
-  fields: { solved: mergeNumbers, feats: mergeList, kept: mergeNumbers, mats: mergeMats },
+  fields: { solved: mergeNumbers, feats: mergeList, kept: mergeNumbers, mats: mergeMats, playLog: mergeLog },
 });

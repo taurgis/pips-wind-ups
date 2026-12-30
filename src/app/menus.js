@@ -8,6 +8,8 @@ import { createAround } from 'pips-engine/app/around.js';
 import { levelLimits } from 'pips-engine/platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
+import { chooseMats } from '../ui/home/progress.js';
+import { progressOf } from './progress.js';
 import { createShelfView } from '../render/shelf/ShelfView.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
@@ -47,6 +49,7 @@ export function createMenus({
     limits: levelLimits,
     store: { exportSave, importSave, resetProgress, storageWorks },
     crashAvailable: crashReportsAvailable,
+    more: { progress: () => progressOf(state().save, levels.length, chooseMats(levels, state().save.solved).next) },
     // Switching the sound on is answered at once: Pip says hello. Chirps only: the words give his line its
     // rhythm and are not shown.
     onSoundOn: () => sfx('wake', { keep: true, then: { text: t('home.soundOn'), mood: 'cheer' } }),
