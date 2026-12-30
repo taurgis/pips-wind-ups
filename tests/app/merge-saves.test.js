@@ -21,3 +21,10 @@ test('mats: each place for itself, and what changed here wins', () => {
   assert.deepEqual(mergeSaves(base, ours, theirs).mats, [mat(3), mat(2), mat(2), null]);
   assert.deepEqual(mergeSaves(base, base, save({ mats: [null, null, null, null] })).mats, [null, null, null, null]);
 });
+
+test('both tabs add to the days before today', () => {
+  const base = save({ playLog: { '2026-12-20': [300, 1] } });
+  const ours = save({ playLog: { '2026-12-20': [300, 1], '2026-12-21': [600, 2] } });
+  const theirs = save({ playLog: { '2026-12-20': [300, 1], '2026-12-19': [120, 0] } });
+  assert.deepEqual(mergeSaves(base, ours, theirs).playLog, { '2026-12-19': [120, 0], '2026-12-20': [300, 1], '2026-12-21': [600, 2] });
+});
