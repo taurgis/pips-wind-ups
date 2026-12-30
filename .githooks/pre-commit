@@ -1,13 +1,6 @@
 #!/bin/sh
-# Fast quality gate. Skip in an emergency with: git commit --no-verify
+# Lint, types, dead code and the tests of what changed, in about a minute (AGENTS.md, "Before you call a change
+# done"). GitHub runs everything. Skip in an emergency with: git commit --no-verify
 set -e
 cd "$(git rev-parse --show-toplevel)"
-echo "pre-commit: oxlint..."
-npm run --silent lint
-echo "pre-commit: typecheck..."
-npm run --silent typecheck
-echo "pre-commit: fallow (dead code)..."
-npm run --silent deadcode >/dev/null || { npm run --silent deadcode; exit 1; }
-echo "pre-commit: tests..."
-npm test --silent
-echo "pre-commit: OK"
+exec npm run --silent quick

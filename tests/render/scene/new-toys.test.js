@@ -17,6 +17,7 @@ import { TURN } from '../../../src/render/toys/palette.js';
 import { draftLevels } from '../../core/reference.mjs';
 import { ALL_LEVELS } from '../../helpers/all-levels.js';
 import { makeBoard, object, toysOf } from './fake-engine.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 const sameTurn = (a, b) => near(Math.cos(a), Math.cos(b)) && near(Math.sin(a), Math.sin(b));
@@ -114,21 +115,21 @@ const hasNew = (level) => level.jacks?.length || level.holes?.length || level.to
 
 test('every level, also those not in the game yet, ends as the rules say after each tap', async () => {
   assert.equal(ALL_LEVELS.length, 200);
-  for (const level of ALL_LEVELS) await playThrough(level, false);
+  for (const level of casesOf(import.meta.url, ALL_LEVELS)) await playThrough(level, false);
 });
 
 test('the same with calm motion, for every level with something new', async () => {
-  for (const level of ALL_LEVELS.filter(hasNew)) await playThrough(level, true);
+  for (const level of casesOf(import.meta.url, ALL_LEVELS.filter(hasNew))) await playThrough(level, true);
 });
 
 test('every draft ends as the rules say after each tap', async () => {
   const drafts = draftLevels();
   assert.equal(drafts.length, 160);
-  for (const level of drafts) await playThrough(level, false);
+  for (const level of casesOf(import.meta.url, drafts)) await playThrough(level, false);
 });
 
 test('a tap on any toy at the start leaves the picture as the rules have it', async () => {
-  for (const level of later.filter(hasNew)) {
+  for (const level of casesOf(import.meta.url, later.filter(hasNew))) {
     for (let i = 0; i < level.toys.length; i++) {
       const { session, engine, board } = setUp(level);
       const outcome = session.tap(i);
@@ -322,7 +323,7 @@ test('the alarm clock wakes the whole mat in a quick wave, from near to far', as
 
 test('no toy takes longer than 0.9 seconds to leave the mat', async () => {
   let slowest = 0;
-  for (const level of later) {
+  for (const level of casesOf(import.meta.url, later)) {
     const { session, engine, board } = setUp(level);
     while (!session.solved) {
       const outcome = session.tap(session.hint());
