@@ -54,7 +54,7 @@ const fields = createFields({
  * @property {boolean} leftHanded buttons on the other side
  * @property {{ limitMin: number, breakEvery: number }} parental daily limit and break reminder, 0 = off
  * @property {{ day: string, seconds: number, bonus: number, levels: number, sinceBreak: number }} playToday today's counters
- * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, four weeks
+ * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, the last 28 with play
  * @property {boolean} crashReports an adult switched crash reports on
  * @property {boolean} crashPromptDismissed an adult said no to the invitation
  */
