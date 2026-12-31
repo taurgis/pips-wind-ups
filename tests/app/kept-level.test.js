@@ -45,6 +45,56 @@ test('Start over and solving leave nothing to go on with', async () => {
   assert.equal(halfway.kept, null);
 });
 
+test('a page that is closed while the last toy still drives has lost nothing', async () => {
+  const halfway = device();
+  const t = setUp({ halfway });
+  const taps = solution(LEVEL);
+  for (const toy of taps.slice(0, -1)) {
+    t.game.tap(toy);
+    await t.finish();
+  }
+  t.game.tap(taps.at(-1));
+  assert.deepEqual(t.seen.solved, [], 'the toy still drives: not stored as solved yet');
+  assert.deepEqual(halfway.kept.taps, taps.slice(0, -1));
+
+  const later = setUp({ halfway: device(structuredClone(halfway.kept)) });
+  assert.equal(later.seen.resumed.at(-1), true, 'as a level that goes on');
+  later.game.tap(taps.at(-1));
+  await later.finish();
+  assert.deepEqual(later.seen.solved, [LEVEL.id], 'one tap from the end');
+
+  await t.finish();
+  assert.deepEqual(t.seen.solved, [LEVEL.id]);
+  assert.equal(halfway.kept, null, 'solved and stored: nothing is left to keep');
+});
+
+test('a level that is left while the last toy still drives is stored as solved, and nothing is kept', async () => {
+  const halfway = device();
+  const { game, seen, finish } = setUp({ halfway });
+  const taps = solution(LEVEL);
+  for (const toy of taps.slice(0, -1)) {
+    game.tap(toy);
+    await finish();
+  }
+  game.tap(taps.at(-1));
+  game.close();
+  assert.deepEqual(seen.solved, [LEVEL.id]);
+  assert.equal(halfway.kept, null);
+});
+
+test('after progress is reset or restored, a level that was left does not go on', async () => {
+  const halfway = device();
+  const { game, seen, finish } = setUp({ halfway });
+  game.tap(free(LEVEL)[0]);
+  await finish();
+  game.close();
+  halfway.kept = null; // as the save of a child who starts again
+  game.forget();
+  game.start(LEVEL.id);
+  assert.deepEqual(seen.shown.at(-1), START);
+  assert.equal(seen.synced.at(-1).canUndo, false);
+});
+
 test('another level that is only looked at leaves the kept one alone', async () => {
   const halfway = device();
   const first = setUp({ halfway });

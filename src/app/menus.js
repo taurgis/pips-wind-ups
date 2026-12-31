@@ -31,11 +31,12 @@ import { shelfPage } from './shelf.js';
  * @param {() => void} deps.onMake the mats of the child's own
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
+ * @param {() => void} deps.onForget progress was reset or restored
  * @param {() => void} deps.onSettingsClosed
  * @param {import('../contracts.js').Audio['sfx']} deps.sfx
  */
 export function createMenus({
-  root, back, reader, install, levels, state, loop, onPlay, onMake, playing, onUpdate, onSettingsClosed, sfx, pass = (swap) => swap(),
+  root, back, reader, install, levels, state, loop, onPlay, onMake, playing, onUpdate, onForget, onSettingsClosed, sfx, pass = (swap) => swap(),
 }) {
   const around = createAround({
     back,
@@ -44,6 +45,7 @@ export function createMenus({
     state,
     playing,
     sfx,
+    onForget,
     createPrompts,
     createSettings,
     limits: levelLimits,
