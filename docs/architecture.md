@@ -67,7 +67,7 @@ flowchart LR
 
 **The save has one writer.** Only `app/state.js` calls `saveStore` (a reset and an import are written by the store itself), and a test says so. `change` stores and shows a choice at once; `keep` holds what changes often, such as play time, until `store()`.
 
-**The days before today.** `save.playLog` is `{ [day]: [seconds, levels] }`, four weeks, for "How it is going" in the grown-ups corner. pips-engine files and merges them (`platform/play-log.js`); `app/progress.js` says what the page shows of this game, a room at a time. Starting again empties it.
+**The days before today.** `save.playLog` is `{ [day]: [seconds, levels] }`, the last 28 with play, for "How it is going" in the grown-ups corner. pips-engine files and merges them (`platform/play-log.js`); `app/progress.js` says what the page shows of this game, a room at a time. Starting again empties it.
 
 **Volumes.** `save.mix` is `{ master, music, sfx }`: everything, music, and effects with Pip's chirps. Each is a slider position from 0 to 1, as in Pip's Pocket Forts (a screen that shows 0 to 10 converts). It starts at `DEFAULT_VOLUMES` (`shared/settings.js`). A screen reads `save.mix` and writes it whole with `change({ mix })`; pips-engine's `app/preferences.js` hands it to `audio.setVolumes`, and pips-engine's `audio/mixer.js` cubes each position and multiplies it by the level of its bus. The field `volumes` of older saves is not read.
 
