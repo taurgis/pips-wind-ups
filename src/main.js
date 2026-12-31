@@ -16,6 +16,7 @@ import { LEVELS } from './levels/index.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
+import { LOOK } from './render/passage.js';
 import { createEngine } from './render/engine/Engine.js';
 import { roomFor } from './render/rooms/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
@@ -46,8 +47,6 @@ import { readInsets } from './ui/base/layout.js';
 
 /** The room of a level, in the light of this visit to it. */
 const roomAt = (room, levelId) => roomFor(room, visitOf(levelId));
-/** The wave between two screens, and the foam that goes before it: two colours of the confetti. */
-const WAVE = /** @type {const} */ (['#2ec4b6', '#ffc53d']);
 
 function boot() {
   // Before anything else listens for taps.
@@ -79,7 +78,7 @@ function boot() {
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
   // From one level to the next behind a wave, and an answer to every touch.
-  const passage = createPassage({ colours: WAVE, calm: isCalm });
+  const passage = createPassage({ look: LOOK, calm: isCalm });
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
   const answer = createAnswer({ marks, board: () => stage.board });
   const pass = (swap) => passage.go(swap);
