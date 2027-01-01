@@ -20,6 +20,7 @@ export function createShelfView(canvas) {
   renderer.toneMapping = GRADE;
   const content = createShelfScene();
   const old = isOld(describeDevice(renderer));
+  content.setPlain(old);
   let lost = false;
 
   const backdrop = createBackdrop(renderer);
@@ -62,6 +63,8 @@ export function createShelfView(canvas) {
     at: content.pick,
     get floor() { return content.floor; },
     setCalm: content.setCalm,
+    /** The chosen picture quality: an old tablet and Battery saver have no light through the window. */
+    setQuality: (choice) => content.setPlain(old || choice === 'saver'),
     get lively() { return content.lively; },
     get lost() { return lost; },
     redraw() {

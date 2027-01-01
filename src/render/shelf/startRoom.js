@@ -18,6 +18,7 @@ import { roomFor } from '../rooms/index.js';
 import { firstPicture } from '../scene/prepare.js';
 import { TILT } from './fit.js';
 import { CORNER, CORNER_FROM, FAR, LIES, SMALL, clearIn } from './roomView.js';
+import { createWindowLight } from './window-light.js';
 
 /** A room fades in over the flat colours of the page in this many seconds. */
 const FADE_S = 0.2;
@@ -43,8 +44,10 @@ export function createStartRoom() {
   /** Seconds that the things in the room have moved. */
   let time = 0;
   let builds = 0;
+  /** An old tablet or Battery saver: no light through the window, only the shades. */
+  let plain = false;
 
-  const keyOf = () => asked && `${asked.number}:${asked.visit}:${asked.evening}:${lie.tall}:${lie.corner}`;
+  const keyOf = () => asked && `${asked.number}:${asked.visit}:${asked.evening}:${lie.tall}:${lie.corner}:${plain}`;
 
   function free(room) {
     if (!room) return;
@@ -52,6 +55,7 @@ export function createStartRoom() {
     moving.remove(room.wall.moving);
     freeAround(room.group);
     room.wall.dispose();
+    room.light?.dispose();
   }
 
   function put(room) {
@@ -59,6 +63,11 @@ export function createStartRoom() {
     shown = room;
     scene.add(room.group, room.wall.still);
     moving.add(room.wall.moving);
+    if (room.light) {
+      scene.add(room.light.still);
+      moving.add(room.light.air);
+      room.light.update(time, calm);
+    }
     room.wall.move(calm ? 0 : time);
   }
 
@@ -87,10 +96,15 @@ export function createStartRoom() {
     const ground = group.getObjectByName('ground');
     if (ground) ground.material = floorTwin(ground.material);
     let wall = null;
+    let light = null;
+    const hour = LIGHT_NAMES[Math.min(which, 3) - 1];
     yield () => {
-      wall = createWall(number, { light: LIGHT_NAMES[Math.min(which, 3) - 1], tall: how.tall });
+      wall = createWall(number, { light: hour, tall: how.tall });
     };
-    return { key, group, wall };
+    if (wall.window && !how.plain) {
+      yield () => { light = createWindowLight(wall.window, hour, how.tall); };
+    }
+    return { key, group, wall, light };
   }
 
   /**
@@ -101,6 +115,7 @@ export function createStartRoom() {
     const stage = new Scene();
     addLights(stage);
     stage.add(room.group, room.wall.still, room.wall.moving);
+    if (room.light) stage.add(room.light.still, room.light.air);
     yield* firstPicture(/** @type {any} */ ({ renderer, scene: stage, camera: eye }));
   }
 
@@ -154,7 +169,7 @@ export function createStartRoom() {
       }
       if (beside) return false;
       if (job?.key !== keyOf()) {
-        job = { key: keyOf(), steps: all(keyOf(), asked, { ...lie }, renderer) };
+        job = { key: keyOf(), steps: all(keyOf(), asked, { ...lie, plain }, renderer) };
       }
       const { value, done } = job.steps.next();
       if (done) {
@@ -176,18 +191,22 @@ export function createStartRoom() {
     /** What is drawn first, behind everything. Null until there is a room. */
     get behind() {
       return shown && {
-        scene, moving: shown.wall.moving.children.length ? moving : null, camera: eye, key: `${shown.key}#${builds}`, fade,
+        scene, moving: shown.wall.moving.children.length || shown.light ? moving : null, camera: eye,
+        key: `${shown.key}#${builds}`, fade,
       };
     },
     /** Where each thing of the wall is, for the tests. */
     get wall() { return shown?.wall ?? null; },
     /** The things that stand on the floor, for the tests. */
     get group() { return shown?.group ?? null; },
+    /** @param {boolean} next no light through the window: the room is made anew */
+    setPlain(next) { plain = next; },
     setCalm(next) {
       calm = next;
       if (calm) {
         fade = 1;
         shown?.wall.move(0);
+        shown?.light?.update(0, true);
       }
     },
     /**
@@ -201,9 +220,10 @@ export function createStartRoom() {
         fade = Math.min(1, fade + dt / FADE_S);
         changed = true;
       }
-      if (!calm && shown.wall.moving.children.length) {
+      if (!calm && (shown.wall.moving.children.length || shown.light)) {
         time += dt;
         shown.wall.move(time);
+        shown.light?.update(time, false);
         changed = true;
       }
       return changed;

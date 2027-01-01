@@ -94,7 +94,7 @@ function mover(mesh, { kind, at, data }) {
  * @param {'day'|'evening'|'morning'} how.light
  * @param {boolean} how.tall the toys stand beside Pip and the name is above him
  * @returns {{ still: Group, moving: Group, things: { name: string, stands: boolean, from: number, to: number }[],
- *   move(time: number): void, dispose(): void }}
+ *   window: import('./wall-shapes.js').Drawing['windows'][number] | null, move(time: number): void, dispose(): void }}
  */
 export function createWall(number, { light, tall }) {
   const w = drawing(tall, light === 'evening');
@@ -127,6 +127,8 @@ export function createWall(number, { light, tall }) {
     still,
     moving,
     things: w.marks,
+    /** The window that lets light in, or null: outdoors and in a room without one. */
+    window: w.windows[0] ?? null,
     move,
     dispose() {
       for (const mesh of /** @type {Mesh[]} */ ([...still.children, ...moving.children])) mesh.geometry.dispose();

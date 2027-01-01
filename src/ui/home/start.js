@@ -28,7 +28,7 @@ const playsTo = (level) => playLine(
  * @param {(name: 'rooms'|'shelf') => void} deps.go
  */
 export function createStart({ callbacks, go }) {
-  const { levels, solved, updateReady, evening } = callbacks.getState();
+  const { levels, solved, updateReady, evening, quality } = callbacks.getState();
   const next = nextLevel(levels, solved);
   // With every level solved there is no next one: the child picks.
   const allDone = levels.every((level) => solved.includes(level.id));
@@ -57,5 +57,5 @@ export function createStart({ callbacks, go }) {
     el('div', { class: 'home-actions' }, [play, el('div', { class: 'home-places' }, [places.rooms, places.shelf])]),
     ...(updateReady ? [updateBanner({ onUpdate: () => callbacks.onUpdate() })] : []),
   ]);
-  return { node, stage, open, behind, focus: { play, ...places }, syncSound: sound.sync };
+  return { node, stage, open, behind, quality, focus: { play, ...places }, syncSound: sound.sync };
 }

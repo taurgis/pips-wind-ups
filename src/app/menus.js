@@ -81,8 +81,9 @@ export function createMenus({
 
   const home = createHome(root, {
     getState: () => {
-      const { solved, muted, soundChosen } = state().save;
+      const { solved, muted, soundChosen, quality } = state().save;
       return {
+        quality,
         solved,
         muted,
         soundChosen,

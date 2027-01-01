@@ -218,7 +218,7 @@ export const TEACH_KEYS = Object.freeze([
  * canvas (null: Pip's part), and `floor` is how far down the canvas, in CSS pixels, the floor
  * meets the wall behind him. A `StartRoom` is drawn once behind him, on a canvas that may be the whole screen
  * (`resize` says which part is Pip's). `lost`: the browser took the canvas away. `redraw`: after a hidden page.
- * `act` winds up the toy with that key; on the start screen without a toy's key, Pip jumps.
+ * `act` winds up the toy with that key, or without one Pip jumps. Battery saver has no window light.
  */
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
 /** A toy that stands in `box`, or Pip. @typedef {{ key: string, box: Box, kind?: string, color?: number, finish?: Finish, pip?: true }} ShelfSpot */
@@ -235,7 +235,7 @@ export const TEACH_KEYS = Object.freeze([
  *   showPip(toys?: FrontToy[], room?: StartRoom): void, show(places: () => ShelfSpot[]): void, act(key?: string): void,
  *   at(x: number, y: number): string | null, readonly floor: number,
  *   setCalm(calm: boolean): void, update(dt: number): void, resize(part?: Box | null): void, dispose(): void,
- *   readonly lively: boolean, readonly lost: boolean, redraw(): void, release(): void
+ *   setQuality(choice: string): void, readonly lively: boolean, readonly lost: boolean, redraw(): void, release(): void
  * }} ShelfView */
 
 /* ---------------------------------------------------------------- the screens */
@@ -311,7 +311,7 @@ export const TEACH_KEYS = Object.freeze([
  */
 /** @typedef {{
  *   getState(): { solved: number[], muted: boolean, soundChosen: boolean, updateReady: boolean,
- *                 levels: Level[], shelf: ShelfPage, evening: boolean },
+ *                 levels: Level[], shelf: ShelfPage, evening: boolean, quality?: string },
  *   onPlay(levelId: number): void,
  *   onSettings(): void, onMats?(): void,
  *   onLanguage(): void,

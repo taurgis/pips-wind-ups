@@ -33,7 +33,10 @@ export function drawing(tall, night) {
   const marks = [];
   /** @type {{ kind: string, made: ReturnType<typeof soup>, at: number[], data?: any }[]} */
   const parts = [];
+  /** The windows that let light in: `[x0, y0, x1, y1]` on the wall. A picture that shows a view is none. */
+  const windows = [];
   return {
+    windows,
     made,
     moon,
     marks,
@@ -155,6 +158,7 @@ export function windowOn(w, x, y, wide, high, frame, curtain, { check = null } =
   const { made } = w;
   const z = WALL;
   view(w, [x, y, x + wide, y + high], z + 0.02);
+  w.windows.push({ at: [x, y, x + wide, y + high], night: w.night, round: false });
   const t = 0.12;
   block(made, [x - t, y + high, x + wide + t, y + high + t], z, 0.12, frame, 0);
   block(made, [x - t, y, x, y + high], z, 0.12, frame, 0);
