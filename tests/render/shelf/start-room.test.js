@@ -5,6 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isOld } from 'pips-engine/look/quality.js';
 import { bareFloorMaterial, floorMaterial } from '../../../src/render/engine/materials.js';
 import { createWall } from '../../../src/render/land/walls.js';
 import { roomFor } from '../../../src/render/rooms/index.js';
@@ -13,6 +14,7 @@ import { createBackdrop } from '../../../src/render/shelf/backdrop.js';
 import { CORNER, LIES, clearIn, meets, seen } from '../../../src/render/shelf/roomView.js';
 import { createShelfScene } from '../../../src/render/shelf/shelfScene.js';
 import { createStartRoom } from '../../../src/render/shelf/startRoom.js';
+import { LIGHT as DAYLIGHT, lands, lightGeometry, SPOT } from '../../../src/render/shelf/window-light.js';
 import { workload } from '../../helpers/workload.mjs';
 
 const ROOMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -215,7 +217,8 @@ test('what moves in a room moves, and stands still with calm motion', () => {
     arrive(view);
     const parts = view.room.wall.moving.children;
     assert.deepEqual(parts.map((mesh) => mesh.name), kinds, `room ${number}`);
-    assert.equal(Boolean(view.behind.moving), kinds.length > 0);
+    // Where a window lets light in, its dust drifts too.
+    assert.equal(Boolean(view.behind.moving), kinds.length > 0 || Boolean(view.room.wall.window));
     const state = () => JSON.stringify(parts.map((mesh) => [mesh.position.x, mesh.rotation.z, mesh.geometry.attributes.position.array[0]]));
     const before = state();
     view.update(1);
@@ -227,6 +230,90 @@ test('what moves in a room moves, and stands still with calm motion', () => {
     assert.equal(state(), still, `room ${number} is calm`);
     view.dispose();
   }
+});
+
+test('light falls through a window onto the floor beside Pip; a room without one has none', () => {
+  const lit = [];
+  for (const number of ROOMS) {
+    const view = start(TABLET, { number, visit: 1, evening: false });
+    arrive(view);
+    const still = view.room.scene.getObjectByName('window light');
+    const dust = view.room.moving.getObjectByName('motes');
+    assert.equal(Boolean(still), Boolean(view.room.wall.window), `room ${number}`);
+    assert.equal(Boolean(dust), Boolean(still), `room ${number}`);
+    if (still) lit.push(number);
+    if (still) {
+      const time = () => /** @type {any} */ (dust).material.uniforms.time.value;
+      view.update(1);
+      const drifted = time();
+      view.update(1);
+      assert.notEqual(time(), drifted, 'the dust drifts');
+      view.setCalm(true);
+      view.update(0);
+      const held = time();
+      view.update(1);
+      assert.equal(time(), held, 'and stands still with calm motion');
+    }
+    view.dispose();
+  }
+  // Out of doors and in the clockmaker's shop there is no window.
+  assert.deepEqual(lit, [1, 2, 3, 5, 8, 9]);
+});
+
+test('the patch lies on the floor beside and before Pip, and the night brings the blue of the moon', () => {
+  for (const number of [1, 2, 3, 5, 8, 9]) {
+    const { window } = createWall(number, { light: 'day', tall: false });
+    const { at: [x0, y0, x1, y1] } = window;
+    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
+      const [across, up, forward] = lands(window, x, y);
+      assert.ok(across > 0 && across < 1.5, `room ${number}: ${across} across`);
+      assert.ok(up > FLOOR && up < FLOOR + 0.2, `room ${number}: on the floor`);
+      assert.ok(forward > 0 && forward < 2.5, `room ${number}: ${forward} forward`);
+    }
+  }
+  // On a wide canvas it is about one and a half times as large, and runs on past the rug.
+  const { window } = createWall(1, { light: 'day', tall: false });
+  const [x0, y0, x1, y1] = window.at;
+  const size = (spot) => {
+    const near = lands(window, x0, y0, spot);
+    const far = lands(window, x1, y1, spot);
+    return [far[0] - near[0], far[2] - near[2], far[0], far[2]];
+  };
+  const [phone, tablet] = [size(SPOT.tall), size(SPOT.wide)];
+  assert.ok(tablet[0] > phone[0] * 1.3 && tablet[1] > phone[1] * 1.5, JSON.stringify([phone, tablet]));
+  assert.ok(tablet[2] < 2.2 && tablet[3] < 3.2, JSON.stringify(tablet));
+  assert.equal(createWall(9, { light: 'day', tall: false }).window.night, true, 'the bedroom');
+  assert.equal(createWall(2, { light: 'evening', tall: false }).window.night, true);
+  assert.equal(createWall(2, { light: 'day', tall: false }).window.night, false);
+  const blue = (light) => {
+    const { color } = lightGeometry(createWall(2, { light: 'day', tall: false }).window, light).attributes;
+    return color.array[2] / color.array[0];
+  };
+  assert.ok(blue(DAYLIGHT.night) > 1.5, 'moonlight is blue');
+  assert.ok(blue(DAYLIGHT.day) < 0.7, 'daylight is warm');
+});
+
+/** What ShelfView asks the renderer and the browser, as an iPad Air 2 answers, also when it says it is a Mac. */
+const AIR_2 = {
+  platform: 'MacIntel', maxTouchPoints: 5, maxTextureSize: 16384, screenWidth: 768, screenHeight: 1024, modern: false,
+  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Safari/605.1.15',
+};
+
+test('an old tablet, such as an iPad Air 2, and Battery saver have the room without the light', () => {
+  assert.equal(isOld(AIR_2), true);
+  assert.equal(isOld({ ...AIR_2, userAgent: AIR_2.userAgent.replace('15.6', '18.2'), modern: true }), false);
+  const view = createShelfScene();
+  const room = view.room;
+  view.setPlain(isOld(AIR_2));
+  view.resize(...TABLET);
+  view.showPip([], ATTIC);
+  arrive(view);
+  assert.equal(room.scene.getObjectByName('window light'), undefined);
+  assert.equal(room.moving.getObjectByName('motes'), undefined);
+  view.setPlain(false);
+  arrive(view);
+  assert.ok(room.scene.getObjectByName('window light'), 'the room is made anew');
+  view.dispose();
 });
 
 test('the shelf screen keeps nothing of the start screen', () => {

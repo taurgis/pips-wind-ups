@@ -89,6 +89,7 @@ function attic(w, wall) {
   block(made, [-WIDE, across, WIDE, across + 0.26], WALL, 0.42, '#b98a5e', 0.34);
   w.thing('window', false, () => {
     ringOf(made, [-1.05, 1.5], WALL, 0.75, 0.13, '#fff3dc', w.night ? '#6a6fb4' : '#bfe6fb');
+    w.windows.push({ at: [-1.67, 0.88, -0.43, 2.12], night: w.night, round: true });
     if (w.night) disc(w.moon, [-0.8, 1.75], WALL + 0.095, 0.17, '#ffeeb0', 16);
     else {
       disc(made, [-0.8, 1.35], WALL + 0.095, 0.24, '#ffffff', 16);

@@ -285,6 +285,8 @@ export function createShelfScene() {
         pip.setPose('jump');
       }
     },
+    /** @param {boolean} plain an old tablet or Battery saver */
+    setPlain(plain) { room.setPlain(plain); },
     setCalm(next) {
       calm = Boolean(next);
       room.setCalm(calm);
@@ -336,7 +338,6 @@ export function createShelfScene() {
       clearPip();
       corner.dispose();
       room.dispose();
-      shades.dispose();
     },
   };
 }
