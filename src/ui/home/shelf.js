@@ -35,6 +35,15 @@ function plateOf(set) {
 }
 
 /**
+ * What a toy's place is called: its line, and the number on its plank, which is said too.
+ * @param {import('../../contracts.js').ShelfToy} toy
+ */
+function placeName({ line, set }) {
+  const { light } = SETS[set - 1];
+  return light > 1 ? `${line}, ${light}` : line;
+}
+
+/**
  * @param {Object} deps
  * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
  * @param {HTMLElement} deps.back the button to the start screen
@@ -80,7 +89,7 @@ export function createShelf({ callbacks, back, stage }) {
   /** The planks of tidied rooms, and the one that comes next. */
   function roomPlanks() {
     const places = rooms.map((toy) => mark(createPlace({
-      spots, toy, label: toy.line, plate: plateOf(toy.set),
+      spots, toy, label: placeName(toy), plate: plateOf(toy.set),
       onClick: (place) => {
         wind(toy);
         line.show(toy.line, place);

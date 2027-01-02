@@ -50,7 +50,9 @@ export function createActions({ prize, last, rest, choice, wish, own }, callback
 function offerWish(again, wish) {
   const { key, vars } = wishLine(wish);
   again.classList.add('play-again--wish');
-  again.setAttribute('aria-label', `${t('play.again')}: ${t(key, vars)}`);
+  // The name starts with what is seen: the number of a parade, then the word.
+  const seen = wish.kind === 'parade' ? `${wish.count} ${t('play.again')}` : t('play.again');
+  again.setAttribute('aria-label', `${seen}: ${t(key, vars)}`);
   const word = el('span', { class: 'play-again-word' }, [...again.children]);
   again.replaceChildren(wishArt(wish), word);
 }

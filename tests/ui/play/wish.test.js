@@ -138,7 +138,7 @@ test('Again shows the wish: the toy and its keys, or hats and a number', () => {
 
   const parade = card({ kind: 'parade', count: 5, picture: null });
   assert.ok(parade.classes.some((name) => name.includes('play-icon--parade')));
-  assert.equal(parade.again.getAttribute('aria-label'), 'Again: Send 5 in one go!');
+  assert.equal(parade.again.getAttribute('aria-label'), '5 Again: Send 5 in one go!');
 
   const plain = card(null);
   assert.equal(plain.again.getAttribute('aria-label'), null);
